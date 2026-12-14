@@ -11,6 +11,7 @@ import {
 	localServer,
 	stdioServer,
 	syntheticClient,
+	vscodeConfig,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
 import { syntheticWorkspace } from '../helpers/syntheticWorkspace.ts';
@@ -22,18 +23,25 @@ function markerCommand(marker: string) {
 	};
 }
 
-async function checkFileIsolation(platform: 'cursor' | 'antigravity') {
+const clients = {
+	cursor: { name: 'Cursor', configure: cursorConfig },
+	antigravity: { name: 'Antigravity', configure: antigravityConfig },
+	vscode: { name: 'VS Code', configure: vscodeConfig },
+};
+
+async function checkFileIsolation(platform: keyof typeof clients) {
 	const { home, nested, tree, atlas, meridian, file: registry } = syntheticWorkspace();
 	const before = readFileSync(registry);
 	const first = atlas.seed('common.md', 'first sentinel');
 	const other = meridian.seed('common.md', 'second sentinel');
 	meridian.seed('records/999-final.md', 'unused');
 	const marker = join(home, 'unexpected');
-	const configure = platform === 'cursor' ? cursorConfig : antigravityConfig;
+	const { configure, name } = clients[platform];
 	const { file, contents } = configure(tree, {
 		notes: {
 			...stdioServer('--workspace', tree, '--read-write'),
-			...(platform === 'cursor' ? { env: { XDG_CONFIG_HOME: tree } } : { cwd: tree }),
+			...(platform !== 'antigravity' && { env: { XDG_CONFIG_HOME: tree } }),
+			...(platform !== 'cursor' && { cwd: tree }),
 		},
 		lore: markerCommand(marker),
 	});
@@ -51,8 +59,7 @@ async function checkFileIsolation(platform: 'cursor' | 'antigravity') {
 	expect(denied.stdout).toContain('MCP probe: untested');
 	expect(denied.stdout).not.toContain('Project:');
 	expect(unsupported.code).toBe(1);
-	const client = platform === 'cursor' ? 'Cursor' : 'Antigravity';
-	expect(unsupported.stdout).toContain(`${client} registration (explicit file only): unknown`);
+	expect(unsupported.stdout).toContain(`${name} registration (explicit file only): unknown`);
 	expect(JSON.stringify([selected, denied, unsupported])).not.toMatch(
 		/meridian|sentinel|unexpected|writeFileSync|common\.md/i,
 	);
@@ -63,7 +70,7 @@ async function checkFileIsolation(platform: 'cursor' | 'antigravity') {
 	expect(readFileSync(other, 'utf8')).toBe('second sentinel');
 }
 
-it.each(['antigravity', 'cursor'] as const)(
+it.each(['antigravity', 'cursor', 'vscode'] as const)(
 	'isolates the probe from %s launch paths and never executes configured commands',
 	checkFileIsolation,
 	15_000,

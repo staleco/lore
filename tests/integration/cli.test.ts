@@ -13,28 +13,43 @@ import {
 	snapshot,
 	stdioServer,
 	syntheticClient,
+	vscodeConfig,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
 
-async function checkFileProbe(client: 'Cursor' | 'Antigravity') {
-	const { base, policyPath } = syntheticProject();
+type FileClient = 'Cursor' | 'Antigravity' | 'VS Code';
+
+function probeConfig(client: FileClient, base: string, policyPath: string) {
 	const launch = {
 		...stdioServer('--config', policyPath, '--read-write'),
 		env: { TOKEN: 'private-value', NODE_OPTIONS: '--invalid-private-option' },
 	};
-	const { file, contents } =
-		client === 'Cursor'
-			? cursorConfig(base, {
-					'private-label': { ...launch, type: 'stdio' },
-					lore: { url: 'https://example.invalid', auth: { CLIENT_SECRET: 'private' } },
-				})
-			: antigravityConfig(base, {
-					'private-label': { ...launch, enabledTools: ['private-tool'] },
-					lore: { serverUrl: 'https://example.invalid', headers: { Authorization: 'private' } },
-				});
+	if (client === 'VS Code')
+		return vscodeConfig(
+			base,
+			{
+				'private-label': { ...launch, type: 'stdio', tools: ['private-tool'] },
+				lore: { type: 'http', url: 'https://example.invalid', oauthClientId: 'private' },
+			},
+			'portable',
+		);
+	if (client === 'Cursor')
+		return cursorConfig(base, {
+			'private-label': { ...launch, type: 'stdio' },
+			lore: { url: 'https://example.invalid', auth: { CLIENT_SECRET: 'private' } },
+		});
+	return antigravityConfig(base, {
+		'private-label': { ...launch, enabledTools: ['private-tool'] },
+		lore: { serverUrl: 'https://example.invalid', headers: { Authorization: 'private' } },
+	});
+}
+
+async function checkFileProbe(client: FileClient) {
+	const { base, policyPath } = syntheticProject();
+	const { file, contents } = probeConfig(client, base, policyPath);
 	const result = await cliProcess(base, [
 		'doctor',
-		`--platform=${client.toLowerCase()}`,
+		`--platform=${client === 'VS Code' ? 'vscode' : client.toLowerCase()}`,
 		'--client-config',
 		file,
 		'--server=private-label',
@@ -42,6 +57,8 @@ async function checkFileProbe(client: 'Cursor' | 'Antigravity') {
 		policyPath,
 	]);
 	expect(result.code).toBe(0);
+	if (client === 'VS Code')
+		expect(result.stdout).toContain('VS Code configuration format: portable');
 	expect(result.stdout).toContain(`${client} registration (explicit file only): configured`);
 	expect(result.stdout).toContain('Configured mode (arguments): read-write');
 	expect(result.stdout).toContain('Registration vs probe: same arguments');
@@ -58,7 +75,7 @@ async function checkFileProbe(client: 'Cursor' | 'Antigravity') {
 	expect(readFileSync(file, 'utf8')).toBe(contents);
 }
 
-it.each(['Cursor', 'Antigravity'] as const)(
+it.each(['Cursor', 'Antigravity', 'VS Code'] as const)(
 	'keeps %s settings and configured access separate from read-only probe results',
 	checkFileProbe,
 	15_000,

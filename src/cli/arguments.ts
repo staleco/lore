@@ -66,7 +66,7 @@ function clientTarget(values: ReturnType<typeof diagnosticFlags>): ClientTarget 
 		return { platform, ...(server && { server }) };
 	}
 	if (registration) throw new UsageError('--client-registration-stdin requires --platform codex.');
-	if (platform === 'antigravity' || platform === 'cursor') {
+	if (platform === 'antigravity' || platform === 'cursor' || platform === 'vscode') {
 		if (!file || stdin)
 			throw new UsageError(
 				`Use --platform ${platform} with --client-config PATH and optionally --server.`,
@@ -80,7 +80,9 @@ function clientTarget(values: ReturnType<typeof diagnosticFlags>): ClientTarget 
 	if (platform === 'opencode')
 		return { platform, stdin, ...(file && { file }), ...(server && { server }) };
 	if (platform !== undefined || file !== undefined || stdin || server !== undefined)
-		throw new UsageError('Choose --platform opencode, codex, claude-code, antigravity or cursor.');
+		throw new UsageError(
+			'Choose --platform opencode, codex, claude-code, antigravity, cursor or vscode.',
+		);
 }
 
 function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {

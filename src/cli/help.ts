@@ -20,7 +20,8 @@ Diagnostic options:
   --platform claude-code    Inspect a Claude Code MCP file (requires --client-config)
   --platform antigravity    Inspect Antigravity mcp_config.json (requires --client-config)
   --platform cursor         Inspect Cursor mcp.json (requires --client-config)
-  --client-config PATH      Inspect one JSON file (JSONC also accepted for OpenCode)
+  --platform vscode         Inspect a VS Code MCP file (requires --client-config)
+  --client-config PATH      Inspect one JSON file (JSONC for OpenCode or VS Code editor files)
   --server NAME             Select a registration or check the supplied Codex name
   --client-status-stdin     Read one Claude Code system/init or OpenCode GET /api/mcp
                             snapshot through EOF

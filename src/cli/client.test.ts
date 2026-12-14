@@ -28,6 +28,8 @@ it.each([
 	['restore', 'antigravity'],
 	['install', 'cursor', '--apply'],
 	['restore', 'cursor'],
+	['install', 'vscode', '--apply'],
+	['restore', 'vscode'],
 	['restore', 'unsupported', '--apply'],
 	['restore', 'opencode', '--client-config=/other'],
 	['install', 'opencode', '--apply', '--apply'],

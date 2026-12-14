@@ -15,8 +15,9 @@ report a connection. Each observation has its own source. None grants project au
    [checkout ownership](configuration.md#resolution-contract).
 3. The [OpenCode](../../src/clients/opencode/registration.ts),
    [Claude Code](../../src/clients/claude-code/registration.ts),
-   [Antigravity](../../src/clients/antigravity/registration.ts) and
-   [Cursor](../../src/clients/cursor/registration.ts) adapters share a
+   [Antigravity](../../src/clients/antigravity/registration.ts),
+   [Cursor](../../src/clients/cursor/registration.ts) and
+   [VS Code](../../src/clients/vscode/registration.ts) adapters share a
    [bounded file reader](../../src/clients/configuration.ts) and
    [registration selection](../../src/clients/selection.ts). The
    [bounded stdin reader](../../src/clients/input.ts) accepts optional OpenCode and Claude Code

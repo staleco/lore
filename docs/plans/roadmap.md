@@ -1,8 +1,8 @@
 # Implementation roadmap
 
-**Current milestone: Phase 6E — Cursor inspection (unreleased).** The [CLI](../reference/cli.md)
-checks one [Cursor MCP file](../reference/cursor.md). It also inspects
-[Antigravity files](../reference/antigravity.md),
+**Current milestone: Phase 6F — VS Code inspection (unreleased).** The [CLI](../reference/cli.md)
+checks one [portable or editor-managed VS Code file](../reference/vscode.md). It also inspects
+[Cursor files](../reference/cursor.md), [Antigravity files](../reference/antigravity.md),
 [Claude Code files and initialization events](../reference/claude-code.md) and
 [Codex exports](../reference/codex.md). The
 [OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. Live installation
@@ -35,9 +35,11 @@ read-only probe and client-confirmed connection as separate facts. Use **unknown
 unavailable. Report the actual server version and access mode when verified. Never infer project
 authority from a label, version or probe.
 
-Evaluate OpenCode first, then Codex, Claude Code, Antigravity, Cursor and VS Code individually.
-Record workspace evidence, status visibility, registration scope and restoration steps per client.
-Defer any client that cannot supply a trusted workspace or explicit developer binding.
+Initial evaluation is complete for OpenCode, Codex, Claude Code, Antigravity, Cursor and VS Code, in
+that order. The [compatibility record](../reference/client-compatibility.md) lists registration
+scope, evidence and outstanding verification for each. Review readiness next, starting with the
+[OpenCode verification gate](../reference/client-compatibility.md#opencode-verification-gate). Defer
+installation without a trusted workspace or explicit developer binding and tested restoration.
 
 ## Adoption and rollback
 

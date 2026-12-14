@@ -5,6 +5,7 @@ import { UsageError } from './options.ts';
 it.each([
 	['antigravity', '/example/.agents/mcp_config.json'],
 	['cursor', '/example/.cursor/mcp.json'],
+	['vscode', '/example/.vscode/mcp.json'],
 ])('accepts an explicit %s file alongside an independent workspace', (platform, file) => {
 	expect(
 		parseCommand([
@@ -115,6 +116,11 @@ it.each([
 	['status', '--project', '../atlas'],
 	['version', '--config', '/private'],
 	['doctor', '--platform', 'unsupported'],
+	['status', '--platform=vscode'],
+	['doctor', '--platform=vscode', '--client-config=.mcp.json'],
+	['status', '--platform=vscode', '--client-config=/file', '--client-status-stdin'],
+	['doctor', '--platform=vscode', '--client-config=/file', '--client-registration-stdin'],
+	['status', '--platform=vscode', '--client-config=/file', '--server= '],
 	['status', '--platform=cursor'],
 	['doctor', '--platform=cursor', '--client-config=.cursor/mcp.json'],
 	['status', '--platform=cursor', '--client-config=/file', '--client-status-stdin'],

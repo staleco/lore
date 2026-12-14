@@ -9,8 +9,32 @@ import {
 	snapshot,
 	stdioServer,
 	syntheticClient,
+	vscodeConfig,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+
+it('keeps a successful probe visible without resolving VS Code inputs', async () => {
+	const { base, policyPath } = syntheticProject();
+	const { file } = vscodeConfig(base, {
+		notes: { ...stdioServer('--config', policyPath), env: { TOKEN: '${input:private-input}' } },
+	});
+	const result = await cliProcess(base, [
+		'doctor',
+		'--platform=vscode',
+		'--client-config',
+		file,
+		'--config',
+		policyPath,
+	]);
+	expect(result.code).toBe(1);
+	expect(result.stdout).toContain('VS Code configuration format: editor-managed');
+	expect(result.stdout).toContain('FAIL  VS Code registration (explicit file): unknown');
+	expect(result.stdout).toContain('WARN  VS Code connection: unknown');
+	expect(result.stdout).toContain('Registration vs probe: unknown');
+	expect(result.stdout).toContain('MCP probe: available');
+	expect(result.stderr).toContain('MCP: List Servers');
+	expect(JSON.stringify(result)).not.toMatch(/private|TOKEN|Client snapshot/i);
+}, 15_000);
 
 it('keeps a successful probe visible when Cursor depends on an external environment', async () => {
 	const { base, policyPath } = syntheticProject();

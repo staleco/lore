@@ -1,8 +1,21 @@
 # Client integrations
 
-**Phase 6E: Cursor inspection.** Live installation depends on
+**Phase 6F: VS Code inspection.** Live installation depends on
 [client verification](../reference/client-compatibility.md). See
 [proposed ADR 0010](../decisions/0010-client-integrations.md).
+
+## VS Code inspection
+
+The [VS Code adapter](../../src/clients/vscode/registration.ts) identifies portable `mcpServers` or
+editor-managed `servers` by structure. The [file reader](../../src/clients/configuration.ts) tries
+strict JSON first and can retry the same bounded bytes as JSONC. Only the editor format accepts that
+fallback. Mixed collections fail before registration selection.
+
+Both formats share literal launch checks. [Editor validation](../../src/clients/vscode/editor.ts)
+checks input declarations, development settings and sandbox rules as data. No input, launch
+directory or file location can supply a probe binding. The format does not establish which client
+loaded or forwarded the entry. See the
+[provider evaluation](../reference/client-compatibility.md#vs-code-installation-prerequisites).
 
 ## Cursor inspection
 

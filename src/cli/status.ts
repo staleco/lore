@@ -19,6 +19,7 @@ function openCodeStatus(client: OpenCodeEvidence) {
 
 function clientStatus(client: ClientEvidence) {
 	const registration = [
+		...(client.platform === 'vscode' ? [`VS Code configuration format: ${client.format}`] : []),
 		`${CLIENT_NAMES[client.platform]} registration (${client.scope} only): ${client.registration}`,
 		`Configured mode (arguments): ${client.mode ?? 'unknown'}`,
 		`Registration vs probe: ${client.binding}`,

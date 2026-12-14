@@ -32,6 +32,9 @@ inspect a registration separately:
 - [Cursor](docs/reference/cursor.md): run
   `pnpm lore status --platform cursor --client-config /example/dashboard/.cursor/mcp.json` with an
   absolute path to an existing MCP file.
+- [VS Code](docs/reference/vscode.md): run
+  `pnpm lore status --platform vscode --client-config /example/dashboard/.mcp.json` for a portable
+  Copilot file or supply the absolute path to an editor-managed `.vscode/mcp.json`.
 
 Only a client status snapshot can report a connection. See
 [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.

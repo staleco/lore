@@ -97,5 +97,13 @@ to the intended file. If [Cursor inspection](../reference/cursor.md) reports `un
 `envFile` or substitutions such as `${workspaceFolder}`. Lore cannot verify the expanded launch.
 Check **Customize > MCPs** with the intended folder selected to confirm enablement and connection.
 
+## 9. Check a VS Code file
+
+Use `--platform vscode --client-config /example/dashboard/.mcp.json` with the absolute path to one
+[VS Code MCP file](../reference/vscode.md). For `invalid`, check for mixed `mcpServers` and
+`servers` keys or comments in portable JSON. For `unknown`, check for variable references or
+`envFile`. In **MCP: List Servers**, check the intended session, execution host and enabled tools.
+An editor entry may be forwarded to Copilot with different settings.
+
 See the [CLI reference](../reference/cli.md) for exit codes. When reporting a problem, share only
 the failing check, software versions and a synthetic reproduction.

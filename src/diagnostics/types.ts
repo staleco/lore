@@ -30,9 +30,10 @@ interface FileTarget<Platform extends string> {
 
 export type AntigravityTarget = FileTarget<'antigravity'>;
 export type CursorTarget = FileTarget<'cursor'>;
+export type VSCodeTarget = FileTarget<'vscode'>;
 
 export type ClientTarget =
-	OpenCodeTarget | CodexTarget | ClaudeCodeTarget | AntigravityTarget | CursorTarget;
+	OpenCodeTarget | CodexTarget | ClaudeCodeTarget | AntigravityTarget | CursorTarget | VSCodeTarget;
 
 export type DiagnosticTarget = { readonly client?: ClientTarget } & (
 	| { readonly binding?: ProbeBinding; readonly project?: never; readonly workspace?: never }
@@ -88,8 +89,17 @@ interface FileEvidence<Platform extends string> extends RegistrationEvidence {
 export type AntigravityEvidence = FileEvidence<'antigravity'>;
 export type CursorEvidence = FileEvidence<'cursor'>;
 
+export interface VSCodeEvidence extends FileEvidence<'vscode'> {
+	readonly format: 'portable' | 'editor-managed' | 'unknown';
+}
+
 export type ClientEvidence =
-	OpenCodeEvidence | CodexEvidence | ClaudeCodeEvidence | AntigravityEvidence | CursorEvidence;
+	| OpenCodeEvidence
+	| CodexEvidence
+	| ClaudeCodeEvidence
+	| AntigravityEvidence
+	| CursorEvidence
+	| VSCodeEvidence;
 
 export interface Finding {
 	readonly level: 'PASS' | 'WARN' | 'FAIL';

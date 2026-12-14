@@ -10,7 +10,7 @@ or successful MCP probe cannot establish how a running client routes sessions.
 | Claude Code | One explicit MCP JSON file; active workspace unknown                                      | [Optional system/init event by name](claude-code.md)    | Inspection only; installation and restore deferred                     |
 | Antigravity | One explicit MCP JSON file; active workspace unknown                                      | [Launch arguments](antigravity.md); connection unknown  | Inspection only; installation and restore deferred                     |
 | Cursor      | One explicit MCP JSON file; active workspace unknown                                      | [Launch arguments](cursor.md); connection unknown       | Inspection only; installation and restore deferred                     |
-| VS Code     | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| VS Code     | One portable or editor-managed MCP file; active workspace unknown                         | [Format and launch](vscode.md); connection unknown      | Inspection only; installation and restore deferred                     |
 
 ## OpenCode verification gate
 
@@ -113,3 +113,24 @@ following in an authorized disposable client:
    replaced registrations. Verify exact restoration of prior settings.
 
 Verify each client surface and version separately. Lore creates no Cursor registration to restore.
+
+## VS Code installation prerequisites
+
+The [VS Code inspector](vscode.md) checks a single definition. An editor can forward eligible
+definitions to Copilot. The receiving session can start its own server, and support for inputs,
+environment files and sandbox settings differs. A profile, workspace folder or server name cannot
+establish which process serves a request. Remote and Dev Container sessions can run on another host.
+
+An extension could supply definitions with `vscode.lm.registerMcpServerDefinitionProvider()`. Before
+using a provider, verify the following in a separately authorized disposable environment:
+
+1. Identify a trusted checkout and execution host per session. Test multi-root windows, nested
+   checkouts, worktree changes, concurrent projects and remote sessions. Decline ambiguous bindings.
+2. Check native, editor, forwarded and extension registrations for name collisions, precedence,
+   enablement and trust. After changes, reload and reconnection, verify five read-only tools and
+   project-specific instructions with no stale metadata or shared process across projects.
+3. Require preview, explicit consent and idempotent application. Verify that disposing the provider
+   removes only owned definitions and closes owned sessions. Demonstrate exact restoration after
+   interruption while preserving unrelated settings, registrations and working trees.
+
+Lore creates no VS Code registration to restore.

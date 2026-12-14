@@ -1,13 +1,14 @@
 import { mkdirSync, renameSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 import {
 	antigravityConfig,
 	claudeConfig,
 	claudeInit,
 	cursorConfig,
 	stdioServer,
+	vscodeConfig,
 } from '../../tests/helpers/syntheticClient.ts';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
@@ -16,6 +17,39 @@ import { addProject } from '../registry/projects.ts';
 import { initializeRegistry } from '../registry/storage.ts';
 import { SERVER_INFO } from '../version.ts';
 import { agreement, collectStatus } from './status.ts';
+
+it('does not merge VS Code formats or use launch settings to select a probe', async () => {
+	const { home, config, nested, tree } = syntheticWorkspace();
+	onTestFinished(() => {
+		vi.unstubAllEnvs();
+	});
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	vscodeConfig(nested, { notes: stdioServer('--workspace', nested, '--read-write') }, 'portable');
+	const { file } = vscodeConfig(nested, {
+		notes: { ...stdioServer('--workspace', tree), cwd: nested, env: { XDG_CONFIG_HOME: tree } },
+	});
+	const input = Readable.from([Buffer.from(JSON.stringify(claudeInit('notes')))]);
+	const report = await collectStatus(
+		{ client: { platform: 'vscode', file } },
+		input,
+		new AbortController().signal,
+	);
+	expect(report).toMatchObject({
+		binding: 'unspecified',
+		client: {
+			format: 'editor-managed',
+			registration: 'configured',
+			mode: 'read-only',
+			binding: 'unknown',
+			connection: 'unknown',
+		},
+		probe: { state: 'untested' },
+	});
+	expect(report.registry).toBeUndefined();
+	expect(input.readableDidRead).toBe(false);
+	expect(JSON.stringify(report)).not.toMatch(/atlas|meridian|notes|private|lore-home-/i);
+});
 
 it('uses only the named Cursor file despite a global match and unsolicited status data', async () => {
 	const { home, config, tree, nested } = syntheticWorkspace();

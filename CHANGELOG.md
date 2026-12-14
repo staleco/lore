@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore status` and `lore doctor` accept `--platform vscode --client-config PATH`. They identify
+  portable Copilot JSON or editor-managed VS Code JSON/JSONC and compare one literal launch with an
+  independent read-only probe. Lore never runs input commands or opens environment files.
 - `lore status` and `lore doctor` can inspect one Cursor `mcp.json` with
   `--platform cursor --client-config PATH`. Lore compares literal launch arguments with an
   independent read-only probe. It never expands variables or opens a referenced `envFile`.

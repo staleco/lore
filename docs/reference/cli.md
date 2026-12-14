@@ -72,14 +72,15 @@ retrying. See [project management](../guides/manage-projects.md) and the
 | `--platform claude-code`      | Inspect a [Claude Code MCP file](claude-code.md). Requires `--client-config`.                 |
 | `--platform antigravity`      | Inspect an [Antigravity MCP file](antigravity.md). Requires `--client-config`.                |
 | `--platform cursor`           | Inspect a [Cursor MCP file](cursor.md). Requires `--client-config`.                           |
+| `--platform vscode`           | Inspect a [VS Code MCP file](vscode.md) and report its format. Requires `--client-config`.    |
 | `--client-registration-stdin` | Read one Codex `mcp get NAME --json` export from stdin through EOF.                           |
-| `--client-config PATH`        | Inspect one JSON file by absolute path. OpenCode also accepts JSONC.                          |
+| `--client-config PATH`        | Absolute JSON path. OpenCode and editor-managed VS Code files also accept JSONC.              |
 | `--server NAME`               | Select a registration or check the supplied Codex name. Matching is exact.                    |
 | `--client-status-stdin`       | Read one Claude Code `system/init` event or OpenCode status snapshot through EOF.             |
 
 Codex requires `--client-registration-stdin` and rejects `--client-config`. Only Claude Code and
-OpenCode accept `--client-status-stdin`. Antigravity and Cursor reject both stdin flags. `--server`
-requires a platform and a nonblank name. Supply a value as `--option value` or `--option=value`.
+OpenCode accept `--client-status-stdin`. Antigravity, Cursor and VS Code reject both stdin flags.
+`--server` requires a platform and a nonblank name. Use `--option value` or `--option=value`.
 Duplicate options, missing values, unknown flags and extra positional arguments are usage errors.
 Diagnostics do not accept access flags.
 

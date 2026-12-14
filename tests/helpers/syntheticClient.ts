@@ -21,6 +21,23 @@ export function cursorConfig(base: string, servers: Record<string, unknown>) {
 	return mcpConfig(join(directory, 'mcp.json'), servers);
 }
 
+export function vscodeConfig(
+	base: string,
+	servers: Record<string, unknown>,
+	format: 'portable' | 'editor-managed' = 'editor-managed',
+) {
+	if (format === 'portable') return mcpConfig(join(base, '.mcp.json'), servers);
+	const file = join(base, '.vscode', 'mcp.json');
+	mkdirSync(dirname(file), { recursive: true });
+	const contents = `{
+		// Editor-managed configuration
+		"inputs": [{"id":"private-input","type":"promptString","description":"private","password":true}],
+		"servers": ${JSON.stringify(servers)},
+	}`;
+	writeFileSync(file, contents, { flag: 'wx' });
+	return { file, contents };
+}
+
 export function antigravityConfig(base: string, servers: Record<string, unknown>) {
 	return mcpConfig(join(base, 'mcp_config.json'), servers);
 }

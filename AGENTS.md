@@ -6,11 +6,10 @@ The current GitHub owner is `jazicorn`; a move to `stale-co` is planned. The pri
 
 ## Start here
 
-The current stage is **unreleased Cursor, Antigravity, Claude Code and Codex inspection, plus
-OpenCode adapter preview**. Live installation awaits client verification. MCP requires an explicit
-policy or trusted workspace. Verify the stage against the [README](README.md),
-[roadmap](docs/plans/roadmap.md) and actual files before starting work. A milestone is not
-permission to begin its implementation.
+The current stage is **unreleased registration inspection for all six clients, plus OpenCode adapter
+preview**. Live installation awaits client verification. MCP requires an explicit policy or trusted
+workspace. Verify the stage against the [README](README.md), [roadmap](docs/plans/roadmap.md) and
+actual files before starting work. A milestone is not permission to begin its implementation.
 
 1. Identify the stage, requested work and affected boundaries.
 2. Inspect `git status`, staged and unstaged diffs, and relevant untracked files. Preserve user

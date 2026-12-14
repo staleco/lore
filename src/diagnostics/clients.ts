@@ -6,9 +6,12 @@ export const CLIENT_NAMES = {
 	'claude-code': 'Claude Code',
 	antigravity: 'Antigravity',
 	cursor: 'Cursor',
+	vscode: 'VS Code',
 };
 
 const DISABLED_ADVICE = 'Check whether this registration should remain disabled.';
+const LITERAL_LAUNCH_ADVICE =
+	'Check file permissions and the direct Node launch. Lore cannot verify envFile, substitutions or remote servers.';
 const FILE_ADVICE = {
 	missing: 'Check the inspected file and registration name. Other configuration layers may differ.',
 	disabled: DISABLED_ADVICE,
@@ -43,8 +46,13 @@ const ADVICE = {
 	cursor: {
 		...FILE_ADVICE,
 		invalid: 'Check Cursor mcp.json for a single transport and valid stdio fields.',
-		unknown:
-			'Check file permissions and the direct Node launch. Lore cannot verify envFile, substitutions or remote servers.',
+		unknown: LITERAL_LAUNCH_ADVICE,
+	},
+	vscode: {
+		...FILE_ADVICE,
+		invalid:
+			'Check the launch fields and use either portable mcpServers JSON or editor-managed servers JSON/JSONC.',
+		unknown: LITERAL_LAUNCH_ADVICE,
 	},
 };
 
@@ -52,6 +60,7 @@ const CONNECTION_ADVICE = {
 	antigravity: 'Check MCP Servers in Antigravity or /mcp in the intended CLI session.',
 	codex: 'Check /mcp in the intended Codex session. A registration only describes configuration.',
 	cursor: 'Check Customize > MCPs for the intended folder in Cursor.',
+	vscode: 'Run MCP: List Servers in the intended VS Code session and check the execution host.',
 };
 
 function connectionCheck(client: ClientEvidence): Finding {
