@@ -16,6 +16,8 @@ export interface Repository {
 /** The registry contains references and developer preferences, never policy contents. */
 export interface Registry {
 	readonly schemaVersion: typeof SCHEMA_VERSION;
+	/** Stored preference only. Workspace selection always requires an explicit link. */
+	readonly discovery?: 'explicit' | 'assisted';
 	readonly projects: readonly Project[];
 	readonly repositories: readonly Repository[];
 }

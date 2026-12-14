@@ -63,13 +63,25 @@ function compare(a: string, b: string) {
 	return a < b ? -1 : a === b ? 0 : 1;
 }
 
+/** Preserve omission so updating a legacy registry does not break older readers. */
+function preferences(value: Record<string, unknown>): Pick<Registry, 'discovery'> {
+	const required = ['schemaVersion', 'projects', 'repositories'];
+	if (!Object.hasOwn(value, 'discovery')) {
+		if (!fields(value, required)) throw new RegistryError('invalid');
+		return {};
+	}
+	if (!fields(value, [...required, 'discovery'])) throw new RegistryError('invalid');
+	const { discovery } = value;
+	if (discovery !== 'explicit' && discovery !== 'assisted') throw new RegistryError('invalid');
+	return { discovery };
+}
+
 /** Validate the whole graph without requiring unrelated checkouts to be online. */
 export function validateRegistry(value: unknown, directory: string): Registry {
 	if (!record(value) || !Number.isSafeInteger(value.schemaVersion))
 		throw new RegistryError('invalid');
 	if (value.schemaVersion !== SCHEMA_VERSION) throw new RegistryError('unsupported');
-	if (!fields(value, ['schemaVersion', 'projects', 'repositories']))
-		throw new RegistryError('invalid');
+	const settings = preferences(value);
 	const { projects, repositories } = value;
 	if (
 		!Array.isArray(projects) ||
@@ -88,6 +100,7 @@ export function validateRegistry(value: unknown, directory: string): Registry {
 		throw new RegistryError('invalid');
 	return Object.freeze({
 		schemaVersion: SCHEMA_VERSION,
+		...settings,
 		projects: Object.freeze(entries.sort((a, b) => compare(a.id, b.id))),
 		repositories: Object.freeze(links.sort((a, b) => compare(a.path, b.path))),
 	});

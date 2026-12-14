@@ -70,7 +70,12 @@ export function initializeRegistry(directory: string) {
 				snapshot(location, stats);
 				return false;
 			}
-			const initial = { schemaVersion: SCHEMA_VERSION, projects: [], repositories: [] } as const;
+			const initial: Registry = {
+				schemaVersion: SCHEMA_VERSION,
+				discovery: 'explicit',
+				projects: [],
+				repositories: [],
+			};
 			publish(location, encodeRegistry(initial, directory), undefined, check);
 			return true;
 		});

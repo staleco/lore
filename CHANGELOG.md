@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore init` sets `"discovery": "explicit"` in new registries. Lore also accepts and preserves
+  `"assisted"` for future use. Both modes currently require explicit repository links. See
+  [compatibility with older versions](docs/reference/registry.md#discovery-preference).
 - `lore status` and `lore doctor` accept `--platform vscode --client-config PATH`. They identify
   portable Copilot JSON or editor-managed VS Code JSON/JSONC and compare one literal launch with an
   independent read-only probe. Lore never runs input commands or opens environment files.

@@ -18,11 +18,13 @@
 
 ## Schema version 1
 
-All shown fields are required. The empty registry has empty arrays.
+All fields except `discovery` are required. `lore init` creates an empty registry with
+`"discovery": "explicit"` and empty `projects` and `repositories` arrays.
 
 ```json
 {
 	"schemaVersion": 1,
+	"discovery": "explicit",
 	"projects": [
 		{
 			"id": "atlas",
@@ -41,6 +43,7 @@ All shown fields are required. The empty registry has empty arrays.
 | Field           | Contract                                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `schemaVersion` | Integer `1`, independent of the software version.                                                                       |
+| `discovery`     | Optional global preference: `"explicit"` (default) or `"assisted"` (reserved for future use).                           |
 | `projects`      | Up to 1,024 records. IDs and canonical policy paths must each be unique.                                                |
 | `id`            | 1–64 lowercase ASCII letters, digits or internal hyphens.                                                               |
 | `policyPath`    | Canonical absolute path to a [project policy](../architecture/configuration.md#example-policy) outside its served tree. |
@@ -54,6 +57,21 @@ Stored paths must be normalized, well-formed strings without control, formatting
 characters. Registry storage cannot overlap a registered root, policy or mapped directory. Lore
 sorts projects by ID and mappings by path when publishing. The size cap applies independently of the
 record limits. Project policies have a separate 1 MiB preflight limit.
+
+## Discovery preference
+
+Lore stores `"discovery": "assisted"` for
+[future registration prompts](../plans/roadmap.md#assisted-discovery). Both settings currently
+require an [explicit repository link](../guides/manage-projects.md). An unlinked checkout stays
+inactive even if it contains `docs/`. Lore does not scan for that directory, prompt for registration
+or grant access based on this preference.
+
+Existing registries without `discovery` use explicit selection. Initialization and later updates
+preserve the omission. Older Lore versions reject the field even when set to `"explicit"`. Before
+downgrading, stop registry writers, make a private backup and remove only the top-level `discovery`
+field, preserving ownership and permissions.
+
+## Workspace access
 
 Each command reads fresh state. [Workspace selection](../guides/workspace-selection.md) uses these
 same version 1 mappings. The `readOnly` setting limits workspace launches; `false` still requires an

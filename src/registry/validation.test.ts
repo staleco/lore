@@ -27,6 +27,10 @@ it('round-trips stable, detached, immutable records without checking out a proje
 it.each([
 	{ schemaVersion: 2 },
 	{ extra: 'unknown' },
+	{ discovery: 'automatic' },
+	{ discovery: null },
+	{ discovery: true },
+	{ discovery: 'assisted', extra: 'unknown' },
 	{ projects: [atlas, { ...atlas, policyPath: '/other' }] },
 	{ projects: [atlas, { ...atlas, id: 'alias' }] },
 	{ projects: [{ ...atlas, readOnly: 'false' }] },

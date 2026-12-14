@@ -1,11 +1,12 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
+import { resolveProject } from '../projects/resolveProject.ts';
 import { addProject, listProjects, showProject } from './projects.ts';
 import { linkRepository, unlinkRepository } from './repositories.ts';
-import { initializeRegistry } from './storage.ts';
+import { initializeRegistry, readRegistry } from './storage.ts';
 
 function setup() {
 	const registry = syntheticRegistry();
@@ -16,6 +17,29 @@ function setup() {
 	addProject(registry.directory, { id: 'meridian', policyPath: other.policyPath });
 	return { ...registry, atlas, other };
 }
+
+it.each([{}, { discovery: 'explicit' }, { discovery: 'assisted' }])(
+	'preserves discovery settings through registry changes without granting access: %j',
+	(settings) => {
+		const { directory, file } = syntheticRegistry();
+		const { policyPath, base } = syntheticProject();
+		initializeRegistry(directory);
+		const initial = { schemaVersion: 1, ...settings, projects: [], repositories: [] };
+		const bytes = JSON.stringify(initial);
+		writeFileSync(file, bytes);
+		expect(initializeRegistry(directory)).toBe(false);
+		expect(readFileSync(file, 'utf8')).toBe(bytes);
+		addProject(directory, { id: 'atlas', policyPath });
+		expect(() => resolveProject(directory, base)).toThrow('No project linked');
+		linkRepository(directory, 'atlas', base);
+		expect(resolveProject(directory, base).project.id).toBe('atlas');
+		unlinkRepository(directory, base);
+		expect(() => resolveProject(directory, base)).toThrow('No project linked');
+		const { projects, ...remaining } = readRegistry(directory);
+		expect(projects).toHaveLength(1);
+		expect(remaining).toStrictEqual({ schemaVersion: 1, ...settings, repositories: [] });
+	},
+);
 
 it('collapses aliases and refuses conflicts even when a different spelling is supplied', () => {
 	const { directory, file, home, atlas } = setup();

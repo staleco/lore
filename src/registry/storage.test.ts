@@ -28,7 +28,12 @@ it('creates private storage only on init, preserving valid files and unrelated s
 	expect(initializeRegistry(directory)).toBe(false);
 	expect(statSync(file).ino).toBe(before);
 	expect(readFileSync(other, 'utf8')).toBe('unrelated');
-	expect(readRegistry(directory)).toEqual({ schemaVersion: 1, projects: [], repositories: [] });
+	expect(readRegistry(directory)).toEqual({
+		schemaVersion: 1,
+		discovery: 'explicit',
+		projects: [],
+		repositories: [],
+	});
 });
 
 it('preserves malformed, oversized and future registries on init and on update', () => {

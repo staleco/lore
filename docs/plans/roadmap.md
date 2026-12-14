@@ -52,6 +52,14 @@ isolation, failure handling and cleanup. The following steps are proposed:
 - **6K onward — Remaining clients.** Apply the same evidence requirements to each client in order.
   Revisit deferred candidates when their missing prerequisites can be demonstrated.
 
+## Assisted discovery
+
+**Post-MVP, opt-in.** The MVP uses explicit repository links. Lore already stores the optional
+[discovery preference](../reference/registry.md#discovery-preference). In a future release,
+`"discovery": "assisted"` could offer to register a project or link an existing one when a trusted,
+unlinked checkout contains `docs/`. Require developer confirmation before changing the registry and
+a verified binding before reading documents. Declining must leave the checkout inactive.
+
 ## Adoption and rollback
 
 StaleHub is the first planned adopter. Keep its existing server operational as the rollback target
