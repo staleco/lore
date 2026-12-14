@@ -109,6 +109,12 @@ process counts. Sessions and writers within concurrency tests still run together
 These tests exercise the internal publisher directly. They never install a real plugin, start
 OpenCode or establish [live client compatibility](../reference/client-compatibility.md).
 
+The proposed [disposable harness](../plans/client-verification.md#disposable-harness-requirements)
+needs synthetic failure and cleanup tests before any separately authorized
+[live exercise](../guides/verify-opencode.md). Keep client execution out of normal tests and CI.
+Record [sanitized results](../plans/client-verification.md#verification-record) for the exact client
+and host combination observed.
+
 ## Optional reference comparison
 
 For a local comparison, supply the absolute path to a trusted previous Node server entrypoint for

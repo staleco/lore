@@ -1,13 +1,10 @@
 # Implementation roadmap
 
-**Current milestone: Phase 6F — VS Code inspection (unreleased).** The [CLI](../reference/cli.md)
-checks one [portable or editor-managed VS Code file](../reference/vscode.md). It also inspects
-[Cursor files](../reference/cursor.md), [Antigravity files](../reference/antigravity.md),
-[Claude Code files and initialization events](../reference/claude-code.md) and
-[Codex exports](../reference/codex.md). The
-[OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. Live installation
-awaits [client verification](../reference/client-compatibility.md). Version numbers below are
-targets, not available releases. No milestone automatically switches a client.
+**Current milestone: Phase 6G — client readiness review (unreleased).** The
+[CLI](../reference/cli.md) inspects six clients. The
+[OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. The
+[verification plan](client-verification.md) defines the evidence needed before installation. Version
+numbers below are targets, not available releases. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -35,11 +32,24 @@ read-only probe and client-confirmed connection as separate facts. Use **unknown
 unavailable. Report the actual server version and access mode when verified. Never infer project
 authority from a label, version or probe.
 
-Initial evaluation is complete for OpenCode, Codex, Claude Code, Antigravity, Cursor and VS Code, in
-that order. The [compatibility record](../reference/client-compatibility.md) lists registration
-scope, evidence and outstanding verification for each. Review readiness next, starting with the
-[OpenCode verification gate](../reference/client-compatibility.md#opencode-verification-gate). Defer
-installation without a trusted workspace or explicit developer binding and tested restoration.
+## Client verification sequence
+
+Phases 6A–6F completed initial evaluation of OpenCode, Codex, Claude Code, Antigravity, Cursor and
+VS Code in that order. Phase 6G records
+[readiness levels](../reference/client-compatibility.md#readiness-levels), remaining evidence and a
+verification procedure. The following steps are proposed:
+
+- **6H — Disposable OpenCode harness.** Meet the
+  [harness requirements](client-verification.md#disposable-harness-requirements) and demonstrate
+  isolation, failure handling and cleanup with synthetic tests.
+- **6I — Authorized live verification.** Run the [OpenCode exercise](../guides/verify-opencode.md)
+  on an approved disposable host. Record results even if blocked or unsuccessful.
+- **6J — Installation decision.** Review the
+  [OpenCode gate](../reference/client-compatibility.md#opencode-verification-gate). Defer support if
+  binding, isolation or restoration remains unverified. Any change to the public installer needs its
+  own review.
+- **6K onward — Remaining clients.** Apply the same evidence requirements to each client in order.
+  Revisit deferred candidates when their missing prerequisites can be demonstrated.
 
 ## Adoption and rollback
 

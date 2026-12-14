@@ -14,6 +14,8 @@ the approved direction. Implementation and adoption have separate milestones.
 | How do I check a Cursor file?         | [Cursor registration](reference/cursor.md)                                                    |
 | How do I check a VS Code file?        | [Portable and editor-managed registrations](reference/vscode.md)                              |
 | Which clients can I install?          | [Client compatibility](reference/client-compatibility.md)                                     |
+| How is client readiness assessed?     | [Verification plan and evidence record](plans/client-verification.md)                         |
+| What would a live OpenCode run test?  | [Planned OpenCode verification](guides/verify-opencode.md)                                    |
 | How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |
 | How does the plugin select a project? | [Client integrations](architecture/client-integrations.md)                                    |
 | How do I link repositories?           | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |

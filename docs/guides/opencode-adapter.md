@@ -16,6 +16,9 @@ Substitute a linked local directory. The first command should report a verified 
 tools. The second checks the proposed global plugin location without writing. It reports a preview
 or an actionable conflict. `install opencode --apply` currently exits `1` before any change.
 
+The [planned live exercise](verify-opencode.md) requires a disposable harness and separate
+authorization. A successful preview does not establish that OpenCode loaded the plugin.
+
 The proposed plugin applies to every eligible local location, including future links. It uses
 read-only access even for projects registered as writable. It leaves existing client settings and
 registrations in place. No project-local configuration is needed.

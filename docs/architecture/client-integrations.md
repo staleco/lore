@@ -1,8 +1,8 @@
 # Client integrations
 
-**Phase 6F: VS Code inspection.** Live installation depends on
-[client verification](../reference/client-compatibility.md). See
-[proposed ADR 0010](../decisions/0010-client-integrations.md).
+**Phase 6G: client readiness review.** The [verification plan](../plans/client-verification.md)
+applies the [readiness criteria](../reference/client-compatibility.md#readiness-levels) to each
+client. See [proposed ADR 0010](../decisions/0010-client-integrations.md).
 
 ## VS Code inspection
 
@@ -55,8 +55,9 @@ no files to restore.
 
 ## From location to server
 
-OpenCode loads global plugins for each location. A static global command naming a single project
-would expose that project's instructions in other locations. Instead, the
+The adapter requires OpenCode to scope global plugin setup to each location. The
+[planned live exercise](../guides/verify-opencode.md) must verify this on one host. A static global
+command naming a single project would expose that project's instructions in other locations. The
 [loader](../../src/clients/opencode/artifact.ts) uses the host's `@opencode/plugin` API and imports
 the [adapter](../../src/clients/opencode/plugin.ts) from the trusted Lore checkout. The loader
 captures the absolute Node executable, server entrypoint and configuration base at install time.

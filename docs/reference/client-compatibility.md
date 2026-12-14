@@ -3,14 +3,41 @@
 **Unreleased. No client is cleared for live installation.** A configuration reader, synthetic host
 or successful MCP probe cannot establish how a running client routes sessions.
 
-| Client      | Workspace and scope                                                                       | Status evidence                                         | Restore and readiness                                                  |
-| ----------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| OpenCode V2 | Global plugin, local `ctx.location.directory`, one read-only server per eligible location | Static file, owned loader and optional snapshot by name | Synthetic restoration tested; live loading, routing and unload pending |
-| Codex CLI   | One supplied registration; active workspace unknown                                       | [Launch arguments](codex.md); connection unknown        | Inspection only; installation and restore deferred                     |
-| Claude Code | One explicit MCP JSON file; active workspace unknown                                      | [Optional system/init event by name](claude-code.md)    | Inspection only; installation and restore deferred                     |
-| Antigravity | One explicit MCP JSON file; active workspace unknown                                      | [Launch arguments](antigravity.md); connection unknown  | Inspection only; installation and restore deferred                     |
-| Cursor      | One explicit MCP JSON file; active workspace unknown                                      | [Launch arguments](cursor.md); connection unknown       | Inspection only; installation and restore deferred                     |
-| VS Code     | One portable or editor-managed MCP file; active workspace unknown                         | [Format and launch](vscode.md); connection unknown      | Inspection only; installation and restore deferred                     |
+## Current evidence
+
+OpenCode V2 reached **level 4: synthetic verification passed**. Installation remains preview-only.
+The other five clients reached **level 2: inspection implemented**. Their active workspace is
+unknown and installation and restoration are deferred.
+
+| Client      | Inspection scope                                                       | Next evidence needed                             |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Live SDK loading, location isolation and unload  |
+| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Trusted session binding and precedence           |
+| Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
+| Antigravity | [One MCP file](antigravity.md); connection unknown                     | Multi-root isolation and lifecycle per surface   |
+| Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload   |
+| VS Code     | [One portable or editor-managed file](vscode.md); connection unknown   | Forwarding, execution host and provider disposal |
+
+## Readiness levels
+
+Use the highest level supported by evidence for the specific surface under review. The first two
+levels describe inspection. Later levels require an installation candidate.
+
+1. **Evaluated:** the configuration scope, available signals and unresolved risks are recorded.
+2. **Inspection implemented:** Lore can report sanitized registration evidence from synthetic inputs
+   and distinguish missing, invalid and unknown evidence.
+3. **Adapter preview:** a proposed change can be inspected without writes, including its scope,
+   conflicts and recovery path.
+4. **Synthetic verification passed:** disposable fixtures demonstrate binding, denial, isolation,
+   repeatable publication and ownership-checked restoration. The real host remains unverified.
+5. **Live verification passed:** the actual client passed all required scenarios, including closure
+   and restoration, for a
+   [recorded combination](../plans/client-verification.md#verification-record).
+6. **Installation approved:** maintainers reviewed that evidence and enabled support only for the
+   verified combination. Each installation still requires developer consent.
+7. **Adoption approved:** an adopter accepted a separately authorized pilot and demonstrated
+   rollback for one registration. This decision belongs to that adopter and never transfers to
+   another.
 
 ## OpenCode verification gate
 
@@ -20,18 +47,16 @@ location context and `ctx.mcp.transform` interfaces. The
 does not prove SDK availability in a real plugin directory, host support for the checkout's
 TypeScript imports or the scope of a live transform.
 
-Before enabling installation, a maintainer must authorize and verify the candidate in a disposable
-client environment using only synthetic projects:
+The [synthetic adapter checks](../engineering/testing.md#opencode-adapter-checks) passed during
+Phase 6F on macOS with Node.js 24.20.0 and pnpm 12.5.1. The candidate reviewed at `bf794be` still
+requires live verification.
 
-1. Record the exact client version, platform and Node version. Verify SDK resolution, discovery,
-   transform registration and the classic handshake. Compare `/mcps` with the selected location.
-2. Open two linked projects with different policies, a nested checkout and an unlinked directory.
-   Check simultaneous sessions, location changes, reload and reconnection. Verify five tools,
-   distinct sentinels, correct instructions and no project metadata in unrelated locations.
-3. Check that a disabled or conflicting registration survives, the adapter never pools across
-   locations and the client cannot enable mutations. Stop on unexpected scope or access.
-4. Restore even after success. Confirm unload, connection closure, baseline configuration bytes and
-   existing registrations. Record the outcome and maintainer decision without paths or logs.
+The next step is a
+[disposable harness](../plans/client-verification.md#disposable-harness-requirements). The
+[live runbook](../guides/verify-opencode.md) requires separate authorization. Verify one unpooled
+read-only process per eligible local `ctx.location.directory`, no access from ineligible locations,
+preserved registrations and exact restoration. A private-server result does not verify
+shared-service behavior.
 
 Only reviewed evidence can change the
 [installation gate](../../src/clients/opencode/installation.ts). Restrict support to verified client
