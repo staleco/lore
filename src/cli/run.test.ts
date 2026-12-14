@@ -1,6 +1,6 @@
 import { PassThrough, Readable } from 'node:stream';
 import { expect, it, vi } from 'vitest';
-import { claudeConfig, claudeServer } from '../../tests/helpers/syntheticClient.ts';
+import { claudeConfig, stdioServer } from '../../tests/helpers/syntheticClient.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { SERVER_INFO } from '../version.ts';
 import { run } from './run.ts';
@@ -14,7 +14,7 @@ it.each(['codex', 'claude-code'])(
 				? ['--client-registration-stdin']
 				: [
 						'--client-config',
-						claudeConfig(home, { lore: claudeServer('--workspace', home) }).file,
+						claudeConfig(home, { lore: stdioServer('--workspace', home) }).file,
 						'--client-status-stdin',
 					];
 		const input = new PassThrough();

@@ -1,9 +1,9 @@
 # Implementation roadmap
 
-**Current milestone: Phase 6C — Claude Code inspection (unreleased).** The
-[CLI](../reference/cli.md) checks one [Claude Code MCP file](../reference/claude-code.md) and an
-optional initialization event. It also inspects [Codex exports](../reference/codex.md). Both clients
-require verified workspace isolation and tested restoration before installation. The
+**Current milestone: Phase 6D — Antigravity inspection (unreleased).** The
+[CLI](../reference/cli.md) checks one [Antigravity MCP file](../reference/antigravity.md). It also
+inspects [Claude Code files and initialization events](../reference/claude-code.md) and
+[Codex exports](../reference/codex.md). The
 [OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. Live installation
 awaits [client verification](../reference/client-compatibility.md). Version numbers below are
 targets, not available releases. No milestone automatically switches a client.

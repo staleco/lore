@@ -1,8 +1,17 @@
 # Client integrations
 
-**Phase 6C: Claude Code and Codex inspection, OpenCode V2 preview.** Live installation depends on
+**Phase 6D: Antigravity inspection.** Live installation depends on
 [client verification](../reference/client-compatibility.md). See
 [proposed ADR 0010](../decisions/0010-client-integrations.md).
+
+## Antigravity inspection
+
+The [Antigravity adapter](../../src/clients/antigravity/registration.ts) checks one explicit
+`mcp_config.json`. It shares [standalone file validation](../../src/clients/mcpServers.ts) with
+Claude Code but interprets its own transport fields, timeouts, disabled state and tool filters.
+Neither the file location nor a launch directory establishes a trusted binding. In a multi-root
+session, an already running server can have the same name as an entry in another file. See the
+[installation evaluation](../reference/client-compatibility.md#antigravity-installation-prerequisites).
 
 ## Claude Code inspection
 

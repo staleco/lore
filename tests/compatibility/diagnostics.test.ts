@@ -1,19 +1,38 @@
 import { expect, it } from 'vitest';
 import { cliProcess } from '../helpers/cliProcess.ts';
 import {
+	antigravityConfig,
 	claudeConfig,
-	claudeServer,
 	codexRegistration,
 	localServer,
 	snapshot,
+	stdioServer,
 	syntheticClient,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
 
+it('reports a disabled Antigravity launch without claiming a disconnected session', async () => {
+	const { base, policyPath } = syntheticProject();
+	const { file } = antigravityConfig(base, {
+		notes: { ...stdioServer('--config', policyPath), disabled: true },
+	});
+	const result = await cliProcess(base, [
+		'doctor',
+		'--platform=antigravity',
+		'--client-config',
+		file,
+	]);
+	expect(result.code).toBe(0);
+	expect(result.stdout).toContain('WARN  Antigravity registration (explicit file): disabled');
+	expect(result.stdout).toContain('WARN  Antigravity connection: unknown');
+	expect(result.stdout).toContain('MCP probe: untested');
+	expect(result.stdout).not.toContain('Client snapshot');
+});
+
 it('keeps a Claude Code file inspection independent of client approval and connection', async () => {
 	const { base, policyPath } = syntheticProject();
 	const { file } = claudeConfig(base, {
-		notes: { ...claudeServer('--config', policyPath), type: 'stdio' },
+		notes: { ...stdioServer('--config', policyPath), type: 'stdio' },
 	});
 	const result = await cliProcess(base, [
 		'status',

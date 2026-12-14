@@ -2,6 +2,23 @@ import { expect, it } from 'vitest';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 
+it('accepts an explicit Antigravity file alongside an independent workspace', () => {
+	const file = '/example/.agents/mcp_config.json';
+	expect(
+		parseCommand([
+			'status',
+			'--platform=antigravity',
+			'--client-config',
+			file,
+			'--server=notes',
+			'--workspace=/app',
+		]),
+	).toEqual({
+		name: 'status',
+		target: { workspace: '/app', client: { platform: 'antigravity', file, server: 'notes' } },
+	});
+});
+
 it('keeps Claude Code configuration, snapshot and project arguments independent', () => {
 	expect(
 		parseCommand([
@@ -96,6 +113,11 @@ it.each([
 	['status', '--project', '../atlas'],
 	['version', '--config', '/private'],
 	['doctor', '--platform', 'unsupported'],
+	['status', '--platform=antigravity'],
+	['doctor', '--platform=antigravity', '--client-config=mcp_config.json'],
+	['status', '--platform=antigravity', '--client-config=/file', '--client-status-stdin'],
+	['doctor', '--platform=antigravity', '--client-config=/file', '--client-registration-stdin'],
+	['status', '--platform=antigravity', '--client-config=/file', '--server= '],
 	['status', '--platform=claude-code'],
 	['doctor', '--platform=claude-code', '--client-status-stdin'],
 	['status', '--platform=claude-code', '--client-config=.mcp.json'],

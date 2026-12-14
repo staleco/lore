@@ -2,13 +2,13 @@ import { symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { expect, it } from 'vitest';
-import { claudeConfig, claudeInit, claudeServer } from '../../../tests/helpers/syntheticClient.ts';
+import { claudeConfig, claudeInit, stdioServer } from '../../../tests/helpers/syntheticClient.ts';
 import { syntheticRegistry } from '../../../tests/helpers/syntheticRegistry.ts';
 import { CLIENT_BYTES } from '../input.ts';
 import { inspectClaudeCode, registration } from './registration.ts';
 
 const policy = { policyPath: '/example/atlas/policy.json' };
-const notes = claudeServer('--config', policy.policyPath);
+const notes = stdioServer('--config', policy.policyPath);
 
 it('recognizes implicit stdio and compares literal selectors without opening a project', () => {
 	const value = { mcpServers: { notes, other: { type: 'http', url: 'https://example.invalid' } } };
@@ -26,7 +26,7 @@ it('recognizes implicit stdio and compares literal selectors without opening a p
 it('requires explicit selection for competing registrations even when one is named lore', () => {
 	const workspace = '/example/dashboard';
 	const lore = {
-		...claudeServer('--workspace', workspace, '--read-write'),
+		...stdioServer('--workspace', workspace, '--read-write'),
 		type: 'stdio',
 		command: process.execPath,
 		env: { TOKEN: 'private' },
@@ -45,8 +45,8 @@ it('requires explicit selection for competing registrations even when one is nam
 
 it.each([
 	{ ...notes, command: '${NODE:-node}' },
-	claudeServer('--workspace', '${CLAUDE_PROJECT_DIR}'),
-	claudeServer('--config', '/example/${PROJECT:-atlas}/policy.json'),
+	stdioServer('--workspace', '${CLAUDE_PROJECT_DIR}'),
+	stdioServer('--config', '/example/${PROJECT:-atlas}/policy.json'),
 	{ ...notes, env: { TOKEN: '${SECRET}' } },
 	{ ...notes, command: 'wrapper' },
 	{ ...notes, args: ['/other/src/mcp/server.ts', '--config', policy.policyPath] },
@@ -63,8 +63,8 @@ it.each([
 	{ mcpServers: { lore: { ...notes, args: [false] } } },
 	{ mcpServers: { lore: { ...notes, env: { TOKEN: 1 } } } },
 	{ mcpServers: { lore: { ...notes, type: 'stdio', url: 'https://example.invalid' } } },
-	{ mcpServers: { lore: claudeServer('--config', '/one', '--workspace', '/two') } },
-	{ mcpServers: { lore: claudeServer('--workspace', '/app', '--read-write', '--read-only') } },
+	{ mcpServers: { lore: stdioServer('--config', '/one', '--workspace', '/two') } },
+	{ mcpServers: { lore: stdioServer('--workspace', '/app', '--read-write', '--read-only') } },
 ])('rejects invalid configurations and conflicting launch options %#', (value) => {
 	expect(registration(value)).toEqual({ registration: 'invalid', binding: 'unknown' });
 });

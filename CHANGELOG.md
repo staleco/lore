@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore status` and `lore doctor` can inspect one Antigravity `mcp_config.json` with
+  `--platform antigravity --client-config PATH`. They report configured or disabled launches
+  separately from the read-only probe. Client workspace, tools and connection remain unknown.
 - `lore status` and `lore doctor` can inspect one Claude Code MCP JSON file with
   `--platform claude-code --client-config PATH`. Optional `--client-status-stdin` checks a
   `system/init` event by registration name. Project selection stays independent.

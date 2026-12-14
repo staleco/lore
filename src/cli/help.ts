@@ -18,7 +18,8 @@ Diagnostic options:
   --root PATH               Assert the documentation root (requires --config)
   --platform opencode       Inspect OpenCode V2 global registration
   --platform claude-code    Inspect a Claude Code MCP file (requires --client-config)
-  --client-config PATH      Inspect one Claude Code JSON or OpenCode JSON/JSONC file
+  --platform antigravity    Inspect Antigravity mcp_config.json (requires --client-config)
+  --client-config PATH      Inspect one JSON file (JSONC also accepted for OpenCode)
   --server NAME             Select a registration or check the supplied Codex name
   --client-status-stdin     Read one Claude Code system/init or OpenCode GET /api/mcp
                             snapshot through EOF

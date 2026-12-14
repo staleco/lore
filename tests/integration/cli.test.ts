@@ -4,25 +4,60 @@ import { expect, it } from 'vitest';
 import manifest from '../../package.json' with { type: 'json' };
 import { cliProcess } from '../helpers/cliProcess.ts';
 import {
+	antigravityConfig,
 	claudeConfig,
 	claudeInit,
-	claudeServer,
 	codexRegistration,
 	localServer,
 	snapshot,
+	stdioServer,
 	syntheticClient,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+
+it('distinguishes Antigravity tool filters and configured access from probe results', async () => {
+	const { base, policyPath } = syntheticProject();
+	const { file, contents } = antigravityConfig(base, {
+		'private-label': {
+			...stdioServer('--config', policyPath, '--read-write'),
+			enabledTools: ['private-tool'],
+			env: { TOKEN: 'private-value', NODE_OPTIONS: '--invalid-private-option' },
+		},
+		lore: { serverUrl: 'https://example.invalid', headers: { Authorization: 'private' } },
+	});
+	const result = await cliProcess(base, [
+		'doctor',
+		'--platform=antigravity',
+		'--client-config',
+		file,
+		'--server=private-label',
+		'--config',
+		policyPath,
+	]);
+	expect(result.code).toBe(0);
+	expect(result.stdout).toContain('Antigravity registration (explicit file only): configured');
+	expect(result.stdout).toContain('Configured mode (arguments): read-write');
+	expect(result.stdout).toContain('Registration vs probe: same arguments');
+	expect(result.stdout).toContain('Client workspace: unknown');
+	expect(result.stdout).toContain('Client tools: unknown');
+	expect(result.stdout).toContain('Client connection: unknown');
+	expect(result.stdout).toContain('Probe tools: 5');
+	expect(result.stdout).toContain('Probe mode: read-only');
+	expect(result.stderr).toContain('Antigravity');
+	expect(JSON.stringify(result)).not.toMatch(/private|TOKEN|Authorization|opencode|codex|claude/i);
+	expect(JSON.stringify(result)).not.toContain(base);
+	expect(readFileSync(file, 'utf8')).toBe(contents);
+}, 15_000);
 
 it('reports a Claude Code launch, initialization event and independent probe separately', async () => {
 	const { base, policyPath } = syntheticProject();
 	const name = 'private-label';
 	const { file, contents } = claudeConfig(base, {
 		[name]: {
-			...claudeServer('--config', policyPath, '--read-write'),
+			...stdioServer('--config', policyPath, '--read-write'),
 			env: { TOKEN: 'private-value' },
 		},
-		lore: claudeServer('--workspace', '/other'),
+		lore: stdioServer('--workspace', '/other'),
 	});
 	const result = await cliProcess(
 		base,
@@ -53,7 +88,7 @@ it('reports a Claude Code launch, initialization event and independent probe sep
 
 it('keeps a valid Claude Code registration visible when the event is invalid', async () => {
 	const { base, policyPath } = syntheticProject();
-	const { file } = claudeConfig(base, { lore: claudeServer('--config', policyPath) });
+	const { file } = claudeConfig(base, { lore: stdioServer('--config', policyPath) });
 	const result = await cliProcess(
 		base,
 		['status', '--platform=claude-code', '--client-config', file, '--client-status-stdin'],

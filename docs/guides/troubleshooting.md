@@ -82,5 +82,13 @@ correct but the server is unavailable, check approval, higher-priority definitio
 intended session. A [system/init event](../reference/claude-code.md#connection-evidence) can show
 `pending` before a server finishes starting.
 
+## 7. Check an Antigravity file
+
+Use `--platform antigravity --client-config /example/dashboard/.agents/mcp_config.json` with the
+absolute path to the intended file. For `ambiguous`, select the exact entry with `--server`. If the
+configured launch differs from the running server, check for a name collision across personal,
+workspace and plugin settings. Check **MCP Servers** or the CLI's `/mcp` panel for connection and
+tool visibility. A [file inspection](../reference/antigravity.md) cannot verify either.
+
 See the [CLI reference](../reference/cli.md) for exit codes. When reporting a problem, share only
 the failing check, software versions and a synthetic reproduction.

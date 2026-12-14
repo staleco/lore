@@ -2,7 +2,12 @@ import { mkdirSync, renameSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { expect, it, vi } from 'vitest';
-import { claudeConfig, claudeInit, claudeServer } from '../../tests/helpers/syntheticClient.ts';
+import {
+	antigravityConfig,
+	claudeConfig,
+	claudeInit,
+	stdioServer,
+} from '../../tests/helpers/syntheticClient.ts';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { syntheticWorkspace } from '../../tests/helpers/syntheticWorkspace.ts';
@@ -11,9 +16,36 @@ import { initializeRegistry } from '../registry/storage.ts';
 import { SERVER_INFO } from '../version.ts';
 import { agreement, collectStatus } from './status.ts';
 
+it('ignores Antigravity file location, cwd, launch workspace and unsolicited stdin', async () => {
+	const { home, config, tree, nested } = syntheticWorkspace();
+	const { file } = antigravityConfig(nested, {
+		'private-name': { ...stdioServer('--workspace', tree), cwd: tree },
+	});
+	const input = Readable.from([Buffer.from('{"event":"init"}')]);
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	try {
+		const report = await collectStatus(
+			{ client: { platform: 'antigravity', file } },
+			input,
+			new AbortController().signal,
+		);
+		expect(report).toMatchObject({
+			binding: 'unspecified',
+			client: { registration: 'configured', binding: 'unknown', connection: 'unknown' },
+			probe: { state: 'untested' },
+		});
+		expect(report.registry).toBeUndefined();
+		expect(input.readableDidRead).toBe(false);
+		expect(JSON.stringify(report)).not.toMatch(/atlas|meridian|private|lore-home-/i);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
+
 it('never selects a project from Claude environment, configuration or session metadata', async () => {
 	const { home, config, tree, nested } = syntheticWorkspace();
-	const { file } = claudeConfig(home, { notes: claudeServer('--workspace', nested) });
+	const { file } = claudeConfig(home, { notes: stdioServer('--workspace', nested) });
 	const event = { ...claudeInit('notes'), cwd: tree };
 	vi.stubEnv('HOME', home);
 	vi.stubEnv('XDG_CONFIG_HOME', config);

@@ -23,10 +23,11 @@ function clientStatus(client: ClientEvidence) {
 		`Configured mode (arguments): ${client.mode ?? 'unknown'}`,
 		`Registration vs probe: ${client.binding}`,
 	];
-	if (client.platform === 'codex')
+	if (!('snapshot' in client))
 		return [
 			...registration,
 			'Client workspace: unknown',
+			...(client.platform === 'antigravity' ? ['Client tools: unknown'] : []),
 			`Client connection: ${client.connection}`,
 		];
 	const claude = client.platform === 'claude-code';

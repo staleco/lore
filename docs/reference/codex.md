@@ -17,7 +17,7 @@ codex mcp get lore --json |
 The export can contain credentials. Pipe it directly and keep it out of logs. The optional
 `--server` checks the exact, nonblank name. Without it, Lore inspects the single supplied object
 regardless of its label. Both `--platform codex` and `--client-registration-stdin` are required.
-`--client-config` and `--client-status-stdin` are for OpenCode and Claude Code.
+Codex inspection rejects `--client-config` and `--client-status-stdin`.
 
 `--workspace` selects the project for a **new read-only probe**. `status` also accepts `--project`,
 and either command accepts `--config` with optional `--root`. Choose at most one selector. Without

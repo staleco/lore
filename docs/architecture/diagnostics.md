@@ -13,14 +13,13 @@ report a connection. Each observation has its own source. None grants project au
 2. `--config` supplies an explicit policy. `status --project` selects an immutable
    [registry record](registry.md) by ID. `status --workspace` selects one by
    [checkout ownership](configuration.md#resolution-contract).
-3. If requested, the [OpenCode adapter](../../src/clients/opencode/registration.ts) or
-   [Claude Code adapter](../../src/clients/claude-code/registration.ts) inspects one configuration
-   and optionally a supplied status snapshot. They share a
+3. The [OpenCode](../../src/clients/opencode/registration.ts),
+   [Claude Code](../../src/clients/claude-code/registration.ts) and
+   [Antigravity](../../src/clients/antigravity/registration.ts) adapters share a
    [bounded file reader](../../src/clients/configuration.ts) and
-   [registration selection](../../src/clients/selection.ts). Alternatively, the
-   [Codex adapter](../../src/clients/codex/registration.ts) checks one
-   [registration export](../reference/codex.md). All three use a
-   [bounded stdin reader](../../src/clients/input.ts) and
+   [registration selection](../../src/clients/selection.ts). The
+   [bounded stdin reader](../../src/clients/input.ts) accepts optional OpenCode and Claude Code
+   snapshots or one required [Codex registration export](../reference/codex.md). All adapters
    [compare direct Node launches](../../src/clients/launch.ts) without executing them. Registration
    names stay inside the adapter. Only selected facts reach the report. For a named target, argument
    comparison uses both recorded paths, even when a client omits `--root`. For a workspace,

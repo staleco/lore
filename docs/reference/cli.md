@@ -70,15 +70,17 @@ retrying. See [project management](../guides/manage-projects.md) and the
 | `--platform opencode`         | Inspect [OpenCode V2 settings](opencode.md).                                                  |
 | `--platform codex`            | Inspect a [Codex CLI registration](codex.md). Requires `--client-registration-stdin`.         |
 | `--platform claude-code`      | Inspect a [Claude Code MCP file](claude-code.md). Requires `--client-config`.                 |
+| `--platform antigravity`      | Inspect an [Antigravity MCP file](antigravity.md). Requires `--client-config`.                |
 | `--client-registration-stdin` | Read one Codex `mcp get NAME --json` export from stdin through EOF.                           |
-| `--client-config PATH`        | Inspect one Claude Code JSON or OpenCode JSON/JSONC file by absolute path.                    |
+| `--client-config PATH`        | Inspect one JSON file by absolute path. OpenCode also accepts JSONC.                          |
 | `--server NAME`               | Select a registration or check the supplied Codex name. Matching is exact.                    |
 | `--client-status-stdin`       | Read one Claude Code `system/init` event or OpenCode status snapshot through EOF.             |
 
-Use `--client-registration-stdin` only with Codex and `--client-config` or `--client-status-stdin`
-only with Claude Code or OpenCode. `--server` requires a platform and a nonblank name. Supply a
-value as `--option value` or `--option=value`. Duplicate options, missing values, unknown flags and
-extra positional arguments are usage errors. Diagnostics do not accept access flags.
+Codex requires `--client-registration-stdin` and rejects `--client-config`. Only Claude Code and
+OpenCode accept `--client-status-stdin`. Antigravity accepts neither stdin flag. `--server` requires
+a platform and a nonblank name. Supply a value as `--option value` or `--option=value`. Duplicate
+options, missing values, unknown flags and extra positional arguments are usage errors. Diagnostics
+do not accept access flags.
 
 Use a [JSON policy](../architecture/configuration.md#example-policy) outside the documentation tree.
 Diagnostics check for a regular policy file of at most 1 MiB before binding. Relative `docsRoot`

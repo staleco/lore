@@ -3,7 +3,7 @@ import type { CodexEvidence, CodexTarget, RegistrationEvidence } from '../../dia
 import { isRecord } from '../../mcp/arguments.ts';
 import type { ProjectSelector } from '../../projects/resolveProject.ts';
 import { readClientJson } from '../input.ts';
-import { inspectLaunch, launchArguments, unrecognized } from '../launch.ts';
+import { inspectLaunch, launchArguments, nonblank, unrecognized } from '../launch.ts';
 
 const FIELDS = new Set([
 	'name',
@@ -16,10 +16,6 @@ const FIELDS = new Set([
 	'tool_timeout_sec',
 ]);
 const STDIO_FIELDS = new Set(['type', 'command', 'args', 'env', 'env_vars', 'cwd']);
-
-function nonblank(value: unknown): value is string {
-	return typeof value === 'string' && !!value.trim() && !value.includes('\0');
-}
 
 /** Inspect only the launch fields of one `codex mcp get NAME --json` export. */
 export function registration(

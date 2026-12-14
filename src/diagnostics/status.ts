@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream';
+import { inspectAntigravity } from '../clients/antigravity/registration.ts';
 import { inspectClaudeCode } from '../clients/claude-code/registration.ts';
 import { inspectCodex } from '../clients/codex/registration.ts';
 import { inspectOpenCode } from '../clients/opencode/registration.ts';
@@ -77,6 +78,8 @@ export async function collectStatus(
 		client = await inspectCodex(target.client, comparison, stdin, signal);
 	else if (target.client?.platform === 'claude-code')
 		client = await inspectClaudeCode(target.client, comparison, stdin, signal);
+	else if (target.client?.platform === 'antigravity')
+		client = inspectAntigravity(target.client, comparison);
 	else if (target.client) client = await inspectOpenCode(target.client, comparison, stdin, signal);
 	signal.throwIfAborted();
 	// Client input can take several seconds. Do not rely on a pre-input filesystem check.

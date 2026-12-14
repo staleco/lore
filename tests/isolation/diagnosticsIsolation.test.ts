@@ -3,15 +3,59 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { cliProcess } from '../helpers/cliProcess.ts';
 import {
+	antigravityConfig,
 	claudeConfig,
 	claudeInit,
-	claudeServer,
 	codexRegistration,
 	localServer,
+	stdioServer,
 	syntheticClient,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
 import { syntheticWorkspace } from '../helpers/syntheticWorkspace.ts';
+
+function markerCommand(marker: string) {
+	return {
+		command: process.execPath,
+		args: ['-e', `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'unexpected')`],
+	};
+}
+
+it('isolates the probe from Antigravity launch paths and never executes configured commands', async () => {
+	const { home, nested, tree, atlas, meridian, file: registry } = syntheticWorkspace();
+	const before = readFileSync(registry);
+	const first = atlas.seed('common.md', 'first sentinel');
+	const other = meridian.seed('common.md', 'second sentinel');
+	meridian.seed('records/999-final.md', 'unused');
+	const marker = join(home, 'unexpected');
+	const { file, contents } = antigravityConfig(tree, {
+		notes: { ...stdioServer('--workspace', tree, '--read-write'), cwd: tree },
+		lore: markerCommand(marker),
+	});
+	const args = ['status', '--platform=antigravity', '--client-config', file];
+	const [selected, denied, unsupported] = await Promise.all([
+		cliProcess(home, [...args, '--server=notes', '--workspace', nested]),
+		cliProcess(home, [...args, '--server=notes', '--workspace', home]),
+		cliProcess(home, [...args, '--server=lore']),
+	]);
+	expect(selected.code).toBe(0);
+	expect(selected.stdout).toContain('Project: atlas');
+	expect(selected.stdout).toContain('Probe mode: read-only');
+	expect(selected.stderr).toContain('different arguments');
+	expect(denied.code).toBe(1);
+	expect(denied.stdout).toContain('MCP probe: untested');
+	expect(denied.stdout).not.toContain('Project:');
+	expect(unsupported.code).toBe(1);
+	expect(unsupported.stdout).toContain('Antigravity registration (explicit file only): unknown');
+	expect(JSON.stringify([selected, denied, unsupported])).not.toMatch(
+		/meridian|sentinel|unexpected|writeFileSync|common\.md/i,
+	);
+	expect(existsSync(marker)).toBe(false);
+	expect(readFileSync(registry)).toEqual(before);
+	expect(readFileSync(file, 'utf8')).toBe(contents);
+	expect(readFileSync(first, 'utf8')).toBe('first sentinel');
+	expect(readFileSync(other, 'utf8')).toBe('second sentinel');
+}, 15_000);
 
 it('isolates the explicit workspace from conflicting Claude Code launch and init data', async () => {
 	const { home, nested, tree, atlas, meridian } = syntheticWorkspace();
@@ -21,13 +65,10 @@ it('isolates the explicit workspace from conflicting Claude Code launch and init
 	const marker = join(home, 'unexpected');
 	const { file, contents } = claudeConfig(home, {
 		notes: {
-			...claudeServer('--workspace', tree, '--read-write'),
+			...stdioServer('--workspace', tree, '--read-write'),
 			env: { CLAUDE_PROJECT_DIR: tree, NODE_OPTIONS: '--invalid-private-option' },
 		},
-		lore: {
-			command: process.execPath,
-			args: ['-e', `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'unexpected')`],
-		},
+		lore: markerCommand(marker),
 	});
 	const args = [
 		'status',
@@ -91,11 +132,7 @@ it('never executes an arbitrary command supplied as Codex registration data', as
 	const { base } = syntheticProject();
 	const marker = join(base, 'unexpected');
 	const value = codexRegistration();
-	value.transport.command = process.execPath;
-	value.transport.args = [
-		'-e',
-		`require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'unexpected')`,
-	];
+	value.transport = { ...value.transport, ...markerCommand(marker) };
 	const result = await cliProcess(
 		base,
 		['status', '--platform=codex', '--client-registration-stdin'],

@@ -25,8 +25,8 @@ Workspace writes also require a writable registration. Restart Lore to change po
 
 The [CLI](../reference/cli.md) uses these same path arguments for a read-only probe. It passes the
 verified canonical root as an assertion even when the caller omitted `--root`. `--client-config`
-selects an [OpenCode settings file](../reference/opencode.md) or a
-[Claude Code MCP file](../reference/claude-code.md) for inspection only. Its commands, policies and
+selects an [OpenCode](../reference/opencode.md), [Claude Code](../reference/claude-code.md) or
+[Antigravity](../reference/antigravity.md) file for inspection only. Its commands, policies and
 access flags cannot supply or change the probe's binding.
 
 ## Example policy

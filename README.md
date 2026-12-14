@@ -7,9 +7,9 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: Claude Code and Codex inspection, OpenCode adapter preview and local stdio MCP server
-(unreleased).** From the checkout root with Node.js 24 and the pinned pnpm version, check the
-installation and optionally probe a project:
+**Status: local stdio MCP server, client diagnostics and OpenCode adapter preview (unreleased).**
+From the checkout root with Node.js 24 and the pinned pnpm version, check the installation and
+optionally probe a project:
 
 ```sh
 pnpm lore version
@@ -26,6 +26,9 @@ inspect a registration separately:
 - [Claude Code](docs/reference/claude-code.md): run
   `pnpm lore status --platform claude-code --client-config /example/dashboard/.mcp.json` with an
   absolute path to an existing MCP file.
+- [Antigravity](docs/reference/antigravity.md): run
+  `pnpm lore status --platform antigravity --client-config /example/dashboard/.agents/mcp_config.json`
+  with an absolute path to an existing MCP file.
 
 Only a client status snapshot can report a connection. See
 [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.

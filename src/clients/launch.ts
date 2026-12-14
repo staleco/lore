@@ -9,6 +9,10 @@ export function unrecognized(
 	return { registration, binding: 'unknown' };
 }
 
+export function nonblank(value: unknown): value is string {
+	return typeof value === 'string' && !!value.trim() && !value.includes('\0');
+}
+
 export function launchArguments(value: unknown): value is string[] {
 	return (
 		Array.isArray(value) && value.every((item) => typeof item === 'string' && !item.includes('\0'))

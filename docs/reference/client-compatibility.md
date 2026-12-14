@@ -8,7 +8,7 @@ or successful MCP probe cannot establish how a running client routes sessions.
 | OpenCode V2 | Global plugin, local `ctx.location.directory`, one read-only server per eligible location | Static file, owned loader and optional snapshot by name | Synthetic restoration tested; live loading, routing and unload pending |
 | Codex CLI   | One supplied registration; active workspace unknown                                       | [Launch arguments](codex.md); connection unknown        | Inspection only; installation and restore deferred                     |
 | Claude Code | One explicit MCP JSON file; active workspace unknown                                      | [Optional system/init event by name](claude-code.md)    | Inspection only; installation and restore deferred                     |
-| Antigravity | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| Antigravity | One explicit MCP JSON file; active workspace unknown                                      | [Launch arguments](antigravity.md); connection unknown  | Inspection only; installation and restore deferred                     |
 | Cursor      | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
 | VS Code     | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
 
@@ -70,3 +70,23 @@ checkouts, simultaneous sessions, worktree transitions, resume and reconnection.
 process for a change of authority. Test the handshake, read-only tools, absence of unrelated
 metadata and recovery after interruption in an authorized disposable client. Lore currently creates
 no Claude Code registration to restore.
+
+## Antigravity installation prerequisites
+
+The App, IDE and CLI share a [configuration format](antigravity.md). Verify each surface separately
+before relying on its session behavior. Three possible registration paths have different risks:
+
+- A personal entry can launch in unrelated projects. A fixed project argument would expose that
+  project's metadata outside the intended checkout.
+- A workspace file can be inherited or shared with teammates. Adding developer-specific paths to a
+  repository conflicts with [developer ownership](../decisions/0004-ownership.md).
+- A plugin can contribute namespaced servers. A plugin directory identifies the plugin, not the
+  active checkout. Verify the source of any workspace signal and how the client unloads the server.
+
+Before installation, demonstrate a trusted binding for a single project or decline ambiguous
+multi-root sessions. Exercise parent configurations, duplicate names, nested repositories, added
+folders, worktree changes, concurrent projects and reconnection. Check the actual handshake and
+read-only tools, including after a catalog refresh. Confirm that cached schemas and instructions
+from another project never appear. Require a preview, explicit consent, repeatable application and
+exact restoration of owned changes after interruption, preserving unrelated registrations. Lore
+currently creates no Antigravity registration to restore.

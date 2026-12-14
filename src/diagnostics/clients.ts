@@ -4,6 +4,7 @@ export const CLIENT_NAMES = {
 	opencode: 'OpenCode',
 	codex: 'Codex',
 	'claude-code': 'Claude Code',
+	antigravity: 'Antigravity',
 };
 
 const DISABLED_ADVICE = 'Check whether this registration should remain disabled.';
@@ -11,6 +12,8 @@ const FILE_ADVICE = {
 	missing: 'Check the inspected file and registration name. Other configuration layers may differ.',
 	disabled: DISABLED_ADVICE,
 	ambiguous: 'Select one file with --client-config and one registration with --server.',
+	unknown:
+		'Check file permissions and use a direct Node launch with literal arguments and no substitutions.',
 };
 
 const ADVICE = {
@@ -30,18 +33,23 @@ const ADVICE = {
 	'claude-code': {
 		...FILE_ADVICE,
 		invalid: 'Check the standalone Claude Code mcpServers JSON file and stdio launch arguments.',
-		unknown:
-			'Check file permissions and use a direct Node launch with literal arguments and no substitutions.',
+	},
+	antigravity: {
+		...FILE_ADVICE,
+		invalid:
+			'Check Antigravity mcp_config.json, the stdio launch, tool filters and timeoutSeconds.',
 	},
 };
 
 function connectionCheck(client: ClientEvidence): Finding {
-	if (client.platform === 'codex')
+	if (!('snapshot' in client))
 		return {
 			level: 'WARN',
-			label: 'Codex connection: unknown',
+			label: `${CLIENT_NAMES[client.platform]} connection: unknown`,
 			advice:
-				'Check /mcp in the intended Codex session. A registration only describes configuration.',
+				client.platform === 'antigravity'
+					? 'Check MCP Servers in Antigravity or /mcp in the intended CLI session.'
+					: 'Check /mcp in the intended Codex session. A registration only describes configuration.',
 		};
 	const claude = client.platform === 'claude-code';
 	const source = claude ? 'Claude Code system/init' : 'Client snapshot';
