@@ -2,6 +2,25 @@ import { expect, it } from 'vitest';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 
+it('keeps Claude Code configuration, snapshot and project arguments independent', () => {
+	expect(
+		parseCommand([
+			'status',
+			'--platform=claude-code',
+			'--client-config=/app/.mcp.json',
+			'--client-status-stdin',
+			'--server=notes',
+			'--workspace=/app/src',
+		]),
+	).toEqual({
+		name: 'status',
+		target: {
+			workspace: '/app/src',
+			client: { platform: 'claude-code', file: '/app/.mcp.json', server: 'notes', stdin: true },
+		},
+	});
+});
+
 it('accepts a single Codex export alongside an independent probe selector', () => {
 	expect(
 		parseCommand([
@@ -77,6 +96,15 @@ it.each([
 	['status', '--project', '../atlas'],
 	['version', '--config', '/private'],
 	['doctor', '--platform', 'unsupported'],
+	['status', '--platform=claude-code'],
+	['doctor', '--platform=claude-code', '--client-status-stdin'],
+	['status', '--platform=claude-code', '--client-config=.mcp.json'],
+	[
+		'status',
+		'--platform=claude-code',
+		'--client-config=/app/.mcp.json',
+		'--client-registration-stdin',
+	],
 	['status', '--platform', 'codex'],
 	['status', '--client-registration-stdin'],
 	['status', '--platform=opencode', '--client-registration-stdin'],

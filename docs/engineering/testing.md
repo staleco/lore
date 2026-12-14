@@ -44,7 +44,9 @@ individually and enforces a ten-second process lifetime with cleanup on test fai
 - `pnpm test:cli` covers argument validation, usage, reports, exit codes and separate streams.
 - `pnpm test:diagnostics` checks binding failures, partial results and probe handling for malformed,
   oversized, interrupted or stalled processes.
-- `pnpm test:clients` checks JSONC, registration selection, bounded OpenCode V2 snapshots and
+- `pnpm test:clients` checks JSONC, registration selection, bounded OpenCode V2 snapshots,
+  [Claude Code files](../../src/clients/claude-code/registration.test.ts) and
+  [initialization events](../../src/clients/claude-code/connection.test.ts), and
   [Codex export validation](../../src/clients/codex/registration.test.ts) using
   [synthetic client data](../../tests/helpers/syntheticClient.ts).
 
@@ -56,7 +58,9 @@ exercises the [CLI and server together](../../tests/integration/cli.test.ts).
 `pnpm test:isolation` checks
 [simultaneous diagnostic targets](../../tests/isolation/diagnosticsIsolation.test.ts) and verifies
 that configured commands are never executed. The Codex cases use one synthetic registration per
-process, including a launch pointing at a different linked checkout. They require no Codex binary.
+process, including a launch pointing at a different linked checkout. The Claude Code cases check
+that a conflicting launch, event directory or `CLAUDE_PROJECT_DIR` never selects a probe target.
+Neither client binary is required.
 
 ## Registry checks
 

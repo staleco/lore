@@ -4,6 +4,28 @@ import { syntheticWorkspace } from './syntheticWorkspace.ts';
 
 const ENTRYPOINT = resolve(import.meta.dirname, '../../src/mcp/server.ts');
 
+export function claudeServer(...args: string[]) {
+	return { command: 'node', args: [ENTRYPOINT, ...args] };
+}
+
+/** A standalone JSON file in the caller's disposable tree, without client discovery. */
+export function claudeConfig(base: string, mcpServers: Record<string, unknown>) {
+	const file = join(base, '.mcp.json');
+	const contents = JSON.stringify({ mcpServers });
+	writeFileSync(file, contents, { flag: 'wx' });
+	return { file, contents };
+}
+
+export function claudeInit(name: string, status = 'connected') {
+	return {
+		type: 'system',
+		subtype: 'init',
+		session_id: 'private-session',
+		cwd: '/private-directory',
+		mcp_servers: [{ name, status, source: 'project' }],
+	};
+}
+
 /** One fictional `codex mcp get` export, including fields that must stay out of reports. */
 export function codexRegistration(...args: string[]) {
 	return {

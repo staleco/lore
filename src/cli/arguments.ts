@@ -66,10 +66,14 @@ function clientTarget(values: ReturnType<typeof diagnosticFlags>): ClientTarget 
 		return { platform, ...(server && { server }) };
 	}
 	if (registration) throw new UsageError('--client-registration-stdin requires --platform codex.');
+	if (platform === 'claude-code') {
+		if (!file) throw new UsageError('Use --platform claude-code with --client-config PATH.');
+		return { platform, file, stdin, ...(server && { server }) };
+	}
 	if (platform === 'opencode')
 		return { platform, stdin, ...(file && { file }), ...(server && { server }) };
 	if (platform !== undefined || file !== undefined || stdin || server !== undefined)
-		throw new UsageError('Choose --platform opencode or --platform codex for client inspection.');
+		throw new UsageError('Choose --platform opencode, codex or claude-code for client inspection.');
 }
 
 function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {

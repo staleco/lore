@@ -7,7 +7,7 @@ or successful MCP probe cannot establish how a running client routes sessions.
 | ----------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
 | OpenCode V2 | Global plugin, local `ctx.location.directory`, one read-only server per eligible location | Static file, owned loader and optional snapshot by name | Synthetic restoration tested; live loading, routing and unload pending |
 | Codex CLI   | One supplied registration; active workspace unknown                                       | [Launch arguments](codex.md); connection unknown        | Inspection only; installation and restore deferred                     |
-| Claude Code | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| Claude Code | One explicit MCP JSON file; active workspace unknown                                      | [Optional system/init event by name](claude-code.md)    | Inspection only; installation and restore deferred                     |
 | Antigravity | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
 | Cursor      | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
 | VS Code     | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
@@ -50,3 +50,23 @@ the intended session. Verify configuration precedence, nested checkouts, simulta
 cached catalogs and reconnection in an authorized disposable client. Demonstrate exact restoration
 of unrelated settings and previous registrations, including after interruption. CLI evidence does
 not establish compatibility with other Codex surfaces.
+
+## Claude Code installation prerequisites
+
+The [file inspector](claude-code.md) checks one configuration and an optional initialization event.
+Two possible integration paths need separate evidence:
+
+- **Local scope:** Claude Code stores an entry under the project's path in `~/.claude.json`. This
+  keeps workstation settings outside the project. Verify path matching, scope collisions and
+  restoration of the prior entry while preserving unrelated and concurrent changes.
+- **Session-specific `--mcp-config`:** an explicitly supplied configuration could avoid persistent
+  registration. Verify which sources load with and without `--strict-mcp-config`, including managed
+  settings. Demonstrate session shutdown and removal of only owned temporary data, then check the
+  original registrations.
+
+Claude Code sets `CLAUDE_PROJECT_DIR` for stdio servers. It can retain the original directory when a
+session enters another worktree. Before enabling either path, verify a trusted binding across nested
+checkouts, simultaneous sessions, worktree transitions, resume and reconnection. Require a new bound
+process for a change of authority. Test the handshake, read-only tools, absence of unrelated
+metadata and recovery after interruption in an authorized disposable client. Lore currently creates
+no Claude Code registration to restore.

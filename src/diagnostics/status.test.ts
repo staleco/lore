@@ -2,6 +2,7 @@ import { mkdirSync, renameSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { expect, it, vi } from 'vitest';
+import { claudeConfig, claudeInit, claudeServer } from '../../tests/helpers/syntheticClient.ts';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { syntheticWorkspace } from '../../tests/helpers/syntheticWorkspace.ts';
@@ -9,6 +10,31 @@ import { addProject } from '../registry/projects.ts';
 import { initializeRegistry } from '../registry/storage.ts';
 import { SERVER_INFO } from '../version.ts';
 import { agreement, collectStatus } from './status.ts';
+
+it('never selects a project from Claude environment, configuration or session metadata', async () => {
+	const { home, config, tree, nested } = syntheticWorkspace();
+	const { file } = claudeConfig(home, { notes: claudeServer('--workspace', nested) });
+	const event = { ...claudeInit('notes'), cwd: tree };
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	vi.stubEnv('CLAUDE_PROJECT_DIR', nested);
+	try {
+		const report = await collectStatus(
+			{ client: { platform: 'claude-code', file, stdin: true } },
+			Readable.from([Buffer.from(JSON.stringify(event))]),
+			new AbortController().signal,
+		);
+		expect(report).toMatchObject({
+			binding: 'unspecified',
+			client: { registration: 'configured', binding: 'unknown', connection: 'connected' },
+			probe: { state: 'untested' },
+		});
+		expect(report.registry).toBeUndefined();
+		expect(JSON.stringify(report)).not.toMatch(/atlas|meridian|notes|private|lore-home-/i);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
 
 it('withholds inferred project information if a new boundary appears during inspection', async () => {
 	const { home, config, nested } = syntheticWorkspace();

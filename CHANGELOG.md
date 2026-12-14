@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore status` and `lore doctor` can inspect one Claude Code MCP JSON file with
+  `--platform claude-code --client-config PATH`. Optional `--client-status-stdin` checks a
+  `system/init` event by registration name. Project selection stays independent.
 - `lore status` and `lore doctor` accept `--platform codex --client-registration-stdin` to inspect
   one Codex CLI registration and compare its launch arguments with an independent read-only probe.
   The active Codex workspace and connection remain unknown.

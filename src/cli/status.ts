@@ -1,18 +1,8 @@
-import type { ClientEvidence, Report } from '../diagnostics/types.ts';
+import { CLIENT_NAMES } from '../diagnostics/clients.ts';
+import type { ClientEvidence, OpenCodeEvidence, Report } from '../diagnostics/types.ts';
 import { SERVER_INFO } from '../version.ts';
 
-function clientStatus(client: ClientEvidence) {
-	const comparison = [
-		`Configured mode (arguments): ${client.mode ?? 'unknown'}`,
-		`Registration vs probe: ${client.binding}`,
-	];
-	if (client.platform === 'codex')
-		return [
-			`Codex registration (${client.scope} only): ${client.registration}`,
-			...comparison,
-			'Client workspace: unknown',
-			`Client connection: ${client.connection}`,
-		];
+function openCodeStatus(client: OpenCodeEvidence) {
 	return [
 		...(client.scope === 'global'
 			? [`Global configuration: ${client.globalFile ?? 'opencode.json / opencode.jsonc'}`]
@@ -24,10 +14,28 @@ function clientStatus(client: ClientEvidence) {
 				]
 			: []),
 		...(client.dynamic ? ['Location registration (plugin): unknown'] : []),
-		`OpenCode registration (${client.scope} only): ${client.registration}`,
-		...comparison,
+	];
+}
+
+function clientStatus(client: ClientEvidence) {
+	const registration = [
+		`${CLIENT_NAMES[client.platform]} registration (${client.scope} only): ${client.registration}`,
+		`Configured mode (arguments): ${client.mode ?? 'unknown'}`,
+		`Registration vs probe: ${client.binding}`,
+	];
+	if (client.platform === 'codex')
+		return [
+			...registration,
+			'Client workspace: unknown',
+			`Client connection: ${client.connection}`,
+		];
+	const claude = client.platform === 'claude-code';
+	return [
+		...(claude ? [] : openCodeStatus(client)),
+		...registration,
+		...(claude ? ['Client workspace: unknown'] : []),
 		`Client snapshot: ${client.snapshot}`,
-		`Client connection (snapshot by name only): ${client.connection}`,
+		`Client connection (${claude ? 'system/init' : 'snapshot'} by name only): ${client.connection}`,
 		'Other configuration layers may override this registration.',
 	];
 }

@@ -1,8 +1,9 @@
 # Implementation roadmap
 
-**Current milestone: Phase 6B — Codex CLI inspection (unreleased).** The [CLI](../reference/cli.md)
-compares a [supplied Codex registration](../reference/codex.md) with an independently selected probe
-target. Codex installation requires a trusted binding and tested restoration. The
+**Current milestone: Phase 6C — Claude Code inspection (unreleased).** The
+[CLI](../reference/cli.md) checks one [Claude Code MCP file](../reference/claude-code.md) and an
+optional initialization event. It also inspects [Codex exports](../reference/codex.md). Both clients
+require verified workspace isolation and tested restoration before installation. The
 [OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. Live installation
 awaits [client verification](../reference/client-compatibility.md). Version numbers below are
 targets, not available releases. No milestone automatically switches a client.

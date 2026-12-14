@@ -1,8 +1,18 @@
 # Client integrations
 
-**Phase 6B: Codex inspection and OpenCode V2 preview.** Live installation depends on
+**Phase 6C: Claude Code and Codex inspection, OpenCode V2 preview.** Live installation depends on
 [client verification](../reference/client-compatibility.md). See
 [proposed ADR 0010](../decisions/0010-client-integrations.md).
+
+## Claude Code inspection
+
+The [Claude Code adapter](../../src/clients/claude-code/registration.ts) checks one standalone
+`mcpServers` object. It compares the selected launch with the diagnostic target and uses only a
+recognized registration's name to match an optional
+[initialization event](../reference/claude-code.md#connection-evidence). It cannot establish
+approval, effective scope or the active worktree. A process environment may still refer to the
+original project after a worktree transition. See the
+[installation evaluation](../reference/client-compatibility.md#claude-code-installation-prerequisites).
 
 ## Codex inspection
 

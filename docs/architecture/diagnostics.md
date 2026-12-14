@@ -13,10 +13,13 @@ report a connection. Each observation has its own source. None grants project au
 2. `--config` supplies an explicit policy. `status --project` selects an immutable
    [registry record](registry.md) by ID. `status --workspace` selects one by
    [checkout ownership](configuration.md#resolution-contract).
-3. If requested, the [OpenCode adapter](../../src/clients/opencode/registration.ts) inspects one
-   configuration scope and optionally a supplied [client snapshot](../reference/opencode.md).
-   Alternatively, the [Codex adapter](../../src/clients/codex/registration.ts) checks one
-   [registration export](../reference/codex.md). Both use a
+3. If requested, the [OpenCode adapter](../../src/clients/opencode/registration.ts) or
+   [Claude Code adapter](../../src/clients/claude-code/registration.ts) inspects one configuration
+   and optionally a supplied status snapshot. They share a
+   [bounded file reader](../../src/clients/configuration.ts) and
+   [registration selection](../../src/clients/selection.ts). Alternatively, the
+   [Codex adapter](../../src/clients/codex/registration.ts) checks one
+   [registration export](../reference/codex.md). All three use a
    [bounded stdin reader](../../src/clients/input.ts) and
    [compare direct Node launches](../../src/clients/launch.ts) without executing them. Registration
    names stay inside the adapter. Only selected facts reach the report. For a named target, argument

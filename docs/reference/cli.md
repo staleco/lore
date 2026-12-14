@@ -69,15 +69,16 @@ retrying. See [project management](../guides/manage-projects.md) and the
 | `--workspace PATH`            | `status` only. Select a linked project from an absolute directory.                            |
 | `--platform opencode`         | Inspect [OpenCode V2 settings](opencode.md).                                                  |
 | `--platform codex`            | Inspect a [Codex CLI registration](codex.md). Requires `--client-registration-stdin`.         |
+| `--platform claude-code`      | Inspect a [Claude Code MCP file](claude-code.md). Requires `--client-config`.                 |
 | `--client-registration-stdin` | Read one Codex `mcp get NAME --json` export from stdin through EOF.                           |
-| `--client-config PATH`        | Inspect one absolute OpenCode file instead of checking global settings.                       |
-| `--server NAME`               | Select an OpenCode registration or check the supplied Codex name. Matching is exact.          |
-| `--client-status-stdin`       | Read one OpenCode status snapshot from stdin through EOF.                                     |
+| `--client-config PATH`        | Inspect one Claude Code JSON or OpenCode JSON/JSONC file by absolute path.                    |
+| `--server NAME`               | Select a registration or check the supplied Codex name. Matching is exact.                    |
+| `--client-status-stdin`       | Read one Claude Code `system/init` event or OpenCode status snapshot through EOF.             |
 
 Use `--client-registration-stdin` only with Codex and `--client-config` or `--client-status-stdin`
-only with OpenCode. `--server` requires a platform and a nonblank name. Supply a value as
-`--option value` or `--option=value`. Duplicate options, missing values, unknown flags and extra
-positional arguments are usage errors. Diagnostics do not accept access flags.
+only with Claude Code or OpenCode. `--server` requires a platform and a nonblank name. Supply a
+value as `--option value` or `--option=value`. Duplicate options, missing values, unknown flags and
+extra positional arguments are usage errors. Diagnostics do not accept access flags.
 
 Use a [JSON policy](../architecture/configuration.md#example-policy) outside the documentation tree.
 Diagnostics check for a regular policy file of at most 1 MiB before binding. Relative `docsRoot`
@@ -85,7 +86,7 @@ values resolve from the canonical policy file. A missing or conflicting root pre
 Choose at most one of `--config`, `--project` and `--workspace`. Without a selector, the binding is
 `unspecified` and the probe is `untested`, even when an inspected registration specifies a policy.
 `pnpm lore status --project atlas` rechecks the stored policy and root. If either is unavailable or
-has changed location, the command exits `1` without a probe. It can also inspect either client. The
+has changed location, the command exits `1` without a probe. It can also inspect one client. The
 stored preference, client command arguments and observed probe access are separate facts.
 
 `pnpm lore status --workspace /example/dashboard/src` checks a linked checkout or nested directory

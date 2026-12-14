@@ -15,7 +15,14 @@ export interface CodexTarget {
 	readonly server?: string;
 }
 
-export type ClientTarget = OpenCodeTarget | CodexTarget;
+export interface ClaudeCodeTarget {
+	readonly platform: 'claude-code';
+	readonly file: string;
+	readonly server?: string;
+	readonly stdin: boolean;
+}
+
+export type ClientTarget = OpenCodeTarget | CodexTarget | ClaudeCodeTarget;
 
 export type DiagnosticTarget = { readonly client?: ClientTarget } & (
 	| { readonly binding?: ProbeBinding; readonly project?: never; readonly workspace?: never }
@@ -35,7 +42,12 @@ export interface RegistrationEvidence {
 	readonly binding: 'different arguments' | 'same arguments' | 'unknown';
 }
 
-export interface OpenCodeEvidence extends RegistrationEvidence {
+interface SnapshotEvidence extends RegistrationEvidence {
+	readonly connection: ConnectionState;
+	readonly snapshot: 'not supplied' | 'invalid' | 'supplied';
+}
+
+export interface OpenCodeEvidence extends SnapshotEvidence {
 	readonly platform: 'opencode';
 	readonly scope: 'global' | 'explicit file';
 	readonly adapter?: {
@@ -44,8 +56,6 @@ export interface OpenCodeEvidence extends RegistrationEvidence {
 	};
 	readonly dynamic?: boolean;
 	readonly globalFile?: 'opencode.json' | 'opencode.jsonc';
-	readonly connection: ConnectionState;
-	readonly snapshot: 'not supplied' | 'invalid' | 'supplied';
 }
 
 export interface CodexEvidence extends RegistrationEvidence {
@@ -54,7 +64,18 @@ export interface CodexEvidence extends RegistrationEvidence {
 	readonly connection: 'unknown';
 }
 
-export type ClientEvidence = OpenCodeEvidence | CodexEvidence;
+export interface ClaudeCodeEvidence extends SnapshotEvidence {
+	readonly platform: 'claude-code';
+	readonly scope: 'explicit file';
+}
+
+export type ClientEvidence = OpenCodeEvidence | CodexEvidence | ClaudeCodeEvidence;
+
+export interface Finding {
+	readonly level: 'PASS' | 'WARN' | 'FAIL';
+	readonly label: string;
+	readonly advice?: string;
+}
 
 export type ProbeIssue =
 	| 'launch'

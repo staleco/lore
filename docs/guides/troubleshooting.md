@@ -74,5 +74,13 @@ For [Codex inspection](../reference/codex.md), supply one `mcp get NAME --json` 
 workspace or policy and root in the intended context. Check `/mcp` in that session separately; the
 export cannot confirm a connection.
 
+## 6. Check a Claude Code file
+
+Use `--platform claude-code --client-config /example/dashboard/.mcp.json` with an absolute path to a
+standalone MCP configuration. Select one entry with `--server` if several match. If the file looks
+correct but the server is unavailable, check approval, higher-priority definitions and `/mcp` in the
+intended session. A [system/init event](../reference/claude-code.md#connection-evidence) can show
+`pending` before a server finishes starting.
+
 See the [CLI reference](../reference/cli.md) for exit codes. When reporting a problem, share only
 the failing check, software versions and a synthetic reproduction.

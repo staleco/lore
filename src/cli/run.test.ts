@@ -1,22 +1,31 @@
 import { PassThrough, Readable } from 'node:stream';
 import { expect, it, vi } from 'vitest';
+import { claudeConfig, claudeServer } from '../../tests/helpers/syntheticClient.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { SERVER_INFO } from '../version.ts';
 import { run } from './run.ts';
 
-it('interrupts an unfinished Codex export without returning partial evidence', async () => {
-	const input = new PassThrough();
-	const controller = new AbortController();
-	const pending = run(
-		['doctor', '--platform=codex', '--client-registration-stdin'],
-		input,
-		controller.signal,
-	);
-	input.write('{"name":"private"');
-	controller.abort();
-	expect(await pending).toEqual({ code: 1, stdout: '', stderr: 'Diagnostics interrupted.\n' });
-	expect(input.destroyed).toBe(true);
-});
+it.each(['codex', 'claude-code'])(
+	'interrupts unfinished %s input without returning partial evidence',
+	async (platform) => {
+		const { home } = syntheticRegistry();
+		const options =
+			platform === 'codex'
+				? ['--client-registration-stdin']
+				: [
+						'--client-config',
+						claudeConfig(home, { lore: claudeServer('--workspace', home) }).file,
+						'--client-status-stdin',
+					];
+		const input = new PassThrough();
+		const controller = new AbortController();
+		const pending = run(['doctor', '--platform', platform, ...options], input, controller.signal);
+		input.write('{"name":"private"');
+		controller.abort();
+		expect(await pending).toEqual({ code: 1, stdout: '', stderr: 'Diagnostics interrupted.\n' });
+		expect(input.destroyed).toBe(true);
+	},
+);
 
 it('rejects a registry mutation before I/O when already interrupted', async () => {
 	const { home, config } = syntheticRegistry();

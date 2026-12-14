@@ -17,9 +17,11 @@ Diagnostic options:
   --config PATH             Probe this explicit project policy read-only
   --root PATH               Assert the documentation root (requires --config)
   --platform opencode       Inspect OpenCode V2 global registration
-  --client-config PATH      Inspect one OpenCode file instead of global settings
-  --server NAME             Select an OpenCode name or check the supplied Codex name
-  --client-status-stdin     Read an OpenCode GET /api/mcp snapshot through EOF
+  --platform claude-code    Inspect a Claude Code MCP file (requires --client-config)
+  --client-config PATH      Inspect one Claude Code JSON or OpenCode JSON/JSONC file
+  --server NAME             Select a registration or check the supplied Codex name
+  --client-status-stdin     Read one Claude Code system/init or OpenCode GET /api/mcp
+                            snapshot through EOF
   --platform codex          Inspect one supplied Codex registration (requires flag below)
   --client-registration-stdin
                             Read codex mcp get NAME --json through EOF (Codex only)

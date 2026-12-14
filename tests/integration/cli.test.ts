@@ -4,12 +4,67 @@ import { expect, it } from 'vitest';
 import manifest from '../../package.json' with { type: 'json' };
 import { cliProcess } from '../helpers/cliProcess.ts';
 import {
+	claudeConfig,
+	claudeInit,
+	claudeServer,
 	codexRegistration,
 	localServer,
 	snapshot,
 	syntheticClient,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+
+it('reports a Claude Code launch, initialization event and independent probe separately', async () => {
+	const { base, policyPath } = syntheticProject();
+	const name = 'private-label';
+	const { file, contents } = claudeConfig(base, {
+		[name]: {
+			...claudeServer('--config', policyPath, '--read-write'),
+			env: { TOKEN: 'private-value' },
+		},
+		lore: claudeServer('--workspace', '/other'),
+	});
+	const result = await cliProcess(
+		base,
+		[
+			'doctor',
+			'--platform=claude-code',
+			'--client-config',
+			file,
+			'--server',
+			name,
+			'--client-status-stdin',
+			'--config',
+			policyPath,
+		],
+		JSON.stringify(claudeInit(name)),
+	);
+	expect(result).toMatchObject({ code: 0, stderr: '' });
+	expect(result.stdout).toContain('Claude Code registration (explicit file only): configured');
+	expect(result.stdout).toContain('Configured mode (arguments): read-write');
+	expect(result.stdout).toContain('Registration vs probe: same arguments');
+	expect(result.stdout).toContain('Client workspace: unknown');
+	expect(result.stdout).toContain('Client connection (system/init by name only): connected');
+	expect(result.stdout).toContain('Probe mode: read-only');
+	expect(result.stdout).not.toMatch(/private|TOKEN|opencode|codex/i);
+	expect(result.stdout).not.toContain(base);
+	expect(readFileSync(file, 'utf8')).toBe(contents);
+}, 15_000);
+
+it('keeps a valid Claude Code registration visible when the event is invalid', async () => {
+	const { base, policyPath } = syntheticProject();
+	const { file } = claudeConfig(base, { lore: claudeServer('--config', policyPath) });
+	const result = await cliProcess(
+		base,
+		['status', '--platform=claude-code', '--client-config', file, '--client-status-stdin'],
+		JSON.stringify({ ...claudeInit('lore'), subtype: 'private' }),
+	);
+	expect(result.code).toBe(1);
+	expect(result.stdout).toContain('explicit file only): configured');
+	expect(result.stdout).toContain('Client snapshot: invalid');
+	expect(result.stderr).toContain('system/init');
+	expect(JSON.stringify(result)).not.toMatch(/private|opencode|codex/i);
+});
 
 it('reports supplied Codex arguments separately from the read-only probe and active session', async () => {
 	const { base, policyPath } = syntheticProject();

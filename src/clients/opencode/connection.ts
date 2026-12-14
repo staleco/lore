@@ -1,8 +1,6 @@
 import { isAbsolute } from 'node:path';
-import type { Readable } from 'node:stream';
 import type { ConnectionState } from '../../diagnostics/types.ts';
 import { isRecord } from '../../mcp/arguments.ts';
-import { readClientJson } from '../input.ts';
 
 function only(record: Record<string, unknown>, keys: string[]) {
 	return Object.keys(record).every((key) => keys.includes(key));
@@ -52,14 +50,4 @@ export function connection(value: unknown, name: string | undefined): Connection
 		if (entry.name === name) result = observed;
 	}
 	return result;
-}
-
-/** Read a finite, explicitly supplied snapshot without querying a running client. */
-export async function readSnapshot(input: Readable, name: string | undefined, signal: AbortSignal) {
-	try {
-		const value = await readClientJson(input, signal);
-		return { connection: connection(value, name), snapshot: 'supplied' } as const;
-	} catch {
-		return { connection: 'unknown', snapshot: 'invalid' } as const;
-	}
 }

@@ -2,9 +2,64 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { cliProcess } from '../helpers/cliProcess.ts';
-import { codexRegistration, localServer, syntheticClient } from '../helpers/syntheticClient.ts';
+import {
+	claudeConfig,
+	claudeInit,
+	claudeServer,
+	codexRegistration,
+	localServer,
+	syntheticClient,
+} from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
 import { syntheticWorkspace } from '../helpers/syntheticWorkspace.ts';
+
+it('isolates the explicit workspace from conflicting Claude Code launch and init data', async () => {
+	const { home, nested, tree, atlas, meridian } = syntheticWorkspace();
+	const first = atlas.seed('common.md', 'first sentinel');
+	const other = meridian.seed('common.md', 'second sentinel');
+	meridian.seed('records/999-final.md', 'unused');
+	const marker = join(home, 'unexpected');
+	const { file, contents } = claudeConfig(home, {
+		notes: {
+			...claudeServer('--workspace', tree, '--read-write'),
+			env: { CLAUDE_PROJECT_DIR: tree, NODE_OPTIONS: '--invalid-private-option' },
+		},
+		lore: {
+			command: process.execPath,
+			args: ['-e', `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'unexpected')`],
+		},
+	});
+	const args = [
+		'status',
+		'--platform=claude-code',
+		'--client-config',
+		file,
+		'--client-status-stdin',
+	];
+	const event = JSON.stringify({ ...claudeInit('notes'), cwd: tree });
+	const [selected, denied] = await Promise.all([
+		cliProcess(home, [...args, '--server=notes', '--workspace', nested], event),
+		cliProcess(
+			home,
+			[...args, '--server=lore', '--workspace', home],
+			JSON.stringify(claudeInit('lore')),
+		),
+	]);
+	expect(selected.code).toBe(0);
+	expect(selected.stdout).toContain('Project: atlas');
+	expect(selected.stdout).toContain('Probe mode: read-only');
+	expect(selected.stderr).toContain('different arguments');
+	expect(denied.code).toBe(1);
+	expect(denied.stdout).toContain('MCP probe: untested');
+	expect(denied.stdout).toContain('system/init by name only): unknown');
+	expect(JSON.stringify([selected, denied])).not.toMatch(
+		/meridian|sentinel|private|unexpected|writeFileSync/i,
+	);
+	expect(existsSync(marker)).toBe(false);
+	expect(readFileSync(file, 'utf8')).toBe(contents);
+	expect(readFileSync(first, 'utf8')).toBe('first sentinel');
+	expect(readFileSync(other, 'utf8')).toBe('second sentinel');
+}, 15_000);
 
 it('uses only the requested workspace even when a Codex export points at a different linked tree', async () => {
 	const { home, nested, tree, atlas, meridian, file } = syntheticWorkspace();

@@ -1,8 +1,8 @@
 import { Readable } from 'node:stream';
 import { expect, it } from 'vitest';
 import { snapshot } from '../../../tests/helpers/syntheticClient.ts';
-import { CLIENT_BYTES } from '../input.ts';
-import { connection, readSnapshot } from './connection.ts';
+import { CLIENT_BYTES, readSnapshot } from '../input.ts';
+import { connection } from './connection.ts';
 
 it('reports only the observed registration and never infers a connection from another entry', () => {
 	expect(connection(snapshot('notes'), 'notes')).toBe('connected');
@@ -25,7 +25,8 @@ it('rejects ambiguous names, missing locations and incomplete status objects', (
 it('limits the byte stream before parsing, including split frames', async () => {
 	const { signal } = new AbortController();
 	const bytes = Buffer.from(JSON.stringify(snapshot('notes')));
-	const read = (...chunks: Buffer[]) => readSnapshot(Readable.from(chunks), 'notes', signal);
+	const read = (...chunks: Buffer[]) =>
+		readSnapshot(Readable.from(chunks), signal, (value) => connection(value, 'notes'));
 	expect(await read(bytes.subarray(0, 10), bytes.subarray(10))).toEqual({
 		connection: 'connected',
 		snapshot: 'supplied',

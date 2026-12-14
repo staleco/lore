@@ -1,4 +1,4 @@
-import type { Finding } from '../diagnostics/doctor.ts';
+import type { Finding } from '../diagnostics/types.ts';
 
 /** Render the checks and counts separately from actionable stderr guidance. */
 export function doctorLines(checks: Finding[]) {

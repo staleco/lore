@@ -1,0 +1,95 @@
+import type { ClientEvidence, Finding } from './types.ts';
+
+export const CLIENT_NAMES = {
+	opencode: 'OpenCode',
+	codex: 'Codex',
+	'claude-code': 'Claude Code',
+};
+
+const DISABLED_ADVICE = 'Check whether this registration should remain disabled.';
+const FILE_ADVICE = {
+	missing: 'Check the inspected file and registration name. Other configuration layers may differ.',
+	disabled: DISABLED_ADVICE,
+	ambiguous: 'Select one file with --client-config and one registration with --server.',
+};
+
+const ADVICE = {
+	opencode: {
+		...FILE_ADVICE,
+		invalid: 'Check OpenCode V2 mcp.servers, JSONC syntax and local server arguments.',
+		unknown:
+			'Check file permissions and use a direct Node command with this checkout’s absolute MCP entrypoint.',
+	},
+	codex: {
+		missing: 'Check that --server matches the name in the supplied Codex registration.',
+		disabled: DISABLED_ADVICE,
+		ambiguous: 'Supply only one Codex registration.',
+		invalid: 'Supply one complete codex mcp get NAME --json object and check its launch arguments.',
+		unknown: 'Check for a direct stdio Node command with this checkout’s absolute MCP entrypoint.',
+	},
+	'claude-code': {
+		...FILE_ADVICE,
+		invalid: 'Check the standalone Claude Code mcpServers JSON file and stdio launch arguments.',
+		unknown:
+			'Check file permissions and use a direct Node launch with literal arguments and no substitutions.',
+	},
+};
+
+function connectionCheck(client: ClientEvidence): Finding {
+	if (client.platform === 'codex')
+		return {
+			level: 'WARN',
+			label: 'Codex connection: unknown',
+			advice:
+				'Check /mcp in the intended Codex session. A registration only describes configuration.',
+		};
+	const claude = client.platform === 'claude-code';
+	const source = claude ? 'Claude Code system/init' : 'Client snapshot';
+	const label = `${source} (registration name only): ${client.connection}`;
+	if (client.snapshot === 'invalid')
+		return {
+			level: 'FAIL',
+			label,
+			advice: claude
+				? 'Supply one Claude Code system/init JSON event with mcp_servers through stdin.'
+				: 'Supply a complete, bounded OpenCode GET /api/mcp JSON response through stdin.',
+		};
+	if (client.connection === 'connected') return { level: 'PASS', label };
+	return {
+		level: 'WARN',
+		label,
+		advice: claude
+			? 'Check /mcp in the intended Claude Code session. Initialization can precede connection.'
+			: 'Check /mcps in the intended OpenCode location or supply a current snapshot with --client-status-stdin.',
+	};
+}
+
+/** Registration, literal selectors and observed connection are independent findings. */
+export function clientChecks(client: ClientEvidence): Finding[] {
+	const { registration, scope, platform } = client;
+	const checks: Finding[] = [];
+	const label = `${CLIENT_NAMES[platform]} registration (${scope}): ${registration}`;
+	if (platform === 'opencode' && client.adapter?.state === 'conflict')
+		checks.push({
+			level: 'FAIL',
+			label: 'Adapter restoration blocked',
+			advice: 'Inspect the managed plugin and receipt before making changes.',
+		});
+	if (platform === 'opencode' && client.dynamic)
+		checks.push({ level: 'PASS', label: 'OpenCode adapter on disk' });
+	else if (registration === 'configured') checks.push({ level: 'PASS', label });
+	else
+		checks.push({
+			level: registration === 'disabled' ? 'WARN' : 'FAIL',
+			label,
+			advice: ADVICE[platform][registration],
+		});
+	if (client.binding === 'different arguments')
+		checks.push({
+			level: 'WARN',
+			label: 'Registration and probe use different arguments',
+			advice:
+				'Compare the workspace or policy and root paths. The probe covers only the explicit CLI target.',
+		});
+	return [...checks, connectionCheck(client)];
+}

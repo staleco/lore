@@ -1,12 +1,34 @@
 import { expect, it } from 'vitest';
 import { cliProcess } from '../helpers/cliProcess.ts';
 import {
+	claudeConfig,
+	claudeServer,
 	codexRegistration,
 	localServer,
 	snapshot,
 	syntheticClient,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+
+it('keeps a Claude Code file inspection independent of client approval and connection', async () => {
+	const { base, policyPath } = syntheticProject();
+	const { file } = claudeConfig(base, {
+		notes: { ...claudeServer('--config', policyPath), type: 'stdio' },
+	});
+	const result = await cliProcess(base, [
+		'status',
+		'--platform=claude-code',
+		'--client-config',
+		file,
+	]);
+	expect(result.code).toBe(0);
+	expect(result.stdout).toContain('Configured mode (arguments): read-only');
+	expect(result.stdout).toContain('Client snapshot: not supplied');
+	expect(result.stdout).toContain('Client connection (system/init by name only): unknown');
+	expect(result.stdout).toContain('MCP probe: untested');
+	expect(result.stderr).toContain('Claude Code');
+	expect(result.stderr).not.toMatch(/OpenCode|Codex/);
+});
 
 it('treats disabled Codex launch settings as evidence without selecting a project', async () => {
 	const { base, policyPath } = syntheticProject();
