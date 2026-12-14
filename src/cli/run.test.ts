@@ -1,8 +1,22 @@
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
 import { expect, it, vi } from 'vitest';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { SERVER_INFO } from '../version.ts';
 import { run } from './run.ts';
+
+it('interrupts an unfinished Codex export without returning partial evidence', async () => {
+	const input = new PassThrough();
+	const controller = new AbortController();
+	const pending = run(
+		['doctor', '--platform=codex', '--client-registration-stdin'],
+		input,
+		controller.signal,
+	);
+	input.write('{"name":"private"');
+	controller.abort();
+	expect(await pending).toEqual({ code: 1, stdout: '', stderr: 'Diagnostics interrupted.\n' });
+	expect(input.destroyed).toBe(true);
+});
 
 it('rejects a registry mutation before I/O when already interrupted', async () => {
 	const { home, config } = syntheticRegistry();

@@ -15,9 +15,13 @@ report a connection. Each observation has its own source. None grants project au
    [checkout ownership](configuration.md#resolution-contract).
 3. If requested, the [OpenCode adapter](../../src/clients/opencode/registration.ts) inspects one
    configuration scope and optionally a supplied [client snapshot](../reference/opencode.md).
-   Registration names stay inside the adapter. Only selected facts reach the report. For a named
-   target, argument comparison uses both recorded paths, even when a client omits `--root`. For a
-   workspace, comparison uses the literal workspace selector. Global inspection separately checks
+   Alternatively, the [Codex adapter](../../src/clients/codex/registration.ts) checks one
+   [registration export](../reference/codex.md). Both use a
+   [bounded stdin reader](../../src/clients/input.ts) and
+   [compare direct Node launches](../../src/clients/launch.ts) without executing them. Registration
+   names stay inside the adapter. Only selected facts reach the report. For a named target, argument
+   comparison uses both recorded paths, even when a client omits `--root`. For a workspace,
+   comparison uses the literal workspace selector. Global OpenCode inspection separately checks
    [adapter ownership](client-integrations.md#publication-and-restoration) on disk. It never loads
    the plugin or infers that its transform is active.
 4. After any wait for client input, [binding validation](../../src/projects/verifyBinding.ts) checks
@@ -43,7 +47,7 @@ successful result also requires a clean exit after closing stdin.
 
 The child has a five-second deadline and a 2 MiB aggregate stdout budget. Malformed, incomplete or
 extra responses, unexpected stderr, timeout and interruption fail the probe. The parent stops a
-failed child and waits for its streams to close. Client snapshot input has a separate deadline;
+failed child and waits for its streams to close. Client input has a separate five-second deadline;
 neither deadline covers synchronous filesystem preflight.
 
 Earlier verified facts survive a later failure. For example, exhausted decision numbers prevent a

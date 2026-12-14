@@ -1,16 +1,10 @@
 import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
-import { parseConfiguration } from '../../configuration/json.ts';
-import type { ClientEvidence } from '../../diagnostics/types.ts';
+import type { OpenCodeEvidence } from '../../diagnostics/types.ts';
+import { CLIENT_BYTES, parseClientJson } from '../input.ts';
 
-export const CLIENT_BYTES = 1024 * 1024;
 const READ_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW;
-
-/** Settings allow JSONC; client status snapshots require strict JSON. */
-export function parseClientJson(bytes: Buffer, jsonc = false): unknown {
-	return parseConfiguration(bytes, CLIENT_BYTES, jsonc);
-}
 
 function readFile(path: string) {
 	const fd = openSync(path, READ_FLAGS);
@@ -37,7 +31,7 @@ function globalDirectory() {
 	return join(base, 'opencode');
 }
 
-type Configuration = Pick<ClientEvidence, 'globalFile'> &
+type Configuration = Pick<OpenCodeEvidence, 'globalFile'> &
 	({ state: 'found'; value: unknown } | { state: 'missing' | 'invalid' | 'ambiguous' | 'unknown' });
 
 function inspectFile(path: string): Configuration {

@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { expect, it } from 'vitest';
 import { snapshot } from '../../../tests/helpers/syntheticClient.ts';
-import { CLIENT_BYTES } from './configuration.ts';
+import { CLIENT_BYTES } from '../input.ts';
 import { connection, readSnapshot } from './connection.ts';
 
 it('reports only the observed registration and never infers a connection from another entry', () => {

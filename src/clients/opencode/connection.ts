@@ -1,10 +1,8 @@
 import { isAbsolute } from 'node:path';
-import { addAbortSignal, type Readable } from 'node:stream';
+import type { Readable } from 'node:stream';
 import type { ConnectionState } from '../../diagnostics/types.ts';
 import { isRecord } from '../../mcp/arguments.ts';
-import { CLIENT_BYTES, parseClientJson } from './configuration.ts';
-
-const INPUT_TIMEOUT_MS = 5000;
+import { readClientJson } from '../input.ts';
 
 function only(record: Record<string, unknown>, keys: string[]) {
 	return Object.keys(record).every((key) => keys.includes(key));
@@ -58,16 +56,8 @@ export function connection(value: unknown, name: string | undefined): Connection
 
 /** Read a finite, explicitly supplied snapshot without querying a running client. */
 export async function readSnapshot(input: Readable, name: string | undefined, signal: AbortSignal) {
-	const bytes = Buffer.alloc(CLIENT_BYTES);
-	let size = 0;
-	const deadline = AbortSignal.any([signal, AbortSignal.timeout(INPUT_TIMEOUT_MS)]);
 	try {
-		for await (const chunk of addAbortSignal(deadline, input)) {
-			if (!Buffer.isBuffer(chunk) || size + chunk.length > CLIENT_BYTES)
-				throw new Error('Invalid input.');
-			size += chunk.copy(bytes, size);
-		}
-		const value = parseClientJson(bytes.subarray(0, size));
+		const value = await readClientJson(input, signal);
 		return { connection: connection(value, name), snapshot: 'supplied' } as const;
 	} catch {
 		return { connection: 'unknown', snapshot: 'invalid' } as const;

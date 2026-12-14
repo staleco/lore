@@ -66,5 +66,13 @@ client settings with the inspected file before interpreting a discrepancy.
 For a plugin rather than a static command, check the adapter and restoration lines separately.
 Follow [adapter recovery](opencode-adapter.md#recover-a-conflict) if restoration is blocked.
 
+## 5. Check a Codex export
+
+For [Codex inspection](../reference/codex.md), supply one `mcp get NAME --json` result. If
+`invalid`, check that the export succeeded and produced one object rather than a list or TOML. If
+`missing`, check the optional `--server` name. For different arguments, compare the explicit
+workspace or policy and root in the intended context. Check `/mcp` in that session separately; the
+export cannot confirm a connection.
+
 See the [CLI reference](../reference/cli.md) for exit codes. When reporting a problem, share only
 the failing check, software versions and a synthetic reproduction.

@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore status` and `lore doctor` accept `--platform codex --client-registration-stdin` to inspect
+  one Codex CLI registration and compare its launch arguments with an independent read-only probe.
+  The active Codex workspace and connection remain unknown.
 - `lore install opencode` previews a location-scoped, read-only OpenCode V2 adapter. Live
   installation awaits client verification. `lore restore opencode` previews removal of an owned
   adapter and requires `--apply` to act. Global diagnostics report adapter and restoration evidence.

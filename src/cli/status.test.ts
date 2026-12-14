@@ -5,6 +5,7 @@ it('reports the configured mode without treating the fresh process as an active 
 	const lines = statusLines({
 		installation: { runtime: '24.0.0', compatible: true, entrypoint: true },
 		client: {
+			platform: 'opencode',
 			scope: 'global',
 			mode: 'read-write',
 			connection: 'unknown',

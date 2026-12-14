@@ -2,6 +2,21 @@ import { expect, it } from 'vitest';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 
+it('accepts a single Codex export alongside an independent probe selector', () => {
+	expect(
+		parseCommand([
+			'status',
+			'--platform=codex',
+			'--client-registration-stdin',
+			'--workspace=/app',
+			'--server=notes',
+		]),
+	).toEqual({
+		name: 'status',
+		target: { workspace: '/app', client: { platform: 'codex', server: 'notes' } },
+	});
+});
+
 it('accepts an explicit workspace with independent client inspection', () => {
 	expect(parseCommand(['status', '--workspace=/app/src', '--platform', 'opencode'])).toEqual({
 		name: 'status',
@@ -62,6 +77,13 @@ it.each([
 	['status', '--project', '../atlas'],
 	['version', '--config', '/private'],
 	['doctor', '--platform', 'unsupported'],
+	['status', '--platform', 'codex'],
+	['status', '--client-registration-stdin'],
+	['status', '--platform=opencode', '--client-registration-stdin'],
+	['doctor', '--platform=codex', '--client-registration-stdin', '--client-status-stdin'],
+	['doctor', '--platform=codex', '--client-registration-stdin', '--client-config=/example'],
+	['status', '--platform=codex', '--client-registration-stdin', '--client-registration-stdin'],
+	['status', '--platform=codex', '--client-registration-stdin', '--server= '],
 	['status', '--read-write'],
 	['status', '--client-status-stdin'],
 	['doctor', '--server', 'notes'],

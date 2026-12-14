@@ -1,7 +1,31 @@
 import { expect, it } from 'vitest';
 import { cliProcess } from '../helpers/cliProcess.ts';
-import { localServer, snapshot, syntheticClient } from '../helpers/syntheticClient.ts';
+import {
+	codexRegistration,
+	localServer,
+	snapshot,
+	syntheticClient,
+} from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+
+it('treats disabled Codex launch settings as evidence without selecting a project', async () => {
+	const { base, policyPath } = syntheticProject();
+	const value = {
+		...codexRegistration('--config', policyPath),
+		enabled: false,
+		disabled_reason: 'private reason',
+	};
+	const result = await cliProcess(
+		base,
+		['doctor', '--platform=codex', '--client-registration-stdin'],
+		JSON.stringify(value),
+	);
+	expect(result.code).toBe(0);
+	expect(result.stdout).toContain('WARN  Codex registration (supplied JSON): disabled');
+	expect(result.stdout).toContain('Project binding: unspecified');
+	expect(result.stdout).toContain('MCP probe: untested');
+	expect(JSON.stringify(result)).not.toMatch(/private|opencode/i);
+});
 
 it('preserves server reachability evidence when the decision preview is exhausted', async () => {
 	const { base, policyPath, seed } = syntheticProject('Meridian');

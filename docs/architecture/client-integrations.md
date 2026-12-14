@@ -1,8 +1,16 @@
 # Client integrations
 
-**Phase 6A: OpenCode V2 candidate.** The CLI can preview installation. Live installation depends on
+**Phase 6B: Codex inspection and OpenCode V2 preview.** Live installation depends on
 [client verification](../reference/client-compatibility.md). See
 [proposed ADR 0010](../decisions/0010-client-integrations.md).
+
+## Codex inspection
+
+The [Codex adapter](../../src/clients/codex/registration.ts) receives only an explicitly supplied
+registration. It compares launch selectors with the independent
+[diagnostic target](diagnostics.md#from-command-to-report). A configured command directory and
+environment do not identify the active workspace. The adapter reads no configuration layers and owns
+no files to restore.
 
 ## From location to server
 

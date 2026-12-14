@@ -8,7 +8,7 @@ the approved direction. Implementation and adoption have separate milestones.
 | What belongs in each module?          | [Architecture overview](architecture/overview.md)                                             |
 | How do I check my installation?       | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
 | What can a probe verify?              | [Diagnostic evidence](architecture/diagnostics.md)                                            |
-| How do I inspect a registration?      | [OpenCode V2 inspection](reference/opencode.md)                                               |
+| How do I inspect a registration?      | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
 | Which clients can I install?          | [Client compatibility](reference/client-compatibility.md)                                     |
 | How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |
 | How does the plugin select a project? | [Client integrations](architecture/client-integrations.md)                                    |

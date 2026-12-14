@@ -20,6 +20,8 @@ it('previews by default and requires a single explicit apply flag', () => {
 it.each([
 	['install'],
 	['install', 'unsupported'],
+	['install', 'codex', '--apply'],
+	['restore', 'codex'],
 	['restore', 'unsupported', '--apply'],
 	['restore', 'opencode', '--client-config=/other'],
 	['install', 'opencode', '--apply', '--apply'],

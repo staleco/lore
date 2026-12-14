@@ -1,11 +1,11 @@
 # Implementation roadmap
 
-**Current milestone: Phase 6A — OpenCode V2 adapter preview (unreleased).** The
-[CLI](../reference/cli.md) previews a
-[location-scoped plugin](../architecture/client-integrations.md). Synthetic tests exercise
-publication, isolation and restoration. Live installation awaits
-[client verification](../reference/client-compatibility.md). Version numbers below are targets, not
-available releases. No milestone automatically switches a client.
+**Current milestone: Phase 6B — Codex CLI inspection (unreleased).** The [CLI](../reference/cli.md)
+compares a [supplied Codex registration](../reference/codex.md) with an independently selected probe
+target. Codex installation requires a trusted binding and tested restoration. The
+[OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. Live installation
+awaits [client verification](../reference/client-compatibility.md). Version numbers below are
+targets, not available releases. No milestone automatically switches a client.
 
 ## Delivery sequence
 

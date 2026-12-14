@@ -4,6 +4,27 @@ import { syntheticWorkspace } from './syntheticWorkspace.ts';
 
 const ENTRYPOINT = resolve(import.meta.dirname, '../../src/mcp/server.ts');
 
+/** One fictional `codex mcp get` export, including fields that must stay out of reports. */
+export function codexRegistration(...args: string[]) {
+	return {
+		name: 'private-label',
+		enabled: true,
+		disabled_reason: null,
+		transport: {
+			type: 'stdio',
+			command: 'node',
+			args: [ENTRYPOINT, ...args],
+			env: { TOKEN: 'private-value' },
+			env_vars: ['PRIVATE_KEY'],
+			cwd: '/private-launch-directory',
+		},
+		enabled_tools: null,
+		disabled_tools: [],
+		startup_timeout_sec: 10,
+		tool_timeout_sec: null,
+	};
+}
+
 /** Build a fictional V2 local registration named independently of its server. */
 export function localServer(policyPath: string, ...args: string[]) {
 	return { type: 'local', command: ['node', ENTRYPOINT, '--config', policyPath, ...args] };

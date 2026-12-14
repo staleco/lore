@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream';
+import { inspectCodex } from '../clients/codex/registration.ts';
 import { inspectOpenCode } from '../clients/opencode/registration.ts';
 import { resolveProject } from '../projects/resolveProject.ts';
 import { verifyBinding } from '../projects/verifyBinding.ts';
@@ -8,7 +9,7 @@ import { registryDirectory } from '../registry/location.ts';
 import { SERVER_INFO } from '../version.ts';
 import { installation } from './installation.ts';
 import { probe } from './probe.ts';
-import type { DiagnosticTarget, ProbeEvidence, Report } from './types.ts';
+import type { ClientEvidence, DiagnosticTarget, ProbeEvidence, Report } from './types.ts';
 
 /** Compare independently observed server and checkout versions, including on partial probes. */
 export function agreement(observed: string | undefined): Report['agreement'] {
@@ -70,11 +71,12 @@ export async function collectStatus(
 	const local = installation();
 	signal.throwIfAborted();
 	const { comparison, verify } = selectTarget(target);
-	const client = target.client
-		? await inspectOpenCode(target.client, comparison, stdin, signal)
-		: undefined;
+	let client: ClientEvidence | undefined;
+	if (target.client?.platform === 'codex')
+		client = await inspectCodex(target.client, comparison, stdin, signal);
+	else if (target.client) client = await inspectOpenCode(target.client, comparison, stdin, signal);
 	signal.throwIfAborted();
-	// Snapshot input can take several seconds. Do not rely on a pre-input filesystem check.
+	// Client input can take several seconds. Do not rely on a pre-input filesystem check.
 	const { checked: binding, registry } = verify();
 	let evidence: ProbeEvidence = { state: 'untested' };
 	if (local.compatible && local.entrypoint && binding.state === 'verified') {

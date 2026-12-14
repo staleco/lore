@@ -2,8 +2,55 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { cliProcess } from '../helpers/cliProcess.ts';
-import { localServer, syntheticClient } from '../helpers/syntheticClient.ts';
+import { codexRegistration, localServer, syntheticClient } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+import { syntheticWorkspace } from '../helpers/syntheticWorkspace.ts';
+
+it('uses only the requested workspace even when a Codex export points at a different linked tree', async () => {
+	const { home, nested, tree, atlas, meridian, file } = syntheticWorkspace();
+	const registry = readFileSync(file);
+	const first = atlas.seed('common.md', 'first sentinel');
+	const other = meridian.seed('common.md', 'second sentinel');
+	meridian.seed('records/999-final.md', 'unused');
+	const value = codexRegistration('--workspace', tree, '--read-write');
+	value.transport.cwd = tree;
+	const args = ['status', '--platform=codex', '--client-registration-stdin', '--workspace'];
+	const [selected, denied] = await Promise.all([
+		cliProcess(home, [...args, nested], JSON.stringify(value)),
+		cliProcess(home, [...args, home], JSON.stringify(value)),
+	]);
+	expect(selected.code).toBe(0);
+	expect(selected.stdout).toContain('Project: atlas');
+	expect(selected.stdout).toContain('Probe mode: read-only');
+	expect(selected.stderr).toContain('different arguments');
+	expect(denied.code).toBe(1);
+	expect(denied.stdout).toContain('MCP probe: untested');
+	expect(denied.stdout).not.toContain('Project:');
+	expect(JSON.stringify([selected, denied])).not.toMatch(/meridian|sentinel|private|common\.md/i);
+	expect(readFileSync(file)).toEqual(registry);
+	expect(readFileSync(first, 'utf8')).toBe('first sentinel');
+	expect(readFileSync(other, 'utf8')).toBe('second sentinel');
+}, 15_000);
+
+it('never executes an arbitrary command supplied as Codex registration data', async () => {
+	const { base } = syntheticProject();
+	const marker = join(base, 'unexpected');
+	const value = codexRegistration();
+	value.transport.command = process.execPath;
+	value.transport.args = [
+		'-e',
+		`require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'unexpected')`,
+	];
+	const result = await cliProcess(
+		base,
+		['status', '--platform=codex', '--client-registration-stdin'],
+		JSON.stringify(value),
+	);
+	expect(result.code).toBe(1);
+	expect(result.stdout).toContain('Codex registration (supplied JSON only): unknown');
+	expect(JSON.stringify(result)).not.toMatch(/unexpected|writeFileSync|private/i);
+	expect(existsSync(marker)).toBe(false);
+});
 
 it('checks simultaneous explicit targets without following a different registration binding', async () => {
 	const atlas = syntheticProject();

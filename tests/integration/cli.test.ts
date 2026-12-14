@@ -3,8 +3,55 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import manifest from '../../package.json' with { type: 'json' };
 import { cliProcess } from '../helpers/cliProcess.ts';
-import { localServer, snapshot, syntheticClient } from '../helpers/syntheticClient.ts';
+import {
+	codexRegistration,
+	localServer,
+	snapshot,
+	syntheticClient,
+} from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+
+it('reports supplied Codex arguments separately from the read-only probe and active session', async () => {
+	const { base, policyPath } = syntheticProject();
+	const value = codexRegistration('--config', policyPath, '--read-write');
+	const result = await cliProcess(
+		base,
+		[
+			'doctor',
+			'--platform',
+			'codex',
+			'--client-registration-stdin',
+			'--server',
+			value.name,
+			'--config',
+			policyPath,
+		],
+		JSON.stringify(value),
+	);
+	expect(result.code).toBe(0);
+	expect(result.stdout).toContain('Codex registration (supplied JSON only): configured');
+	expect(result.stdout).toContain('Configured mode (arguments): read-write');
+	expect(result.stdout).toContain('Registration vs probe: same arguments');
+	expect(result.stdout).toContain('Probe mode: read-only');
+	expect(result.stdout).toContain('Client workspace: unknown');
+	expect(result.stdout).toContain('Client connection: unknown');
+	expect(result.stderr).toContain('Codex connection: unknown');
+	expect(JSON.stringify(result)).not.toMatch(/private|opencode|snapshot|TOKEN/i);
+	expect(JSON.stringify(result)).not.toContain(base);
+});
+
+it('fails an incomplete Codex export with sanitized recovery guidance', async () => {
+	const { base } = syntheticProject();
+	const result = await cliProcess(
+		base,
+		['status', '--platform=codex', '--client-registration-stdin'],
+		'{"name":"private"',
+	);
+	expect(result.code).toBe(1);
+	expect(result.stdout).toContain('Codex registration (supplied JSON only): invalid');
+	expect(result.stderr).toContain('codex mcp get');
+	expect(JSON.stringify(result)).not.toMatch(/private|opencode/i);
+});
 
 it('prints the manifest version and usage errors independently of broken client settings', async () => {
 	const { base } = syntheticProject();

@@ -18,10 +18,13 @@ Diagnostic options:
   --root PATH               Assert the documentation root (requires --config)
   --platform opencode       Inspect OpenCode V2 global registration
   --client-config PATH      Inspect one OpenCode file instead of global settings
-  --server NAME             Select one OpenCode registration
+  --server NAME             Select an OpenCode name or check the supplied Codex name
   --client-status-stdin     Read an OpenCode GET /api/mcp snapshot through EOF
+  --platform codex          Inspect one supplied Codex registration (requires flag below)
+  --client-registration-stdin
+                            Read codex mcp get NAME --json through EOF (Codex only)
 
-All paths must be absolute. Client options require --platform opencode.
+All paths must be absolute. Client options require the corresponding --platform.
 Choose at most one of --workspace, --project and --config. Probes are always read-only.
 Projects default to read-only. Unlink removes only the repository mapping.
 Restore previews by default. --apply removes only an unchanged, owned adapter.`;

@@ -3,12 +3,19 @@ import type { RegistryProblem } from '../registry/errors.ts';
 
 export type ProbeBinding = PolicyBinding;
 
-export interface ClientTarget {
+export interface OpenCodeTarget {
 	readonly platform: 'opencode';
 	readonly file?: string;
 	readonly server?: string;
 	readonly stdin: boolean;
 }
+
+export interface CodexTarget {
+	readonly platform: 'codex';
+	readonly server?: string;
+}
+
+export type ClientTarget = OpenCodeTarget | CodexTarget;
 
 export type DiagnosticTarget = { readonly client?: ClientTarget } & (
 	| { readonly binding?: ProbeBinding; readonly project?: never; readonly workspace?: never }
@@ -22,7 +29,14 @@ export type RegistrationState =
 export type ConnectionState = 'connected' | 'disconnected' | 'unknown';
 
 /** Safe facts only: no paths, registration names, configuration or protocol messages. */
-export interface ClientEvidence {
+export interface RegistrationEvidence {
+	readonly registration: RegistrationState;
+	readonly mode?: AccessMode;
+	readonly binding: 'different arguments' | 'same arguments' | 'unknown';
+}
+
+export interface OpenCodeEvidence extends RegistrationEvidence {
+	readonly platform: 'opencode';
 	readonly scope: 'global' | 'explicit file';
 	readonly adapter?: {
 		readonly state: 'installed' | 'absent' | 'conflict' | 'unknown';
@@ -30,12 +44,17 @@ export interface ClientEvidence {
 	};
 	readonly dynamic?: boolean;
 	readonly globalFile?: 'opencode.json' | 'opencode.jsonc';
-	readonly registration: RegistrationState;
-	readonly mode?: AccessMode;
-	readonly binding: 'different arguments' | 'same arguments' | 'unknown';
 	readonly connection: ConnectionState;
 	readonly snapshot: 'not supplied' | 'invalid' | 'supplied';
 }
+
+export interface CodexEvidence extends RegistrationEvidence {
+	readonly platform: 'codex';
+	readonly scope: 'supplied JSON';
+	readonly connection: 'unknown';
+}
+
+export type ClientEvidence = OpenCodeEvidence | CodexEvidence;
 
 export type ProbeIssue =
 	| 'launch'

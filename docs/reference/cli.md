@@ -61,20 +61,23 @@ retrying. See [project management](../guides/manage-projects.md) and the
 
 ## Diagnostic options
 
-| Option                  | Effect                                                                                        |
-| ----------------------- | --------------------------------------------------------------------------------------------- |
-| `--config PATH`         | Verify one absolute path to a project policy and start an independent read-only MCP probe.    |
-| `--root PATH`           | Require the absolute directory to match the policy's canonical root. Requires `--config`.     |
-| `--project ID`          | `status` only. Check one registered binding. Mutually exclusive with `--config` and `--root`. |
-| `--workspace PATH`      | `status` only. Select a linked project from an absolute directory.                            |
-| `--platform opencode`   | Inspect [OpenCode V2 settings](opencode.md). This is the only supported platform.             |
-| `--client-config PATH`  | Inspect one absolute client file instead of checking global settings.                         |
-| `--server NAME`         | Select one registration by exact, nonblank name in the inspected file.                        |
-| `--client-status-stdin` | Read one OpenCode status snapshot from stdin through EOF.                                     |
+| Option                        | Effect                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| `--config PATH`               | Verify one absolute path to a project policy and start an independent read-only MCP probe.    |
+| `--root PATH`                 | Require the absolute directory to match the policy's canonical root. Requires `--config`.     |
+| `--project ID`                | `status` only. Check one registered binding. Mutually exclusive with `--config` and `--root`. |
+| `--workspace PATH`            | `status` only. Select a linked project from an absolute directory.                            |
+| `--platform opencode`         | Inspect [OpenCode V2 settings](opencode.md).                                                  |
+| `--platform codex`            | Inspect a [Codex CLI registration](codex.md). Requires `--client-registration-stdin`.         |
+| `--client-registration-stdin` | Read one Codex `mcp get NAME --json` export from stdin through EOF.                           |
+| `--client-config PATH`        | Inspect one absolute OpenCode file instead of checking global settings.                       |
+| `--server NAME`               | Select an OpenCode registration or check the supplied Codex name. Matching is exact.          |
+| `--client-status-stdin`       | Read one OpenCode status snapshot from stdin through EOF.                                     |
 
-The last three options require `--platform opencode`. Supply a value as `--option value` or
-`--option=value`. Duplicate options, missing values, unknown flags and extra positional arguments
-are usage errors. Diagnostics do not accept access flags.
+Use `--client-registration-stdin` only with Codex and `--client-config` or `--client-status-stdin`
+only with OpenCode. `--server` requires a platform and a nonblank name. Supply a value as
+`--option value` or `--option=value`. Duplicate options, missing values, unknown flags and extra
+positional arguments are usage errors. Diagnostics do not accept access flags.
 
 Use a [JSON policy](../architecture/configuration.md#example-policy) outside the documentation tree.
 Diagnostics check for a regular policy file of at most 1 MiB before binding. Relative `docsRoot`
@@ -82,9 +85,8 @@ values resolve from the canonical policy file. A missing or conflicting root pre
 Choose at most one of `--config`, `--project` and `--workspace`. Without a selector, the binding is
 `unspecified` and the probe is `untested`, even when an inspected registration specifies a policy.
 `pnpm lore status --project atlas` rechecks the stored policy and root. If either is unavailable or
-has changed location, the command exits `1` without a probe. It can also inspect a client with
-`--platform opencode`. The stored preference, client command arguments and observed probe access are
-separate facts.
+has changed location, the command exits `1` without a probe. It can also inspect either client. The
+stored preference, client command arguments and observed probe access are separate facts.
 
 `pnpm lore status --workspace /example/dashboard/src` checks a linked checkout or nested directory
 using the [resolution rules](../architecture/configuration.md#resolution-contract). Relative paths,
@@ -96,7 +98,8 @@ reports the project ID and registered mode. The probe itself is always read-only
 ## Results and exit status
 
 The CLI writes human-readable reports to stdout and recovery guidance to stderr. Only
-`--client-status-stdin` consumes stdin. There is no machine-readable output contract.
+`--client-status-stdin` and `--client-registration-stdin` consume stdin. There is no
+machine-readable output contract.
 
 | Code | Meaning                                                                                        |
 | ---- | ---------------------------------------------------------------------------------------------- |

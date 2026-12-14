@@ -7,8 +7,9 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: OpenCode adapter preview and local stdio MCP server (unreleased).** From the checkout root
-with Node.js 24 and the pinned pnpm version, check the installation and optionally probe a project:
+**Status: Codex inspection, OpenCode adapter preview and local stdio MCP server (unreleased).** From
+the checkout root with Node.js 24 and the pinned pnpm version, check the installation and optionally
+probe a project:
 
 ```sh
 pnpm lore version
@@ -18,8 +19,11 @@ pnpm lore doctor --config /absolute/path/to/lore.config.json
 
 The [CLI](docs/reference/cli.md) probes a policy, named project or linked workspace read-only. Run
 `pnpm lore status --platform opencode` to inspect
-[OpenCode registration](docs/reference/opencode.md). Only a client snapshot can report a connection.
-See [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.
+[OpenCode registration](docs/reference/opencode.md). For [Codex CLI](docs/reference/codex.md), pipe
+one `codex mcp get NAME --json` export into
+`pnpm lore status --platform codex --client-registration-stdin`. An export describes configured
+arguments. Only a client status snapshot can report a connection. See
+[troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.
 
 With an initialized registry and an existing OpenCode configuration directory, use
 `pnpm lore install opencode` to [preview the read-only adapter](docs/guides/opencode-adapter.md).

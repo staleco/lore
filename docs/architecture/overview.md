@@ -2,8 +2,9 @@
 
 **Current state:** the [local MCP server](mcp-server.md) runs the
 [document engine](document-engine.md) in the same process and binds one project at startup. The
-[CLI](../reference/cli.md) inspects local availability, OpenCode settings and optional client
-evidence. It manages a [developer registry](registry.md) and can diagnose one registered project.
+[CLI](../reference/cli.md) inspects local availability, OpenCode settings and snapshots, and
+[Codex registration exports](../reference/codex.md). It manages a [developer registry](registry.md)
+and can diagnose one registered project.
 
 ## Process model
 

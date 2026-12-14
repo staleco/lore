@@ -1,5 +1,11 @@
 import { RegistryError } from '../registry/errors.ts';
-import type { BindingState, ClientEvidence, ProbeIssue, Report } from './types.ts';
+import type {
+	BindingState,
+	ClientEvidence,
+	OpenCodeEvidence,
+	ProbeIssue,
+	Report,
+} from './types.ts';
 
 export interface Finding {
 	readonly level: 'PASS' | 'WARN' | 'FAIL';
@@ -38,55 +44,80 @@ const PROBE_ADVICE: Record<ProbeIssue, string> = {
 	exit: 'The server closed unexpectedly. Check the entrypoint and stdio transport.',
 };
 
-const CLIENT_ADVICE = {
+const DISABLED_ADVICE = 'Check whether this registration should remain disabled.';
+
+const OPENCODE_ADVICE = {
 	missing: 'Check the inspected file and registration name. Other configuration layers may differ.',
-	disabled: 'Check whether this registration should remain disabled.',
+	disabled: DISABLED_ADVICE,
 	ambiguous: 'Select one file with --client-config and one registration with --server.',
 	invalid: 'Check OpenCode V2 mcp.servers, JSONC syntax and local server arguments.',
 	unknown:
 		'Check file permissions and use a direct Node command with this checkout’s absolute MCP entrypoint.',
 };
 
-function clientChecks(client: ClientEvidence): Finding[] {
-	const { registration, scope, connection, snapshot } = client;
+const CODEX_ADVICE = {
+	missing: 'Check that --server matches the name in the supplied Codex registration.',
+	disabled: DISABLED_ADVICE,
+	ambiguous: 'Supply only one Codex registration.',
+	invalid: 'Supply one complete codex mcp get NAME --json object and check its launch arguments.',
+	unknown: 'Check for a direct stdio Node command with this checkout’s absolute MCP entrypoint.',
+};
+
+function registrationChecks(client: ClientEvidence): Finding[] {
+	const { registration, scope } = client;
+	const codex = client.platform === 'codex';
+	const advice = codex ? CODEX_ADVICE : OPENCODE_ADVICE;
 	const checks: Finding[] = [];
-	const label = `OpenCode registration (${scope}): ${registration}`;
-	if (client.adapter?.state === 'conflict')
+	const label = `${codex ? 'Codex' : 'OpenCode'} registration (${scope}): ${registration}`;
+	if (!codex && client.adapter?.state === 'conflict')
 		checks.push({
 			level: 'FAIL',
 			label: 'Adapter restoration blocked',
 			advice: 'Inspect the managed plugin and receipt before making changes.',
 		});
-	if (client.dynamic) checks.push({ level: 'PASS', label: 'OpenCode adapter on disk' });
+	if (!codex && client.dynamic) checks.push({ level: 'PASS', label: 'OpenCode adapter on disk' });
 	else if (registration === 'configured') checks.push({ level: 'PASS', label });
 	else
 		checks.push({
 			level: registration === 'disabled' ? 'WARN' : 'FAIL',
 			label,
-			advice: CLIENT_ADVICE[registration],
+			advice: advice[registration],
 		});
 	if (client.binding === 'different arguments')
 		checks.push({
 			level: 'WARN',
 			label: 'Registration and probe use different arguments',
-			advice: 'Compare the policy and root paths. The probe covers only the explicit CLI target.',
+			advice:
+				'Compare the workspace or policy and root paths. The probe covers only the explicit CLI target.',
 		});
+	return checks;
+}
+
+function snapshotCheck({ connection, snapshot }: OpenCodeEvidence): Finding {
 	const statusLabel = `Client snapshot (registration name only): ${connection}`;
 	if (snapshot === 'invalid')
-		checks.push({
+		return {
 			level: 'FAIL',
 			label: statusLabel,
 			advice: 'Supply a complete, bounded OpenCode GET /api/mcp JSON response through stdin.',
-		});
-	else if (connection === 'connected') checks.push({ level: 'PASS', label: statusLabel });
-	else
-		checks.push({
-			level: 'WARN',
-			label: statusLabel,
-			advice:
-				'Check /mcps in the intended OpenCode location or supply a current snapshot with --client-status-stdin.',
-		});
-	return checks;
+		};
+	if (connection === 'connected') return { level: 'PASS', label: statusLabel };
+	return {
+		level: 'WARN',
+		label: statusLabel,
+		advice:
+			'Check /mcps in the intended OpenCode location or supply a current snapshot with --client-status-stdin.',
+	};
+}
+
+function connectionCheck(client: ClientEvidence): Finding {
+	if (client.platform === 'opencode') return snapshotCheck(client);
+	return {
+		level: 'WARN',
+		label: 'Codex connection: unknown',
+		advice:
+			'Check /mcp in the intended Codex session. A registration only describes configuration.',
+	};
 }
 
 function probeChecks({ probe, agreement }: Report): Finding[] {
@@ -147,6 +178,6 @@ export function diagnose(report: Report): Finding[] {
 			label: `Project binding: ${binding}`,
 			advice: BINDING_ADVICE[binding],
 		});
-	if (client) checks.push(...clientChecks(client));
+	if (client) checks.push(...registrationChecks(client), connectionCheck(client));
 	return [...checks, ...probeChecks(report)];
 }

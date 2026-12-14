@@ -2,7 +2,8 @@ import { symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../../tests/helpers/syntheticProject.ts';
-import { CLIENT_BYTES, configuration, parseClientJson } from './configuration.ts';
+import { CLIENT_BYTES, parseClientJson } from '../input.ts';
+import { configuration } from './configuration.ts';
 
 it('removes JSONC comments and trailing commas only outside strings', () => {
 	const text = String.raw`{

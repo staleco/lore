@@ -1,5 +1,5 @@
 import { isAbsolute } from 'node:path';
-import type { DiagnosticTarget } from '../diagnostics/types.ts';
+import type { ClientTarget, DiagnosticTarget } from '../diagnostics/types.ts';
 import { validWorkspace } from '../projects/workspace.ts';
 import { clientArguments, type ClientCommand } from './client.ts';
 import { flags, UsageError } from './options.ts';
@@ -12,6 +12,7 @@ const OPTIONS = {
 	workspace: { type: 'string' },
 	platform: { type: 'string' },
 	'client-config': { type: 'string' },
+	'client-registration-stdin': { type: 'boolean' },
 	'client-status-stdin': { type: 'boolean' },
 	server: { type: 'string' },
 } as const;
@@ -50,29 +51,36 @@ function selection(
 	return config ? { binding: { policyPath: config, ...(root && { docsRoot: root }) } } : {};
 }
 
-function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
-	const values = diagnosticFlags(args);
-	const { config, root, platform, server } = values;
+function clientTarget(values: ReturnType<typeof diagnosticFlags>): ClientTarget | undefined {
+	const { platform, server } = values;
 	const file = values['client-config'];
 	const stdin = values['client-status-stdin'] ?? false;
-	for (const path of [config, root, file]) {
+	const registration = values['client-registration-stdin'];
+	if (server !== undefined && !server.trim())
+		throw new UsageError('Provide a nonempty --server name.');
+	if (platform === 'codex') {
+		if (!registration || file !== undefined || stdin)
+			throw new UsageError(
+				'Use --platform codex with --client-registration-stdin and optionally --server.',
+			);
+		return { platform, ...(server && { server }) };
+	}
+	if (registration) throw new UsageError('--client-registration-stdin requires --platform codex.');
+	if (platform === 'opencode')
+		return { platform, stdin, ...(file && { file }), ...(server && { server }) };
+	if (platform !== undefined || file !== undefined || stdin || server !== undefined)
+		throw new UsageError('Choose --platform opencode or --platform codex for client inspection.');
+}
+
+function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
+	const values = diagnosticFlags(args);
+	for (const path of [values.config, values.root, values['client-config']]) {
 		if (path !== undefined && (!isAbsolute(path) || path.includes('\0'))) {
 			throw new UsageError('Use absolute paths for --config, --root and --client-config.');
 		}
 	}
-	if (platform !== undefined && platform !== 'opencode')
-		throw new UsageError('Supported platform: opencode.');
-	if (!platform && (file || stdin || server !== undefined)) {
-		throw new UsageError('Client options require --platform opencode.');
-	}
-	if (server !== undefined && !server.trim())
-		throw new UsageError('Provide a nonempty --server name.');
-	return {
-		...selection(name, values),
-		...(platform && {
-			client: { platform, stdin, ...(file && { file }), ...(server && { server }) },
-		}),
-	};
+	const client = clientTarget(values);
+	return { ...selection(name, values), ...(client && { client }) };
 }
 
 /** Validate the entire command before any target or client discovery. */

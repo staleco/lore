@@ -6,7 +6,7 @@ or successful MCP probe cannot establish how a running client routes sessions.
 | Client      | Workspace and scope                                                                       | Status evidence                                         | Restore and readiness                                                  |
 | ----------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
 | OpenCode V2 | Global plugin, local `ctx.location.directory`, one read-only server per eligible location | Static file, owned loader and optional snapshot by name | Synthetic restoration tested; live loading, routing and unload pending |
-| Codex       | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| Codex CLI   | One supplied registration; active workspace unknown                                       | [Launch arguments](codex.md); connection unknown        | Inspection only; installation and restore deferred                     |
 | Claude Code | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
 | Antigravity | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
 | Cursor      | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
@@ -37,3 +37,16 @@ Only reviewed evidence can change the
 [installation gate](../../src/clients/opencode/installation.ts). Restrict support to verified client
 versions and platforms. Acceptance for an adopter follows the separate
 [pilot sequence](../plans/roadmap.md#adoption-and-rollback).
+
+## Codex installation prerequisites
+
+The [registration inspector](codex.md) checks synthetic examples of `codex mcp get NAME --json`. A
+fixed user-wide launch could expose one project to other workspaces. Writing a workstation
+registration to `.codex/config.toml` in a project would conflict with
+[developer ownership](../architecture/configuration.md#sources-of-authority).
+
+Before proposing installation, establish a trusted workspace signal or a developer binding scoped to
+the intended session. Verify configuration precedence, nested checkouts, simultaneous projects,
+cached catalogs and reconnection in an authorized disposable client. Demonstrate exact restoration
+of unrelated settings and previous registrations, including after interruption. CLI evidence does
+not establish compatibility with other Codex surfaces.
