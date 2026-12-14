@@ -1,6 +1,6 @@
 # Client integrations
 
-**Phase 6G: client readiness review.** The [verification plan](../plans/client-verification.md)
+**Phase 6H: disposable OpenCode harness.** The [verification plan](../plans/client-verification.md)
 applies the [readiness criteria](../reference/client-compatibility.md#readiness-levels) to each
 client. See [proposed ADR 0010](../decisions/0010-client-integrations.md).
 
@@ -110,3 +110,17 @@ file or unmatched receipt. These checks share the
 [local filesystem limits](security-and-isolation.md#filesystem-guarantees-and-limits); in particular
 a separate writer can race a final unlink. Follow
 [recovery guidance](../guides/opencode-adapter.md#recover-a-conflict) for partial state.
+
+## Synthetic verification boundary
+
+The [harness](../../tests/verification/opencode/run.ts) lives outside the CLI and uses the same
+installer against a generated registry. A substitute SDK loads the published loader in one Node
+process. The harness checks every launch field against independent expectations, then starts two
+read-only servers using trusted paths. It never executes observed commands. This checks the adapter
+and MCP processes separately; only a [live exercise](../guides/verify-opencode.md#plan-a-live-run)
+can establish actual client routing, discovery and unloading.
+
+The harness records the identities and bytes of files it creates. The installer owns the extra
+plugin directory, loader and receipt. Shutdown precedes restoration, and the harness checks the
+original tree before removing known files and empty directories. Unconfirmed closure or changed
+ownership stops cleanup. These checks assume a trusted checkout and local temporary filesystem.

@@ -1,8 +1,48 @@
 # Verify the OpenCode V2 adapter
 
-**Planned exercise.** The disposable harness does not exist yet. This runbook defines what to
-observe after the harness is reviewed and a maintainer authorizes a live run. For the current
-read-only installation preview, use the [adapter guide](opencode-adapter.md).
+The disposable harness exercises the preview adapter without starting OpenCode. For a read-only
+preview against your own settings, use the [adapter guide](opencode-adapter.md).
+
+## Run the synthetic check
+
+From a trusted Lore checkout with the [pinned tools](../../CONTRIBUTING.md#local-setup), use a local
+temporary directory outside a Git checkout. This command consents to publication and restoration
+inside a newly generated home only:
+
+```sh
+node tests/verification/opencode/run.ts --synthetic --publish-and-restore
+```
+
+The harness creates private home, XDG and temporary directories, a registry and two projects. It
+previews the loader, publishes it and verifies a second installation changes nothing. A simulated
+SDK checks launches for Atlas and Meridian and rejects an unlinked directory, a nested checkout and
+a mapping with a missing policy. Both read-only servers must return the expected project data,
+advertise five tools and reject both mutations. The harness checks closure, restores the adapter and
+compares the original files before removing the tree.
+
+Expect one JSON result with fixed step outcomes and `live: "blocked"`. Exit `0` means every
+synthetic step passed. Exit `2` refuses missing consent, other arguments or inherited OpenCode
+service, database or configuration overrides. Exit `1` means the exercise or recovery failed. Check
+the failed step; a later successful cleanup cannot turn a failure into a pass.
+
+The supervisor permits three Node children, each with a five-second first reply deadline, a
+ten-second lifetime and a 128 KiB output budget. Any stderr fails the run. The overall deadline is
+20 seconds, with up to two seconds to confirm termination after a forced stop. `SIGINT` and
+`SIGTERM` request cancellation. Synchronous filesystem operations can delay timer delivery.
+
+If closure, restoration or cleanup fails, inspect the private `lore-verification-` directory for
+that run under the system temporary directory. Confirm ownership and process closure before
+following [conflict recovery](opencode-adapter.md#recover-a-conflict). Never delete by prefix.
+Paths, child output and configuration are excluded from the report.
+
+## Plan a live run
+
+**Separate authorization required.** There is no live switch. The synthetic children run trusted
+code with Node writes and subprocess creation disabled. They can read files for registry ancestor
+checks. This does not isolate a real client's filesystem discovery, network or service access.
+Before adding a live driver, review an exact pre-provisioned build and an enforceable disposable
+boundary, such as an offline Linux container with a read-only checkout, no workstation mounts or
+service sockets and bounded resources. Such evidence would cover only that target.
 
 Use the [verification record](../plans/client-verification.md#verification-record) for one exact
 OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
@@ -17,11 +57,11 @@ deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
    cache, state, runtime and temporary directories. Isolate `HOME`, all corresponding XDG locations
    and the client database. Exclude inherited service endpoints, credentials, configuration
    overrides and unrelated plugins. Check ancestor configuration discovery before launch.
-2. Use the [synthetic workspace](../../tests/helpers/syntheticWorkspace.ts) layout. Link Atlas
+2. Use the [synthetic workspace](../../tests/verification/opencode/fixtures.ts) layout. Link Atlas
    (writable registration) and Meridian (read-only) to different local checkouts. Give both a
    `common.md` with distinct sentinel text. Seed one visible decision under `decisions/` for Atlas
    and `records/` for Meridian. Include a normal subdirectory, an unlinked nested checkout and an
-   unrelated directory. Use [different policies](../../tests/helpers/syntheticProject.ts).
+   unrelated directory. Use [different policies](../../tests/helpers/syntheticPolicy.ts).
 3. Prepare a harmless unrelated registration and a known client configuration. Keep a private
    baseline of settings bytes, plugin directory entries, registry, policies, project files and
    active registrations. Confirm the loader and receipt are absent. Verify the two linked targets

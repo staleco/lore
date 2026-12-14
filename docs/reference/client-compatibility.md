@@ -51,12 +51,12 @@ The [synthetic adapter checks](../engineering/testing.md#opencode-adapter-checks
 Phase 6F on macOS with Node.js 24.20.0 and pnpm 12.5.1. The candidate reviewed at `bf794be` still
 requires live verification.
 
-The next step is a
-[disposable harness](../plans/client-verification.md#disposable-harness-requirements). The
-[live runbook](../guides/verify-opencode.md) requires separate authorization. Verify one unpooled
-read-only process per eligible local `ctx.location.directory`, no access from ineligible locations,
-preserved registrations and exact restoration. A private-server result does not verify
-shared-service behavior.
+The [Phase 6H harness](../guides/verify-opencode.md#run-the-synthetic-check) checks the generated
+loader, concurrent server sessions and restoration under a substitute SDK. This is level 4 evidence.
+The [live runbook](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
+Verify one unpooled read-only process per eligible local `ctx.location.directory`, no access from
+ineligible locations, preserved registrations and exact restoration. A private-server result does
+not verify shared-service behavior.
 
 Only reviewed evidence can change the
 [installation gate](../../src/clients/opencode/installation.ts). Restrict support to verified client

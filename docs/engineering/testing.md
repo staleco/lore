@@ -109,11 +109,19 @@ process counts. Sessions and writers within concurrency tests still run together
 These tests exercise the internal publisher directly. They never install a real plugin, start
 OpenCode or establish [live client compatibility](../reference/client-compatibility.md).
 
-The proposed [disposable harness](../plans/client-verification.md#disposable-harness-requirements)
-needs synthetic failure and cleanup tests before any separately authorized
-[live exercise](../guides/verify-opencode.md). Keep client execution out of normal tests and CI.
-Record [sanitized results](../plans/client-verification.md#verification-record) for the exact client
-and host combination observed.
+Run the [standalone harness](../guides/verify-opencode.md#run-the-synthetic-check) and its failure
+cases together:
+
+```sh
+pnpm exec vitest run tests/verification/opencode/ --no-file-parallelism
+```
+
+The suite checks consent, service overrides, ownership conflicts, the public installation gate,
+malformed replies, child failure, cancellation, timeouts, overflow and cleanup. It loads a generated
+adapter with a substitute SDK, verifies three denied locations and checks simultaneous MCP sessions
+against different policies. Keep real client execution out of tests and CI. A separately authorized
+[live exercise](../guides/verify-opencode.md#plan-a-live-run) needs its own
+[verification record](../plans/client-verification.md#verification-record).
 
 ## Optional reference comparison
 

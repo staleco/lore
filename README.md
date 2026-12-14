@@ -41,8 +41,9 @@ Only a client status snapshot can report a connection. See
 
 With an initialized registry and an existing OpenCode configuration directory, use
 `pnpm lore install opencode` to [preview the read-only adapter](docs/guides/opencode-adapter.md).
-The [client readiness review](docs/reference/client-compatibility.md) covers all six clients. Live
-installation awaits [verification](docs/plans/client-verification.md), starting with OpenCode.
+The [disposable harness](docs/guides/verify-opencode.md#run-the-synthetic-check) exercises the
+candidate with a simulated host. All [six clients](docs/reference/client-compatibility.md) still
+require [live verification](docs/plans/client-verification.md) before installation.
 
 To serve Markdown and look up or number decisions, start the server with an explicit policy:
 

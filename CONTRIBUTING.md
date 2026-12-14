@@ -27,7 +27,9 @@ No build, client registration or sibling checkout is required.
 
 ## Propose a change
 
-Client tests use synthetic homes and a simulated host. Review the
+Client tests use synthetic homes and a simulated host. Run the
+[OpenCode harness checks](docs/engineering/testing.md#opencode-adapter-checks) when changing
+publication, supervision or cleanup. Review the
 [client verification requirements](docs/reference/client-compatibility.md) before proposing support
 for any client.
 

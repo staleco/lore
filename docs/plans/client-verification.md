@@ -1,9 +1,9 @@
 # Client verification plan
 
-**Phase 6G: readiness review.** All six clients can be inspected. Only OpenCode V2 has a candidate
-adapter. Its [live exercise](../guides/verify-opencode.md) is pending a disposable harness and
-separate authorization. The [compatibility record](../reference/client-compatibility.md) owns the
-current evidence and blockers for each client.
+**Phase 6H: disposable OpenCode harness.** All six clients can be inspected. Only OpenCode V2 has a
+candidate adapter and [synthetic exercise](../guides/verify-opencode.md#run-the-synthetic-check).
+The [compatibility record](../reference/client-compatibility.md) owns the current evidence and
+blockers for each client.
 
 ## Decide what the evidence supports
 
@@ -37,9 +37,11 @@ Report suspected disclosure through the [private channel](../../SECURITY.md).
 
 ## Disposable harness requirements
 
-**Proposed for Phase 6H.** The [public CLI](../../src/cli/client.ts) refuses OpenCode installation
-while support is in preview. A future verification harness must exercise the actual candidate
-without providing a general-purpose installer.
+The [Phase 6H harness](../../tests/verification/opencode/run.ts) accepts only a synthetic run with
+publication and cleanup consent. The [public CLI](../../src/cli/client.ts) refuses OpenCode
+installation while support is in preview. The following requirements also apply to any live
+extension. A reviewed execution boundary, exact build selection and separate authorization are
+prerequisites for Phase 6I.
 
 - Keep the live entrypoint out of ordinary tests, CI and the public CLI. Require explicit opt-in for
   the authorized client build. Refuse arbitrary target homes, registries and service endpoints.
