@@ -6,6 +6,7 @@ import {
 	antigravityConfig,
 	claudeConfig,
 	claudeInit,
+	cursorConfig,
 	stdioServer,
 } from '../../tests/helpers/syntheticClient.ts';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
@@ -15,6 +16,32 @@ import { addProject } from '../registry/projects.ts';
 import { initializeRegistry } from '../registry/storage.ts';
 import { SERVER_INFO } from '../version.ts';
 import { agreement, collectStatus } from './status.ts';
+
+it('uses only the named Cursor file despite a global match and unsolicited status data', async () => {
+	const { home, config, tree, nested } = syntheticWorkspace();
+	cursorConfig(home, { notes: stdioServer('--workspace', tree, '--read-write') });
+	const { file } = cursorConfig(nested, { notes: stdioServer('--workspace', nested) });
+	const input = Readable.from([Buffer.from(JSON.stringify(claudeInit('notes')))]);
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	try {
+		const report = await collectStatus(
+			{ client: { platform: 'cursor', file } },
+			input,
+			new AbortController().signal,
+		);
+		expect(report).toMatchObject({
+			binding: 'unspecified',
+			client: { registration: 'configured', mode: 'read-only', connection: 'unknown' },
+			probe: { state: 'untested' },
+		});
+		expect(report.registry).toBeUndefined();
+		expect(input.readableDidRead).toBe(false);
+		expect(JSON.stringify(report)).not.toMatch(/atlas|meridian|notes|private|lore-home-/i);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
 
 it('ignores Antigravity file location, cwd, launch workspace and unsolicited stdin', async () => {
 	const { home, config, tree, nested } = syntheticWorkspace();

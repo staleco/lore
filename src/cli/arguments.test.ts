@@ -2,12 +2,14 @@ import { expect, it } from 'vitest';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 
-it('accepts an explicit Antigravity file alongside an independent workspace', () => {
-	const file = '/example/.agents/mcp_config.json';
+it.each([
+	['antigravity', '/example/.agents/mcp_config.json'],
+	['cursor', '/example/.cursor/mcp.json'],
+])('accepts an explicit %s file alongside an independent workspace', (platform, file) => {
 	expect(
 		parseCommand([
 			'status',
-			'--platform=antigravity',
+			`--platform=${platform}`,
 			'--client-config',
 			file,
 			'--server=notes',
@@ -15,7 +17,7 @@ it('accepts an explicit Antigravity file alongside an independent workspace', ()
 		]),
 	).toEqual({
 		name: 'status',
-		target: { workspace: '/app', client: { platform: 'antigravity', file, server: 'notes' } },
+		target: { workspace: '/app', client: { platform, file, server: 'notes' } },
 	});
 });
 
@@ -113,6 +115,11 @@ it.each([
 	['status', '--project', '../atlas'],
 	['version', '--config', '/private'],
 	['doctor', '--platform', 'unsupported'],
+	['status', '--platform=cursor'],
+	['doctor', '--platform=cursor', '--client-config=.cursor/mcp.json'],
+	['status', '--platform=cursor', '--client-config=/file', '--client-status-stdin'],
+	['doctor', '--platform=cursor', '--client-config=/file', '--client-registration-stdin'],
+	['status', '--platform=cursor', '--client-config=/file', '--server= '],
 	['status', '--platform=antigravity'],
 	['doctor', '--platform=antigravity', '--client-config=mcp_config.json'],
 	['status', '--platform=antigravity', '--client-config=/file', '--client-status-stdin'],

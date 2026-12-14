@@ -48,8 +48,9 @@ individually and enforces a ten-second process lifetime with cleanup on test fai
   [synthetic client data](../../tests/helpers/syntheticClient.ts). Cases include OpenCode JSONC and
   snapshots, [Codex exports](../../src/clients/codex/registration.test.ts),
   [Claude Code files](../../src/clients/claude-code/registration.test.ts) and
-  [initialization events](../../src/clients/claude-code/connection.test.ts), and
-  [Antigravity launches and tool filters](../../src/clients/antigravity/registration.test.ts).
+  [initialization events](../../src/clients/claude-code/connection.test.ts),
+  [Antigravity tool filters](../../src/clients/antigravity/registration.test.ts) and
+  [Cursor substitutions and environment files](../../src/clients/cursor/registration.test.ts).
 
 The [CLI process helper](../../tests/helpers/cliProcess.ts) supplies disposable home and
 configuration directories and bounds process time and captured output. `pnpm test:integration`
@@ -61,8 +62,8 @@ exercises the [CLI and server together](../../tests/integration/cli.test.ts).
 that configured commands are never executed. The Codex cases use one synthetic registration per
 process, including a launch pointing at a different linked checkout. The Claude Code cases check
 that a conflicting launch, event directory or `CLAUDE_PROJECT_DIR` never selects a probe target. The
-Antigravity cases check conflicting file locations, working directories and launch arguments. No
-client binary is required.
+Antigravity and Cursor cases check conflicting file locations, working directories, environment
+settings and launch arguments. No client binary is required.
 
 ## Registry checks
 

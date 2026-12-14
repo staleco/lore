@@ -29,6 +29,9 @@ inspect a registration separately:
 - [Antigravity](docs/reference/antigravity.md): run
   `pnpm lore status --platform antigravity --client-config /example/dashboard/.agents/mcp_config.json`
   with an absolute path to an existing MCP file.
+- [Cursor](docs/reference/cursor.md): run
+  `pnpm lore status --platform cursor --client-config /example/dashboard/.cursor/mcp.json` with an
+  absolute path to an existing MCP file.
 
 Only a client status snapshot can report a connection. See
 [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.

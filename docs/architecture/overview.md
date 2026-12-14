@@ -5,7 +5,8 @@
 [CLI](../reference/cli.md) checks local availability and manages a
 [developer registry](registry.md). It can diagnose one project and inspect a registration for
 [OpenCode](../reference/opencode.md), [Codex](../reference/codex.md),
-[Claude Code](../reference/claude-code.md) or [Antigravity](../reference/antigravity.md).
+[Claude Code](../reference/claude-code.md), [Antigravity](../reference/antigravity.md) or
+[Cursor](../reference/cursor.md).
 
 ## Process model
 

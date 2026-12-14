@@ -27,7 +27,7 @@ function clientStatus(client: ClientEvidence) {
 		return [
 			...registration,
 			'Client workspace: unknown',
-			...(client.platform === 'antigravity' ? ['Client tools: unknown'] : []),
+			...(client.scope === 'explicit file' ? ['Client tools: unknown'] : []),
 			`Client connection: ${client.connection}`,
 		];
 	const claude = client.platform === 'claude-code';

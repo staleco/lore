@@ -4,12 +4,35 @@ import {
 	antigravityConfig,
 	claudeConfig,
 	codexRegistration,
+	cursorConfig,
 	localServer,
 	snapshot,
 	stdioServer,
 	syntheticClient,
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
+
+it('keeps a successful probe visible when Cursor depends on an external environment', async () => {
+	const { base, policyPath } = syntheticProject();
+	const { file } = cursorConfig(base, {
+		notes: { ...stdioServer('--config', policyPath), envFile: 'private-vars' },
+	});
+	const result = await cliProcess(base, [
+		'doctor',
+		'--platform=cursor',
+		'--client-config',
+		file,
+		'--config',
+		policyPath,
+	]);
+	expect(result.code).toBe(1);
+	expect(result.stdout).toContain('FAIL  Cursor registration (explicit file): unknown');
+	expect(result.stdout).toContain('WARN  Cursor connection: unknown');
+	expect(result.stdout).toContain('Registration vs probe: unknown');
+	expect(result.stdout).toContain('MCP probe: available');
+	expect(result.stderr).toContain('envFile');
+	expect(JSON.stringify(result)).not.toMatch(/private-vars|Client snapshot|Codex|Antigravity/i);
+}, 15_000);
 
 it('reports a disabled Antigravity launch without claiming a disconnected session', async () => {
 	const { base, policyPath } = syntheticProject();

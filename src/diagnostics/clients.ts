@@ -5,6 +5,7 @@ export const CLIENT_NAMES = {
 	codex: 'Codex',
 	'claude-code': 'Claude Code',
 	antigravity: 'Antigravity',
+	cursor: 'Cursor',
 };
 
 const DISABLED_ADVICE = 'Check whether this registration should remain disabled.';
@@ -39,6 +40,18 @@ const ADVICE = {
 		invalid:
 			'Check Antigravity mcp_config.json, the stdio launch, tool filters and timeoutSeconds.',
 	},
+	cursor: {
+		...FILE_ADVICE,
+		invalid: 'Check Cursor mcp.json for a single transport and valid stdio fields.',
+		unknown:
+			'Check file permissions and the direct Node launch. Lore cannot verify envFile, substitutions or remote servers.',
+	},
+};
+
+const CONNECTION_ADVICE = {
+	antigravity: 'Check MCP Servers in Antigravity or /mcp in the intended CLI session.',
+	codex: 'Check /mcp in the intended Codex session. A registration only describes configuration.',
+	cursor: 'Check Customize > MCPs for the intended folder in Cursor.',
 };
 
 function connectionCheck(client: ClientEvidence): Finding {
@@ -46,10 +59,7 @@ function connectionCheck(client: ClientEvidence): Finding {
 		return {
 			level: 'WARN',
 			label: `${CLIENT_NAMES[client.platform]} connection: unknown`,
-			advice:
-				client.platform === 'antigravity'
-					? 'Check MCP Servers in Antigravity or /mcp in the intended CLI session.'
-					: 'Check /mcp in the intended Codex session. A registration only describes configuration.',
+			advice: CONNECTION_ADVICE[client.platform],
 		};
 	const claude = client.platform === 'claude-code';
 	const source = claude ? 'Claude Code system/init' : 'Client snapshot';

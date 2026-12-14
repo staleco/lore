@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore status` and `lore doctor` can inspect one Cursor `mcp.json` with
+  `--platform cursor --client-config PATH`. Lore compares literal launch arguments with an
+  independent read-only probe. It never expands variables or opens a referenced `envFile`.
 - `lore status` and `lore doctor` can inspect one Antigravity `mcp_config.json` with
   `--platform antigravity --client-config PATH`. They report configured or disabled launches
   separately from the read-only probe. Client workspace, tools and connection remain unknown.

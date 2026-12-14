@@ -7,6 +7,7 @@ import {
 	claudeConfig,
 	claudeInit,
 	codexRegistration,
+	cursorConfig,
 	localServer,
 	stdioServer,
 	syntheticClient,
@@ -21,18 +22,22 @@ function markerCommand(marker: string) {
 	};
 }
 
-it('isolates the probe from Antigravity launch paths and never executes configured commands', async () => {
+async function checkFileIsolation(platform: 'cursor' | 'antigravity') {
 	const { home, nested, tree, atlas, meridian, file: registry } = syntheticWorkspace();
 	const before = readFileSync(registry);
 	const first = atlas.seed('common.md', 'first sentinel');
 	const other = meridian.seed('common.md', 'second sentinel');
 	meridian.seed('records/999-final.md', 'unused');
 	const marker = join(home, 'unexpected');
-	const { file, contents } = antigravityConfig(tree, {
-		notes: { ...stdioServer('--workspace', tree, '--read-write'), cwd: tree },
+	const configure = platform === 'cursor' ? cursorConfig : antigravityConfig;
+	const { file, contents } = configure(tree, {
+		notes: {
+			...stdioServer('--workspace', tree, '--read-write'),
+			...(platform === 'cursor' ? { env: { XDG_CONFIG_HOME: tree } } : { cwd: tree }),
+		},
 		lore: markerCommand(marker),
 	});
-	const args = ['status', '--platform=antigravity', '--client-config', file];
+	const args = ['status', `--platform=${platform}`, '--client-config', file];
 	const [selected, denied, unsupported] = await Promise.all([
 		cliProcess(home, [...args, '--server=notes', '--workspace', nested]),
 		cliProcess(home, [...args, '--server=notes', '--workspace', home]),
@@ -46,7 +51,8 @@ it('isolates the probe from Antigravity launch paths and never executes configur
 	expect(denied.stdout).toContain('MCP probe: untested');
 	expect(denied.stdout).not.toContain('Project:');
 	expect(unsupported.code).toBe(1);
-	expect(unsupported.stdout).toContain('Antigravity registration (explicit file only): unknown');
+	const client = platform === 'cursor' ? 'Cursor' : 'Antigravity';
+	expect(unsupported.stdout).toContain(`${client} registration (explicit file only): unknown`);
 	expect(JSON.stringify([selected, denied, unsupported])).not.toMatch(
 		/meridian|sentinel|unexpected|writeFileSync|common\.md/i,
 	);
@@ -55,7 +61,13 @@ it('isolates the probe from Antigravity launch paths and never executes configur
 	expect(readFileSync(file, 'utf8')).toBe(contents);
 	expect(readFileSync(first, 'utf8')).toBe('first sentinel');
 	expect(readFileSync(other, 'utf8')).toBe('second sentinel');
-}, 15_000);
+}
+
+it.each(['antigravity', 'cursor'] as const)(
+	'isolates the probe from %s launch paths and never executes configured commands',
+	checkFileIsolation,
+	15_000,
+);
 
 it('isolates the explicit workspace from conflicting Claude Code launch and init data', async () => {
 	const { home, nested, tree, atlas, meridian } = syntheticWorkspace();

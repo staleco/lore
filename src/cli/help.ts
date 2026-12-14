@@ -19,6 +19,7 @@ Diagnostic options:
   --platform opencode       Inspect OpenCode V2 global registration
   --platform claude-code    Inspect a Claude Code MCP file (requires --client-config)
   --platform antigravity    Inspect Antigravity mcp_config.json (requires --client-config)
+  --platform cursor         Inspect Cursor mcp.json (requires --client-config)
   --client-config PATH      Inspect one JSON file (JSONC also accepted for OpenCode)
   --server NAME             Select a registration or check the supplied Codex name
   --client-status-stdin     Read one Claude Code system/init or OpenCode GET /api/mcp

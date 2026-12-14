@@ -11,6 +11,7 @@ the approved direction. Implementation and adoption have separate milestones.
 | How do I inspect a registration?      | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
 | How do I check a Claude Code file?    | [Claude Code registration and connection](reference/claude-code.md)                           |
 | How do I check Antigravity settings?  | [Antigravity registration](reference/antigravity.md)                                          |
+| How do I check a Cursor file?         | [Cursor registration](reference/cursor.md)                                                    |
 | Which clients can I install?          | [Client compatibility](reference/client-compatibility.md)                                     |
 | How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |
 | How does the plugin select a project? | [Client integrations](architecture/client-integrations.md)                                    |

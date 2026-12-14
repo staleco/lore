@@ -6,9 +6,9 @@ The current GitHub owner is `jazicorn`; a move to `stale-co` is planned. The pri
 
 ## Start here
 
-The current stage is **unreleased Antigravity, Claude Code and Codex inspection, plus OpenCode
-adapter preview**. Live installation awaits client verification. MCP requires an explicit policy or
-trusted workspace. Verify the stage against the [README](README.md),
+The current stage is **unreleased Cursor, Antigravity, Claude Code and Codex inspection, plus
+OpenCode adapter preview**. Live installation awaits client verification. MCP requires an explicit
+policy or trusted workspace. Verify the stage against the [README](README.md),
 [roadmap](docs/plans/roadmap.md) and actual files before starting work. A milestone is not
 permission to begin its implementation.
 

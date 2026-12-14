@@ -26,6 +26,8 @@ it.each([
 	['restore', 'claude-code'],
 	['install', 'antigravity', '--apply'],
 	['restore', 'antigravity'],
+	['install', 'cursor', '--apply'],
+	['restore', 'cursor'],
 	['restore', 'unsupported', '--apply'],
 	['restore', 'opencode', '--client-config=/other'],
 	['install', 'opencode', '--apply', '--apply'],

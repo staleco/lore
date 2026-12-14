@@ -1,8 +1,9 @@
 # Implementation roadmap
 
-**Current milestone: Phase 6D — Antigravity inspection (unreleased).** The
-[CLI](../reference/cli.md) checks one [Antigravity MCP file](../reference/antigravity.md). It also
-inspects [Claude Code files and initialization events](../reference/claude-code.md) and
+**Current milestone: Phase 6E — Cursor inspection (unreleased).** The [CLI](../reference/cli.md)
+checks one [Cursor MCP file](../reference/cursor.md). It also inspects
+[Antigravity files](../reference/antigravity.md),
+[Claude Code files and initialization events](../reference/claude-code.md) and
 [Codex exports](../reference/codex.md). The
 [OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. Live installation
 awaits [client verification](../reference/client-compatibility.md). Version numbers below are

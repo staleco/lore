@@ -90,5 +90,12 @@ configured launch differs from the running server, check for a name collision ac
 workspace and plugin settings. Check **MCP Servers** or the CLI's `/mcp` panel for connection and
 tool visibility. A [file inspection](../reference/antigravity.md) cannot verify either.
 
+## 8. Check a Cursor file
+
+Use `--platform cursor --client-config /example/dashboard/.cursor/mcp.json` with the absolute path
+to the intended file. If [Cursor inspection](../reference/cursor.md) reports `unknown`, check for
+`envFile` or substitutions such as `${workspaceFolder}`. Lore cannot verify the expanded launch.
+Check **Customize > MCPs** with the intended folder selected to confirm enablement and connection.
+
 See the [CLI reference](../reference/cli.md) for exit codes. When reporting a problem, share only
 the failing check, software versions and a synthetic reproduction.

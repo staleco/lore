@@ -9,7 +9,7 @@ or successful MCP probe cannot establish how a running client routes sessions.
 | Codex CLI   | One supplied registration; active workspace unknown                                       | [Launch arguments](codex.md); connection unknown        | Inspection only; installation and restore deferred                     |
 | Claude Code | One explicit MCP JSON file; active workspace unknown                                      | [Optional system/init event by name](claude-code.md)    | Inspection only; installation and restore deferred                     |
 | Antigravity | One explicit MCP JSON file; active workspace unknown                                      | [Launch arguments](antigravity.md); connection unknown  | Inspection only; installation and restore deferred                     |
-| Cursor      | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| Cursor      | One explicit MCP JSON file; active workspace unknown                                      | [Launch arguments](cursor.md); connection unknown       | Inspection only; installation and restore deferred                     |
 | VS Code     | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
 
 ## OpenCode verification gate
@@ -90,3 +90,26 @@ read-only tools, including after a catalog refresh. Confirm that cached schemas 
 from another project never appear. Require a preview, explicit consent, repeatable application and
 exact restoration of owned changes after interruption, preserving unrelated registrations. Lore
 currently creates no Antigravity registration to restore.
+
+## Cursor installation prerequisites
+
+The [Cursor inspector](cursor.md) reads a single registration file. A fixed personal registration
+can expose one project's metadata in other windows. A project file can be shared with teammates.
+Keep [developer settings](../architecture/configuration.md#sources-of-authority) outside the
+checkout. `${workspaceFolder}` can identify the project containing `.cursor/mcp.json` without
+identifying which checkout a session should use in a multi-root window.
+
+The extension API's `vscode.cursor.mcp.registerServer` could register a server without editing
+`mcp.json`. Its `unregisterServer` takes a name. Before relying on this approach, verify the
+following in an authorized disposable client:
+
+1. Establish a trusted local folder for each session or decline registration. Test nested checkouts,
+   multi-root windows, worktree changes, remote windows and concurrent projects.
+2. Check precedence and collisions with personal, project, team and plugin registrations, including
+   disabled entries. Verify the handshake, read-only catalog and instructions after a folder change,
+   reload or reconnection. Reject stale metadata from another project.
+3. Require preview, explicit consent and idempotent application. Demonstrate that unloading or
+   recovering after interruption closes only the owned connection and preserves unrelated or
+   replaced registrations. Verify exact restoration of prior settings.
+
+Verify each client surface and version separately. Lore creates no Cursor registration to restore.

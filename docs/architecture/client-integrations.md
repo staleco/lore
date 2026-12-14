@@ -1,8 +1,17 @@
 # Client integrations
 
-**Phase 6D: Antigravity inspection.** Live installation depends on
+**Phase 6E: Cursor inspection.** Live installation depends on
 [client verification](../reference/client-compatibility.md). See
 [proposed ADR 0010](../decisions/0010-client-integrations.md).
+
+## Cursor inspection
+
+The [Cursor adapter](../../src/clients/cursor/registration.ts) checks a single `mcp.json` file. It
+uses the [shared stdio checks](../../src/clients/mcpServers.ts) for explicit or implied stdio. An
+`envFile` reference or interpolation leaves the launch unverifiable. The adapter never reads a
+second file or uses the configuration directory as a workspace. Only literal launch evidence reaches
+diagnostics. See the
+[extension API evaluation](../reference/client-compatibility.md#cursor-installation-prerequisites).
 
 ## Antigravity inspection
 

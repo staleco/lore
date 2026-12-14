@@ -8,6 +8,7 @@ import {
 	claudeConfig,
 	claudeInit,
 	codexRegistration,
+	cursorConfig,
 	localServer,
 	snapshot,
 	stdioServer,
@@ -15,19 +16,25 @@ import {
 } from '../helpers/syntheticClient.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
 
-it('distinguishes Antigravity tool filters and configured access from probe results', async () => {
+async function checkFileProbe(client: 'Cursor' | 'Antigravity') {
 	const { base, policyPath } = syntheticProject();
-	const { file, contents } = antigravityConfig(base, {
-		'private-label': {
-			...stdioServer('--config', policyPath, '--read-write'),
-			enabledTools: ['private-tool'],
-			env: { TOKEN: 'private-value', NODE_OPTIONS: '--invalid-private-option' },
-		},
-		lore: { serverUrl: 'https://example.invalid', headers: { Authorization: 'private' } },
-	});
+	const launch = {
+		...stdioServer('--config', policyPath, '--read-write'),
+		env: { TOKEN: 'private-value', NODE_OPTIONS: '--invalid-private-option' },
+	};
+	const { file, contents } =
+		client === 'Cursor'
+			? cursorConfig(base, {
+					'private-label': { ...launch, type: 'stdio' },
+					lore: { url: 'https://example.invalid', auth: { CLIENT_SECRET: 'private' } },
+				})
+			: antigravityConfig(base, {
+					'private-label': { ...launch, enabledTools: ['private-tool'] },
+					lore: { serverUrl: 'https://example.invalid', headers: { Authorization: 'private' } },
+				});
 	const result = await cliProcess(base, [
 		'doctor',
-		'--platform=antigravity',
+		`--platform=${client.toLowerCase()}`,
 		'--client-config',
 		file,
 		'--server=private-label',
@@ -35,7 +42,7 @@ it('distinguishes Antigravity tool filters and configured access from probe resu
 		policyPath,
 	]);
 	expect(result.code).toBe(0);
-	expect(result.stdout).toContain('Antigravity registration (explicit file only): configured');
+	expect(result.stdout).toContain(`${client} registration (explicit file only): configured`);
 	expect(result.stdout).toContain('Configured mode (arguments): read-write');
 	expect(result.stdout).toContain('Registration vs probe: same arguments');
 	expect(result.stdout).toContain('Client workspace: unknown');
@@ -43,11 +50,19 @@ it('distinguishes Antigravity tool filters and configured access from probe resu
 	expect(result.stdout).toContain('Client connection: unknown');
 	expect(result.stdout).toContain('Probe tools: 5');
 	expect(result.stdout).toContain('Probe mode: read-only');
-	expect(result.stderr).toContain('Antigravity');
-	expect(JSON.stringify(result)).not.toMatch(/private|TOKEN|Authorization|opencode|codex|claude/i);
+	expect(result.stderr).toContain(client);
+	expect(JSON.stringify(result)).not.toMatch(
+		/private|TOKEN|Authorization|CLIENT_SECRET|NODE_OPTIONS|example|opencode|codex|claude/i,
+	);
 	expect(JSON.stringify(result)).not.toContain(base);
 	expect(readFileSync(file, 'utf8')).toBe(contents);
-}, 15_000);
+}
+
+it.each(['Cursor', 'Antigravity'] as const)(
+	'keeps %s settings and configured access separate from read-only probe results',
+	checkFileProbe,
+	15_000,
+);
 
 it('reports a Claude Code launch, initialization event and independent probe separately', async () => {
 	const { base, policyPath } = syntheticProject();

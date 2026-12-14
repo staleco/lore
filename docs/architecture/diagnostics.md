@@ -14,8 +14,9 @@ report a connection. Each observation has its own source. None grants project au
    [registry record](registry.md) by ID. `status --workspace` selects one by
    [checkout ownership](configuration.md#resolution-contract).
 3. The [OpenCode](../../src/clients/opencode/registration.ts),
-   [Claude Code](../../src/clients/claude-code/registration.ts) and
-   [Antigravity](../../src/clients/antigravity/registration.ts) adapters share a
+   [Claude Code](../../src/clients/claude-code/registration.ts),
+   [Antigravity](../../src/clients/antigravity/registration.ts) and
+   [Cursor](../../src/clients/cursor/registration.ts) adapters share a
    [bounded file reader](../../src/clients/configuration.ts) and
    [registration selection](../../src/clients/selection.ts). The
    [bounded stdin reader](../../src/clients/input.ts) accepts optional OpenCode and Claude Code

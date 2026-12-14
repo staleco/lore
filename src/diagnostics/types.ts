@@ -22,13 +22,17 @@ export interface ClaudeCodeTarget {
 	readonly stdin: boolean;
 }
 
-export interface AntigravityTarget {
-	readonly platform: 'antigravity';
+interface FileTarget<Platform extends string> {
+	readonly platform: Platform;
 	readonly file: string;
 	readonly server?: string;
 }
 
-export type ClientTarget = OpenCodeTarget | CodexTarget | ClaudeCodeTarget | AntigravityTarget;
+export type AntigravityTarget = FileTarget<'antigravity'>;
+export type CursorTarget = FileTarget<'cursor'>;
+
+export type ClientTarget =
+	OpenCodeTarget | CodexTarget | ClaudeCodeTarget | AntigravityTarget | CursorTarget;
 
 export type DiagnosticTarget = { readonly client?: ClientTarget } & (
 	| { readonly binding?: ProbeBinding; readonly project?: never; readonly workspace?: never }
@@ -75,14 +79,17 @@ export interface ClaudeCodeEvidence extends SnapshotEvidence {
 	readonly scope: 'explicit file';
 }
 
-export interface AntigravityEvidence extends RegistrationEvidence {
-	readonly platform: 'antigravity';
+interface FileEvidence<Platform extends string> extends RegistrationEvidence {
+	readonly platform: Platform;
 	readonly scope: 'explicit file';
 	readonly connection: 'unknown';
 }
 
+export type AntigravityEvidence = FileEvidence<'antigravity'>;
+export type CursorEvidence = FileEvidence<'cursor'>;
+
 export type ClientEvidence =
-	OpenCodeEvidence | CodexEvidence | ClaudeCodeEvidence | AntigravityEvidence;
+	OpenCodeEvidence | CodexEvidence | ClaudeCodeEvidence | AntigravityEvidence | CursorEvidence;
 
 export interface Finding {
 	readonly level: 'PASS' | 'WARN' | 'FAIL';

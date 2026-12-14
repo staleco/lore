@@ -15,6 +15,12 @@ function mcpConfig(file: string, mcpServers: Record<string, unknown>) {
 	return { file, contents };
 }
 
+export function cursorConfig(base: string, servers: Record<string, unknown>) {
+	const directory = join(base, '.cursor');
+	mkdirSync(directory, { recursive: true });
+	return mcpConfig(join(directory, 'mcp.json'), servers);
+}
+
 export function antigravityConfig(base: string, servers: Record<string, unknown>) {
 	return mcpConfig(join(base, 'mcp_config.json'), servers);
 }
