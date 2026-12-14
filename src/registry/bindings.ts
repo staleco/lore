@@ -1,5 +1,5 @@
 import { realpathSync } from 'node:fs';
-import { verifyBinding, type PolicyBinding } from '../projects/verifyBinding.ts';
+import { checkSession, type PolicyBinding } from '../projects/verifyBinding.ts';
 import { RegistryError } from './errors.ts';
 import { separate } from './paths.ts';
 import { readRegistry } from './storage.ts';
@@ -12,12 +12,16 @@ export function findProject(registry: Registry, id: string): Project {
 }
 
 /** Capture both canonical paths on registration, even without an explicit root assertion. */
-export function canonicalBinding(directory: string, binding: PolicyBinding) {
-	const checked = verifyBinding(binding);
+function checkedBinding(directory: string, binding: PolicyBinding, readOnly: boolean) {
+	const checked = checkSession(binding, readOnly);
 	if (checked.state !== 'verified') throw new RegistryError(checked.state);
 	separate(directory, checked.target.docsRoot);
 	separate(directory, checked.target.policyPath);
-	return checked.target;
+	return checked;
+}
+
+export function canonicalBinding(directory: string, binding: PolicyBinding) {
+	return checkedBinding(directory, binding, true).target;
 }
 
 function checkStoredPath(path: string, problem: 'missing policy' | 'unavailable root') {
@@ -31,14 +35,19 @@ function checkStoredPath(path: string, problem: 'missing policy' | 'unavailable 
 }
 
 /** A stored canonical path that later becomes an alias must not redirect a named binding. */
-export function verifyProject(directory: string, project: Project) {
+export function bindRegisteredProject(directory: string, project: Project, readOnly: boolean) {
+	if (!readOnly && project.readOnly) throw new RegistryError('restricted');
 	checkStoredPath(project.policyPath, 'missing policy');
 	checkStoredPath(project.docsRoot, 'unavailable root');
-	const target = canonicalBinding(directory, project);
+	const { target, session } = checkedBinding(directory, project, readOnly);
 	if (target.policyPath !== project.policyPath || target.docsRoot !== project.docsRoot) {
 		throw new RegistryError('redirected');
 	}
-	return target;
+	return { target, session };
+}
+
+export function verifyProject(directory: string, project: Project) {
+	return bindRegisteredProject(directory, project, true).target;
 }
 
 /** Pin one immutable record for comparison, then verify it immediately before probing. */

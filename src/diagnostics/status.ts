@@ -1,5 +1,6 @@
 import type { Readable } from 'node:stream';
 import { inspectOpenCode } from '../clients/opencode/registration.ts';
+import { resolveProject } from '../projects/resolveProject.ts';
 import { verifyBinding } from '../projects/verifyBinding.ts';
 import { resolveRegisteredBinding } from '../registry/bindings.ts';
 import { registryFailure } from '../registry/errors.ts';
@@ -15,14 +16,17 @@ export function agreement(observed: string | undefined): Report['agreement'] {
 	return observed === SERVER_INFO.version ? 'matching' : 'mismatched';
 }
 
-function failedProject(id: string, error: unknown) {
+function failedProject(id: string | undefined, error: unknown) {
 	return {
 		checked: { state: 'unresolved project' },
-		registry: { id, state: 'failed', problem: registryFailure(error).problem },
+		registry: { ...(id && { id }), state: 'failed', problem: registryFailure(error).problem },
 	} as const;
 }
 
-function verifyRegistered(selected: ReturnType<typeof resolveRegisteredBinding>) {
+function verifyRegistered(
+	selected: ReturnType<typeof resolveRegisteredBinding>,
+	suppliedId?: string,
+) {
 	const { id, readOnly } = selected.project;
 	try {
 		return {
@@ -30,12 +34,12 @@ function verifyRegistered(selected: ReturnType<typeof resolveRegisteredBinding>)
 			registry: { id, state: 'verified', mode: readOnly ? 'read-only' : 'read-write' },
 		} as const;
 	} catch (error) {
-		return failedProject(id, error);
+		return failedProject(suppliedId, error);
 	}
 }
 
-function selectTarget({ project, binding }: DiagnosticTarget) {
-	if (project === undefined) {
+function selectTarget({ project, binding, workspace }: DiagnosticTarget) {
+	if (project === undefined && workspace === undefined) {
 		return {
 			comparison: binding,
 			verify: () => ({
@@ -45,8 +49,12 @@ function selectTarget({ project, binding }: DiagnosticTarget) {
 		};
 	}
 	try {
+		if (workspace !== undefined) {
+			const selected = resolveProject(registryDirectory(), workspace);
+			return { comparison: { workspace }, verify: () => verifyRegistered(selected) };
+		}
 		const selected = resolveRegisteredBinding(registryDirectory(), project);
-		return { comparison: selected.project, verify: () => verifyRegistered(selected) };
+		return { comparison: selected.project, verify: () => verifyRegistered(selected, project) };
 	} catch (error) {
 		const failure = failedProject(project, error);
 		return { comparison: undefined, verify: () => failure };

@@ -10,6 +10,7 @@ the approved direction. Implementation and adoption have separate milestones.
 | What can a probe verify?             | [Diagnostic evidence](architecture/diagnostics.md)                                            |
 | How do I inspect a registration?     | [OpenCode V2 inspection](reference/opencode.md)                                               |
 | How do I link repositories?          | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
+| Which project owns a workspace?      | [Select a workspace](guides/workspace-selection.md)                                           |
 | How are mappings protected?          | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
 | How do I try a local server?         | [Local MCP walkthrough](guides/local-mcp-server.md)                                           |
 | How does a request reach the engine? | [MCP server](architecture/mcp-server.md)                                                      |

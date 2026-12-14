@@ -11,8 +11,9 @@ export interface ClientTarget {
 }
 
 export type DiagnosticTarget = { readonly client?: ClientTarget } & (
-	| { readonly binding?: ProbeBinding; readonly project?: never }
-	| { readonly project: string; readonly binding?: never }
+	| { readonly binding?: ProbeBinding; readonly project?: never; readonly workspace?: never }
+	| { readonly project: string; readonly binding?: never; readonly workspace?: never }
+	| { readonly workspace: string; readonly binding?: never; readonly project?: never }
 );
 
 export type AccessMode = 'read-only' | 'read-write';
@@ -57,7 +58,7 @@ export type BindingState = 'unspecified' | 'verified' | 'unresolved project' | B
 
 export type RegistryEvidence =
 	| { readonly id: string; readonly state: 'verified'; readonly mode: AccessMode }
-	| { readonly id: string; readonly state: 'failed'; readonly problem: RegistryProblem };
+	| { readonly id?: string; readonly state: 'failed'; readonly problem: RegistryProblem };
 
 export interface Installation {
 	readonly runtime: string;

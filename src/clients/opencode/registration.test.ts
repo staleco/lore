@@ -1,9 +1,24 @@
 import { expect, it } from 'vitest';
-import { localServer } from '../../../tests/helpers/syntheticClient.ts';
+import { localServer, workspaceServer } from '../../../tests/helpers/syntheticClient.ts';
 import { registration } from './registration.ts';
 
 const binding = { policyPath: '/atlas/policy.json' };
 const notes = localServer(binding.policyPath);
+
+it('compares workspace launch arguments literally without using them for selection', () => {
+	const workspace = '/synthetic/absent';
+	const config = { mcp: { servers: { notes: workspaceServer(workspace, '--read-write') } } };
+	expect(registration(config, undefined, { workspace })).toMatchObject({
+		registration: 'configured',
+		binding: 'same arguments',
+		mode: 'read-write',
+	});
+	expect(registration(config).binding).toBe('unknown');
+	expect(registration(config, undefined, binding).binding).toBe('different arguments');
+	expect(registration(config, undefined, { workspace: '/other' }).binding).toBe(
+		'different arguments',
+	);
+});
 
 it('recognizes an arbitrary label by its explicit command and compares arguments without I/O', () => {
 	const config = { mcp: { servers: { notes, other: { type: 'remote' } } } };

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { isAbsolute, resolve } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { expect, onTestFinished } from 'vitest';
 
@@ -15,11 +15,11 @@ export function object(value: unknown): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function launch(args: string[], script: string) {
+function launch(args: string[], script: string, home?: string) {
 	if (!isAbsolute(script)) throw new Error('Expected an absolute test entrypoint.');
 	const child = spawn(process.execPath, [script, ...args], {
 		cwd: tmpdir(),
-		env: {},
+		env: home ? { HOME: home, XDG_CONFIG_HOME: join(home, '.config') } : {},
 		stdio: 'pipe',
 		timeout: TIMEOUT_MS,
 		killSignal: 'SIGKILL',
@@ -41,8 +41,8 @@ function launch(args: string[], script: string) {
 }
 
 /** Launch a finite interactive session from outside the project, with no inherited client settings. */
-export function mcpProcess(args: string[], script = SERVER) {
-	const { input, output, closed } = launch(args, script);
+export function mcpProcess(args: string[], script = SERVER, home?: string) {
+	const { input, output, closed } = launch(args, script, home);
 	let sequence = 0;
 	async function receive() {
 		const line = await output.next();
@@ -75,6 +75,11 @@ export function mcpProcess(args: string[], script = SERVER) {
 		raw: (line: string) => input.write(`${line}\n`),
 		call: (name: string, args: object = {}) => request('tools/call', { name, arguments: args }),
 	};
+}
+
+/** Workspace startup uses only the supplied synthetic developer home. */
+export function workspaceProcess(home: string, workspace: string, ...flags: string[]) {
+	return mcpProcess(['--workspace', workspace, ...flags], SERVER, home);
 }
 
 /** Send the initial handshake and keep the process alive for subsequent tool calls. */

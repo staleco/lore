@@ -8,6 +8,10 @@ export function localServer(policyPath: string, ...args: string[]) {
 	return { type: 'local', command: ['node', ENTRYPOINT, '--config', policyPath, ...args] };
 }
 
+export function workspaceServer(workspace: string, ...args: string[]) {
+	return { type: 'local', command: ['node', ENTRYPOINT, '--workspace', workspace, ...args] };
+}
+
 /** Keep client settings entirely inside the caller's disposable fixture. */
 export function syntheticClient(base: string, servers: Record<string, unknown>) {
 	const file = join(base, '.config', 'opencode', 'opencode.jsonc');

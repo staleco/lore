@@ -24,8 +24,10 @@ starting a daemon or changing a client. See the
    the asserted root read-only. If verification fails, the probe stays untested; no other project,
    client setting or launch directory supplies a fallback.
 
-The registry has no role in an existing server session. The standalone server still requires
-`--config`. The [roadmap](../plans/roadmap.md) schedules automatic workspace selection separately.
+`--workspace` uses the same records through the
+[workspace resolver](configuration.md#resolution-contract) for status or server startup. Registry
+changes apply to new commands and sessions. A running server keeps its original binding. Launches
+with `--config` do not read the registry.
 
 ## Storage and conflicts
 

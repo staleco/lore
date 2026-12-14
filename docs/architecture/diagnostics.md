@@ -10,17 +10,20 @@ report a connection. Each observation has its own source. None grants project au
 1. The [argument parser](../../src/cli/arguments.ts) validates all options. Help and version return
    immediately. The [collector](../../src/diagnostics/status.ts) checks Node and the
    checkout-relative server entrypoint without searching `PATH`.
-2. `--config` supplies an explicit policy. `status --project` instead selects one immutable
-   [registry record](registry.md) for the duration of the command.
+2. `--config` supplies an explicit policy. `status --project` selects an immutable
+   [registry record](registry.md) by ID. `status --workspace` selects one by
+   [checkout ownership](configuration.md#resolution-contract).
 3. If requested, the [OpenCode adapter](../../src/clients/opencode/registration.ts) inspects one
    configuration scope and optionally a supplied [client snapshot](../reference/opencode.md).
    Registration names stay inside the adapter. Only selected facts reach the report. For a named
-   target, argument comparison uses both recorded paths, even when a client omits `--root`.
+   target, argument comparison uses both recorded paths, even when a client omits `--root`. For a
+   workspace, comparison uses the literal workspace selector.
 4. After any wait for client input, [binding validation](../../src/projects/verifyBinding.ts) checks
-   the policy and root with the [session factory](../../src/projects/projectSession.ts). Failure
-   leaves the probe untested. On success the parent passes the canonical policy path and root to a
-   new read-only server, which binds again before accepting requests. The root assertion catches a
-   changed policy pointing elsewhere. This is not a lock on the policy or filesystem.
+   the policy and root with the [session factory](../../src/projects/projectSession.ts). Workspace
+   selection also rechecks the directory and checkout boundaries. Failure leaves the probe untested.
+   On success the parent passes the canonical policy path and root to a new read-only server, which
+   binds again before accepting requests. The root assertion catches a changed policy pointing
+   elsewhere. This is not a lock on the policy or filesystem.
 5. The [probe](../../src/diagnostics/probe.ts) starts the running Node executable directly with the
    checkout's server, empty environment, piped stdio and `--read-only`. It never forwards a
    registration's executable, environment or access flags.

@@ -29,7 +29,8 @@ export function statusLines(report: Report): string[] {
 		`Local installation: ${local}`,
 	];
 	if (registry) {
-		lines.push(`Project: ${registry.id}`, `Registry binding: ${registry.state}`);
+		if (registry.id) lines.push(`Project: ${registry.id}`);
+		lines.push(`Registry binding: ${registry.state}`);
 		if (registry.state === 'verified') lines.push(`Registered mode: ${registry.mode}`);
 	}
 	lines.push(`Project binding: ${binding}`);

@@ -55,7 +55,9 @@ characters. Registry storage cannot overlap a registered root, policy or mapped 
 sorts projects by ID and mappings by path when publishing. The size cap applies independently of the
 record limits. Project policies have a separate 1 MiB preflight limit.
 
-Each command reads fresh state. A missing checkout does not invalidate unrelated records. Older
+Each command reads fresh state. [Workspace selection](../guides/workspace-selection.md) uses these
+same version 1 mappings. The `readOnly` setting limits workspace launches; `false` still requires an
+explicit `--read-write` at startup. A missing checkout does not invalidate unrelated records. Older
 versions without registry support can still use explicit `--config` diagnostics. There is no
 automatic migration or downgrade. See [recovery](../guides/registry-recovery.md) for a version
 mismatch or interrupted write.

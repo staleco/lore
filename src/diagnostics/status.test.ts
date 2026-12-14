@@ -1,12 +1,39 @@
-import { renameSync, symlinkSync } from 'node:fs';
+import { mkdirSync, renameSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { expect, it, vi } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
+import { syntheticWorkspace } from '../../tests/helpers/syntheticWorkspace.ts';
 import { addProject } from '../registry/projects.ts';
 import { initializeRegistry } from '../registry/storage.ts';
 import { SERVER_INFO } from '../version.ts';
 import { agreement, collectStatus } from './status.ts';
+
+it('withholds inferred project information if a new boundary appears during inspection', async () => {
+	const { home, config, nested } = syntheticWorkspace();
+	const input = new Readable({
+		read() {
+			mkdirSync(join(nested, '.git'));
+			this.push(Buffer.from('{"location":{"directory":"/example"},"data":[]}'));
+			this.push(null);
+		},
+	});
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	try {
+		const result = await collectStatus(
+			{ workspace: nested, client: { platform: 'opencode', stdin: true } },
+			input,
+			new AbortController().signal,
+		);
+		expect(result.registry).toEqual({ state: 'failed', problem: 'unlinked' });
+		expect(result.probe).toEqual({ state: 'untested' });
+		expect(JSON.stringify(result)).not.toMatch(/atlas|meridian|read-write|lore-home-/i);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
 
 it('denies a root redirected while waiting for client evidence', async () => {
 	const { home, config, directory } = syntheticRegistry();

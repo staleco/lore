@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore status --workspace PATH` and MCP startup with `--workspace PATH` select one registered
+  project from a checkout or nested directory. Selection respects worktree boundaries and rejects
+  ambiguous mappings. Workspace writes require both a writable registration and `--read-write`.
 - Developer-owned project registry with `lore init`, `lore project add/list/show`, `lore link` and
   `lore unlink`. `lore status --project ID` rechecks the registered policy and root before probing
   read-only. Includes private storage, conflict detection and recovery guidance.

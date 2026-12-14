@@ -7,7 +7,7 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: project registry, CLI diagnostics and local stdio MCP server (unreleased).** From the
+**Status: workspace selection, project registry and local stdio MCP server (unreleased).** From the
 checkout root with Node.js 24 and the pinned pnpm version, check the installation and optionally
 probe a project:
 
@@ -17,7 +17,7 @@ pnpm lore status
 pnpm lore doctor --config /absolute/path/to/lore.config.json
 ```
 
-The [CLI](docs/reference/cli.md) probes an explicit policy or a named project, always read-only. Run
+The [CLI](docs/reference/cli.md) probes a policy, named project or linked workspace read-only. Run
 `pnpm lore status --platform opencode` to inspect
 [OpenCode registration](docs/reference/opencode.md). Only a client snapshot can report a connection.
 See [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.
@@ -58,8 +58,16 @@ pnpm lore link atlas --repo /example/dashboard
 pnpm lore status --project atlas
 ```
 
-[Linking repositories](docs/guides/manage-projects.md) updates only the developer registry.
-Automatic workspace selection is planned. MCP clients still supply an explicit policy.
+[Linking repositories](docs/guides/manage-projects.md) updates only the developer registry. To
+[select the project by workspace](docs/guides/workspace-selection.md), supply the checkout or an
+existing directory inside it:
+
+```sh
+pnpm lore status --workspace /example/dashboard/src
+node src/mcp/server.ts --workspace /example/dashboard/src
+```
+
+The server binds once at startup. Lore never selects a project from the launch directory alone.
 
 ## Start here
 

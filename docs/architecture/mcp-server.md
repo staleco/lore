@@ -12,6 +12,12 @@ without advertising tools or project metadata. The [startup module](../../src/mc
 bound operations, category discovery, policy and access mode to the adapter. Request data cannot
 select another root or grant write access.
 
+`--workspace` selects a registered binding through the
+[workspace resolver](configuration.md#resolution-contract). The server uses the exact session
+created during verification. A writable registration alone starts read-only; `--read-write` also
+requires that registration to permit writes. A direct `--config` launch uses its explicit policy
+independently of the registry. Both routes use the same engine and wire contract.
+
 `initialize` reports [Lore's identity](../../src/version.ts) and instructions with the effective
 mode and category counts. `tools/list` refreshes category choices on each call. Both use the
 engine's [metadata walk](../../src/core/documents/describe.ts) independently of the next ADR

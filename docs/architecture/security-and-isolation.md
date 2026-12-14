@@ -39,6 +39,11 @@ record's local paths for management and recovery. Named status reports only a va
 binding outcome and verified preference alongside diagnostic evidence. It rejects redirected paths
 before launching a probe. Linking and unlinking update registry storage only.
 
+For [workspace selection](configuration.md#resolution-contract), the developer or trusted launcher
+supplies the absolute directory. A denied selection withholds inferred project IDs and registered
+modes. A failed server launch returns no frames. Changing a link cannot redirect a running server or
+revoke an existing session; stop the process to end its access.
+
 ## Filesystem guarantees and limits
 
 The [filesystem layer](../../src/filesystem/confinement.ts) verifies the bound root's device and

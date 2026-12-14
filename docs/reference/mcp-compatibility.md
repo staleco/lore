@@ -1,11 +1,18 @@
 # MCP compatibility contract
 
-**Implemented, unreleased.** The [local server](../guides/local-mcp-server.md) requires an explicit
-project policy and defaults to read-only.
+**Implemented, unreleased.** The [local server](../guides/local-mcp-server.md) requires either
+`--config PATH` or `--workspace PATH` and defaults to read-only.
 [Contract tests](../../tests/compatibility/mcpContract.test.ts) exercise both access modes on fresh
 synthetic trees.
 
 ## Session and transport
+
+`--workspace` selects a [linked project](../guides/workspace-selection.md) before initialization.
+`--root` is valid only with `--config`. Workspace writes require both a writable registration and
+`--read-write`; an unauthorized write request at launch fails rather than downgrading. Startup
+failure exits `1` with a fixed stderr diagnostic and empty stdout. Requests cannot change the
+selection. [Compatibility tests](../../tests/compatibility/workspace.test.ts) compare both launch
+paths in each mode.
 
 Send one UTF-8 JSON-RPC 2.0 object per line over stdio. Use a string or safe integer request ID.
 Blank lines are ignored. The input cap is 8 MiB per frame before LF, including JSON escaping and

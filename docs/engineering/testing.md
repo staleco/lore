@@ -35,9 +35,9 @@ macOS. Neither environment should require a client, a machine registry or a sibl
 - `pnpm test:isolation` includes the engine suite and
   [simultaneous MCP processes](../../tests/isolation/mcpIsolation.test.ts).
 
-The [process helper](../../tests/helpers/mcpProcess.ts) starts each child with an empty environment,
-reads responses individually and enforces a ten-second process lifetime with cleanup on test
-failure.
+The [process helper](../../tests/helpers/mcpProcess.ts) starts each child with an empty environment
+or just a disposable `HOME` and `XDG_CONFIG_HOME` for workspace launches. It reads responses
+individually and enforces a ten-second process lifetime with cleanup on test failure.
 
 ## CLI and diagnostic checks
 
@@ -67,9 +67,24 @@ that configured commands are never executed.
 - `pnpm test:compatibility` checks
   [independent explicit and named probes](../../tests/compatibility/registry.test.ts).
 - `pnpm test:isolation` covers
-  [separate homes and redirected roots](../../tests/isolation/registryIsolation.test.ts). This
-  focused command runs files serially to bound peak child process counts. Sessions within each
-  concurrency test still run together.
+  [separate homes and redirected roots](../../tests/isolation/registryIsolation.test.ts).
+
+## Workspace checks
+
+Run `pnpm exec vitest run src/projects/workspace.test.ts src/projects/resolveProject.test.ts` for
+checkout boundaries, ambiguous links, aliases and registered access. The
+[workspace fixture](../../tests/helpers/syntheticWorkspace.ts) uses independent policy trees and
+synthetic `.git` markers without invoking Git.
+
+- `pnpm test:integration` checks
+  [workspace probes and redaction](../../tests/integration/workspace.test.ts).
+- `pnpm test:compatibility` compares
+  [explicit and workspace startup](../../tests/compatibility/workspace.test.ts).
+- `pnpm test:isolation` checks
+  [denied startup and concurrent sessions during relinking](../../tests/isolation/workspaceIsolation.test.ts).
+
+The focused integration and isolation commands run files serially to bound peak child process
+counts. Sessions and writers within concurrency tests still run together.
 
 ## Optional reference comparison
 

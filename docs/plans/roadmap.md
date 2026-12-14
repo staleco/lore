@@ -1,10 +1,11 @@
 # Implementation roadmap
 
-**Current milestone: Phase 4 — project registry (unreleased).** The [CLI](../reference/cli.md)
-manages [developer-owned bindings](../architecture/registry.md), links explicit directories and
-checks a named project read-only. [Process tests](../../tests/integration/registry.test.ts) exercise
-persistence and competing writers. Phase 5 introduces workspace selection. Version numbers below are
-targets, not available releases. No milestone automatically switches a client.
+**Current milestone: Phase 5 — workspace selection (unreleased).** The [CLI](../reference/cli.md)
+and MCP server can [select a registered project](../guides/workspace-selection.md) from a trusted
+absolute workspace path. [Isolation tests](../../tests/isolation/workspaceIsolation.test.ts)
+exercise separate worktrees, denied startup and fixed sessions across mapping changes. Phase 6
+covers verified client integrations. Version numbers below are targets, not available releases. No
+milestone automatically switches a client.
 
 ## Delivery sequence
 

@@ -48,6 +48,9 @@ If a direct probe works but `pnpm lore status --project atlas` fails, check the 
 policy you tested. A stale binding cannot silently follow a new root. See
 [registry recovery](registry-recovery.md) for missing directories, conflicts or interrupted writes.
 
+If the named project works but `status --workspace` fails, check the linked checkout, nested
+repositories and aliases using the [workspace guide](workspace-selection.md#resolve-a-failure).
+
 ## 4. Check OpenCode separately
 
 ```sh

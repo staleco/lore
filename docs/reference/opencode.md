@@ -50,7 +50,10 @@ checkout's** [server](../../src/mcp/server.ts) and valid
 `/example/lore`. The configured mode defaults to `read-only`; `--read-write` changes only the
 reported registration mode. `disabled: true` yields `disabled`. The comparison with `--config` and
 `--root` uses literal path arguments. Different spellings may refer to the same directory. Lore
-never opens a policy just because it occurs in client settings.
+never opens a policy just because it occurs in client settings. A `--workspace` command is compared
+literally with a supplied `status --workspace` selector. Inspection never resolves the configured
+workspace or treats the snapshot directory as a selector. A configured `--read-write` argument does
+not establish that the registry permits writes.
 
 Without `--server`, Lore considers a `lore` label, a `lore` command or an absolute script ending in
 `/src/mcp/server.ts` as a candidate. Multiple candidates are `ambiguous`. A familiar label alone

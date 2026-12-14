@@ -15,6 +15,11 @@ const ADVICE = {
 	duplicate:
 		'Project ID or policy already registered with different settings. Check lore project list.',
 	repository: 'Expected an accessible, existing repository directory.',
+	workspace: 'Check the workspace directory, its depth and its checkout boundaries.',
+	unlinked: 'No project linked to this workspace. Check the checkout and use lore link.',
+	ambiguous:
+		'Conflicting workspace mappings. Review the linked directories with lore project show.',
+	restricted: 'This project is registered read-only. Restart without --read-write.',
 	mapped: 'Repository already linked to another project. Review the mapping before unlinking.',
 	redirected: 'A stored path now resolves elsewhere. Review the project registration.',
 	'missing policy': 'Missing policy. Check the registered file and its permissions.',

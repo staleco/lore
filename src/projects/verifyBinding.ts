@@ -1,6 +1,6 @@
 import { realpathSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import { createProjectSession } from './projectSession.ts';
+import { createProjectSession, type ProjectSession } from './projectSession.ts';
 
 const MAX_POLICY_BYTES = 1024 * 1024;
 
@@ -16,11 +16,21 @@ export type BindingProblem =
 	| 'conflicting root'
 	| 'unavailable root';
 
+type SessionCheck =
+	| { state: 'verified'; target: Required<PolicyBinding>; session: ProjectSession }
+	| { state: BindingProblem };
+
 export type BindingCheck =
 	{ state: 'verified'; target: Required<PolicyBinding> } | { state: BindingProblem };
 
 /** Resolve a supplied policy and pin its canonical root without discovering documents. */
 export function verifyBinding(binding: PolicyBinding): BindingCheck {
+	const result = checkSession(binding, true);
+	return result.state === 'verified' ? { state: 'verified', target: result.target } : result;
+}
+
+/** Retain the exact validated session so a registry launch never reopens the policy. */
+export function checkSession(binding: PolicyBinding, readOnly: boolean): SessionCheck {
 	if (!isAbsolute(binding.policyPath)) return { state: 'invalid policy' };
 	let policyPath: string;
 	try {
@@ -32,8 +42,8 @@ export function verifyBinding(binding: PolicyBinding): BindingCheck {
 		return { state: 'missing policy' };
 	}
 	try {
-		const { docsRoot } = createProjectSession({ ...binding, policyPath, readOnly: true });
-		return { state: 'verified', target: { policyPath, docsRoot } };
+		const session = createProjectSession({ ...binding, policyPath, readOnly });
+		return { state: 'verified', target: { policyPath, docsRoot: session.docsRoot }, session };
 	} catch (error) {
 		if (error instanceof Error) {
 			if (error.message === 'Conflicting documentation roots.')

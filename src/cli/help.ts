@@ -11,6 +11,7 @@ export const HELP = `Usage: lore version | --version
 
 Diagnostic options:
   --project ID              Probe a registered project (status only)
+  --workspace PATH          Resolve a linked workspace and probe it (status only)
   --config PATH             Probe this explicit project policy read-only
   --root PATH               Assert the documentation root (requires --config)
   --platform opencode       Inspect OpenCode V2 global registration
@@ -19,5 +20,5 @@ Diagnostic options:
   --client-status-stdin     Read an OpenCode GET /api/mcp snapshot through EOF
 
 All paths must be absolute. Client options require --platform opencode.
-Use --project or --config, never both. Probes are always read-only.
+Choose at most one of --workspace, --project and --config. Probes are always read-only.
 Projects default to read-only. Unlink removes only the repository mapping.`;

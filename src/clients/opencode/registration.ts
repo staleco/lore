@@ -1,9 +1,10 @@
 import { isAbsolute } from 'node:path';
 import type { Readable } from 'node:stream';
 import { MCP_ENTRYPOINT } from '../../diagnostics/installation.ts';
-import type { ClientEvidence, ClientTarget, ProbeBinding } from '../../diagnostics/types.ts';
+import type { ClientEvidence, ClientTarget } from '../../diagnostics/types.ts';
 import { isRecord } from '../../mcp/arguments.ts';
 import { parseBinding } from '../../mcp/startup.ts';
+import type { ProjectSelector } from '../../projects/resolveProject.ts';
 import { configuration } from './configuration.ts';
 import { readSnapshot } from './connection.ts';
 
@@ -19,7 +20,13 @@ function strings(value: unknown): value is string[] {
 	);
 }
 
-function inspect(name: string, server: unknown, binding?: ProbeBinding): Match {
+/** Compare literal launch selectors only. A configured workspace is never opened here. */
+function sameArguments(a: ProjectSelector, b: ProjectSelector) {
+	if ('workspace' in a) return 'workspace' in b && a.workspace === b.workspace;
+	return 'policyPath' in b && a.policyPath === b.policyPath && a.docsRoot === b.docsRoot;
+}
+
+function inspect(name: string, server: unknown, binding?: ProjectSelector): Match {
 	if (
 		!name.trim() ||
 		!isRecord(server) ||
@@ -37,8 +44,7 @@ function inspect(name: string, server: unknown, binding?: ProbeBinding): Match {
 		return unknown('unknown');
 	try {
 		const parsed = parseBinding(args);
-		const same =
-			binding && parsed.policyPath === binding.policyPath && parsed.docsRoot === binding.docsRoot;
+		const same = binding && sameArguments(parsed, binding);
 		return {
 			name,
 			registration: server.disabled ? 'disabled' : 'configured',
@@ -61,7 +67,7 @@ function candidate(server: unknown) {
 }
 
 /** Select by trusted entrypoint or explicit name. Never run commands or resolve interpolations. */
-export function registration(value: unknown, selected?: string, binding?: ProbeBinding): Match {
+export function registration(value: unknown, selected?: string, binding?: ProjectSelector): Match {
 	if (!isRecord(value)) return unknown('invalid');
 	if (!('mcp' in value)) return unknown('missing');
 	if (!isRecord(value.mcp)) return unknown('invalid');
@@ -85,7 +91,7 @@ export function registration(value: unknown, selected?: string, binding?: ProbeB
 /** Limit client diagnostics to the selected scope, retaining no client input in the report. */
 export async function inspectOpenCode(
 	target: ClientTarget,
-	binding: ProbeBinding | undefined,
+	binding: ProjectSelector | undefined,
 	input: Readable,
 	signal: AbortSignal,
 ): Promise<ClientEvidence> {

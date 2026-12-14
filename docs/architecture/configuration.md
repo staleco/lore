@@ -1,7 +1,7 @@
 # Configuration and ownership
 
-**Implemented:** explicit local policy binding and a developer-owned project registry. Automatic
-workspace selection remains planned.
+**Implemented:** explicit policy binding, named diagnostics and workspace selection using a
+developer-owned project registry.
 
 ## Sources of authority
 
@@ -18,9 +18,9 @@ directory. A trusted root alias is permitted. A missing root, non-directory or m
 binding. `readOnly` defaults to `true`; use a boolean, not a string. Settings are frozen for the
 lifetime of the session.
 
-The [stdio server](../guides/local-mcp-server.md) maps `--config` to `policyPath` and optional
-`--root` to the independent root assertion. It enables writes only with `--read-write`. Neither
-environment variables nor request parameters select a project. Restart to change policy or mode.
+The [stdio server](../guides/local-mcp-server.md) accepts `--config` with an optional `--root`
+assertion or `--workspace` with a linked directory. It enables writes only with `--read-write`.
+Workspace launches also require a writable registration. Restart to change policy or mode.
 
 The [CLI](../reference/cli.md) uses these same path arguments for a read-only probe. It passes the
 verified canonical root as an assertion even when the caller omitted `--root`. `--client-config`
@@ -68,35 +68,41 @@ tree or a root-relative subtree. List and search requests above the configured l
 The [registry](registry.md) stores project bindings and repository associations in
 `~/.config/lore/projects.json` by default. See the
 [format and location rules](../reference/registry.md). `lore status --project ID` checks a named
-binding. Direct `--config` diagnostics and MCP startup remain independent of the registry.
+binding. Direct `--config` diagnostics and `--config` MCP launches bypass the registry.
 
 ## Example workspace mapping
 
 Suppose Atlas has `atlas/docs/`, a policy at `atlas/lore.config.json` declaring `./docs`, and a
 separate `atlas-dashboard/` repository. A developer can
-[link both repositories](../guides/manage-projects.md) to Atlas. The associations are stored for
-future workspace selection. Starting Lore from another directory does not change the meaning of
-`./docs`.
+[link both repositories](../guides/manage-projects.md) to Atlas. Selecting `atlas-dashboard/src`
+then serves the registered Atlas checkout's documents. Starting Lore from another directory does not
+change the meaning of `./docs`.
 
 ## Resolution contract
 
-The following includes planned workspace resolution. Today the developer selects a policy or a named
-diagnostic target explicitly.
-
-1. Accept a trusted client workspace signal or an explicit developer binding. A client's launch
-   directory alone is insufficient when it does not identify the workspace.
-2. Canonicalize repository paths and require one matching project. Resolve nested working
-   directories to their owning checkout. Treat separate worktrees as distinct; a symlink alias is
-   not a second grant.
-3. Validate the selected policy. Locate a relative root from the policy file, even when the policy
-   lives in another checkout. Support compatible existing policy filenames.
-4. If a developer mapping also specifies a root, require canonical equality. Reject missing roots,
-   conflicting signals and policy or registry files inside the served tree.
-5. Create one immutable session containing the verified project, canonical root, validated policy
-   and effective mode. New registrations default to read-only. A restriction cannot be relaxed by a
-   document, a client request or a tool argument.
+1. Require a trusted absolute directory supplied as `--workspace`. The caller is responsible for
+   identifying the intended workspace. Lore never substitutes the process directory, client
+   settings, an environment hint or a protocol request. Reject mixed selectors.
+2. The [resolver](../../src/projects/resolveProject.ts) reads one validated registry snapshot.
+   [Workspace selection](../../src/projects/workspace.ts) canonicalizes the existing directory, then
+   checks whole path components up to the outermost possible mapping. Each normalized and canonical
+   path is limited to 128 components. No repository contents are enumerated.
+3. Include the first directory with a `.git` directory or regular file and stop there. Never read
+   the marker or invoke Git. Reject inaccessible, linked or special markers. An unlinked nested
+   checkout or worktree cannot inherit an outer link. Without a marker, explicit directory links
+   still apply.
+4. Require one distinct project ID among the matching links. Multiple links to that ID agree;
+   different IDs within a boundary conflict. An alias can identify an existing mapping. Check the
+   supplied path and each expansion of an aliased parent for redirected links or conflicting
+   ownership.
+5. Verify only the selected project's canonical policy and root, then recheck the workspace and its
+   boundaries before use. Bind the validated session once. An explicit write request against a
+   read-only registration fails startup. Diagnostics always probe read-only.
 
 On failure expose no tools, counts, categories or conventions. Rebinding requires a new session.
 Diagnostic selection is for inspecting a configuration; it cannot redirect a connected client.
 
-See [ADR 0004](../decisions/0004-ownership.md) and [ADR 0005](../decisions/0005-isolation.md).
+These checks identify local paths, not repository history. They assume a trusted launcher and local
+filesystem; see the [filesystem limits](security-and-isolation.md#filesystem-guarantees-and-limits).
+See [ADR 0004](../decisions/0004-ownership.md), [ADR 0005](../decisions/0005-isolation.md) and
+[proposed ADR 0009](../decisions/0009-workspace-selection.md).

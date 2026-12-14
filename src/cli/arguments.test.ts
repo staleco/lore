@@ -2,6 +2,13 @@ import { expect, it } from 'vitest';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 
+it('accepts an explicit workspace with independent client inspection', () => {
+	expect(parseCommand(['status', '--workspace=/app/src', '--platform', 'opencode'])).toEqual({
+		name: 'status',
+		target: { workspace: '/app/src', client: { platform: 'opencode', stdin: false } },
+	});
+});
+
 it('accepts a named status target independently of client options', () => {
 	expect(parseCommand(['status', '--project=atlas', '--platform', 'opencode'])).toEqual({
 		name: 'status',
@@ -39,6 +46,15 @@ it('keeps explicit policy and client targets separate', () => {
 });
 
 it.each([
+	['doctor', '--workspace=/app'],
+	['status', '--workspace', 'relative'],
+	['status', '--workspace=/app/../other'],
+	['status', '--workspace=/app/.git'],
+	['status', '--workspace=/app', '--config=/policy'],
+	['status', '--workspace=/app', '--project=atlas'],
+	['status', '--workspace=/app', '--root=/docs'],
+	['status', '--workspace=/app', '--workspace=/other'],
+	['status', '--workspace=/app', '--read-write'],
 	['doctor', '--project', 'atlas'],
 	['status', '--project', 'atlas', '--config', '/policy'],
 	['status', '--project', 'atlas', '--root', '/docs'],

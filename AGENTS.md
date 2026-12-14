@@ -6,8 +6,8 @@ The current GitHub owner is `jazicorn`; a move to `stale-co` is planned. The pri
 
 ## Start here
 
-The current stage is the **unreleased project registry**. Named diagnostics use explicit project
-IDs; MCP still requires an explicit policy. Verify the stage against the [README](README.md),
+The current stage is **unreleased workspace selection**. MCP requires an explicit policy or a
+trusted absolute workspace path. Verify the stage against the [README](README.md),
 [roadmap](docs/plans/roadmap.md) and actual files before starting work. A milestone is not
 permission to begin its implementation.
 

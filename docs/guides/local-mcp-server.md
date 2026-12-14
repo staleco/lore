@@ -19,14 +19,17 @@ node src/mcp/server.ts --config /absolute/path/to/atlas/lore.config.json
 The server waits silently for input. A client launching from another directory should also use an
 absolute path to [`server.ts`](../../src/mcp/server.ts).
 
-| Option          | Meaning                                                                 |
-| --------------- | ----------------------------------------------------------------------- |
-| `--config PATH` | Required absolute path to a JSON policy outside the documentation tree. |
-| `--root PATH`   | Optional absolute directory that must resolve to the policy's root.     |
-| `--read-only`   | Explicitly select the default access mode.                              |
-| `--read-write`  | Enable `edit_doc` and `write_doc` for this process.                     |
+| Option             | Meaning                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `--config PATH`    | Absolute path to a JSON policy outside the documentation tree.                           |
+| `--workspace PATH` | Absolute directory in a linked checkout.                                                 |
+| `--root PATH`      | Optional absolute directory that must resolve to the policy's root. Requires `--config`. |
+| `--read-only`      | Explicitly select the default access mode.                                               |
+| `--read-write`     | Enable `edit_doc` and `write_doc` for this process.                                      |
 
-Choose at most one access flag. Unknown or duplicate options and conflicting roots fail startup.
+Choose exactly one of `--config` and `--workspace`, and at most one access flag. Unknown or
+duplicate options and conflicting roots fail startup. For
+[workspace launches](workspace-selection.md), `--read-write` also requires a writable registration.
 
 ## Exchange messages
 

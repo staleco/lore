@@ -7,7 +7,7 @@ import { absolutePath, storedPath } from './paths.ts';
 const PRIVATE_DIRECTORY = 0o700;
 export const PRIVATE_FILE = 0o600;
 
-/** Only the CLI boundary reads the developer environment. Never fall back to the working tree. */
+/** Resolve developer storage for CLI or workspace startup. Never fall back to the working tree. */
 export function registryDirectory(base = process.env.XDG_CONFIG_HOME, home = homedir()) {
 	const root = base || home;
 	if (

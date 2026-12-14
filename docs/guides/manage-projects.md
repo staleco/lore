@@ -30,8 +30,9 @@ pnpm lore project show atlas
 
 Expect `atlas` with two repository associations. `show` displays stored local paths, so keep its
 output private. Each link records a directory you explicitly designate. Lore neither writes a link
-file to that directory nor chooses a project from your current directory. Continue to supply
-`--config` when [starting the MCP server](local-mcp-server.md).
+file to that directory nor chooses a project from your current directory. Use
+[`--workspace` to select a linked checkout](workspace-selection.md) or supply an explicit `--config`
+when [starting the MCP server](local-mcp-server.md).
 
 ## Remove one association
 

@@ -1,5 +1,6 @@
 import { isAbsolute } from 'node:path';
 import type { DiagnosticTarget } from '../diagnostics/types.ts';
+import { validWorkspace } from '../projects/workspace.ts';
 import { flags, UsageError } from './options.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
 
@@ -7,6 +8,7 @@ const OPTIONS = {
 	config: { type: 'string' },
 	root: { type: 'string' },
 	project: { type: 'string' },
+	workspace: { type: 'string' },
 	platform: { type: 'string' },
 	'client-config': { type: 'string' },
 	'client-status-stdin': { type: 'boolean' },
@@ -19,9 +21,36 @@ export type Command =
 	| { name: 'registry'; command: RegistryCommand }
 	| { name: 'status' | 'doctor'; target: DiagnosticTarget };
 
+function diagnosticFlags(args: string[]) {
+	return flags(args, OPTIONS);
+}
+
+function selection(
+	name: 'status' | 'doctor',
+	values: ReturnType<typeof diagnosticFlags>,
+): DiagnosticTarget {
+	const { config, root, project, workspace } = values;
+	if (workspace !== undefined) {
+		if (name !== 'status' || project !== undefined || config !== undefined || root !== undefined)
+			throw new UsageError(
+				'Use --workspace with status only, without --project, --config or --root.',
+			);
+		if (!validWorkspace(workspace))
+			throw new UsageError('Supply an absolute workspace directory without .. or .git components.');
+		return { workspace };
+	}
+	if (project !== undefined) {
+		if (name !== 'status' || config !== undefined || root !== undefined)
+			throw new UsageError('Use --project with status only, without --config or --root.');
+		return { project: projectId(project) };
+	}
+	if (root && !config) throw new UsageError('--root requires --config.');
+	return config ? { binding: { policyPath: config, ...(root && { docsRoot: root }) } } : {};
+}
+
 function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
-	const values = flags(args, OPTIONS);
-	const { config, root, platform, server, project } = values;
+	const values = diagnosticFlags(args);
+	const { config, root, platform, server } = values;
 	const file = values['client-config'];
 	const stdin = values['client-status-stdin'] ?? false;
 	for (const path of [config, root, file]) {
@@ -29,10 +58,6 @@ function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
 			throw new UsageError('Use absolute paths for --config, --root and --client-config.');
 		}
 	}
-	if (project !== undefined && (name !== 'status' || config || root)) {
-		throw new UsageError('Use --project with status only, without --config or --root.');
-	}
-	if (root && !config) throw new UsageError('--root requires --config.');
 	if (platform !== undefined && platform !== 'opencode')
 		throw new UsageError('Supported platform: opencode.');
 	if (!platform && (file || stdin || server !== undefined)) {
@@ -41,11 +66,7 @@ function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
 	if (server !== undefined && !server.trim())
 		throw new UsageError('Provide a nonempty --server name.');
 	return {
-		...(project !== undefined
-			? { project: projectId(project) }
-			: config
-				? { binding: { policyPath: config, ...(root && { docsRoot: root }) } }
-				: {}),
+		...selection(name, values),
 		...(platform && {
 			client: { platform, stdin, ...(file && { file }), ...(server && { server }) },
 		}),

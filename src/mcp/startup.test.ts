@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
-import { bindServer, StartupError } from './startup.ts';
+import { bindServer, parseBinding, StartupError } from './startup.ts';
+
+it('parses workspace launches without opening a registry or approving a write', () => {
+	expect(parseBinding(['--workspace=/app'])).toEqual({ workspace: '/app', readOnly: true });
+	expect(parseBinding(['--workspace', '/app', '--read-write']).readOnly).toBe(false);
+});
 
 it('binds a policy read-only by default and accepts an equivalent root assertion', () => {
 	const { policyPath, docsRoot } = syntheticProject();
@@ -13,6 +18,12 @@ it('binds a policy read-only by default and accepts an equivalent root assertion
 });
 
 it.each([
+	{ args: ['--workspace', 'relative'] },
+	{ args: ['--workspace=/app', '--root=/docs'] },
+	{ args: ['--workspace=/app', '--config=/policy'] },
+	{ args: ['--workspace=/app', '--workspace=/other'] },
+	{ args: ['--workspace=/app', '--read-only', '--read-write'] },
+	{ args: ['--workspace=/app', '--project=atlas'] },
 	{ args: [] },
 	{ args: ['--config', 'relative.json'] },
 	{ args: ['--config', '--read-write'] },
