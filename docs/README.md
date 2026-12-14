@@ -6,13 +6,15 @@ the approved direction. Implementation and adoption have separate milestones.
 | Question                             | Read                                                                                     |
 | ------------------------------------ | ---------------------------------------------------------------------------------------- |
 | What belongs in each module?         | [Architecture overview](architecture/overview.md)                                        |
+| How do I try a local server?         | [Local MCP walkthrough](guides/local-mcp-server.md)                                      |
+| How does a request reach the engine? | [MCP server](architecture/mcp-server.md)                                                 |
 | How do I use the internal engine?    | [Document engine](architecture/document-engine.md)                                       |
 | Who chooses the project and policy?  | [Configuration and ownership](architecture/configuration.md)                             |
 | When must access be denied?          | [Security and isolation](architecture/security-and-isolation.md)                         |
 | Why did we choose this design?       | [Architecture decision records](decisions/README.md)                                     |
 | How do I change the code?            | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md) |
 | How do I demonstrate correctness?    | [Testing](engineering/testing.md)                                                        |
-| What must the first server preserve? | [MCP compatibility target](reference/mcp-compatibility.md)                               |
+| Which methods and tools can I call?  | [MCP compatibility contract](reference/mcp-compatibility.md)                             |
 | What comes next?                     | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                             |
 
 ## Maintaining these docs

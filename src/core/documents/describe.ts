@@ -10,10 +10,8 @@ function categoryOrder(a: string, b: string) {
 	return a.localeCompare(b, 'en');
 }
 
-/** Describe current policy, categories and decision sequence in a single metadata-only walk. */
-export function describeDocuments(session: ProjectSession) {
-	const { adr, categoryDescriptions, allowedExtensions, excludedPaths, limits, conventions } =
-		session.policy;
+function inventory(session: ProjectSession) {
+	const { adr, categoryDescriptions } = session.policy;
 	const counts = new Map<string, number>();
 	let totalDocs = 0;
 	let highest: number | undefined;
@@ -28,6 +26,18 @@ export function describeDocuments(session: ProjectSession) {
 		docCount: counts.get(name) ?? 0,
 		description: Object.hasOwn(categoryDescriptions, name) ? categoryDescriptions[name] : null,
 	}));
+	return { categories, totalDocs, highest };
+}
+
+/** Discover category counts even if the project has exhausted its decision sequence. */
+export function discoverCategories(session: ProjectSession) {
+	return inventory(session).categories;
+}
+
+/** Describe current policy, categories and decision sequence in a single metadata-only walk. */
+export function describeDocuments(session: ProjectSession) {
+	const { adr, allowedExtensions, excludedPaths, limits, conventions } = session.policy;
+	const { categories, totalDocs, highest } = inventory(session);
 	return {
 		readOnly: session.readOnly,
 		allowedExtensions,

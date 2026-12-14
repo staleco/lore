@@ -20,11 +20,39 @@ pnpm exec vitest run tests/isolation/projectIsolation.test.ts
 
 The [isolation suite](../../tests/isolation/projectIsolation.test.ts) interleaves two live engine
 instances in one process. The [publication tests](../../src/filesystem/writeFile.test.ts) inject a
-competing creation and an interrupted rename at the filesystem boundary. Process-level MCP
-compatibility checks belong to the server milestone.
+competing creation and an interrupted rename at the filesystem boundary.
 
 Run `pnpm check` for the complete local gate. CI installs with the frozen lockfile on Linux and
 macOS. Neither environment should require a client, a machine registry or a sibling repository.
+
+## MCP checks
+
+- `pnpm test:mcp` checks startup, negotiation, schema generation, validation, dispatch and framing.
+- `pnpm test:integration` runs the [Node entrypoint](../../src/mcp/server.ts) from an unrelated
+  directory and checks stdout, stderr, failure handling and shutdown.
+- `pnpm test:compatibility` checks [tool contracts](../../tests/compatibility/mcpContract.test.ts)
+  against independent expectations for read-only and writable projects.
+- `pnpm test:isolation` includes the engine suite and
+  [simultaneous MCP processes](../../tests/isolation/mcpIsolation.test.ts).
+
+The [process helper](../../tests/helpers/mcpProcess.ts) starts each child with an empty environment,
+reads responses individually and enforces a ten-second process lifetime with cleanup on test
+failure.
+
+## Optional reference comparison
+
+For a local comparison, supply the absolute path to a trusted previous Node server entrypoint for
+this command only:
+
+```sh
+LORE_REFERENCE_SERVER=/absolute/path/to/reference/server.ts pnpm test:compatibility
+```
+
+This runs the reference code. It must accept `--config`, support `--read-only` and default to
+writable access for the writable case. Each run gets a separate disposable policy and tree. The
+harness checks identity consistency within each process, compares schemas without explanatory prose,
+and compares policy, tool results and final edits. It checks error envelopes rather than matching
+private diagnostic wording. Leave the variable unset for independent checks and CI.
 
 ## Add coverage alongside each capability
 

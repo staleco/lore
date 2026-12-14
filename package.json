@@ -15,7 +15,11 @@
 		"lint": "eslint . --max-warnings 0",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run",
-		"test:boundaries": "vitest run tests/boundaries"
+		"test:boundaries": "vitest run tests/boundaries",
+		"test:mcp": "vitest run src/mcp/",
+		"test:integration": "vitest run tests/integration/",
+		"test:compatibility": "vitest run tests/compatibility/",
+		"test:isolation": "vitest run tests/isolation/"
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",

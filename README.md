@@ -7,10 +7,20 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: internal document engine (unreleased).** Lore can now bind an explicit project policy,
-discover, search and read Markdown, look up and number decisions, and perform controlled edits and
-writes. The [engine](docs/architecture/document-engine.md) is usable from TypeScript in this
-checkout. The MCP server and `lore` CLI are still planned.
+**Status: local stdio MCP server (unreleased).** Start Lore with an explicit project policy to
+discover, search and read Markdown and look up or number decisions. Sessions default to read-only.
+An explicit `--read-write` launch also enables exact edits and controlled file creation or
+replacement.
+
+From this checkout with Node.js 24, substitute the absolute path to your policy:
+
+```sh
+node src/mcp/server.ts --config /absolute/path/to/lore.config.json
+```
+
+The server waits for JSON-RPC on stdin. Follow the
+[local walkthrough](docs/guides/local-mcp-server.md) to try a synthetic project. The `lore` CLI and
+automatic workspace selection are planned.
 
 ## Verify a checkout
 
@@ -22,10 +32,9 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-The checks cover formatting, linting, strict type checking, the engine and repository boundaries.
-Tests use disposable synthetic projects. To try the two-project isolation scenario on its own, run
-`pnpm exec vitest run tests/isolation/projectIsolation.test.ts`. No project registry, credentials or
-developer documentation corpus is needed.
+The checks cover formatting, linting, strict type checking, the engine, MCP and repository
+boundaries. Run `pnpm test:isolation` to exercise two projects in one process and in separate server
+processes. Tests use disposable synthetic projects and require no registrations or credentials.
 
 ## How Lore will work
 

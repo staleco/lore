@@ -18,6 +18,10 @@ directory. A trusted root alias is permitted. A missing root, non-directory or m
 binding. `readOnly` defaults to `true`; use a boolean, not a string. Settings are frozen for the
 lifetime of the session.
 
+The [stdio server](../guides/local-mcp-server.md) maps `--config` to `policyPath` and optional
+`--root` to the independent root assertion. It enables writes only with `--read-write`. Neither
+environment variables nor request parameters select a project. Restart to change policy or mode.
+
 ## Example policy
 
 This synthetic policy sits alongside the `docs/` directory. All fields shown are required. Limits
@@ -60,7 +64,7 @@ The initial macOS targets are `~/.config/lore/config.json` for preferences and
 `~/.config/lore/projects.json` for project mappings. These are proposed locations, not required
 inputs or a stable file format.
 
-## Example binding
+## Example of a planned workspace mapping
 
 Suppose Atlas has `atlas/docs/`, a policy at `atlas/lore.config.json` declaring `./docs`, and a
 separate `atlas-dashboard/` repository. A developer can associate both repositories with Atlas. Both

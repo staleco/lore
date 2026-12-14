@@ -7,15 +7,19 @@ Select the Node.js version in [`.node-version`](.node-version). With Corepack av
 [`package.json`](package.json). Then run `pnpm install --frozen-lockfile` from the repository root.
 No build, client registration or sibling checkout is required.
 
-| Command                | Purpose                                          |
-| ---------------------- | ------------------------------------------------ |
-| `pnpm check`           | Run the full CI verification sequence locally.   |
-| `pnpm format`          | Apply Prettier to the checkout; review the diff. |
-| `pnpm format:check`    | Check formatting without writing files.          |
-| `pnpm lint`            | Run ESLint with warnings treated as errors.      |
-| `pnpm typecheck`       | Check TypeScript without emitting JavaScript.    |
-| `pnpm test`            | Run all available Vitest suites once.            |
-| `pnpm test:boundaries` | Check package, import and fixture boundaries.    |
+| Command                   | Purpose                                                 |
+| ------------------------- | ------------------------------------------------------- |
+| `pnpm check`              | Run the full CI verification sequence locally.          |
+| `pnpm format`             | Apply Prettier to the checkout; review the diff.        |
+| `pnpm format:check`       | Check formatting without writing files.                 |
+| `pnpm lint`               | Run ESLint with warnings treated as errors.             |
+| `pnpm typecheck`          | Check TypeScript without emitting JavaScript.           |
+| `pnpm test`               | Run all available Vitest suites once.                   |
+| `pnpm test:boundaries`    | Check package, import and fixture boundaries.           |
+| `pnpm test:mcp`           | Check startup, protocol, schemas, dispatch and framing. |
+| `pnpm test:integration`   | Exercise the Node entrypoint over stdio.                |
+| `pnpm test:compatibility` | Verify the document tool contract in both modes.        |
+| `pnpm test:isolation`     | Exercise independent sessions and concurrent servers.   |
 
 ## Propose a change
 

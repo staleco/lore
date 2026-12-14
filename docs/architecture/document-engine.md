@@ -1,9 +1,9 @@
 # Document engine
 
 **Status: internal, unreleased.** The [engine factory](../../src/core/documentEngine.ts) exposes
-seven synchronous operations on one [bound session](../../src/projects/projectSession.ts). There is
-no server, global project selection or background index. This is a source-level interface for Lore's
-own adapters, not a published package API.
+seven synchronous operations on one [bound session](../../src/projects/projectSession.ts). The
+[MCP server](mcp-server.md) calls this internal interface. The engine has no dependency on the
+transport, global project selection or a background index.
 
 ## Start with a trusted binding
 
@@ -35,7 +35,7 @@ changes. Document changes are visible on the next call.
 
 | Method            | Behavior                                                                                                                                                                                 |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `describe()`      | Walk visible filenames once. Return access mode, limits, exclusions, conventions, category counts and decision preview. A future adapter adds server identity.                           |
+| `describe()`      | Walk visible filenames once. Return access mode, limits, exclusions, conventions, category counts and decision preview. The MCP adapter adds server identity.                            |
 | `list(filters?)`  | Filter by `category` and `status` case-insensitively. Return `totalMatched`, `returned` and a bounded `docs` array.                                                                      |
 | `search(options)` | Match a trimmed literal `query` against paths and lines, including metadata. Return `totalMatchedFiles` and bounded `results`. Path-only matches can have empty `matches`.               |
 | `read(options)`   | Require one relative `path` or `adrNumber`. Read the document's frontmatter and return the requested one-based inclusive range, normalized to LF. Clamp `endLine` to the file length.    |

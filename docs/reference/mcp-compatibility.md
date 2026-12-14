@@ -1,22 +1,30 @@
-# MCP compatibility target
+# MCP compatibility contract
 
-**Planned contract for the first Lore server.** These tools are not available from the foundation
-checkout. Use this page as an acceptance checklist during extraction.
+**Implemented, unreleased.** The [local server](../guides/local-mcp-server.md) requires an explicit
+project policy and defaults to read-only.
+[Contract tests](../../tests/compatibility/mcpContract.test.ts) exercise both access modes on fresh
+synthetic trees.
 
 ## Session and transport
 
-Use newline-delimited JSON-RPC 2.0 on stdio. Support initialization, initialized and cancelled
-notifications, ping, tool listing and calls. Preserve negotiation for `2025-06-18`, `2025-03-26` and
-`2024-11-05`, with the first as the fallback. Do not respond to notifications.
+Send one UTF-8 JSON-RPC 2.0 object per line over stdio. Use a string or safe integer request ID.
+Blank lines are ignored. The input cap is 8 MiB per frame before LF, including JSON escaping and
+envelope overhead. This applies independently of the document byte cap. A clean EOF processes any
+final unterminated frame. The server processes requests in order and emits one line per response.
 
-Validate the binding before any project-specific response. Initialization and `describe_docs` must
-agree on server name, version and effective mode. Instructions and tool descriptions must reflect
-the bound project. Discover category choices and limits from the live tree and policy.
+| Method                                                 | Behavior                                                                                                                                                                                                                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialize`                                           | Negotiate `params.protocolVersion`: `2025-06-18`, `2025-03-26` or `2024-11-05`. Missing or unknown versions fall back to the first. Return `serverInfo`, `capabilities.tools`, `protocolVersion` and `instructions` with mode and category counts. |
+| `notifications/initialized`, `notifications/cancelled` | Send without an ID. Notifications produce no response. Cancellation does not interrupt synchronous work.                                                                                                                                           |
+| `ping`                                                 | Return `{}`.                                                                                                                                                                                                                                       |
+| `tools/list`                                           | Return `tools` with names, descriptions and object input schemas reflecting current categories, mode and policy.                                                                                                                                   |
+| `tools/call`                                           | Provide `params.name` and an `arguments` object for tools with inputs. Omitted arguments default to `{}`.                                                                                                                                          |
 
 ## Tool behavior
 
-Arguments with `?` are optional. Successful calls return JSON payloads in MCP text content.
-Distinguish tool errors (`isError`) from malformed protocol requests.
+Arguments with `?` are optional. Successful calls return one `type: "text"` item. Parse
+`result.content[0].text` as JSON to obtain the payload. Only the first five tools appear in
+read-only mode. Both mutations also reject direct calls in that mode.
 
 | Tool              | Arguments                                                       | Required behavior                                                                                                                                     |
 | ----------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,6 +40,47 @@ Preserve optional frontmatter fields, including scalar metadata, permission list
 maps. An empty document can have empty metadata. Preserve result field names and shapes in
 compatibility tests using synthetic data.
 
-Only the first five tools may appear in read-only mode. Test direct calls to **both** mutations
-independently of discovery. Check
-[filesystem restrictions](../architecture/security-and-isolation.md) in both modes.
+Paths are relative POSIX strings subject to
+[filesystem restrictions](../architecture/security-and-isolation.md). `adrNumber` is a digit string.
+Lines and limits are positive safe integers. The engine clamps `endLine` to `totalLines`. Category
+and status filters are case-insensitive; advertised category choices reflect the last discovery.
+List and search use [policy defaults and maxima](../architecture/configuration.md#example-policy).
+Requests above a result maximum are capped. `replaceAll` and `overwrite` are booleans, defaulting to
+false. Empty replacement text deletes the target; empty document content is allowed.
+
+## Payload fields
+
+- `describe_docs`: `serverName` and `serverVersion` match `initialize.serverInfo`. Also returns
+  `readOnly`, `allowedExtensions`, `excludedPaths`, `limits`, `conventions`, `totalDocs`,
+  `categories` (`name`, `docCount`, `description`) and `adr` (`directory`, `digits`, `bucketSize`,
+  `next`).
+- `list_docs`: `totalMatched`, `returned` and `docs` with `path`, `category` and `frontmatter`.
+- `search_docs`: `query`, `totalMatchedFiles` and `results` with those same document fields plus
+  `matches` (`lineNumber`, `line`). A path-only match can have an empty `matches` array.
+- `read_doc`: the document fields plus `totalLines`, `startLine`, `endLine` and `content`.
+- `next_adr_number` and `adr.next`: `highestNumber` (null for no decisions), `nextNumber`,
+  `bucketDirectory` and `suggestedPathPrefix`. Exhaustion fails both preview-bearing tools.
+- `edit_doc`: `path`, `replacements`. `write_doc`: `path`, `created`, `bytesWritten`.
+
+For example, in an authorized writable session with no `notes/hello.md`, send:
+
+```text
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"write_doc","arguments":{"path":"notes/hello.md","content":"Hello"}}}
+```
+
+The decoded text payload is `{"path":"notes/hello.md","created":true,"bytesWritten":5}`. Repeating
+this request fails without changing the file. Read it before deciding whether to edit or explicitly
+overwrite it.
+
+## Failures and compatibility
+
+Malformed JSON or invalid UTF-8 returns `error.code` `-32700`. Invalid envelopes and oversized
+frames return `-32600` with null ID. Unknown methods return `-32601`, invalid method parameters
+`-32602`, and unexpected dispatch failures `-32603`. A valid `tools/call` with an unknown tool,
+invalid arguments, denied access or document failure returns `result.isError: true` and one plain
+text message instead of a JSON payload.
+
+Compared with the previous server, Lore reports its own identity, requires explicit binding,
+requires `--read-write` for mutations and treats `--root` as an assertion. Tool arguments reject
+unknown fields and explicit nulls. Errors omit raw input and filesystem details. For comparison
+instructions, see [testing](../engineering/testing.md#optional-reference-comparison).

@@ -1,10 +1,11 @@
 # Implementation roadmap
 
-**Current milestone: Phase 1 — internal document engine (unreleased).** The
-[engine](../architecture/document-engine.md) accepts explicit project bindings. Its
-[isolation suite](../../tests/isolation/projectIsolation.test.ts) exercises two disposable projects,
-including denied operations. Phase 2 adds the stdio adapter and protocol verification. Version
-numbers below are targets, not available releases. No milestone automatically switches a client.
+**Current milestone: Phase 2 — stdio MCP server (unreleased).** The
+[server](../architecture/mcp-server.md) binds one explicit project per process. The
+[contract suite](../../tests/compatibility/mcpContract.test.ts) exercises both access modes and the
+[isolation suite](../../tests/isolation/mcpIsolation.test.ts) runs two synthetic projects
+simultaneously. Phase 3 introduces diagnostics. Version numbers below are targets, not available
+releases. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -12,7 +13,7 @@ numbers below are targets, not available releases. No milestone automatically sw
 | ----- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 0     | Foundation                    | Independent guidance, decisions, standards, tooling and boundary checks. Verify a frozen install and `pnpm check` with only Lore present.                                                                                |
 | 1     | 0.1.0 · Document engine       | Adapt discovery, frontmatter, decision helpers, queries, mutations, filesystem checks and explicit policy loading. Demonstrate allowed and denied operations on two synthetic projects.                                  |
-| 2     | 0.2.0 · MCP                   | Add Lore's stdio entrypoint and verify the [compatibility target](../reference/mcp-compatibility.md) in both modes. Test simultaneous explicit bindings, identity and startup from unrelated directories.                |
+| 2     | 0.2.0 · MCP                   | Add Lore's stdio entrypoint and verify the [compatibility contract](../reference/mcp-compatibility.md) in both modes. Test simultaneous explicit bindings, identity and startup from unrelated directories.              |
 | 3     | 0.3.0 · Diagnostics           | Implement `lore version`, `lore status`, `lore status --platform opencode` and `lore doctor`. Explain missing registrations, launch failures, timeouts, unavailable evidence and version discrepancies.                  |
 | 4     | 0.4.0 · Registry              | Support `lore init`, `lore project add/list/show`, `lore link`, `lore unlink` and `lore status --project <id>`. Exercise missing directories, duplicate mappings and interrupted updates. Unlink removes only a mapping. |
 | 5     | 0.5.0 · Selection             | Verify [workspace selection](../architecture/configuration.md) across nested paths, worktrees and aliases. Demonstrate no disclosure or cross-project effects for missing, conflicting or ambiguous bindings.            |

@@ -1,7 +1,7 @@
 # Security and isolation
 
-**Status:** engine checks are implemented for explicit bindings. Client dispatch and diagnostics are
-future requirements. Lore operates under the local user's account. The client is granted document
+**Status:** the engine and [MCP server](mcp-server.md) enforce explicit bindings. CLI diagnostics
+are planned. Lore operates under the local user's account. The client is granted document
 operations, not unrestricted access to that account's files. Treat request arguments, Markdown and
 frontmatter as untrusted data. Metadata such as `permissions` cannot confer access.
 
@@ -21,9 +21,13 @@ Check path components before normalization. Compare canonical paths by directory
 string prefixes. An alias must never grant access to an excluded file or a different project.
 Validate the target used for I/O, including when a formerly missing file appears during creation.
 
-Read-only sessions advertise five tools. Reject calls to both mutations at dispatch and at the
-mutation boundary, before any filesystem side effect. The server must not invoke Git, run shell
-commands, stage edits or reset working trees.
+Read-only sessions advertise five tools. [Dispatch](../../src/mcp/tools.ts) denies both mutations
+before validation or document I/O. The engine independently enforces the same restriction. The
+server never invokes Git, runs shell commands, stages edits or resets working trees.
+
+The server binds the project before reading stdin. Startup failures produce a fixed diagnostic on
+stderr and no project frames. Protocol and tool failures omit raw inputs, absolute paths, document
+bodies and exception chains. Request IDs are echoed: use opaque IDs without sensitive data.
 
 ## Filesystem guarantees and limits
 

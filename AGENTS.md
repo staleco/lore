@@ -6,8 +6,8 @@ The current GitHub owner is `jazicorn`; a move to `stale-co` is planned. The pri
 
 ## Start here
 
-The current stage is the **unreleased document engine**. Explicit sessions and document operations
-exist; the MCP server and CLI are planned. Verify the stage against the [README](README.md),
+The current stage is the **unreleased stdio MCP server**. The server uses explicit project bindings;
+the CLI is planned. Verify the stage against the [README](README.md),
 [roadmap](docs/plans/roadmap.md) and actual files before starting work. A milestone is not
 permission to begin its implementation.
 

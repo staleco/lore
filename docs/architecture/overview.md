@@ -1,8 +1,8 @@
 # Architecture overview
 
-**Current state:** the [document engine](document-engine.md), confined filesystem, policy validation
-and explicit project sessions are implemented. The diagram includes planned adapters and automatic
-project selection. The engine itself runs in the caller's process.
+**Current state:** the [local MCP server](mcp-server.md) runs the
+[document engine](document-engine.md) in the same process and binds one explicit policy at startup.
+The diagram also shows the planned CLI, registry and client adapters.
 
 ## Process model
 
@@ -24,7 +24,7 @@ MCP requests ───┴── bound document operations ── confined filesy
 
 ## Source boundaries
 
-| Planned location   | Responsibility                                                   | Keep out                                     |
+| Location           | Responsibility                                                   | Keep out                                     |
 | ------------------ | ---------------------------------------------------------------- | -------------------------------------------- |
 | `src/core/`        | Discovery, metadata, search, ADR operations and document changes | Client APIs, environment variables, JSON-RPC |
 | `src/filesystem/`  | Confined document I/O, canonical paths and byte limits           | Tool dispatch and presentation               |
@@ -41,10 +41,11 @@ settings. The document engine consumes the resulting session and confined filesy
 Adapters translate requests and results without giving the engine a dependency on a specific client.
 Share domain types at the boundary that owns them; keep wire types in the transport.
 
-The first four source directories exist. `src/projects/` currently accepts an explicit developer
-binding only. Registry, MCP, CLI, diagnostics and client integrations are future work.
+`src/projects/` currently accepts an explicit developer binding only. `src/mcp/` uses
+[`src/version.ts`](../../src/version.ts) for software identity. Registry, CLI, diagnostics and
+client integrations are future work.
 
-## Example: reading a decision through the planned MCP adapter
+## Example: reading a decision through MCP
 
 1. At startup, resolve [one project](configuration.md) and establish its access mode.
 2. The MCP adapter validates the request for a decision number. The caller cannot supply a project
