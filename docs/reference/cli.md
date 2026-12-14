@@ -2,7 +2,8 @@
 
 **Implemented, unreleased.** Use Node.js 24 and the [pinned pnpm](../../package.json). From the
 checkout root, run `pnpm lore` followed by the command. For direct execution from any directory, use
-`node /absolute/path/to/lore/src/cli/main.ts` instead of `pnpm lore`.
+`node /absolute/path/to/lore/src/cli/main.ts` or the installed `lore` command instead of
+`pnpm lore`.
 
 ```sh
 pnpm lore version
@@ -10,6 +11,40 @@ pnpm lore status
 pnpm lore status --platform opencode
 pnpm lore doctor --config /absolute/path/to/atlas/lore.config.json
 ```
+
+## CLI setup
+
+From the trusted checkout root, run `pnpm run install:cli` or `pnpm run uninstall:cli` for a
+read-only preview. Append `--apply` once to make the change. These scripts run without prompts. They
+exit `0` on success (including an already satisfied request), `1` on conflict or operational failure
+and `2` on extra arguments, duplicate or unknown flags. See the
+[first-run example](../../README.md#install-the-cli-for-your-account).
+
+- **Install:** create missing `.local` and `bin` directories under `HOME`, then link
+  `~/.local/bin/lore` to this checkout's executable `src/cli/main.ts`. Keep a private
+  `.lore-link.json` receipt beside it. Use an existing canonical absolute home outside repositories.
+  Directories from home through `bin` must be developer-owned, without symlinks or group or world
+  write access. Setup never changes existing permissions, shell profiles or client registrations.
+- **Run:** the link uses `node` from `PATH`. Ensure `command -v lore` resolves to this link and
+  `node --version` matches [the pin](../../.node-version) in each shell. If another command wins,
+  review shell aliases and `PATH` order. Setup checks only the destination. Updates to the checkout,
+  including local edits, take effect on the next invocation.
+- **Remove:** preview `pnpm run uninstall:cli`, then run `pnpm run uninstall:cli --apply` from the
+  same checkout. Lore checks the target, link and directory identities and receipt before removal.
+  It leaves directories, the [project registry](registry.md), documents and unrelated commands in
+  place. Uninstall before moving the checkout, then install again from its new location.
+
+**Conflicts and recovery.** A manual link, a dangling link to a moved checkout or an unmatched
+receipt blocks setup. Inspect `ls -la "$HOME/.local/bin"` and `readlink "$HOME/.local/bin/lore"`. If
+the checkout already moved, restore it to its original path before uninstalling where possible.
+Otherwise, preserve conflicting entries and move aside only artifacts you can identify as your old
+installation. Preview again before applying.
+
+Setup serializes writers with `.lore-link.lock` in the same directory. Link and receipt changes are
+separate operations. An interruption can leave a lock, staging file or incomplete pair. Confirm no
+setup is active and verify ownership before moving aside any leftover file. Never remove files by
+pattern. Use a trusted local filesystem that supports symbolic and hard links; path checks cannot
+exclude a hostile process racing each operation.
 
 ## Commands
 

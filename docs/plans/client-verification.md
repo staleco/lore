@@ -1,16 +1,18 @@
 # Client verification plan
 
-**Phase 6H: disposable OpenCode harness.** All six clients can be inspected. Only OpenCode V2 has a
-candidate adapter and [synthetic exercise](../guides/verify-opencode.md#run-the-synthetic-check).
-The [compatibility record](../reference/client-compatibility.md) owns the current evidence and
-blockers for each client.
+**[Personal MVP](personal-mvp.md) client track.** All six clients can be inspected. Only OpenCode V2
+has a candidate adapter and
+[synthetic exercise](../guides/verify-opencode.md#run-the-synthetic-check). The
+[compatibility record](../reference/client-compatibility.md) owns the current evidence and blockers
+for each client.
 
 ## Decide what the evidence supports
 
-Review OpenCode V2, Codex CLI, Claude Code, Antigravity, Cursor and VS Code individually, in that
-order. A blocked client stays at its last demonstrated level. Record the missing proof before moving
-on. Apply [proposed ADR 0010](../decisions/0010-client-integrations.md) to each candidate: identify
-the trusted binding, who owns the registration and how to undo only Lore's changes.
+Review OpenCode V2, Codex CLI and Antigravity individually, in that order. Defer Claude Code, Cursor
+and VS Code until after the personal MVP. A blocked client stays at its last demonstrated level.
+Record the missing proof before moving on. Apply
+[proposed ADR 0010](../decisions/0010-client-integrations.md) to each candidate: identify the
+trusted binding, who owns the registration and how to undo only Lore's changes.
 
 1. **Define the target.** Select one client surface, exact client and SDK versions, operating system
    and architecture, execution host and service mode. Record the Lore revision and any local
@@ -41,15 +43,16 @@ The [Phase 6H harness](../../tests/verification/opencode/run.ts) accepts only a 
 publication and cleanup consent. The [public CLI](../../src/cli/client.ts) refuses OpenCode
 installation while support is in preview. The following requirements also apply to any live
 extension. A reviewed execution boundary, exact build selection and separate authorization are
-prerequisites for Phase 6I.
+prerequisites for Phase 6I. For the personal MVP, evaluate a native run on the existing macOS
+account using isolated temporary state. A different `HOME` alone cannot establish isolation. If the
+client can reach existing services or user settings, keep live verification blocked.
 
 - Keep the live entrypoint out of ordinary tests, CI and the public CLI. Require explicit opt-in for
   the authorized client build. Refuse arbitrary target homes, registries and service endpoints.
 - Allocate a fresh private root. Create synthetic projects, a registry and client state within it.
   Validate canonical paths, ownership and separation before each change. Start with an allowlisted
   environment. Prove that client discovery, storage and child processes stay isolated, including
-  configuration inherited from ancestors. If the host cannot enforce this, require a disposable
-  system that can.
+  configuration inherited from ancestors. Stop if the host cannot enforce this.
 - Use the existing [installer](../../src/clients/opencode/installation.ts) only against that
   generated registry. Require a successful preview and consent covering both publication and
   cleanup. Keep the public gate closed. Never hand-write a loader or receipt, substitute the SDK

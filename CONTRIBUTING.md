@@ -7,6 +7,11 @@ Select the Node.js version in [`.node-version`](.node-version). With Corepack av
 [`package.json`](package.json). Then run `pnpm install --frozen-lockfile` from the repository root.
 No build, client registration or sibling checkout is required.
 
+For optional [per-user CLI setup](docs/reference/cli.md#cli-setup), preview `pnpm run install:cli`
+from a stable checkout. Use `pnpm run uninstall:cli` to preview removal. Both require `--apply` to
+write. For development, `pnpm lore` runs directly from the checkout. Test setup with
+`pnpm exec vitest run tests/installation/ --no-file-parallelism` using disposable homes.
+
 | Command                   | Purpose                                                 |
 | ------------------------- | ------------------------------------------------------- |
 | `pnpm check`              | Run the full CI verification sequence locally.          |

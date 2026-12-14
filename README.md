@@ -7,15 +7,35 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: local stdio MCP server, client diagnostics and OpenCode adapter preview (unreleased).**
-From the checkout root with Node.js 24 and the pinned pnpm version, check the installation and
-optionally probe a project:
+**Status: [personal MVP 1](docs/plans/personal-mvp.md) · per-user CLI setup (unreleased).** The
+local MCP server and six registration inspectors are available. Automatic selection in OpenCode,
+Codex and Antigravity is planned.
+
+## Install the CLI for your account
+
+Use the [pinned Node.js 24 and pnpm versions](CONTRIBUTING.md#local-setup) and a trusted, stable
+Lore checkout. From its root, preview the link, then apply it if the destination is correct:
 
 ```sh
-pnpm lore version
-pnpm lore status
-pnpm lore doctor --config /absolute/path/to/lore.config.json
+pnpm run install:cli
+pnpm run install:cli --apply
 ```
+
+The installer links `~/.local/bin/lore` to this checkout. Make sure `~/.local/bin` and Node.js 24
+are on your shell's `PATH`. In another directory, check the selected command:
+
+```sh
+command -v lore
+lore version
+lore doctor
+```
+
+Expect the link under your home directory, the package version and a warning about an unspecified
+project. [Register a project](#register-a-project) to check its documentation. Setup leaves shell
+profiles and assistant settings alone. See [updates and removal](docs/reference/cli.md#cli-setup)
+before moving the checkout. To work without installing, use `pnpm lore` from the checkout root.
+
+## Check a client or start a server
 
 The [CLI](docs/reference/cli.md) probes a policy, named project or linked workspace read-only. To
 inspect a registration separately:
@@ -71,26 +91,31 @@ probes. Tests use disposable synthetic projects and require no registrations or 
 
 ## Register a project
 
-To reuse a verified policy by name, initialize a [private registry](docs/reference/registry.md) and
-substitute your absolute project paths:
+Start with an
+[existing policy and documentation root](docs/guides/local-mcp-server.md#prepare-a-read-only-project).
+Initialize your [private registry](docs/reference/registry.md) once. Substitute existing absolute
+paths in this example, which shares Atlas documentation with a dashboard checkout:
 
 ```sh
-pnpm lore init
-pnpm lore project add atlas --config /example/atlas/lore.config.json
-pnpm lore link atlas --repo /example/dashboard
-pnpm lore status --project atlas
+lore init
+lore project add atlas --config /example/atlas/lore.config.json
+lore link atlas --repo /example/atlas
+lore link atlas --repo /example/dashboard
+lore project list
+lore status --project atlas
 ```
 
 [Linking repositories](docs/guides/manage-projects.md) updates only the developer registry. To
-[select the project by workspace](docs/guides/workspace-selection.md), supply the checkout or an
-existing directory inside it:
+[check a workspace](docs/guides/workspace-selection.md), supply the checkout or an existing
+directory inside it. Expect `Project: atlas` and a read-only probe:
 
 ```sh
-pnpm lore status --workspace /example/dashboard/src
-node src/mcp/server.ts --workspace /example/dashboard/src
+lore status --workspace /example/dashboard/src
 ```
 
-The server binds once at startup. Lore never selects a project from the launch directory alone.
+From the Lore checkout, `node src/mcp/server.ts --workspace /example/dashboard/src` serves that
+project. The server binds once at startup. Lore never selects a project from the launch directory
+alone.
 
 ## Start here
 

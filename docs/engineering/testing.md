@@ -41,6 +41,13 @@ individually and enforces a ten-second process lifetime with cleanup on test fai
 
 ## CLI and diagnostic checks
 
+Run `pnpm exec vitest run tests/installation/ --no-file-parallelism` for
+[per-user setup](../../tests/installation/cliLink.test.ts). The tests run the setup scripts in
+bounded Node processes with disposable homes and a restricted `PATH`. They invoke the linked command
+from an unrelated directory, probe a synthetic workspace and verify that repeated setup and removal
+preserve unrelated files. Conflict cases include broken and replaced links, modified receipts,
+unsafe directories and abandoned locks. No workstation installation is required.
+
 - `pnpm test:cli` covers argument validation, usage, reports, exit codes and separate streams.
 - `pnpm test:diagnostics` checks binding failures, partial results and probe handling for malformed,
   oversized, interrupted or stalled processes.

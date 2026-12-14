@@ -1,10 +1,10 @@
 # Implementation roadmap
 
-**Current milestone: Phase 6H — disposable OpenCode harness (unreleased).** The
-[CLI](../reference/cli.md) inspects six clients. The
-[OpenCode V2 plugin](../architecture/client-integrations.md) remains in preview. The
-[verification plan](client-verification.md) defines the evidence needed before installation. Version
-numbers below are targets, not available releases. No milestone automatically switches a client.
+**Current milestone: [personal MVP 1](personal-mvp.md) — per-user CLI setup (unreleased).** The
+[CLI](../reference/cli.md#cli-setup) can run from any directory. The next priority is simpler
+project onboarding, followed by OpenCode, Codex, Antigravity and daily workflow verification. This
+sequence builds on Phase 6H. The version targets below describe the longer release plan. No
+milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -39,18 +39,19 @@ VS Code in that order. Phase 6G records
 [readiness levels](../reference/client-compatibility.md#readiness-levels), remaining evidence and a
 verification procedure. Phase 6H adds a
 [disposable harness](../guides/verify-opencode.md#run-the-synthetic-check) with synthetic checks for
-isolation, failure handling and cleanup. The following steps are proposed:
+isolation, failure handling and cleanup. The [personal MVP](personal-mvp.md) prioritizes the three
+daily clients. Apply these steps within that sequence:
 
-- **6I — Authorized live verification.** Review the exact build and enforce the
-  [live isolation requirements](client-verification.md#disposable-harness-requirements). Run the
-  [OpenCode exercise](../guides/verify-opencode.md#plan-a-live-run) only on an approved disposable
-  host. Record results even if blocked or unsuccessful.
+- **6I — Authorized live verification (MVP 3).** Review the exact native build and establish the
+  [live isolation requirements](client-verification.md#disposable-harness-requirements) on the
+  existing account. Run the [OpenCode exercise](../guides/verify-opencode.md#plan-a-live-run) only
+  with a reviewed boundary and separate authorization. Record a blocker if isolation is unavailable.
 - **6J — Installation decision.** Review the
   [OpenCode gate](../reference/client-compatibility.md#opencode-verification-gate). Defer support if
   binding, isolation or restoration remains unverified. Any change to the public installer needs its
   own review.
-- **6K onward — Remaining clients.** Apply the same evidence requirements to each client in order.
-  Revisit deferred candidates when their missing prerequisites can be demonstrated.
+- **6K onward — Remaining clients.** Apply the same evidence requirements to Codex and Antigravity
+  in MVP 4 and 5. Defer Claude Code, Cursor and VS Code integrations until after MVP 6.
 
 ## Assisted discovery
 

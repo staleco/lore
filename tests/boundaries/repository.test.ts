@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 import manifest from '../../package.json' with { type: 'json' };
 
 const root = resolve(import.meta.dirname, '../..');
-const entries = globSync(['src/**', 'tests/**', 'examples/**', 'docs/**'], {
+const entries = globSync(['src/**', 'scripts/**', 'tests/**', 'examples/**', 'docs/**'], {
 	cwd: root,
 	withFileTypes: true,
 });
@@ -25,7 +25,7 @@ it('keeps Lore private and independently installable with only pinned developmen
 	}
 });
 
-it('keeps source, tests, examples and documentation in the checkout', () => {
+it('keeps source, scripts, tests, examples and documentation in the checkout', () => {
 	const links = entries.filter((entry) => entry.isSymbolicLink());
 	expect(links).toEqual([]);
 });
@@ -53,7 +53,7 @@ it('allows only local imports and Node built-ins at runtime, plus declared tooli
 it('keeps adopter-specific packages and workstation paths out of the engine and sample data', () => {
 	const violations: string[] = [];
 	for (const path of files) {
-		if (!/^(src|examples|tests\/fixtures)\//.test(path)) continue;
+		if (!/^(src|scripts|examples|tests\/fixtures)\//.test(path)) continue;
 		const file = resolve(root, path);
 		if (
 			/@stalehub\/|stalehub_docs_mcp_|\/Users\/[^/]+\/|\/home\/[^/]+\//i.test(

@@ -6,10 +6,12 @@ The current GitHub owner is `jazicorn`; a move to `stale-co` is planned. The pri
 
 ## Start here
 
-The current stage is **Phase 6H: disposable OpenCode harness (unreleased)**. All six clients support
-registration inspection. The [harness](docs/guides/verify-opencode.md) is synthetic only. The
-[verification plan](docs/plans/client-verification.md) requires separate authorization for live
-exercises. MCP requires an explicit policy or trusted workspace. Verify the stage against the
+The current stage is **[personal MVP 1](docs/plans/personal-mvp.md): per-user CLI setup
+(unreleased)**. Test [setup](docs/reference/cli.md#cli-setup) only in disposable homes. Installing
+or removing the workstation command requires separate explicit authorization. All six clients
+support registration inspection. The [OpenCode harness](docs/guides/verify-opencode.md) is synthetic
+only. The [verification plan](docs/plans/client-verification.md) requires separate authorization for
+live exercises. MCP requires an explicit policy or trusted workspace. Verify the stage against the
 [README](README.md), [roadmap](docs/plans/roadmap.md) and actual files before starting work. A
 milestone is not permission to begin its implementation.
 

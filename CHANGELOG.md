@@ -4,6 +4,9 @@
 
 ### Added
 
+- [Per-user CLI setup](docs/reference/cli.md#cli-setup) links `~/.local/bin/lore` to a trusted
+  checkout. Preview with `pnpm run install:cli` or `pnpm run uninstall:cli`. Both require `--apply`
+  to write. Removal preserves the project registry, documents and client settings.
 - `lore init` sets `"discovery": "explicit"` in new registries. Lore also accepts and preserves
   `"assisted"` for future use. Both modes currently require explicit repository links. See
   [compatibility with older versions](docs/reference/registry.md#discovery-preference).

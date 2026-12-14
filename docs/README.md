@@ -6,6 +6,7 @@ the approved direction. Implementation and adoption have separate milestones.
 | Question                              | Read                                                                                          |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |
 | What belongs in each module?          | [Architecture overview](architecture/overview.md)                                             |
+| How do I install or remove the CLI?   | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
 | How do I check my installation?       | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
 | What can a probe verify?              | [Diagnostic evidence](architecture/diagnostics.md)                                            |
 | How do I inspect a registration?      | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
@@ -30,6 +31,7 @@ the approved direction. Implementation and adoption have separate milestones.
 | How do I change the code?             | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
 | How do I demonstrate correctness?     | [Testing](engineering/testing.md)                                                             |
 | Which methods and tools can I call?   | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
+| What is the personal MVP?             | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                            |
 | What comes next?                      | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                  |
 
 ## Maintaining these docs
