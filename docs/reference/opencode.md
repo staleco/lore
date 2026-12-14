@@ -1,7 +1,7 @@
 # OpenCode V2 inspection
 
 **Implemented, unreleased.** Use [CLI diagnostics](cli.md) to inspect a developer-owned
-registration. Lore reads local data only. It does not start OpenCode, contact an API, execute
+registration. Inspection reads local data only. It does not start OpenCode, contact an API, execute
 registered commands, expand substitutions or edit settings.
 
 ```sh
@@ -19,6 +19,11 @@ selected filename; explicit paths are omitted.
 This is a single-file observation. Project, managed and other settings can replace the same
 registration. Lore does not walk workspaces or compute OpenCode's effective configuration. A
 `missing` result applies only to the inspected scope.
+
+Global diagnostics also inspect the [candidate plugin](../guides/opencode-adapter.md) on disk. The
+adapter can be `installed`, `absent`, `conflict` or `unknown`. Restoration can be `eligible`,
+`unnecessary`, `blocked` or `unknown`. A conflict fails the check. Missing storage or unavailable
+evidence does not establish that an adapter is absent. `--client-config` skips this global check.
 
 The file must be a regular file, not a symlink at the final path. Lore accepts UTF-8 JSON with
 optional `//` and `/* … */` comments and trailing commas. Both configuration and stdin are limited
@@ -59,7 +64,10 @@ Without `--server`, Lore considers a `lore` label, a `lore` command or an absolu
 `/src/mcp/server.ts` as a candidate. Multiple candidates are `ambiguous`. A familiar label alone
 cannot establish a match. Wrappers, other entrypoints and unresolved command substitutions can yield
 `unknown`. Malformed registration data yields `invalid`. Missing, ambiguous, invalid or unverifiable
-requested registrations fail the check. A disabled registration is a warning.
+requested registrations fail the check. A disabled registration is a warning. When an owned adapter
+is present and the static entry is missing, the default or `--server lore` check reports the
+plugin's location registration as `unknown` and can match `lore` in a supplied snapshot. The missing
+static entry alone is then expected.
 
 ## Connection evidence
 

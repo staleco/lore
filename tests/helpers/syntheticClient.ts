@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { syntheticWorkspace } from './syntheticWorkspace.ts';
 
 const ENTRYPOINT = resolve(import.meta.dirname, '../../src/mcp/server.ts');
 
@@ -29,4 +30,22 @@ export function syntheticClient(base: string, servers: Record<string, unknown>) 
 /** Synthetic GET /api/mcp response, without workstation data. */
 export function snapshot(name: string, status: object = { status: 'connected' }) {
 	return { location: { directory: '/synthetic/location' }, data: [{ name, status }] };
+}
+
+/** A disposable client and registry. No adapter test needs the developer's configuration. */
+export function syntheticAdapter() {
+	const workspace = syntheticWorkspace();
+	const settings = syntheticClient(workspace.home, {
+		other: { type: 'remote', url: 'https://example.invalid' },
+	});
+	const client = dirname(settings.file);
+	const plugins = join(client, 'plugins');
+	return {
+		...workspace,
+		settings,
+		client,
+		plugins,
+		plugin: join(plugins, 'lore.ts'),
+		receipt: join(workspace.directory, 'opencode-plugin.json'),
+	};
 }

@@ -20,7 +20,8 @@ lifetime of the session.
 
 The [stdio server](../guides/local-mcp-server.md) accepts `--config` with an optional `--root`
 assertion or `--workspace` with a linked directory. It enables writes only with `--read-write`.
-Workspace launches also require a writable registration. Restart to change policy or mode.
+Workspace writes also require a writable registration. Restart Lore to change policy or mode. The
+[OpenCode adapter](client-integrations.md) always requests read-only access.
 
 The [CLI](../reference/cli.md) uses these same path arguments for a read-only probe. It passes the
 verified canonical root as an assertion even when the caller omitted `--root`. `--client-config`

@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore install opencode` previews a location-scoped, read-only OpenCode V2 adapter. Live
+  installation awaits client verification. `lore restore opencode` previews removal of an owned
+  adapter and requires `--apply` to act. Global diagnostics report adapter and restoration evidence.
 - `lore status --workspace PATH` and MCP startup with `--workspace PATH` select one registered
   project from a checkout or nested directory. Selection respects worktree boundaries and rejects
   ambiguous mappings. Workspace writes require both a writable registration and `--read-write`.

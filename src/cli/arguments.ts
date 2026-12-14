@@ -1,6 +1,7 @@
 import { isAbsolute } from 'node:path';
 import type { DiagnosticTarget } from '../diagnostics/types.ts';
 import { validWorkspace } from '../projects/workspace.ts';
+import { clientArguments, type ClientCommand } from './client.ts';
 import { flags, UsageError } from './options.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
 
@@ -18,6 +19,7 @@ const OPTIONS = {
 export type Command =
 	| { name: 'version' }
 	| { name: 'help' }
+	| { name: 'client'; command: ClientCommand }
 	| { name: 'registry'; command: RegistryCommand }
 	| { name: 'status' | 'doctor'; target: DiagnosticTarget };
 
@@ -77,6 +79,8 @@ function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
 export function parseCommand(argv: readonly string[]): Command {
 	const [name, ...args] = argv;
 	if (name === 'status' || name === 'doctor') return { name, target: target(name, args) };
+	if (name === 'install' || name === 'restore')
+		return { name: 'client', command: clientArguments(name, args) };
 	if (name === 'init' || name === 'project' || name === 'link' || name === 'unlink') {
 		return { name: 'registry', command: registryArguments(name, args) };
 	}

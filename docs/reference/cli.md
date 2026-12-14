@@ -19,8 +19,22 @@ pnpm lore doctor --config /absolute/path/to/atlas/lore.config.json
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.
 - `help`, `--help` or no arguments prints usage.
 
-Commands run without prompts or confirmation. Registry commands manage local mappings. Project
-documents, client settings and existing sessions stay untouched.
+Commands run without prompts. Registry commands manage local mappings. Client changes require
+explicit consent.
+
+## Client commands
+
+| Command                    | Behavior                                                              |
+| -------------------------- | --------------------------------------------------------------------- |
+| `install opencode`         | Preview a global, location-aware read-only plugin.                    |
+| `install opencode --apply` | Reserved. Exits `1` without writing until client verification passes. |
+| `restore opencode`         | Preview removal of an unchanged, owned installation.                  |
+| `restore opencode --apply` | Remove the owned plugin and receipt, or succeed if already absent.    |
+
+Use an initialized registry and an existing OpenCode configuration directory under the same
+configuration base. A conflict exits `1`. Other platforms, extra options and duplicate flags exit
+`2`. No client command reads stdin, runs the client or edits JSONC. See the
+[adapter guide](../guides/opencode-adapter.md) and [support status](client-compatibility.md).
 
 ## Registry commands
 

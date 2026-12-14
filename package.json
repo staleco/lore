@@ -26,7 +26,7 @@
 		"test:clients": "vitest run src/clients/",
 		"test:registry": "vitest run src/registry/",
 		"test:integration": "vitest run tests/integration/ --no-file-parallelism",
-		"test:compatibility": "vitest run tests/compatibility/",
+		"test:compatibility": "vitest run tests/compatibility/ --no-file-parallelism",
 		"test:isolation": "vitest run tests/isolation/ --no-file-parallelism"
 	},
 	"devDependencies": {

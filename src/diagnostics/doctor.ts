@@ -51,7 +51,14 @@ function clientChecks(client: ClientEvidence): Finding[] {
 	const { registration, scope, connection, snapshot } = client;
 	const checks: Finding[] = [];
 	const label = `OpenCode registration (${scope}): ${registration}`;
-	if (registration === 'configured') checks.push({ level: 'PASS', label });
+	if (client.adapter?.state === 'conflict')
+		checks.push({
+			level: 'FAIL',
+			label: 'Adapter restoration blocked',
+			advice: 'Inspect the managed plugin and receipt before making changes.',
+		});
+	if (client.dynamic) checks.push({ level: 'PASS', label: 'OpenCode adapter on disk' });
+	else if (registration === 'configured') checks.push({ level: 'PASS', label });
 	else
 		checks.push({
 			level: registration === 'disabled' ? 'WARN' : 'FAIL',

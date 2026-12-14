@@ -24,6 +24,11 @@ export type ConnectionState = 'connected' | 'disconnected' | 'unknown';
 /** Safe facts only: no paths, registration names, configuration or protocol messages. */
 export interface ClientEvidence {
 	readonly scope: 'global' | 'explicit file';
+	readonly adapter?: {
+		readonly state: 'installed' | 'absent' | 'conflict' | 'unknown';
+		readonly restore: 'eligible' | 'unnecessary' | 'blocked' | 'unknown';
+	};
+	readonly dynamic?: boolean;
 	readonly globalFile?: 'opencode.json' | 'opencode.jsonc';
 	readonly registration: RegistrationState;
 	readonly mode?: AccessMode;

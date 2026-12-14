@@ -1,6 +1,6 @@
 # Diagnostic evidence
 
-The [CLI](../reference/cli.md) answers four separate questions. A running CLI can find its local
+The [CLI](../reference/cli.md) reports independent observations. A running CLI can find its local
 server, an inspected file can contain a registration, a new server can respond, and a client can
 report a connection. Each observation has its own source. None grants project authority. See
 [ADR 0006](../decisions/0006-mcp.md).
@@ -17,7 +17,9 @@ report a connection. Each observation has its own source. None grants project au
    configuration scope and optionally a supplied [client snapshot](../reference/opencode.md).
    Registration names stay inside the adapter. Only selected facts reach the report. For a named
    target, argument comparison uses both recorded paths, even when a client omits `--root`. For a
-   workspace, comparison uses the literal workspace selector.
+   workspace, comparison uses the literal workspace selector. Global inspection separately checks
+   [adapter ownership](client-integrations.md#publication-and-restoration) on disk. It never loads
+   the plugin or infers that its transform is active.
 4. After any wait for client input, [binding validation](../../src/projects/verifyBinding.ts) checks
    the policy and root with the [session factory](../../src/projects/projectSession.ts). Workspace
    selection also rechecks the directory and checkout boundaries. Failure leaves the probe untested.

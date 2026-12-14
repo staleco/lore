@@ -1,11 +1,11 @@
 # Implementation roadmap
 
-**Current milestone: Phase 5 — workspace selection (unreleased).** The [CLI](../reference/cli.md)
-and MCP server can [select a registered project](../guides/workspace-selection.md) from a trusted
-absolute workspace path. [Isolation tests](../../tests/isolation/workspaceIsolation.test.ts)
-exercise separate worktrees, denied startup and fixed sessions across mapping changes. Phase 6
-covers verified client integrations. Version numbers below are targets, not available releases. No
-milestone automatically switches a client.
+**Current milestone: Phase 6A — OpenCode V2 adapter preview (unreleased).** The
+[CLI](../reference/cli.md) previews a
+[location-scoped plugin](../architecture/client-integrations.md). Synthetic tests exercise
+publication, isolation and restoration. Live installation awaits
+[client verification](../reference/client-compatibility.md). Version numbers below are targets, not
+available releases. No milestone automatically switches a client.
 
 ## Delivery sequence
 

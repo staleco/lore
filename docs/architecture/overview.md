@@ -46,7 +46,7 @@ Share domain types at the boundary that owns them; keep wire types in the transp
 `src/projects/` resolves an explicit policy or a
 [linked workspace](configuration.md#resolution-contract). MCP and the CLI share
 [`src/version.ts`](../../src/version.ts) for software identity. [Diagnostics](diagnostics.md) probe
-a new read-only server. Client installation is planned.
+a new read-only server. The [OpenCode adapter](client-integrations.md) is in preview.
 
 ## Example: reading a decision through MCP
 

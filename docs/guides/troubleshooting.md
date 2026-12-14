@@ -63,5 +63,8 @@ registration looks correct but the connection is unknown, check `/mcps` in the i
 supply a [current snapshot](../reference/opencode.md#connection-evidence). Compare the effective
 client settings with the inspected file before interpreting a discrepancy.
 
+For a plugin rather than a static command, check the adapter and restoration lines separately.
+Follow [adapter recovery](opencode-adapter.md#recover-a-conflict) if restoration is blocked.
+
 See the [CLI reference](../reference/cli.md) for exit codes. When reporting a problem, share only
 the failing check, software versions and a synthetic reproduction.

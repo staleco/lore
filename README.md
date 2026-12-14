@@ -7,9 +7,8 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: workspace selection, project registry and local stdio MCP server (unreleased).** From the
-checkout root with Node.js 24 and the pinned pnpm version, check the installation and optionally
-probe a project:
+**Status: OpenCode adapter preview and local stdio MCP server (unreleased).** From the checkout root
+with Node.js 24 and the pinned pnpm version, check the installation and optionally probe a project:
 
 ```sh
 pnpm lore version
@@ -21,6 +20,10 @@ The [CLI](docs/reference/cli.md) probes a policy, named project or linked worksp
 `pnpm lore status --platform opencode` to inspect
 [OpenCode registration](docs/reference/opencode.md). Only a client snapshot can report a connection.
 See [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.
+
+With an initialized registry and an existing OpenCode configuration directory, use
+`pnpm lore install opencode` to [preview the read-only adapter](docs/guides/opencode-adapter.md).
+Live installation awaits [client verification](docs/reference/client-compatibility.md).
 
 To serve Markdown and look up or number decisions, start the server with an explicit policy:
 

@@ -1,0 +1,39 @@
+# Client compatibility
+
+**Unreleased. No client is cleared for live installation.** A configuration reader, synthetic host
+or successful MCP probe cannot establish how a running client routes sessions.
+
+| Client      | Workspace and scope                                                                       | Status evidence                                         | Restore and readiness                                                  |
+| ----------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| OpenCode V2 | Global plugin, local `ctx.location.directory`, one read-only server per eligible location | Static file, owned loader and optional snapshot by name | Synthetic restoration tested; live loading, routing and unload pending |
+| Codex       | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| Claude Code | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| Antigravity | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| Cursor      | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+| VS Code     | Pending evaluation                                                                        | Unknown                                                 | Deferred                                                               |
+
+## OpenCode verification gate
+
+The candidate follows OpenCode V2's documented global plugin discovery, server `Plugin.define`,
+location context and `ctx.mcp.transform` interfaces. The
+[synthetic host](../../tests/helpers/adapterHost.ts) substitutes the SDK definition function. It
+does not prove SDK availability in a real plugin directory, host support for the checkout's
+TypeScript imports or the scope of a live transform.
+
+Before enabling installation, a maintainer must authorize and verify the candidate in a disposable
+client environment using only synthetic projects:
+
+1. Record the exact client version, platform and Node version. Verify SDK resolution, discovery,
+   transform registration and the classic handshake. Compare `/mcps` with the selected location.
+2. Open two linked projects with different policies, a nested checkout and an unlinked directory.
+   Check simultaneous sessions, location changes, reload and reconnection. Verify five tools,
+   distinct sentinels, correct instructions and no project metadata in unrelated locations.
+3. Check that a disabled or conflicting registration survives, the adapter never pools across
+   locations and the client cannot enable mutations. Stop on unexpected scope or access.
+4. Restore even after success. Confirm unload, connection closure, baseline configuration bytes and
+   existing registrations. Record the outcome and maintainer decision without paths or logs.
+
+Only reviewed evidence can change the
+[installation gate](../../src/clients/opencode/installation.ts). Restrict support to verified client
+versions and platforms. Acceptance for an adopter follows the separate
+[pilot sequence](../plans/roadmap.md#adoption-and-rollback).

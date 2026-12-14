@@ -7,6 +7,8 @@ import { parseBinding } from '../../mcp/startup.ts';
 import type { ProjectSelector } from '../../projects/resolveProject.ts';
 import { configuration } from './configuration.ts';
 import { readSnapshot } from './connection.ts';
+import { SERVER_NAME } from './launch.ts';
+import { adapterEvidence } from './ownership.ts';
 
 type Match = Pick<ClientEvidence, 'registration' | 'mode' | 'binding'> & { name?: string };
 
@@ -81,7 +83,7 @@ export function registration(value: unknown, selected?: string, binding?: Projec
 	}
 	let match: Match | undefined;
 	for (const [name, server] of Object.entries(servers)) {
-		if (name !== 'lore' && !candidate(server)) continue;
+		if (name !== SERVER_NAME && !candidate(server)) continue;
 		if (match) return unknown('ambiguous');
 		match = inspect(name, server, binding);
 	}
@@ -101,11 +103,18 @@ export async function inspectOpenCode(
 			? registration(config.value, target.server, binding)
 			: unknown(config.state);
 	const { name, ...facts } = match;
+	const adapter = target.file ? undefined : adapterEvidence();
+	const dynamic =
+		adapter?.state === 'installed' &&
+		match.registration === 'missing' &&
+		(target.server === undefined || target.server === SERVER_NAME);
 	const status = target.stdin
-		? await readSnapshot(input, name, signal)
+		? await readSnapshot(input, dynamic ? SERVER_NAME : name, signal)
 		: ({ connection: 'unknown', snapshot: 'not supplied' } as const);
 	return {
 		scope: target.file ? 'explicit file' : 'global',
+		...(adapter && { adapter }),
+		...(dynamic && { dynamic }),
 		...(config.globalFile && { globalFile: config.globalFile }),
 		...facts,
 		...status,

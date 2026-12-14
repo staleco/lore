@@ -19,13 +19,17 @@ No build, client registration or sibling checkout is required.
 | `pnpm test:mcp`           | Check startup, protocol, schemas, dispatch and framing. |
 | `pnpm test:cli`           | Check CLI parsing, output streams and exit statuses.    |
 | `pnpm test:diagnostics`   | Check binding, probe lifecycle and findings.            |
-| `pnpm test:clients`       | Check synthetic OpenCode settings and snapshots.        |
+| `pnpm test:clients`       | Check OpenCode inspection, plugin and restoration.      |
 | `pnpm test:registry`      | Check registration, linking and safe persistence.       |
 | `pnpm test:integration`   | Exercise the CLI and MCP entrypoints in Node.           |
 | `pnpm test:compatibility` | Verify tool contracts and diagnostic evidence.          |
 | `pnpm test:isolation`     | Exercise independent sessions, servers and probes.      |
 
 ## Propose a change
+
+Client tests use synthetic homes and a simulated host. Review the
+[client verification gate](docs/reference/client-compatibility.md#opencode-verification-gate) before
+proposing support for any client.
 
 1. Check [accepted decisions](docs/decisions/README.md) and the [roadmap](docs/plans/roadmap.md).
    For changes to ownership, isolation, distribution or compatibility, explain the trade-off in an

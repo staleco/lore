@@ -83,8 +83,21 @@ synthetic `.git` markers without invoking Git.
 - `pnpm test:isolation` checks
   [denied startup and concurrent sessions during relinking](../../tests/isolation/workspaceIsolation.test.ts).
 
-The focused integration and isolation commands run files serially to bound peak child process
-counts. Sessions and writers within concurrency tests still run together.
+The focused integration, compatibility and isolation commands run files serially to bound peak child
+process counts. Sessions and writers within concurrency tests still run together.
+
+## OpenCode adapter checks
+
+- `pnpm test:clients` exercises location transforms, collisions, idempotence, interrupted writes,
+  changes by another writer and exact restoration in disposable homes.
+- `pnpm test:cli` and `pnpm test:integration` check preview, consent, the
+  [live installation gate and disk evidence](../../tests/integration/adapter.test.ts).
+- `pnpm test:compatibility` loads the [generated plugin](../../tests/compatibility/adapter.test.ts)
+  in a bounded Node process with a substitute SDK. `pnpm test:isolation` runs
+  [two adapter launches](../../tests/isolation/adapterIsolation.test.ts) against independent trees.
+
+These tests exercise the internal publisher directly. They never install a real plugin, start
+OpenCode or establish [live client compatibility](../reference/client-compatibility.md).
 
 ## Optional reference comparison
 

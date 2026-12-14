@@ -6,6 +6,13 @@ function clientStatus(client: ClientEvidence) {
 		...(client.scope === 'global'
 			? [`Global configuration: ${client.globalFile ?? 'opencode.json / opencode.jsonc'}`]
 			: []),
+		...(client.adapter
+			? [
+					`OpenCode adapter (disk): ${client.adapter.state}`,
+					`Adapter restoration: ${client.adapter.restore}`,
+				]
+			: []),
+		...(client.dynamic ? ['Location registration (plugin): unknown'] : []),
 		`OpenCode registration (${client.scope} only): ${client.registration}`,
 		`Configured mode (arguments): ${client.mode ?? 'unknown'}`,
 		`Registration vs probe: ${client.binding}`,

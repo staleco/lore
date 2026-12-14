@@ -3,25 +3,28 @@
 Start with the [repository overview](../README.md) for what runs today. The design below describes
 the approved direction. Implementation and adoption have separate milestones.
 
-| Question                             | Read                                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| What belongs in each module?         | [Architecture overview](architecture/overview.md)                                             |
-| How do I check my installation?      | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
-| What can a probe verify?             | [Diagnostic evidence](architecture/diagnostics.md)                                            |
-| How do I inspect a registration?     | [OpenCode V2 inspection](reference/opencode.md)                                               |
-| How do I link repositories?          | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
-| Which project owns a workspace?      | [Select a workspace](guides/workspace-selection.md)                                           |
-| How are mappings protected?          | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
-| How do I try a local server?         | [Local MCP walkthrough](guides/local-mcp-server.md)                                           |
-| How does a request reach the engine? | [MCP server](architecture/mcp-server.md)                                                      |
-| How do I use the internal engine?    | [Document engine](architecture/document-engine.md)                                            |
-| Who chooses the project and policy?  | [Configuration and ownership](architecture/configuration.md)                                  |
-| When must access be denied?          | [Security and isolation](architecture/security-and-isolation.md)                              |
-| Why did we choose this design?       | [Architecture decision records](decisions/README.md)                                          |
-| How do I change the code?            | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
-| How do I demonstrate correctness?    | [Testing](engineering/testing.md)                                                             |
-| Which methods and tools can I call?  | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
-| What comes next?                     | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                  |
+| Question                              | Read                                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| What belongs in each module?          | [Architecture overview](architecture/overview.md)                                             |
+| How do I check my installation?       | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
+| What can a probe verify?              | [Diagnostic evidence](architecture/diagnostics.md)                                            |
+| How do I inspect a registration?      | [OpenCode V2 inspection](reference/opencode.md)                                               |
+| Which clients can I install?          | [Client compatibility](reference/client-compatibility.md)                                     |
+| How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |
+| How does the plugin select a project? | [Client integrations](architecture/client-integrations.md)                                    |
+| How do I link repositories?           | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
+| Which project owns a workspace?       | [Select a workspace](guides/workspace-selection.md)                                           |
+| How are mappings protected?           | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
+| How do I try a local server?          | [Local MCP walkthrough](guides/local-mcp-server.md)                                           |
+| How does a request reach the engine?  | [MCP server](architecture/mcp-server.md)                                                      |
+| How do I use the internal engine?     | [Document engine](architecture/document-engine.md)                                            |
+| Who chooses the project and policy?   | [Configuration and ownership](architecture/configuration.md)                                  |
+| When must access be denied?           | [Security and isolation](architecture/security-and-isolation.md)                              |
+| Why did we choose this design?        | [Architecture decision records](decisions/README.md)                                          |
+| How do I change the code?             | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
+| How do I demonstrate correctness?     | [Testing](engineering/testing.md)                                                             |
+| Which methods and tools can I call?   | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
+| What comes next?                      | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                  |
 
 ## Maintaining these docs
 

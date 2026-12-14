@@ -2,6 +2,7 @@ import type { Readable } from 'node:stream';
 import { collectStatus } from '../diagnostics/status.ts';
 import { SERVER_INFO } from '../version.ts';
 import { parseCommand } from './arguments.ts';
+import { runClient } from './client.ts';
 import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
 import { render, type Output } from './output.ts';
@@ -21,6 +22,7 @@ export async function run(
 		}
 		signal.throwIfAborted();
 		if (command.name === 'registry') return runRegistry(command.command);
+		if (command.name === 'client') return runClient(command.command);
 		const report = await collectStatus(command.target, stdin, signal);
 		return render(command.name, report);
 	} catch (error) {
