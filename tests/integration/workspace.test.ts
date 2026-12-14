@@ -40,7 +40,8 @@ it('never substitutes a configured workspace for a missing or unlinked selector'
 	expect(absent.stdout).toContain('MCP probe: untested');
 	const denied = await cliProcess(home, [...args, '--workspace', nested]);
 	expect(denied.code).toBe(1);
-	expect(denied.stderr).toContain('lore link');
+	expect(denied.stderr).toContain('lore project list');
+	expect(denied.stderr).toContain('lore link ID --repo "$PWD"');
 	expect(denied.stdout).toContain('MCP probe: untested');
 	expect(JSON.stringify(denied)).not.toMatch(/atlas|meridian|lore-home-|lore-project-/i);
 	const conflict = await cliProcess(home, ['status', '--workspace', tree, '--project', 'atlas']);

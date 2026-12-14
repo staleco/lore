@@ -6,7 +6,7 @@ The current GitHub owner is `jazicorn`; a move to `stale-co` is planned. The pri
 
 ## Start here
 
-The current stage is **[personal MVP 1](docs/plans/personal-mvp.md): per-user CLI setup
+The current stage is **[personal MVP 2](docs/plans/personal-mvp.md): project onboarding
 (unreleased)**. Test [setup](docs/reference/cli.md#cli-setup) only in disposable homes. Installing
 or removing the workstation command requires separate explicit authorization. All six clients
 support registration inspection. The [OpenCode harness](docs/guides/verify-opencode.md) is synthetic

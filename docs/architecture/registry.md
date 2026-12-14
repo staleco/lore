@@ -11,10 +11,12 @@ starting a daemon or changing a client. See the
    [Registration](../../src/registry/projects.ts) uses the shared
    [binding check](../../src/projects/verifyBinding.ts) to resolve the policy and documentation
    root. An independent `--root` must agree. Store the canonical pair even if the caller omitted it.
-2. [Linking](../../src/registry/repositories.ts) checks an explicitly supplied directory,
-   revalidates the named project and records the directory's canonical path. Several paths can
-   reference one ID. Unlink removes one association without requiring a working policy or deleting
-   project data.
+2. [Linking](../../src/registry/repositories.ts) pins the canonical target of each explicit `--repo`
+   before locking. Inside one registry update, `project add` prepares the project record and applies
+   the same mapping checks as `link`. Revalidate the project and every supplied path, including
+   aliases, against that snapshot. Index mappings by canonical path so duplicates collapse without
+   scanning the registry for every input. A conflict rejects the entire update. Unlink removes one
+   association without requiring a working policy or deleting project data.
 3. [Named resolution](../../src/registry/bindings.ts) reads one validated snapshot. It rejects
    missing paths, canonical paths redirected through new aliases and a policy that now selects a
    different root. It checks only the selected project on disk. Listing and showing stored records

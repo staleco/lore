@@ -1,12 +1,22 @@
 import { absolutePath } from '../registry/paths.ts';
-import { validId } from '../registry/validation.ts';
+import { MAX_REPOSITORIES, validId } from '../registry/validation.ts';
 import { flags, UsageError } from './options.ts';
+
+const REPO_OPTION = { type: 'string', multiple: true } as const;
+const REPO_USAGE = 'Supply --repo with an absolute repository path.';
 
 export type RegistryCommand =
 	| { action: 'init' | 'list' }
 	| { action: 'show'; id: string }
-	| { action: 'add'; id: string; policyPath: string; docsRoot?: string; readOnly: boolean }
-	| { action: 'link'; id: string; repo: string }
+	| {
+			action: 'add';
+			id: string;
+			policyPath: string;
+			docsRoot?: string;
+			readOnly: boolean;
+			repositories: readonly string[];
+	  }
+	| { action: 'link'; id: string; repositories: readonly string[] }
 	| { action: 'unlink'; repo: string };
 
 export function projectId(id?: string) {
@@ -15,10 +25,11 @@ export function projectId(id?: string) {
 	return id;
 }
 
-function repository(args: string[]) {
-	const { repo } = flags(args, { repo: { type: 'string' } });
-	if (!absolutePath(repo)) throw new UsageError('Supply --repo with an absolute repository path.');
-	return repo;
+function repositories(paths: string[] | undefined) {
+	if (!paths?.length || !paths.every(absolutePath)) throw new UsageError(REPO_USAGE);
+	if (paths.length > MAX_REPOSITORIES)
+		throw new UsageError(`Supply at most ${MAX_REPOSITORIES} --repo paths.`);
+	return paths;
 }
 
 function project(args: string[]): RegistryCommand {
@@ -31,6 +42,7 @@ function project(args: string[]): RegistryCommand {
 	const options = flags(rest, {
 		config: { type: 'string' },
 		root: { type: 'string' },
+		repo: REPO_OPTION,
 		'read-write': { type: 'boolean' },
 	});
 	if (!absolutePath(options.config))
@@ -41,6 +53,7 @@ function project(args: string[]): RegistryCommand {
 		action,
 		id,
 		policyPath: options.config,
+		repositories: options.repo ? repositories(options.repo) : [],
 		...(options.root && { docsRoot: options.root }),
 		readOnly: !options['read-write'],
 	};
@@ -50,8 +63,15 @@ function project(args: string[]): RegistryCommand {
 export function registryArguments(name: string, args: string[]): RegistryCommand {
 	if (name === 'init' && !args.length) return { action: 'init' };
 	if (name === 'project') return project(args);
-	if (name === 'link')
-		return { action: 'link', id: projectId(args[0]), repo: repository(args.slice(1)) };
-	if (name === 'unlink') return { action: 'unlink', repo: repository(args) };
+	if (name === 'link') {
+		const id = projectId(args[0]);
+		const { repo } = flags(args.slice(1), { repo: REPO_OPTION });
+		return { action: 'link', id, repositories: repositories(repo) };
+	}
+	if (name === 'unlink') {
+		const { repo } = flags(args, { repo: { type: 'string' } });
+		if (!absolutePath(repo)) throw new UsageError(REPO_USAGE);
+		return { action: 'unlink', repo };
+	}
 	throw new UsageError('Unexpected registry arguments.');
 }

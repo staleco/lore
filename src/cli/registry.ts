@@ -17,14 +17,22 @@ function execute(directory: string, command: RegistryCommand) {
 			return projectList(listProjects(directory));
 		case 'show':
 			return projectDetails(showProject(directory, command.id));
-		case 'add':
-			return addProject(directory, command)
-				? `Registered project: ${command.id}`
-				: 'Project already registered.';
-		case 'link':
-			return linkRepository(directory, command.id, command.repo)
-				? `Linked repository to ${command.id}.`
-				: 'Repository already linked.';
+		case 'add': {
+			const changed = addProject(directory, command);
+			if (command.repositories.length)
+				return changed
+					? `Project ${command.id} registered with all requested repositories.`
+					: 'Project and requested repositories already registered.';
+			return changed ? `Registered project: ${command.id}` : 'Project already registered.';
+		}
+		case 'link': {
+			const changed = linkRepository(directory, command.id, command.repositories);
+			if (command.repositories.length > 1)
+				return changed
+					? `Linked requested repositories to ${command.id}.`
+					: 'Requested repositories already linked.';
+			return changed ? `Linked repository to ${command.id}.` : 'Repository already linked.';
+		}
 		case 'unlink':
 			return unlinkRepository(directory, command.repo)
 				? 'Repository unlinked.'

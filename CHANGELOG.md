@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore project add` and `lore link` accept repeated `--repo PATH` options. Lore saves the entire
+  [batch](docs/guides/manage-projects.md) in one registry update. Unlinked workspace diagnostics now
+  show how to list projects and link the intended checkout.
 - [Per-user CLI setup](docs/reference/cli.md#cli-setup) links `~/.local/bin/lore` to a trusted
   checkout. Preview with `pnpm run install:cli` or `pnpm run uninstall:cli`. Both require `--apply`
   to write. Removal preserves the project registry, documents and client settings.

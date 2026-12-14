@@ -11,16 +11,20 @@ const ADVICE = {
 	locked: 'Registry locked. Retry after the writer exits or follow the registry recovery guide.',
 	conflict: 'Registry changed during the operation. Inspect the current state before retrying.',
 	io: 'Registry I/O failed. Check storage and permissions, then inspect the registry before retrying.',
-	unknown: 'Unknown project. Run lore project list to check registered identifiers.',
+	unknown:
+		'Unknown project. Check lore project list or register with lore project add ID --config PATH.',
 	duplicate:
 		'Project ID or policy already registered with different settings. Check lore project list.',
 	repository: 'Expected an accessible, existing repository directory.',
 	workspace: 'Check the workspace directory, its depth and its checkout boundaries.',
-	unlinked: 'No project linked to this workspace. Check the checkout and use lore link.',
+	unlinked:
+		'No project linked to this workspace.\n\nList available projects:\n  lore project list\n\nLink from the intended checkout root:\n  lore link ID --repo "$PWD"',
 	ambiguous:
 		'Conflicting workspace mappings. Review the linked directories with lore project show.',
 	restricted: 'This project is registered read-only. Restart without --read-write.',
-	mapped: 'Repository already linked to another project. Review the mapping before unlinking.',
+	mapped:
+		'Repository already linked to another project. Check lore status --workspace PATH and lore project show ID before unlinking.',
+	capacity: 'Too many repositories. Check lore project list and review the registry limits.',
 	redirected: 'A stored path now resolves elsewhere. Review the project registration.',
 	'missing policy': 'Missing policy. Check the registered file and its permissions.',
 	'oversized policy': 'Oversized policy. Use a policy no larger than 1 MiB.',

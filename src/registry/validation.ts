@@ -10,7 +10,7 @@ import {
 } from './types.ts';
 
 const MAX_PROJECTS = 1024;
-const MAX_REPOSITORIES = 4096;
+export const MAX_REPOSITORIES = 4096;
 const MAX_ID_LENGTH = 64;
 
 export function validId(value: unknown): value is string {

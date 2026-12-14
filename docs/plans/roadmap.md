@@ -1,10 +1,10 @@
 # Implementation roadmap
 
-**Current milestone: [personal MVP 1](personal-mvp.md) — per-user CLI setup (unreleased).** The
-[CLI](../reference/cli.md#cli-setup) can run from any directory. The next priority is simpler
-project onboarding, followed by OpenCode, Codex, Antigravity and daily workflow verification. This
-sequence builds on Phase 6H. The version targets below describe the longer release plan. No
-milestone automatically switches a client.
+**Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (unreleased).** The
+[CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
+update. The next priority is OpenCode, followed by Codex, Antigravity and daily workflow
+verification. This sequence builds on Phase 6H. The version targets below describe the longer
+release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 

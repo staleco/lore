@@ -1,8 +1,45 @@
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { cliProcess } from '../helpers/cliProcess.ts';
 import { syntheticProject } from '../helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../helpers/syntheticRegistry.ts';
+
+it('registers and extends a project in batches without disclosing conflicting paths', async () => {
+	const { home, file } = syntheticRegistry();
+	const atlas = syntheticProject();
+	const other = syntheticProject('Meridian');
+	const web = join(home, 'web app');
+	const api = join(home, 'api');
+	mkdirSync(web);
+	mkdirSync(api);
+	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	const add = ['project', 'add', 'atlas', '--config', atlas.policyPath, '--repo', atlas.base];
+	const created = await cliProcess(home, [...add, `--repo=${web}`]);
+	expect(created).toMatchObject({ code: 0, stderr: '' });
+	expect(created.stdout).not.toContain(home);
+	const before = readFileSync(file);
+	const conflict = await cliProcess(home, [
+		'project',
+		'add',
+		'other',
+		'--config',
+		other.policyPath,
+		'--repo',
+		api,
+		'--repo',
+		web,
+	]);
+	expect(conflict).toMatchObject({ code: 1, stdout: '' });
+	expect(conflict.stderr).toContain('lore project show ID');
+	expect(conflict.stderr).not.toMatch(/atlas|lore-home-|lore-project-/);
+	expect(readFileSync(file)).toEqual(before);
+	const extended = await cliProcess(home, ['link', 'atlas', '--repo', web, '--repo', api]);
+	expect(extended).toMatchObject({ code: 0, stderr: '' });
+	const list = await cliProcess(home, ['project', 'list']);
+	expect(list.stdout).toMatch(/atlas\s+read-only\s+3/);
+	expect(list.stdout).not.toContain('other');
+}, 20_000);
 
 it('persists a registration across CLI processes and unlinks only one checkout', async () => {
 	const { home, file } = syntheticRegistry();

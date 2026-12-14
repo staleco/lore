@@ -73,20 +73,34 @@ configuration base. A conflict exits `1`. Other platforms, extra options and dup
 
 ## Registry commands
 
-| Command                                                     | Behavior                                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `init`                                                      | Create private storage and an empty registry if missing. Validate an existing file. |
-| `project add ID --config PATH [--root PATH] [--read-write]` | Register a verified policy and its canonical documentation root.                    |
-| `project list`                                              | List IDs, registered modes and repository counts, including offline projects.       |
-| `project show ID`                                           | Display only that project's stored settings and local paths.                        |
-| `link ID --repo PATH`                                       | Associate an explicit, existing directory with a verified project.                  |
-| `unlink --repo PATH`                                        | Remove only one mapping, including a missing directory by its exact stored path.    |
+| Command                                                                      | Behavior                                                                            |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `init`                                                                       | Create private storage and an empty registry if missing. Validate an existing file. |
+| `project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]` | Register a verified policy and optionally link checkouts in the same update.        |
+| `project list`                                                               | List IDs, registered modes and repository counts, including offline projects.       |
+| `project show ID`                                                            | Display only that project's stored settings and local paths.                        |
+| `link ID --repo PATH [--repo PATH]...`                                       | Associate one or more existing directories with a verified project.                 |
+| `unlink --repo PATH`                                                         | Remove only one mapping, including a missing directory by its exact stored path.    |
 
 Use absolute paths and a 1–64 character ID with lowercase ASCII letters, digits and internal
 hyphens. Only `init` creates a missing registry. `project add` defaults to read-only; `--read-write`
 records a developer preference for the project. It cannot enable probe writes or change an MCP
-session. `link` and `unlink` resolve aliases without looking for an enclosing repository. Both
-reject a stored path that now resolves elsewhere. See [recovery](../guides/registry-recovery.md).
+session. Lore resolves aliases without searching for an enclosing repository. It rejects a stored
+path that now resolves elsewhere. See [recovery](../guides/registry-recovery.md).
+
+Only `--repo` on `project add` and `link` can repeat. Supply up to 4,096 paths per command, one per
+flag. `link` requires at least one; `unlink` accepts exactly one. Missing values, relative paths or
+too many arguments exit `2`. For example, after `lore init`:
+
+```sh
+lore project add atlas --config /example/atlas/lore.config.json \
+  --repo /example/atlas --repo /example/dashboard
+```
+
+Both paths must exist. On success, `lore project list` shows two links for a new project. Aliases of
+one directory count once. Repeating `project add` with matching settings can add links; omitted
+paths stay linked. A missing directory, conflicting mapping or registry limit failure exits `1`
+without saving any part of the request. Correct the request and retry the whole batch.
 
 Repeating an identical operation or unlinking an absent mapping succeeds without rewriting the
 registry. Reusing an ID with changed settings, registering the same policy twice under different IDs

@@ -7,9 +7,9 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: [personal MVP 1](docs/plans/personal-mvp.md) · per-user CLI setup (unreleased).** The
-local MCP server and six registration inspectors are available. Automatic selection in OpenCode,
-Codex and Antigravity is planned.
+**Status: [personal MVP 2](docs/plans/personal-mvp.md) · project onboarding (unreleased).** Register
+a project and link several checkouts in one command. Automatic selection in OpenCode, Codex and
+Antigravity is planned.
 
 ## Install the CLI for your account
 
@@ -98,24 +98,25 @@ paths in this example, which shares Atlas documentation with a dashboard checkou
 
 ```sh
 lore init
-lore project add atlas --config /example/atlas/lore.config.json
-lore link atlas --repo /example/atlas
-lore link atlas --repo /example/dashboard
+lore project add atlas --config /example/atlas/lore.config.json \
+  --repo /example/atlas --repo /example/dashboard
 lore project list
-lore status --project atlas
+lore status --workspace /example/dashboard
 ```
 
-[Linking repositories](docs/guides/manage-projects.md) updates only the developer registry. To
-[check a workspace](docs/guides/workspace-selection.md), supply the checkout or an existing
-directory inside it. Expect `Project: atlas` and a read-only probe:
+Expect `atlas` with two links and a read-only probe. If either directory is missing or already
+linked to another project, the whole registration fails. Correct the paths and retry.
+
+To [link another checkout](docs/guides/manage-projects.md), run these commands from its root:
 
 ```sh
-lore status --workspace /example/dashboard/src
+lore link atlas --repo "$PWD"
+lore status --workspace "$PWD"
 ```
 
-From the Lore checkout, `node src/mcp/server.ts --workspace /example/dashboard/src` serves that
-project. The server binds once at startup. Lore never selects a project from the launch directory
-alone.
+Your shell supplies the absolute path. Lore never picks a project from the launch directory alone.
+From the Lore checkout, `node src/mcp/server.ts --workspace /example/dashboard` serves Atlas. The
+server [binds once at startup](docs/guides/workspace-selection.md).
 
 ## Start here
 

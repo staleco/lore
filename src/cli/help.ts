@@ -1,9 +1,9 @@
 export const HELP = `Usage: lore version | --version
        lore init
-       lore project add ID --config PATH [--root PATH] [--read-write]
+       lore project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]
        lore project list
        lore project show ID
-       lore link ID --repo PATH
+       lore link ID --repo PATH [--repo PATH]...
        lore unlink --repo PATH
        lore install opencode       (preview only pending client verification)
        lore restore opencode [--apply]
@@ -32,4 +32,5 @@ Diagnostic options:
 All paths must be absolute. Client options require the corresponding --platform.
 Choose at most one of --workspace, --project and --config. Probes are always read-only.
 Projects default to read-only. Unlink removes only the repository mapping.
+Repeat --repo on project add or link to save all requested mappings together.
 Restore previews by default. --apply removes only an unchanged, owned adapter.`;

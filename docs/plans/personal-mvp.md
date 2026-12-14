@@ -7,13 +7,16 @@ and adoption sequence.
 
 ## What works today
 
-**MVP 1 · Per-user CLI setup (unreleased).**
-[Link the CLI](../../README.md#install-the-cli-for-your-account) from a trusted checkout and run
-`lore` from another directory. Use [project commands](../guides/manage-projects.md) to register a
-policy and link one or more repositories. Check a binding explicitly with
-`lore status --workspace PATH`. The [installation tests](../../tests/installation/cliLink.test.ts)
-exercise this workflow in disposable homes and check that removal preserves the registry and
-documents.
+**MVP 2 · Project onboarding (unreleased).** [Register a project](../guides/manage-projects.md) and
+link several repositories with one `lore project add` command. Repeat `--repo` on `lore link` to add
+more. A conflict rejects the entire batch. Check a binding with `lore status --workspace PATH`. An
+unlinked workspace gets instructions for selecting a project and linking the checkout.
+[Registry tests](../../tests/integration/registry.test.ts) cover the workflow and conflict recovery.
+
+**MVP 1 · Per-user CLI setup.** [Link the CLI](../../README.md#install-the-cli-for-your-account)
+from a trusted checkout and run `lore` from another directory. The
+[installation tests](../../tests/installation/cliLink.test.ts) use disposable homes and check that
+removal preserves the registry and documents.
 
 The [registry](../reference/registry.md) lives at `~/.config/lore/projects.json` or under
 `$XDG_CONFIG_HOME/lore`. Each project owns its Markdown and policy. The
@@ -27,9 +30,6 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-2. **Simplify onboarding.** Build on the existing CLI and registry. Make registering a policy,
-   associating multiple repositories and diagnosing a missing link easy to repeat. Demonstrate
-   idempotence and conflict recovery without changing a working mapping or silently granting writes.
 3. **OpenCode.** Start with the [preview adapter](../guides/opencode-adapter.md). Establish how to
    verify a native build on the same account, then test SDK loading, per-location selection, denial,
    reconnection and unloading under the [verification plan](client-verification.md).

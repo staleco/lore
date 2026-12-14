@@ -33,9 +33,11 @@ and restart the server to apply a mapping, policy or access change.
 
 ## Resolve a failure
 
-- **No project linked:** check the intended home and `pnpm lore project list`. A nested checkout
-  with a `.git` directory or worktree file stops lookup. Verify the intended project and
-  [link that checkout](manage-projects.md#link-two-checkouts) explicitly.
+- **No project linked:** check the intended home and `lore project list`. A nested checkout with a
+  `.git` directory or worktree file stops lookup. With the installed CLI, run
+  `lore link ID --repo "$PWD"` from the intended checkout root, substituting the verified ID. Then
+  retry `lore status --workspace "$PWD"`. You can also
+  [link multiple checkouts](manage-projects.md#link-two-checkouts) by absolute path.
 - **Conflicting mappings:** inspect the relevant `project show ID` records privately. Within one
   checkout, links on the path to the workspace must agree. Unlink only an unintended association.
 - **Changed location:** verify the canonical checkout, policy and root. Try the original directory

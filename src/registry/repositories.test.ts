@@ -5,8 +5,9 @@ import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { resolveProject } from '../projects/resolveProject.ts';
 import { addProject, listProjects, showProject } from './projects.ts';
-import { linkRepository, unlinkRepository } from './repositories.ts';
-import { initializeRegistry, readRegistry } from './storage.ts';
+import { linkRepository, prepareLinks, unlinkRepository } from './repositories.ts';
+import { initializeRegistry, readRegistry, updateRegistry } from './storage.ts';
+import { MAX_REPOSITORIES } from './validation.ts';
 
 function setup() {
 	const registry = syntheticRegistry();
@@ -40,6 +41,48 @@ it.each([{}, { discovery: 'explicit' }, { discovery: 'assisted' }])(
 		expect(remaining).toStrictEqual({ schemaVersion: 1, ...settings, repositories: [] });
 	},
 );
+
+it('leaves preceding links unpublished on a late conflict and accepts a corrected batch', () => {
+	const { directory, file, home, atlas, other } = setup();
+	const app = join(home, 'app');
+	mkdirSync(app);
+	linkRepository(directory, 'meridian', other.base);
+	const before = readFileSync(file);
+	expect(() => linkRepository(directory, 'atlas', [atlas.base, app, other.base])).toThrow(
+		'already linked',
+	);
+	expect(readFileSync(file)).toEqual(before);
+	expect(linkRepository(directory, 'atlas', [atlas.base, app])).toBe(true);
+	expect(linkRepository(directory, 'atlas', [app, app, atlas.base])).toBe(false);
+	expect(showProject(directory, 'atlas').repositories).toEqual([atlas.base, app].sort());
+	expect(showProject(directory, 'meridian').repositories).toEqual([other.base]);
+});
+
+it('rechecks every alias after taking the lock, including a previously duplicate path', () => {
+	const { directory, file, home, atlas, other } = setup();
+	const alias = join(home, 'alias');
+	symlinkSync(atlas.base, alias);
+	const link = prepareLinks(directory, 'atlas', [atlas.base, alias]);
+	const before = readFileSync(file);
+	rmSync(alias);
+	symlinkSync(other.base, alias);
+	expect(() => updateRegistry(directory, link)).toThrow('changed');
+	expect(readFileSync(file)).toEqual(before);
+});
+
+it('rejects a batch exceeding remaining capacity without publishing its first mapping', () => {
+	const { directory, file, home, atlas, other } = setup();
+	const repositories = Array.from({ length: MAX_REPOSITORIES - 1 }, (_, index) => ({
+		path: join(home, `offline-${index}`),
+		projectId: 'atlas',
+	}));
+	updateRegistry(directory, (registry) => ({ ...registry, repositories }));
+	const before = readFileSync(file);
+	expect(() => linkRepository(directory, 'atlas', [atlas.base, other.base])).toThrow(
+		'Too many repositories',
+	);
+	expect(readFileSync(file)).toEqual(before);
+});
 
 it('collapses aliases and refuses conflicts even when a different spelling is supplied', () => {
 	const { directory, file, home, atlas } = setup();

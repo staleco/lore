@@ -1,35 +1,44 @@
 import type { PolicyBinding } from '../projects/verifyBinding.ts';
 import { canonicalBinding, findProject } from './bindings.ts';
 import { RegistryError } from './errors.ts';
+import { prepareLinks } from './repositories.ts';
 import { readRegistry, updateRegistry } from './storage.ts';
+import type { Project, Registry } from './types.ts';
 import { validId } from './validation.ts';
 
 interface Registration extends PolicyBinding {
 	readonly id: string;
 	readonly readOnly?: boolean;
+	readonly repositories?: readonly string[];
 }
 
 /** Repeated registration cannot change an existing grant or give one policy a second ID. */
+function register(registry: Registry, project: Project): Registry {
+	const current = registry.projects.find(
+		(entry) => entry.id === project.id || entry.policyPath === project.policyPath,
+	);
+	if (!current) return { ...registry, projects: [...registry.projects, project] };
+	if (
+		current.id !== project.id ||
+		current.policyPath !== project.policyPath ||
+		current.docsRoot !== project.docsRoot ||
+		current.readOnly !== project.readOnly
+	)
+		throw new RegistryError('duplicate');
+	return registry;
+}
+
+/** Publish the project and any explicit links together, or leave the old snapshot intact. */
 export function addProject(directory: string, input: Registration) {
 	const { id, readOnly = true } = input;
 	if (!validId(id) || typeof readOnly !== 'boolean') throw new RegistryError('invalid');
 	const { policyPath, docsRoot } = canonicalBinding(directory, input);
+	const link = input.repositories?.length
+		? prepareLinks(directory, id, input.repositories)
+		: undefined;
 	return updateRegistry(directory, (registry) => {
-		const current = registry.projects.find(
-			(entry) => entry.id === id || entry.policyPath === policyPath,
-		);
-		if (current) {
-			if (
-				current.id === id &&
-				current.policyPath === policyPath &&
-				current.docsRoot === docsRoot &&
-				current.readOnly === readOnly
-			)
-				return registry;
-			throw new RegistryError('duplicate');
-		}
-		const project = { id, policyPath, docsRoot, readOnly };
-		return { ...registry, projects: [...registry.projects, project] };
+		const next = register(registry, { id, policyPath, docsRoot, readOnly });
+		return link ? link(next) : next;
 	});
 }
 
