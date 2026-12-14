@@ -1,0 +1,13 @@
+# Prevent Codex from creating Git commits.
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "forbidden",
+    justification = "Codex must never create commits. Commits are performed manually by the developer.",
+)
+
+# Prevent Codex from pushing changes to any remote.
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "Codex must never push changes. Pushing is performed manually by the developer.",
+)

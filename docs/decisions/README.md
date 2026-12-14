@@ -1,0 +1,24 @@
+# Architecture decision records
+
+Lore maintains its own decision history. Acceptance establishes a design constraint; it does not
+mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.md).
+
+| Number | Decision                                                          | Status   |
+| ------ | ----------------------------------------------------------------- | -------- |
+| 0001   | [Independent, local-first platform](0001-local-first.md)          | Accepted |
+| 0002   | [Single package and module boundaries](0002-modules.md)           | Accepted |
+| 0003   | [Node.js, native TypeScript and dependencies](0003-runtime.md)    | Accepted |
+| 0004   | [Project and developer ownership](0004-ownership.md)              | Accepted |
+| 0005   | [Session isolation and filesystem confinement](0005-isolation.md) | Accepted |
+| 0006   | [MCP transport and compatibility](0006-mcp.md)                    | Accepted |
+| 0007   | [Independent versioning and local distribution](0007-releases.md) | Accepted |
+
+## Recording a decision
+
+Use the next unused four-digit number in Lore's sequence, followed by a short kebab-case slug. Keep
+the number quoted in YAML, add a title, ISO date and status, and link the record here. Explain the
+problem, choice, alternatives and consequences. Include a verification criterion when possible.
+
+Start as `proposed`. A maintainer can accept or reject the proposal. For a later reversal, write a
+new decision, mark the prior record `superseded` and link both directions. Preserve the original
+rationale and never reuse a number.

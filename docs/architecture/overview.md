@@ -1,0 +1,56 @@
+# Architecture overview
+
+**Current state:** one private package, development tooling and repository checks. The following
+module boundaries describe the target implementation. Introduce a directory with its first working
+feature.
+
+## Process model
+
+A developer runs a command or a client starts a local stdio process. A command that only reports the
+installed version needs no project. A process serving documentation must first obtain a verified
+session. There is no background service, persistent index or synchronized document copy.
+
+```text
+CLI commands ───┬── diagnostics and client adapters
+                ├── registry management
+                │
+MCP requests ───┴── bound document operations ── confined filesystem ── Markdown
+                              ▲
+                              │ immutable session
+                     project resolution
+                      /              \
+             developer binding    project policy
+```
+
+## Source boundaries
+
+| Planned location   | Responsibility                                                   | Keep out                                     |
+| ------------------ | ---------------------------------------------------------------- | -------------------------------------------- |
+| `src/core/`        | Discovery, metadata, search, ADR operations and document changes | Client APIs, environment variables, JSON-RPC |
+| `src/filesystem/`  | Confined document I/O, canonical paths and byte limits           | Tool dispatch and presentation               |
+| `src/policy/`      | Validate project rules and resolve policy-relative paths         | Workstation defaults                         |
+| `src/projects/`    | Verify repository identity and produce a bound session           | Document retrieval                           |
+| `src/registry/`    | Read and atomically update developer mappings                    | Edits to a project's working tree            |
+| `src/mcp/`         | Framing, negotiation, schemas, validation and dispatch           | Independent document or access logic         |
+| `src/cli/`         | Commands, human output and process exit codes                    | Duplicate application behavior               |
+| `src/diagnostics/` | Collect and distinguish evidence of availability                 | Raw configuration and document output        |
+| `src/clients/`     | Platform-specific inspection, installation and restoration       | Project policy decisions                     |
+
+The entrypoint assembles these modules. Project resolution consumes validated policy and developer
+settings. The document engine consumes the resulting session and confined filesystem operations.
+Adapters translate requests and results without giving the engine a dependency on a specific client.
+Share domain types at the boundary that owns them; keep wire types in the transport.
+
+## Example: reading a decision
+
+1. At startup, resolve [one project](configuration.md) and establish its access mode.
+2. The MCP adapter validates the request for a decision number. The caller cannot supply a project
+   override with the request.
+3. The engine searches allowed files under the policy's decision directory. Missing or duplicate
+   numbers yield a clear error.
+4. The filesystem layer checks the target and size before reading. The engine parses frontmatter and
+   applies any requested line range.
+5. The adapter returns a [protocol result](../reference/mcp-compatibility.md). A later CLI interface
+   could render the same domain result without parsing MCP output.
+
+See [isolation rules](security-and-isolation.md) and [ADR 0002](../decisions/0002-modules.md).

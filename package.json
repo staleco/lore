@@ -1,0 +1,29 @@
+{
+	"name": "@stale-co/lore",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Local-first developer knowledge platform by Stale Co.",
+	"type": "module",
+	"packageManager": "pnpm@12.5.1",
+	"engines": {
+		"node": ">=24.0.0 <25"
+	},
+	"scripts": {
+		"check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"lint": "eslint . --max-warnings 0",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"test:boundaries": "vitest run tests/boundaries"
+	},
+	"devDependencies": {
+		"@eslint/js": "10.0.1",
+		"@types/node": "24.19.5",
+		"eslint": "10.17.0",
+		"prettier": "3.10.2",
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.75.0",
+		"vitest": "5.1.2"
+	}
+}

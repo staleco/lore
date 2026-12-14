@@ -1,0 +1,25 @@
+# Lore documentation
+
+Start with the [repository overview](../README.md) for what runs today. The design below describes
+the approved direction. Implementation and adoption have separate milestones.
+
+| Question                             | Read                                                                                     |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| What belongs in each module?         | [Architecture overview](architecture/overview.md)                                        |
+| Who chooses the project and policy?  | [Configuration and ownership](architecture/configuration.md)                             |
+| When must access be denied?          | [Security and isolation](architecture/security-and-isolation.md)                         |
+| Why did we choose this design?       | [Architecture decision records](decisions/README.md)                                     |
+| How do I change the code?            | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md) |
+| How do I demonstrate correctness?    | [Testing](engineering/testing.md)                                                        |
+| What must the first server preserve? | [MCP compatibility target](reference/mcp-compatibility.md)                               |
+| What comes next?                     | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                             |
+
+## Maintaining these docs
+
+Use relative Markdown links and examples invented for Lore. Keep architecture descriptions aligned
+with implementation, labeling designs that are still targets. Record rationale in decisions, planned
+work in plans and observable behavior in reference pages. Add task guides and release notes when
+their workflows are available. Link new pages from this index or the relevant section index.
+
+This directory is Lore's own knowledge base. It can become a test of day-to-day use after the engine
+is verified. Automated tests must still use isolated synthetic projects.

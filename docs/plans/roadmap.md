@@ -1,0 +1,57 @@
+# Implementation roadmap
+
+**Current milestone: Phase 0 — foundation.** Version numbers below are targets, not available
+releases. Review this foundation before adapting runtime code. No milestone automatically switches
+an existing client.
+
+## Delivery sequence
+
+| Phase | Target                        | Work and exit criteria                                                                                                                                                                                                   |
+| ----- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0     | Foundation                    | Independent guidance, decisions, standards, tooling and boundary checks. Verify a frozen install and `pnpm check` with only Lore present.                                                                                |
+| 1     | 0.1.0 · Document engine       | Adapt discovery, frontmatter, decision helpers, queries, mutations, filesystem checks and explicit policy loading. Demonstrate allowed and denied operations on two synthetic projects.                                  |
+| 2     | 0.2.0 · MCP                   | Add Lore's stdio entrypoint and verify the [compatibility target](../reference/mcp-compatibility.md) in both modes. Test simultaneous explicit bindings, identity and startup from unrelated directories.                |
+| 3     | 0.3.0 · Diagnostics           | Implement `lore version`, `lore status`, `lore status --platform opencode` and `lore doctor`. Explain missing registrations, launch failures, timeouts, unavailable evidence and version discrepancies.                  |
+| 4     | 0.4.0 · Registry              | Support `lore init`, `lore project add/list/show`, `lore link`, `lore unlink` and `lore status --project <id>`. Exercise missing directories, duplicate mappings and interrupted updates. Unlink removes only a mapping. |
+| 5     | 0.5.0 · Selection             | Verify [workspace selection](../architecture/configuration.md) across nested paths, worktrees and aliases. Demonstrate no disclosure or cross-project effects for missing, conflicting or ambiguous bindings.            |
+| 6     | 0.6.0 · Clients               | Introduce `lore install <platform>` only for verified clients. Require developer approval, idempotent changes, preservation of unrelated configuration and tested restore steps.                                         |
+| 7     | 0.7–0.9 · Stabilization       | Collect adopter results, measure performance, exercise upgrades and recovery, and complete a client compatibility matrix. Use Lore's own docs as another project once safe.                                              |
+| 8     | 1.0.0 · Independent operation | Document stable CLI, registry and MCP contracts. Obtain acceptance from two projects with different policies. Demonstrate upgrading or restoring one without disrupting the other.                                       |
+
+## Extraction and diagnostics
+
+Adapt reusable behavior in small steps, starting with the engine. Keep project-specific defaults,
+manifests, policy files, private content and release rules in the owning repository. Use the same
+synthetic cases for optional local comparisons. Maintain new capabilities in Lore and coordinate
+relevant correctness fixes until migration is complete.
+
+Diagnostics can start with explicit bindings. Report installation, registration, successful
+read-only probe and client-confirmed connection as separate facts. Use **unknown** when evidence is
+unavailable. Report the actual server version and access mode when verified. Never infer project
+authority from a label, version or probe.
+
+Evaluate OpenCode first, then Codex, Claude Code, Antigravity, Cursor and VS Code individually.
+Record workspace evidence, status visibility, registration scope and restoration steps per client.
+Defer any client that cannot supply a trusted workspace or explicit developer binding.
+
+## Adoption and rollback
+
+StaleHub is the first planned adopter. Keep its existing server operational as the rollback target
+throughout migration. Its maintainers own the private documents, policy and release safeguards.
+
+1. **Authorize one pilot.** Require a tested Lore entrypoint and a verified binding. The maintainer
+   selects a client and authorizes its registration change. Preserve the previous command,
+   arguments, scope and restrictions locally. Verify the source checkout, branch and a known
+   baseline read.
+2. **Exercise read-only access.** Check the responding implementation, selected project, mode,
+   categories, policy, decision lookup and numbering, and a bounded search. Verify mutation tools
+   are absent and unrelated workspaces see no metadata. Test mutations only on disposable fixtures.
+3. **Rehearse restoration even on success.** Stop on unexpected authority, access or behavior.
+   Disable the pilot, restore the previous registration exactly, reconnect and repeat the baseline
+   checks. Review any working tree changes separately; restoration never resets documents.
+4. **Review evidence.** Record client, versions, mode, outcome and maintainer decision without
+   workstation paths or private data. Require acceptance before daily use. Preserve restrictions and
+   repeat for each remaining registration.
+5. **Review retirement separately.** Only after all clients move and recovery is demonstrated may
+   maintainers propose cleanup in the adopting repository. Preserve project policy and review setup
+   instructions, scripts, package boundaries and distribution exclusions together.

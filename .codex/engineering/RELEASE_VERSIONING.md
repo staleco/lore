@@ -1,0 +1,22 @@
+# Reviewing Lore versions and releases
+
+Follow [ADR 0007](../../docs/decisions/0007-releases.md). The private [manifest](../../package.json)
+owns Lore's version. The initial `0.0.0` means unreleased. The
+[roadmap](../../docs/plans/roadmap.md) describes intended milestones, not a release history.
+
+## For an approved release preparation
+
+1. Establish scope from the actual changes. Identify compatibility impact, persisted data changes
+   and any required migration. Explain the semantic version choice; do not bump during ordinary
+   feature work.
+2. Keep one authoritative version. Compare installed CLI and MCP identities when those interfaces
+   exist. A registration name, protocol revision or GitHub owner is not a package version.
+3. Review the [changelog](../../CHANGELOG.md), affected references, upgrade path and recovery steps.
+   Distinguish a tested local checkout from public distribution.
+4. Confirm evidence for a clean frozen install and the complete CI gate. The developer owns full
+   verification unless explicitly requested under [AGENTS.md](../../AGENTS.md).
+5. Report unresolved failures and missing platform evidence. Distinguish release readiness from a
+   maintainer's decision to adopt a particular client configuration.
+
+Keep `private: true`. Never commit, tag, push, publish, trigger a release or change a registration
+as a side effect of preparing release notes. Public distribution requires a separate decision.
