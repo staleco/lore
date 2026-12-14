@@ -35,14 +35,62 @@ that run under the system temporary directory. Confirm ownership and process clo
 following [conflict recovery](opencode-adapter.md#recover-a-conflict). Never delete by prefix.
 Paths, child output and configuration are excluded from the report.
 
+## Check the native boundary
+
+**MVP 3A · Separate authorization required.** The
+[preflight](../../tests/verification/opencode/native.ts) tests a candidate macOS sandbox with a
+small Node program. It cannot launch OpenCode or publish an adapter. The
+[automated tests](../../tests/verification/opencode/native.test.ts) simulate the launcher and
+listener. They provide no evidence that macOS enforces this policy.
+
+Review the profile and [probe](../../tests/verification/opencode/sandbox.ts) first. Use the pinned
+Node from a trusted checkout on an Intel Mac as a regular user. Use a private temporary location
+outside a checkout. Start from a clean terminal without OpenCode, Node or dynamic loader overrides.
+Authorize this exact command, its temporary files, loopback listener, process attempts and cleanup
+before running it:
+
+```sh
+node tests/verification/opencode/native.ts --native-preflight
+```
+
+The parent creates a disposable home, XDG directories and an `opencode.json` **above** that home. It
+listens on an OS-assigned `127.0.0.1` port for this run only. It invokes the system `sandbox-exec`
+with a deny-by-default profile and a staged Node probe. The probe must:
+
+1. Read a known value and open the control file for writing inside the home.
+2. Get explicit permission denials when opening the synthetic ancestor settings for reading and
+   writing. Neither open creates or truncates a file.
+3. Get a permission denial when connecting to the parent's listener. A refused connection to a
+   closed port does not count. Any accepted connection fails the run.
+4. Get a permission denial when attempting to start one more Node process that immediately exits.
+   Its timeout is one second.
+
+Expect one JSON result with `live: "blocked"`. Exit `0` requires `outcome: "pass"` and successful
+probe, closure and cleanup. Exit `2` refuses unsupported hosts, an unsafe or missing launcher,
+missing consent, extra flags or inherited `OPENCODE`, `OPENCODE_*`, `NODE_OPTIONS`, `NODE_PATH` or
+`DYLD_*` variables. Exit `1` means failure. `steps.probe` identifies a failed check (`control`,
+`read`, `write`, `service` or `child`), or reports `failed` for an inconclusive launch or reply.
+`not run` means no observation. Inspect the failed stage before requesting another run.
+
+The deadline is ten seconds. The probe may return at most 16 bytes on stdout and nothing on stderr.
+Cancellation (`SIGINT` or `SIGTERM`), timeout or excess output stops the probe. Allow up to two
+seconds each for forced child closure and listener shutdown. Synchronous filesystem work can delay
+timers. If process closure is uncertain or files changed, follow the private recovery procedure
+above. The parent removes only its own verified fixtures.
+
+Apple has deprecated `sandbox-exec`. Even a pass applies only to these operations by this Node
+probe. It does not establish OpenCode's SDK loading, access to Unix sockets or macOS services,
+isolation of allowed descendants, or compatibility with an existing background service.
+
 ## Plan a live run
 
 **Separate authorization required.** There is no live switch. The synthetic children run trusted
 code with Node writes and subprocess creation disabled. They can read files for registry ancestor
 checks. This does not isolate a real client's filesystem discovery, network or service access.
-Before adding a live driver, review an exact pre-provisioned build and an enforceable disposable
-boundary, such as an offline Linux container with a read-only checkout, no workstation mounts or
-service sockets and bounded resources. Such evidence would cover only that target.
+Before adding a live driver, review the [native evidence](#check-the-native-boundary), exact client
+and SDK builds, and a policy that permits the required MCP children while confining them to the
+disposable state and trusted code. Verify service isolation and bounded shutdown of the entire
+process tree. If these cannot be established on the existing account, keep the live run blocked.
 
 Use the [verification record](../plans/client-verification.md#verification-record) for one exact
 OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark

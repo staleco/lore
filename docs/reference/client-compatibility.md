@@ -53,6 +53,10 @@ requires live verification.
 
 The [Phase 6H harness](../guides/verify-opencode.md#run-the-synthetic-check) checks the generated
 loader, concurrent server sessions and restoration under a substitute SDK. This is level 4 evidence.
+The [MVP 3A native preflight](../guides/verify-opencode.md#check-the-native-boundary) has synthetic
+tests only. Native sandbox enforcement is unverified. A preflight pass would provide evidence for
+one restricted Node probe and would not advance client readiness.
+
 The [live runbook](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
 Verify one unpooled read-only process per eligible local `ctx.location.directory`, no access from
 ineligible locations, preserved registrations and exact restoration. A private-server result does

@@ -47,6 +47,13 @@ prerequisites for Phase 6I. For the personal MVP, evaluate a native run on the e
 account using isolated temporary state. A different `HOME` alone cannot establish isolation. If the
 client can reach existing services or user settings, keep live verification blocked.
 
+The [MVP 3A preflight](../guides/verify-opencode.md#check-the-native-boundary) tests a restricted
+Node process against disposable settings and a loopback service. Its native execution requires
+separate authorization. Record its outcome independently of client verification. Before a live run,
+review all additional permissions needed for client storage, local IPC, SDK discovery and MCP
+children. Prove isolation and recovery again with those permissions. A private server alone does not
+isolate storage or prevent access to other services.
+
 - Keep the live entrypoint out of ordinary tests, CI and the public CLI. Require explicit opt-in for
   the authorized client build. Refuse arbitrary target homes, registries and service endpoints.
 - Allocate a fresh private root. Create synthetic projects, a registry and client state within it.

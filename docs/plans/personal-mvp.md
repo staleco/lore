@@ -30,9 +30,12 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-3. **OpenCode.** Start with the [preview adapter](../guides/opencode-adapter.md). Establish how to
-   verify a native build on the same account, then test SDK loading, per-location selection, denial,
-   reconnection and unloading under the [verification plan](client-verification.md).
+3. **OpenCode.** MVP 3A adds a
+   [native preflight](../guides/verify-opencode.md#check-the-native-boundary) with simulated tests.
+   The next step is a separately authorized probe on the existing account. Establish isolation for
+   the exact client and its children before a live trial of the
+   [preview adapter](../guides/opencode-adapter.md). Verify SDK loading, per-location selection,
+   denial, reconnection and unloading under the [verification plan](client-verification.md).
 4. **Codex.** Start with the [CLI surface](../reference/codex.md). Establish a trustworthy session
    workspace and configuration precedence before implementing reversible setup. Verify editor
    surfaces independently.

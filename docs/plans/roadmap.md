@@ -42,7 +42,11 @@ verification procedure. Phase 6H adds a
 isolation, failure handling and cleanup. The [personal MVP](personal-mvp.md) prioritizes the three
 daily clients. Apply these steps within that sequence:
 
-- **6I — Authorized live verification (MVP 3).** Review the exact native build and establish the
+- **6I preparation (MVP 3A).** The
+  [native preflight](../guides/verify-opencode.md#check-the-native-boundary) is available for
+  separate review and authorization. Its automated tests simulate macOS. Native enforcement and
+  client behavior remain unverified.
+- **6I — Authorized live verification (MVP 3B).** Review the exact native build and establish the
   [live isolation requirements](client-verification.md#disposable-harness-requirements) on the
   existing account. Run the [OpenCode exercise](../guides/verify-opencode.md#plan-a-live-run) only
   with a reviewed boundary and separate authorization. Record a blocker if isolation is unavailable.
