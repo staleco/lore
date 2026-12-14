@@ -7,9 +7,10 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: repository foundation (unreleased).** This checkout contains engineering guidance,
-architecture decisions and executable repository checks. The document engine, MCP server and `lore`
-CLI are planned. There is no client setup step yet.
+**Status: internal document engine (unreleased).** Lore can now bind an explicit project policy,
+discover, search and read Markdown, look up and number decisions, and perform controlled edits and
+writes. The [engine](docs/architecture/document-engine.md) is usable from TypeScript in this
+checkout. The MCP server and `lore` CLI are still planned.
 
 ## Verify a checkout
 
@@ -21,8 +22,10 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-The checks cover formatting, linting, strict type checking and repository boundaries. They require
-only this checkout. No project registry, credentials or developer documentation corpus is needed.
+The checks cover formatting, linting, strict type checking, the engine and repository boundaries.
+Tests use disposable synthetic projects. To try the two-project isolation scenario on its own, run
+`pnpm exec vitest run tests/isolation/projectIsolation.test.ts`. No project registry, credentials or
+developer documentation corpus is needed.
 
 ## How Lore will work
 

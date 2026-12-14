@@ -1,8 +1,8 @@
 # Architecture overview
 
-**Current state:** one private package, development tooling and repository checks. The following
-module boundaries describe the target implementation. Introduce a directory with its first working
-feature.
+**Current state:** the [document engine](document-engine.md), confined filesystem, policy validation
+and explicit project sessions are implemented. The diagram includes planned adapters and automatic
+project selection. The engine itself runs in the caller's process.
 
 ## Process model
 
@@ -41,7 +41,10 @@ settings. The document engine consumes the resulting session and confined filesy
 Adapters translate requests and results without giving the engine a dependency on a specific client.
 Share domain types at the boundary that owns them; keep wire types in the transport.
 
-## Example: reading a decision
+The first four source directories exist. `src/projects/` currently accepts an explicit developer
+binding only. Registry, MCP, CLI, diagnostics and client integrations are future work.
+
+## Example: reading a decision through the planned MCP adapter
 
 1. At startup, resolve [one project](configuration.md) and establish its access mode.
 2. The MCP adapter validates the request for a decision number. The caller cannot supply a project

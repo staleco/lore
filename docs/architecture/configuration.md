@@ -1,6 +1,7 @@
 # Configuration and ownership
 
-**Design target.** No configuration files need to be created to develop Lore today.
+**Implemented:** explicit local policy binding. The test suite supplies synthetic configurations.
+Automatic workspace selection and a developer registry remain planned.
 
 ## Sources of authority
 
@@ -10,9 +11,54 @@
 | Project   | Authoritative Markdown, exclusions, limits, category descriptions, decision rules and writing conventions | Source checkout; policy outside the served tree |
 | Developer | Trusted repositories, policy location, access mode, preferences and client registrations                  | Workstation, outside project checkouts          |
 
-The first server will use explicit developer configuration. The registry comes later. The initial
-macOS targets are `~/.config/lore/config.json` for preferences and `~/.config/lore/projects.json`
-for project mappings. These are proposed locations, not required inputs or a stable file format.
+The [session factory](../../src/projects/projectSession.ts) requires an absolute `policyPath` to a
+JSON file outside the served tree. It resolves the policy's `docsRoot` relative to the canonical
+policy file, then verifies any independently supplied absolute `docsRoot` against the same real
+directory. A trusted root alias is permitted. A missing root, non-directory or mismatch fails
+binding. `readOnly` defaults to `true`; use a boolean, not a string. Settings are frozen for the
+lifetime of the session.
+
+## Example policy
+
+This synthetic policy sits alongside the `docs/` directory. All fields shown are required. Limits
+must be positive safe integers and defaults cannot exceed their maxima. Only the `.md` extension is
+supported. `adr.directory` is a visible top-level name; `digits` is between 1 and 15.
+
+```json
+{
+	"docsRoot": "./docs",
+	"allowedExtensions": [".md"],
+	"excludedPaths": ["private", "notes/scratch"],
+	"limits": {
+		"maxDocBytes": 65536,
+		"defaultListLimit": 10,
+		"maxListLimit": 25,
+		"defaultSearchLimit": 5,
+		"maxSearchLimit": 20,
+		"defaultMatchesPerFile": 2,
+		"maxMatchesPerFile": 5,
+		"maxLineSnippetChars": 120
+	},
+	"adr": {
+		"directory": "decisions",
+		"digits": 4,
+		"bucketSize": 25,
+		"firstBucketStartsAtZero": true
+	},
+	"categories": { "decisions": "Atlas design decisions" },
+	"conventions": ["Record the alternatives considered."]
+}
+```
+
+Category descriptions annotate discovered directories; they do not restrict discovery. Empty
+categories, conventions and exclusions are valid. Exclude a single directory name anywhere in the
+tree or a root-relative subtree. List and search requests above the configured limits are clamped.
+
+## Planned registry
+
+The initial macOS targets are `~/.config/lore/config.json` for preferences and
+`~/.config/lore/projects.json` for project mappings. These are proposed locations, not required
+inputs or a stable file format.
 
 ## Example binding
 

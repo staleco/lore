@@ -8,6 +8,21 @@ settings, pinned development tooling, import boundaries, symlinks and common ind
 adopter-specific fixtures. Pattern checks cannot establish the provenance of a document. Review new
 content before committing it.
 
+The engine suites use [disposable projects](../../tests/helpers/syntheticProject.ts) with different
+decision policies, access modes and byte limits. Run focused suites from the repository root:
+
+```sh
+pnpm exec vitest run src/policy/ src/projects/
+pnpm exec vitest run src/filesystem/
+pnpm exec vitest run src/core/
+pnpm exec vitest run tests/isolation/projectIsolation.test.ts
+```
+
+The [isolation suite](../../tests/isolation/projectIsolation.test.ts) interleaves two live engine
+instances in one process. The [publication tests](../../src/filesystem/writeFile.test.ts) inject a
+competing creation and an interrupted rename at the filesystem boundary. Process-level MCP
+compatibility checks belong to the server milestone.
+
 Run `pnpm check` for the complete local gate. CI installs with the frozen lockfile on Linux and
 macOS. Neither environment should require a client, a machine registry or a sibling repository.
 

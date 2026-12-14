@@ -1,9 +1,9 @@
 # Security and isolation
 
-**Implementation requirements.** Lore will operate under the local user's account. The client is
-granted document operations, not unrestricted access to that account's files. Treat request
-arguments, Markdown and frontmatter as untrusted data. Metadata such as `permissions` cannot confer
-access.
+**Status:** engine checks are implemented for explicit bindings. Client dispatch and diagnostics are
+future requirements. Lore operates under the local user's account. The client is granted document
+operations, not unrestricted access to that account's files. Treat request arguments, Markdown and
+frontmatter as untrusted data. Metadata such as `permissions` cannot confer access.
 
 ## Checks by operation
 
@@ -24,6 +24,27 @@ Validate the target used for I/O, including when a formerly missing file appears
 Read-only sessions advertise five tools. Reject calls to both mutations at dispatch and at the
 mutation boundary, before any filesystem side effect. The server must not invoke Git, run shell
 commands, stage edits or reset working trees.
+
+## Filesystem guarantees and limits
+
+The [filesystem layer](../../src/filesystem/confinement.ts) verifies the bound root's device and
+inode, checks each directory and rejects symlinks inside the tree, including dangling links and
+aliases to otherwise allowed files. Discovery skips them. Multiply linked files are also ineligible.
+Exclusions compare normalized, case-folded names. Reads use a bounded buffer, check the opened file
+against the original snapshot and reject invalid UTF-8.
+
+[Writes](../../src/filesystem/writeFile.ts) stage complete content in the destination directory. New
+files use private permissions and exclusive hard-link publication. A competing creator wins without
+losing its data. Replacement checks file identity, size and timestamps, preserves ordinary
+permission bits and publishes by rename. Conflicts detected before publication require a fresh read.
+Replacement changes the inode; ownership, extended attributes and ACLs are not copied.
+
+These controls assume a trusted local checkout and filesystem support for links and same-directory
+rename. They are not a sandbox against a hostile concurrent process. Node's path-based operations
+cannot prevent every ancestor swap or a write between the final snapshot check and rename. There is
+no cross-process lock or power-loss durability guarantee. An I/O failure can leave newly made parent
+directories, and a hard interruption can leave a hidden staging file. Inspect the working tree
+before retrying after an interruption; never reset unrelated edits.
 
 ## Failure evidence
 

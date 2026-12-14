@@ -1,8 +1,10 @@
 # Implementation roadmap
 
-**Current milestone: Phase 0 — foundation.** Version numbers below are targets, not available
-releases. Review this foundation before adapting runtime code. No milestone automatically switches
-an existing client.
+**Current milestone: Phase 1 — internal document engine (unreleased).** The
+[engine](../architecture/document-engine.md) accepts explicit project bindings. Its
+[isolation suite](../../tests/isolation/projectIsolation.test.ts) exercises two disposable projects,
+including denied operations. Phase 2 adds the stdio adapter and protocol verification. Version
+numbers below are targets, not available releases. No milestone automatically switches a client.
 
 ## Delivery sequence
 

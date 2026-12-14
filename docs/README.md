@@ -6,6 +6,7 @@ the approved direction. Implementation and adoption have separate milestones.
 | Question                             | Read                                                                                     |
 | ------------------------------------ | ---------------------------------------------------------------------------------------- |
 | What belongs in each module?         | [Architecture overview](architecture/overview.md)                                        |
+| How do I use the internal engine?    | [Document engine](architecture/document-engine.md)                                       |
 | Who chooses the project and policy?  | [Configuration and ownership](architecture/configuration.md)                             |
 | When must access be denied?          | [Security and isolation](architecture/security-and-isolation.md)                         |
 | Why did we choose this design?       | [Architecture decision records](decisions/README.md)                                     |
