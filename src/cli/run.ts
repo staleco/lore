@@ -1,0 +1,31 @@
+import type { Readable } from 'node:stream';
+import { collectStatus } from '../diagnostics/status.ts';
+import { SERVER_INFO } from '../version.ts';
+import { parseCommand, UsageError } from './arguments.ts';
+import { HELP } from './help.ts';
+import { render, type Output } from './output.ts';
+
+/** Keep version and help independent of project, platform and stdin availability. */
+export async function run(
+	argv: readonly string[],
+	stdin: Readable,
+	signal: AbortSignal,
+): Promise<Output> {
+	try {
+		const command = parseCommand(argv);
+		if (command.name === 'help') return { code: 0, stdout: `${HELP}\n`, stderr: '' };
+		if (command.name === 'version') {
+			return { code: 0, stdout: `${SERVER_INFO.name} ${SERVER_INFO.version}\n`, stderr: '' };
+		}
+		const report = await collectStatus(command.target, stdin, signal);
+		return render(command.name, report);
+	} catch (error) {
+		if (error instanceof UsageError) {
+			return { code: 2, stdout: '', stderr: `${error.message} See lore --help.\n` };
+		}
+		const message = signal.aborted
+			? 'Diagnostics interrupted.'
+			: 'Diagnostics failed. Check the local installation.';
+		return { code: 1, stdout: '', stderr: `${message}\n` };
+	}
+}

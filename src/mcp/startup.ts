@@ -15,7 +15,8 @@ const OPTIONS = {
 /** Only fixed messages from this boundary may be sent to startup stderr. */
 export class StartupError extends Error {}
 
-function parseBinding(argv: readonly string[]) {
+/** Parse launch arguments without opening the policy or granting a session. */
+export function parseBinding(argv: readonly string[]) {
 	const { values, tokens } = parseArgs({ args: [...argv], options: OPTIONS, tokens: true });
 	const flags = tokens.filter((token) => token.kind === 'option');
 	if (flags.length !== Object.keys(values).length) throw new StartupError('Duplicate option.');

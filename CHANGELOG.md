@@ -4,6 +4,9 @@
 
 ### Added
 
+- `lore version`, `lore status` and `lore doctor` with explicit read-only MCP probes, version and
+  access checks, and recovery guidance. `--platform opencode` inspects V2 registrations and can
+  report connection evidence from a supplied client snapshot.
 - Local stdio MCP server with explicit project binding, five read-only tools by default and two
   additional mutation tools with `--read-write`. Includes live schemas, manifest-derived version,
   bounded request frames and sanitized errors.

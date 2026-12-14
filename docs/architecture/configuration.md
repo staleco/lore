@@ -22,6 +22,11 @@ The [stdio server](../guides/local-mcp-server.md) maps `--config` to `policyPath
 `--root` to the independent root assertion. It enables writes only with `--read-write`. Neither
 environment variables nor request parameters select a project. Restart to change policy or mode.
 
+The [CLI](../reference/cli.md) uses these same path arguments for a read-only probe. It passes the
+verified canonical root as an assertion even when the caller omitted `--root`. `--client-config`
+selects an [OpenCode settings file](../reference/opencode.md) for inspection only. Its commands,
+policies and access flags cannot supply or change the probe's binding.
+
 ## Example policy
 
 This synthetic policy sits alongside the `docs/` directory. All fields shown are required. Limits

@@ -1,0 +1,31 @@
+import { Readable } from 'node:stream';
+import { expect, it } from 'vitest';
+import { SERVER_INFO } from '../version.ts';
+import { run } from './run.ts';
+
+it('reports the same manifest version and leaves stdin untouched for version and help', async () => {
+	const stdin = Readable.from([]);
+	const { signal } = new AbortController();
+	for (const name of ['version', '--version']) {
+		expect(await run([name], stdin, signal)).toEqual({
+			code: 0,
+			stdout: `lore ${SERVER_INFO.version}\n`,
+			stderr: '',
+		});
+	}
+	expect((await run(['--help'], stdin, signal)).stdout).toContain('--client-config');
+	expect(stdin.readableDidRead).toBe(false);
+});
+
+it('rejects invalid input before reading a requested snapshot and omits the raw flag', async () => {
+	const input = Readable.from([Buffer.from('private input')]);
+	const result = await run(
+		['status', '--platform', 'opencode', '--client-status-stdin', '--private-secret'],
+		input,
+		new AbortController().signal,
+	);
+	expect(result).toMatchObject({ code: 2, stdout: '' });
+	expect(result.stderr).toContain('--help');
+	expect(result.stderr).not.toContain('private');
+	expect(input.readableDidRead).toBe(false);
+});

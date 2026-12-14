@@ -1,0 +1,57 @@
+# Diagnose a local Lore setup
+
+Start from the Lore checkout with the [pinned tools](../../CONTRIBUTING.md#local-setup). Run the
+checks separately to see which step failed. They require no running client and make no repairs.
+
+## 1. Check the checkout
+
+```sh
+pnpm lore version
+pnpm lore status
+```
+
+Expect the [manifest version](../../package.json), Node.js 24 and `Local installation: available`.
+If Node cannot load the CLI, select the pinned runtime first. For a missing entrypoint check that
+[`src/mcp/server.ts`](../../src/mcp/server.ts) exists in the same checkout. An unspecified binding
+and an untested probe are expected at this step.
+
+## 2. Test the project independently
+
+Prepare the [synthetic Atlas project](local-mcp-server.md#prepare-a-read-only-project) or use a
+trusted policy. Substitute its absolute path:
+
+```sh
+pnpm lore doctor --config /absolute/path/to/atlas/lore.config.json
+```
+
+Look for the responding `lore` version, matching versions, five tools, read-only mode and zero
+failures. Read the first failed check alongside its stderr guidance:
+
+- **Binding:** check policy readability,
+  [required fields](../architecture/configuration.md#example-policy) and the directory relative to
+  the policy. A supplied `--root` must identify the same directory.
+- **Launch or exit:** check the entrypoint, policy and root again. They must still be available when
+  the child starts. Retry with the small Atlas fixture to isolate a project-specific failure.
+- **Timeout or output limit:** the child has been stopped. Check local disk responsiveness and the
+  size of the project's catalog and conventions against the
+  [probe limits](../architecture/diagnostics.md#probe-lifecycle).
+- **Preview:** if initialization passed but ADR numbering is exhausted, review the project's
+  decision policy with its owner. The server responded; `describe_docs` could not return a preview.
+- **Identity, protocol, catalog or access:** verify the checkout and compare the reported versions
+  and tools with the [MCP contract](../reference/mcp-compatibility.md). Resolve unexpected write
+  access before relying on a restricted session.
+
+## 3. Check OpenCode separately
+
+```sh
+pnpm lore status --platform opencode
+```
+
+If the registration is missing, check the reported scope. Use `--client-config` for a specific file
+and `--server` for a specific name. For `disabled`, confirm the intended setting. If the
+registration looks correct but the connection is unknown, check `/mcps` in the intended location or
+supply a [current snapshot](../reference/opencode.md#connection-evidence). Compare the effective
+client settings with the inspected file before interpreting a discrepancy.
+
+See the [CLI reference](../reference/cli.md) for exit codes. When reporting a problem, share only
+the failing check, software versions and a synthetic reproduction.

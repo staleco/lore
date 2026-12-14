@@ -2,7 +2,8 @@
 
 **Current state:** the [local MCP server](mcp-server.md) runs the
 [document engine](document-engine.md) in the same process and binds one explicit policy at startup.
-The diagram also shows the planned CLI, registry and client adapters.
+The [CLI](../reference/cli.md) inspects local availability, OpenCode settings and optional client
+evidence. The diagram also shows planned registry management.
 
 ## Process model
 
@@ -41,9 +42,10 @@ settings. The document engine consumes the resulting session and confined filesy
 Adapters translate requests and results without giving the engine a dependency on a specific client.
 Share domain types at the boundary that owns them; keep wire types in the transport.
 
-`src/projects/` currently accepts an explicit developer binding only. `src/mcp/` uses
-[`src/version.ts`](../../src/version.ts) for software identity. Registry, CLI, diagnostics and
-client integrations are future work.
+`src/projects/` currently accepts an explicit developer binding only. MCP and the CLI share
+[`src/version.ts`](../../src/version.ts) for software identity. [Diagnostics](diagnostics.md) probe
+a new read-only server. Registry management, automatic workspace selection and client installation
+are planned.
 
 ## Example: reading a decision through MCP
 

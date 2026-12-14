@@ -6,6 +6,9 @@ the approved direction. Implementation and adoption have separate milestones.
 | Question                             | Read                                                                                     |
 | ------------------------------------ | ---------------------------------------------------------------------------------------- |
 | What belongs in each module?         | [Architecture overview](architecture/overview.md)                                        |
+| How do I check my installation?      | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)       |
+| What can a probe verify?             | [Diagnostic evidence](architecture/diagnostics.md)                                       |
+| How do I inspect a registration?     | [OpenCode V2 inspection](reference/opencode.md)                                          |
 | How do I try a local server?         | [Local MCP walkthrough](guides/local-mcp-server.md)                                      |
 | How does a request reach the engine? | [MCP server](architecture/mcp-server.md)                                                 |
 | How do I use the internal engine?    | [Document engine](architecture/document-engine.md)                                       |

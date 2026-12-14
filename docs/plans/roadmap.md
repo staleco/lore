@@ -1,10 +1,10 @@
 # Implementation roadmap
 
-**Current milestone: Phase 2 — stdio MCP server (unreleased).** The
-[server](../architecture/mcp-server.md) binds one explicit project per process. The
-[contract suite](../../tests/compatibility/mcpContract.test.ts) exercises both access modes and the
-[isolation suite](../../tests/isolation/mcpIsolation.test.ts) runs two synthetic projects
-simultaneously. Phase 3 introduces diagnostics. Version numbers below are targets, not available
+**Current milestone: Phase 3 — CLI and diagnostics (unreleased).** The [CLI](../reference/cli.md)
+checks the local installation, [OpenCode registration and snapshots](../reference/opencode.md) and
+an optional [read-only probe](../architecture/diagnostics.md). The
+[isolation suite](../../tests/isolation/diagnosticsIsolation.test.ts) exercises separate explicit
+targets. Phase 4 introduces the developer registry. Version numbers below are targets, not available
 releases. No milestone automatically switches a client.
 
 ## Delivery sequence
@@ -28,7 +28,7 @@ manifests, policy files, private content and release rules in the owning reposit
 synthetic cases for optional local comparisons. Maintain new capabilities in Lore and coordinate
 relevant correctness fixes until migration is complete.
 
-Diagnostics can start with explicit bindings. Report installation, registration, successful
+Diagnostics use explicit bindings for probes. Report installation, registration, successful
 read-only probe and client-confirmed connection as separate facts. Use **unknown** when evidence is
 unavailable. Report the actual server version and access mode when verified. Never infer project
 authority from a label, version or probe.

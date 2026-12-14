@@ -17,9 +17,12 @@ No build, client registration or sibling checkout is required.
 | `pnpm test`               | Run all available Vitest suites once.                   |
 | `pnpm test:boundaries`    | Check package, import and fixture boundaries.           |
 | `pnpm test:mcp`           | Check startup, protocol, schemas, dispatch and framing. |
-| `pnpm test:integration`   | Exercise the Node entrypoint over stdio.                |
-| `pnpm test:compatibility` | Verify the document tool contract in both modes.        |
-| `pnpm test:isolation`     | Exercise independent sessions and concurrent servers.   |
+| `pnpm test:cli`           | Check CLI parsing, output streams and exit statuses.    |
+| `pnpm test:diagnostics`   | Check binding, probe lifecycle and findings.            |
+| `pnpm test:clients`       | Check synthetic OpenCode settings and snapshots.        |
+| `pnpm test:integration`   | Exercise the CLI and MCP entrypoints in Node.           |
+| `pnpm test:compatibility` | Verify tool contracts and diagnostic evidence.          |
+| `pnpm test:isolation`     | Exercise independent sessions, servers and probes.      |
 
 ## Propose a change
 

@@ -7,20 +7,29 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: local stdio MCP server (unreleased).** Start Lore with an explicit project policy to
-discover, search and read Markdown and look up or number decisions. Sessions default to read-only.
-An explicit `--read-write` launch also enables exact edits and controlled file creation or
-replacement.
+**Status: CLI diagnostics and local stdio MCP server (unreleased).** From the checkout root with
+Node.js 24 and the pinned pnpm version, check the installation and optionally probe a project:
 
-From this checkout with Node.js 24, substitute the absolute path to your policy:
+```sh
+pnpm lore version
+pnpm lore status
+pnpm lore doctor --config /absolute/path/to/lore.config.json
+```
+
+The [CLI](docs/reference/cli.md) probes only the supplied policy, always read-only. Run
+`pnpm lore status --platform opencode` to inspect
+[OpenCode registration](docs/reference/opencode.md). Only a client snapshot can report a connection.
+See [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.
+
+To serve Markdown and look up or number decisions, start the server with an explicit policy:
 
 ```sh
 node src/mcp/server.ts --config /absolute/path/to/lore.config.json
 ```
 
-The server waits for JSON-RPC on stdin. Follow the
-[local walkthrough](docs/guides/local-mcp-server.md) to try a synthetic project. The `lore` CLI and
-automatic workspace selection are planned.
+The server waits for JSON-RPC on stdin. Sessions default to read-only. An explicit `--read-write`
+launch enables exact edits and controlled file creation or replacement. Follow the
+[local walkthrough](docs/guides/local-mcp-server.md) to try a synthetic project.
 
 ## Verify a checkout
 
@@ -32,9 +41,9 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-The checks cover formatting, linting, strict type checking, the engine, MCP and repository
-boundaries. Run `pnpm test:isolation` to exercise two projects in one process and in separate server
-processes. Tests use disposable synthetic projects and require no registrations or credentials.
+The checks cover formatting, linting, strict type checking, the engine, MCP, diagnostics and
+repository boundaries. Run `pnpm test:isolation` to exercise simultaneous projects and probes. Tests
+use disposable synthetic projects and require no registrations or credentials.
 
 ## How Lore will work
 

@@ -1,0 +1,44 @@
+import type { ClientEvidence, Report } from '../diagnostics/types.ts';
+import { SERVER_INFO } from '../version.ts';
+
+function clientStatus(client: ClientEvidence) {
+	return [
+		...(client.scope === 'global'
+			? [`Global configuration: ${client.globalFile ?? 'opencode.json / opencode.jsonc'}`]
+			: []),
+		`OpenCode registration (${client.scope} only): ${client.registration}`,
+		`Configured mode (arguments): ${client.mode ?? 'unknown'}`,
+		`Registration vs probe: ${client.binding}`,
+		`Client snapshot: ${client.snapshot}`,
+		`Client connection (snapshot by name only): ${client.connection}`,
+		'Other configuration layers may override this registration.',
+	];
+}
+
+/** Label observations by source. A probe is a new session, never an existing client connection. */
+export function statusLines(report: Report): string[] {
+	const { installation, binding, probe, client } = report;
+	const local = !installation.compatible
+		? 'incompatible'
+		: installation.entrypoint
+			? 'available'
+			: 'missing entrypoint';
+	const lines = [
+		`Lore CLI: ${SERVER_INFO.version}`,
+		`Node.js: ${installation.runtime}`,
+		`Local installation: ${local}`,
+		`Project binding: ${binding}`,
+	];
+	if (client) lines.push(...clientStatus(client));
+	else lines.push('Registration: not inspected', 'Client connection: unknown');
+	lines.push(`MCP probe: ${probe.state}`);
+	if (probe.version)
+		lines.push(
+			`Probe server: ${SERVER_INFO.name} ${probe.version}`,
+			`Version agreement: ${report.agreement}`,
+		);
+	if (probe.protocol) lines.push(`Probe protocol: ${probe.protocol}`);
+	if (probe.tools) lines.push(`Probe tools: ${probe.tools}`);
+	lines.push(`Probe mode: ${probe.mode ?? 'unknown'}`);
+	return lines;
+}

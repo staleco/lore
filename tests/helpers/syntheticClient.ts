@@ -1,0 +1,28 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+
+const ENTRYPOINT = resolve(import.meta.dirname, '../../src/mcp/server.ts');
+
+/** Build a fictional V2 local registration named independently of its server. */
+export function localServer(policyPath: string, ...args: string[]) {
+	return { type: 'local', command: ['node', ENTRYPOINT, '--config', policyPath, ...args] };
+}
+
+/** Keep client settings entirely inside the caller's disposable fixture. */
+export function syntheticClient(base: string, servers: Record<string, unknown>) {
+	const file = join(base, '.config', 'opencode', 'opencode.jsonc');
+	mkdirSync(dirname(file), { recursive: true });
+	const contents = `{
+		// Synthetic settings
+		"$schema": "https://opencode.ai/config.json",
+		"mcp": { "servers": ${JSON.stringify(servers)}, },
+		"unrelated": "private setting",
+	}`;
+	writeFileSync(file, contents);
+	return { file, contents };
+}
+
+/** Synthetic GET /api/mcp response, without workstation data. */
+export function snapshot(name: string, status: object = { status: 'connected' }) {
+	return { location: { directory: '/synthetic/location' }, data: [{ name, status }] };
+}

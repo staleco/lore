@@ -1,7 +1,7 @@
 # Security and isolation
 
-**Status:** the engine and [MCP server](mcp-server.md) enforce explicit bindings. CLI diagnostics
-are planned. Lore operates under the local user's account. The client is granted document
+**Status:** the engine, [MCP server](mcp-server.md) and [diagnostic probes](diagnostics.md) enforce
+explicit bindings. Lore operates under the local user's account. The client is granted document
 operations, not unrestricted access to that account's files. Treat request arguments, Markdown and
 frontmatter as untrusted data. Metadata such as `permissions` cannot confer access.
 
@@ -28,6 +28,11 @@ server never invokes Git, runs shell commands, stages edits or resets working tr
 The server binds the project before reading stdin. Startup failures produce a fixed diagnostic on
 stderr and no project frames. Protocol and tool failures omit raw inputs, absolute paths, document
 bodies and exception chains. Request IDs are echoed: use opaque IDs without sensitive data.
+
+The CLI starts only its own server, in read-only mode, with a separate process deadline and output
+budget. It treats client commands and snapshots as data. A name match describes only a connection in
+the supplied snapshot. It cannot establish the active project, mode or version. Reports omit paths,
+registration names, document metadata, client error text and child stderr.
 
 ## Filesystem guarantees and limits
 

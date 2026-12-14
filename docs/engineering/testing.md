@@ -39,6 +39,23 @@ The [process helper](../../tests/helpers/mcpProcess.ts) starts each child with a
 reads responses individually and enforces a ten-second process lifetime with cleanup on test
 failure.
 
+## CLI and diagnostic checks
+
+- `pnpm test:cli` covers argument validation, usage, reports, exit codes and separate streams.
+- `pnpm test:diagnostics` checks binding failures, partial results and probe handling for malformed,
+  oversized, interrupted or stalled processes.
+- `pnpm test:clients` checks JSONC, registration selection and bounded V2 snapshots using
+  [synthetic client data](../../tests/helpers/syntheticClient.ts).
+
+The [CLI process helper](../../tests/helpers/cliProcess.ts) supplies disposable home and
+configuration directories and bounds process time and captured output. `pnpm test:integration`
+exercises the [CLI and server together](../../tests/integration/cli.test.ts).
+`pnpm test:compatibility` covers
+[partial probes and client evidence](../../tests/compatibility/diagnostics.test.ts).
+`pnpm test:isolation` checks
+[simultaneous diagnostic targets](../../tests/isolation/diagnosticsIsolation.test.ts) and verifies
+that configured commands are never executed.
+
 ## Optional reference comparison
 
 For a local comparison, supply the absolute path to a trusted previous Node server entrypoint for

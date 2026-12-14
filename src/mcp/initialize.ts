@@ -1,7 +1,7 @@
 import { SERVER_INFO } from '../version.ts';
 import type { McpContext } from './types.ts';
 
-const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
+export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
 /** Advertise the bound project's current categories, independently of client registration. */
 export function initialize(context: McpContext, requested: unknown) {
