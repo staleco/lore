@@ -4,6 +4,9 @@
 
 ### Added
 
+- Developer-owned project registry with `lore init`, `lore project add/list/show`, `lore link` and
+  `lore unlink`. `lore status --project ID` rechecks the registered policy and root before probing
+  read-only. Includes private storage, conflict detection and recovery guidance.
 - `lore version`, `lore status` and `lore doctor` with explicit read-only MCP probes, version and
   access checks, and recovery guidance. `--platform opencode` inspects V2 registrations and can
   report connection evidence from a supplied client snapshot.

@@ -9,6 +9,16 @@ const LOCAL: Report = {
 	agreement: 'unknown',
 };
 
+it('does not suggest an explicit policy fallback after an unknown named target', () => {
+	const findings = diagnose({
+		...LOCAL,
+		binding: 'unresolved project',
+		registry: { id: 'atlas', state: 'failed', problem: 'unknown' },
+	});
+	expect(findings.find((check) => check.level === 'FAIL')?.advice).toContain('project list');
+	expect(JSON.stringify(findings)).not.toContain('--config');
+});
+
 it('provides a useful local report without manufacturing a project or failing on an absent target', () => {
 	const findings = diagnose(LOCAL);
 	expect(findings.some((item) => item.level === 'FAIL')).toBe(false);

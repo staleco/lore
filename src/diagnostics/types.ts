@@ -1,8 +1,7 @@
-/** Only developer-supplied CLI arguments can authorize a new read-only process. */
-export interface ProbeBinding {
-	readonly policyPath: string;
-	readonly docsRoot?: string;
-}
+import type { BindingProblem, PolicyBinding } from '../projects/verifyBinding.ts';
+import type { RegistryProblem } from '../registry/errors.ts';
+
+export type ProbeBinding = PolicyBinding;
 
 export interface ClientTarget {
 	readonly platform: 'opencode';
@@ -11,10 +10,10 @@ export interface ClientTarget {
 	readonly stdin: boolean;
 }
 
-export interface DiagnosticTarget {
-	readonly binding?: ProbeBinding;
-	readonly client?: ClientTarget;
-}
+export type DiagnosticTarget = { readonly client?: ClientTarget } & (
+	| { readonly binding?: ProbeBinding; readonly project?: never }
+	| { readonly project: string; readonly binding?: never }
+);
 
 export type AccessMode = 'read-only' | 'read-write';
 export type RegistrationState =
@@ -54,14 +53,11 @@ export interface ProbeEvidence {
 	readonly tools?: number;
 }
 
-export type BindingState =
-	| 'unspecified'
-	| 'verified'
-	| 'missing policy'
-	| 'oversized policy'
-	| 'invalid policy'
-	| 'conflicting root'
-	| 'unavailable root';
+export type BindingState = 'unspecified' | 'verified' | 'unresolved project' | BindingProblem;
+
+export type RegistryEvidence =
+	| { readonly id: string; readonly state: 'verified'; readonly mode: AccessMode }
+	| { readonly id: string; readonly state: 'failed'; readonly problem: RegistryProblem };
 
 export interface Installation {
 	readonly runtime: string;
@@ -72,6 +68,7 @@ export interface Installation {
 export interface Report {
 	readonly installation: Installation;
 	readonly binding: BindingState;
+	readonly registry?: RegistryEvidence;
 	readonly client?: ClientEvidence;
 	readonly probe: ProbeEvidence;
 	readonly agreement: 'matching' | 'mismatched' | 'unknown';

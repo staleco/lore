@@ -41,7 +41,14 @@ failures. Read the first failed check alongside its stderr guidance:
   and tools with the [MCP contract](../reference/mcp-compatibility.md). Resolve unexpected write
   access before relying on a restricted session.
 
-## 3. Check OpenCode separately
+## 3. Check a named project
+
+If a direct probe works but `pnpm lore status --project atlas` fails, check the intended home,
+`pnpm lore project list` and `pnpm lore project show atlas`. Compare both stored paths with the
+policy you tested. A stale binding cannot silently follow a new root. See
+[registry recovery](registry-recovery.md) for missing directories, conflicts or interrupted writes.
+
+## 4. Check OpenCode separately
 
 ```sh
 pnpm lore status --platform opencode

@@ -1,3 +1,4 @@
+import { RegistryError } from '../registry/errors.ts';
 import type { BindingState, ClientEvidence, ProbeIssue, Report } from './types.ts';
 
 export interface Finding {
@@ -6,7 +7,7 @@ export interface Finding {
 	readonly advice?: string;
 }
 
-const BINDING_ADVICE: Record<Exclude<BindingState, 'verified'>, string> = {
+const BINDING_ADVICE: Record<Exclude<BindingState, 'verified' | 'unresolved project'>, string> = {
 	unspecified:
 		'Supply --config with an absolute policy path to verify the root and run a read-only probe.',
 	'missing policy': 'Check that --config points to an accessible policy file.',
@@ -126,7 +127,14 @@ export function diagnose(report: Report): Finding[] {
 	];
 	if (binding === 'verified')
 		checks.push({ level: 'PASS', label: 'Project policy and documentation root' });
-	else
+	else if (binding === 'unresolved project') {
+		const issue = report.registry?.state === 'failed' ? report.registry.problem : 'invalid';
+		checks.push({
+			level: 'FAIL',
+			label: `Registry binding: ${issue}`,
+			advice: new RegistryError(issue).message,
+		});
+	} else
 		checks.push({
 			level: binding === 'unspecified' ? 'WARN' : 'FAIL',
 			label: `Project binding: ${binding}`,

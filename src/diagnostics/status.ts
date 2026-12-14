@@ -1,7 +1,11 @@
 import type { Readable } from 'node:stream';
 import { inspectOpenCode } from '../clients/opencode/registration.ts';
+import { verifyBinding } from '../projects/verifyBinding.ts';
+import { resolveRegisteredBinding } from '../registry/bindings.ts';
+import { registryFailure } from '../registry/errors.ts';
+import { registryDirectory } from '../registry/location.ts';
 import { SERVER_INFO } from '../version.ts';
-import { installation, verifyBinding } from './installation.ts';
+import { installation } from './installation.ts';
 import { probe } from './probe.ts';
 import type { DiagnosticTarget, ProbeEvidence, Report } from './types.ts';
 
@@ -11,6 +15,44 @@ export function agreement(observed: string | undefined): Report['agreement'] {
 	return observed === SERVER_INFO.version ? 'matching' : 'mismatched';
 }
 
+function failedProject(id: string, error: unknown) {
+	return {
+		checked: { state: 'unresolved project' },
+		registry: { id, state: 'failed', problem: registryFailure(error).problem },
+	} as const;
+}
+
+function verifyRegistered(selected: ReturnType<typeof resolveRegisteredBinding>) {
+	const { id, readOnly } = selected.project;
+	try {
+		return {
+			checked: { state: 'verified', target: selected.verify() },
+			registry: { id, state: 'verified', mode: readOnly ? 'read-only' : 'read-write' },
+		} as const;
+	} catch (error) {
+		return failedProject(id, error);
+	}
+}
+
+function selectTarget({ project, binding }: DiagnosticTarget) {
+	if (project === undefined) {
+		return {
+			comparison: binding,
+			verify: () => ({
+				checked: binding ? verifyBinding(binding) : ({ state: 'unspecified' } as const),
+				registry: undefined,
+			}),
+		};
+	}
+	try {
+		const selected = resolveRegisteredBinding(registryDirectory(), project);
+		return { comparison: selected.project, verify: () => verifyRegistered(selected) };
+	} catch (error) {
+		const failure = failedProject(project, error);
+		return { comparison: undefined, verify: () => failure };
+	}
+}
+
 /** An inspected client never supplies or overrides the CLI's probe binding. */
 export async function collectStatus(
 	target: DiagnosticTarget,
@@ -18,11 +60,14 @@ export async function collectStatus(
 	signal: AbortSignal,
 ): Promise<Report> {
 	const local = installation();
+	signal.throwIfAborted();
+	const { comparison, verify } = selectTarget(target);
 	const client = target.client
-		? await inspectOpenCode(target.client, target.binding, stdin, signal)
+		? await inspectOpenCode(target.client, comparison, stdin, signal)
 		: undefined;
 	signal.throwIfAborted();
-	const binding = verifyBinding(target.binding);
+	// Snapshot input can take several seconds. Do not rely on a pre-input filesystem check.
+	const { checked: binding, registry } = verify();
 	let evidence: ProbeEvidence = { state: 'untested' };
 	if (local.compatible && local.entrypoint && binding.state === 'verified') {
 		evidence = await probe(binding.target, { signal });
@@ -30,6 +75,7 @@ export async function collectStatus(
 	return {
 		installation: local,
 		binding: binding.state,
+		...(registry && { registry }),
 		...(client && { client }),
 		probe: evidence,
 		agreement: agreement(evidence.version),

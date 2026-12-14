@@ -1,11 +1,10 @@
 # Implementation roadmap
 
-**Current milestone: Phase 3 — CLI and diagnostics (unreleased).** The [CLI](../reference/cli.md)
-checks the local installation, [OpenCode registration and snapshots](../reference/opencode.md) and
-an optional [read-only probe](../architecture/diagnostics.md). The
-[isolation suite](../../tests/isolation/diagnosticsIsolation.test.ts) exercises separate explicit
-targets. Phase 4 introduces the developer registry. Version numbers below are targets, not available
-releases. No milestone automatically switches a client.
+**Current milestone: Phase 4 — project registry (unreleased).** The [CLI](../reference/cli.md)
+manages [developer-owned bindings](../architecture/registry.md), links explicit directories and
+checks a named project read-only. [Process tests](../../tests/integration/registry.test.ts) exercise
+persistence and competing writers. Phase 5 introduces workspace selection. Version numbers below are
+targets, not available releases. No milestone automatically switches a client.
 
 ## Delivery sequence
 

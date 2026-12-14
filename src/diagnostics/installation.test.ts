@@ -1,7 +1,8 @@
 import { rmSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
-import { installation, verifyBinding } from './installation.ts';
+import { verifyBinding } from '../projects/verifyBinding.ts';
+import { installation } from './installation.ts';
 
 it('checks runtime compatibility and the entrypoint independently', () => {
 	const { base } = syntheticProject();

@@ -1,8 +1,16 @@
 export const HELP = `Usage: lore version | --version
+       lore init
+       lore project add ID --config PATH [--root PATH] [--read-write]
+       lore project list
+       lore project show ID
+       lore link ID --repo PATH
+       lore unlink --repo PATH
        lore status [options]
        lore doctor [options]
        lore --help
 
+Diagnostic options:
+  --project ID              Probe a registered project (status only)
   --config PATH             Probe this explicit project policy read-only
   --root PATH               Assert the documentation root (requires --config)
   --platform opencode       Inspect OpenCode V2 global registration
@@ -11,4 +19,5 @@ export const HELP = `Usage: lore version | --version
   --client-status-stdin     Read an OpenCode GET /api/mcp snapshot through EOF
 
 All paths must be absolute. Client options require --platform opencode.
-Only --config starts a probe. Client commands are never executed.`;
+Use --project or --config, never both. Probes are always read-only.
+Projects default to read-only. Unlink removes only the repository mapping.`;

@@ -1,7 +1,7 @@
 # Configuration and ownership
 
-**Implemented:** explicit local policy binding. The test suite supplies synthetic configurations.
-Automatic workspace selection and a developer registry remain planned.
+**Implemented:** explicit local policy binding and a developer-owned project registry. Automatic
+workspace selection remains planned.
 
 ## Sources of authority
 
@@ -63,20 +63,25 @@ Category descriptions annotate discovered directories; they do not restrict disc
 categories, conventions and exclusions are valid. Exclude a single directory name anywhere in the
 tree or a root-relative subtree. List and search requests above the configured limits are clamped.
 
-## Planned registry
+## Developer registry
 
-The initial macOS targets are `~/.config/lore/config.json` for preferences and
-`~/.config/lore/projects.json` for project mappings. These are proposed locations, not required
-inputs or a stable file format.
+The [registry](registry.md) stores project bindings and repository associations in
+`~/.config/lore/projects.json` by default. See the
+[format and location rules](../reference/registry.md). `lore status --project ID` checks a named
+binding. Direct `--config` diagnostics and MCP startup remain independent of the registry.
 
-## Example of a planned workspace mapping
+## Example workspace mapping
 
 Suppose Atlas has `atlas/docs/`, a policy at `atlas/lore.config.json` declaring `./docs`, and a
-separate `atlas-dashboard/` repository. A developer can associate both repositories with Atlas. Both
-see the same documents; a write from the dashboard changes the selected Atlas checkout. Starting
-Lore from another directory must not change the meaning of `./docs`.
+separate `atlas-dashboard/` repository. A developer can
+[link both repositories](../guides/manage-projects.md) to Atlas. The associations are stored for
+future workspace selection. Starting Lore from another directory does not change the meaning of
+`./docs`.
 
 ## Resolution contract
+
+The following includes planned workspace resolution. Today the developer selects a policy or a named
+diagnostic target explicitly.
 
 1. Accept a trusted client workspace signal or an explicit developer binding. A client's launch
    directory alone is insufficient when it does not identify the workspace.

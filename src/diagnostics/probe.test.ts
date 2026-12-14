@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
-import { verifyBinding } from './installation.ts';
+import { verifyBinding } from '../projects/verifyBinding.ts';
 import { probe } from './probe.ts';
 
 function fixture(source: string) {

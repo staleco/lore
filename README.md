@@ -7,8 +7,9 @@ files stay with the project that owns them. Edits land in that checkout for revi
 The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
-**Status: CLI diagnostics and local stdio MCP server (unreleased).** From the checkout root with
-Node.js 24 and the pinned pnpm version, check the installation and optionally probe a project:
+**Status: project registry, CLI diagnostics and local stdio MCP server (unreleased).** From the
+checkout root with Node.js 24 and the pinned pnpm version, check the installation and optionally
+probe a project:
 
 ```sh
 pnpm lore version
@@ -16,7 +17,7 @@ pnpm lore status
 pnpm lore doctor --config /absolute/path/to/lore.config.json
 ```
 
-The [CLI](docs/reference/cli.md) probes only the supplied policy, always read-only. Run
+The [CLI](docs/reference/cli.md) probes an explicit policy or a named project, always read-only. Run
 `pnpm lore status --platform opencode` to inspect
 [OpenCode registration](docs/reference/opencode.md). Only a client snapshot can report a connection.
 See [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.
@@ -41,16 +42,24 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-The checks cover formatting, linting, strict type checking, the engine, MCP, diagnostics and
-repository boundaries. Run `pnpm test:isolation` to exercise simultaneous projects and probes. Tests
-use disposable synthetic projects and require no registrations or credentials.
+The checks cover formatting, linting, strict type checking, the engine, MCP, diagnostics, the
+registry and repository boundaries. Run `pnpm test:isolation` to exercise simultaneous projects and
+probes. Tests use disposable synthetic projects and require no registrations or credentials.
 
-## How Lore will work
+## Register a project
 
-For example, a library and a dashboard can share the library's engineering notes. The developer
-associates both checkouts with one project. The project defines which Markdown files are available
-and how decisions are organized. Each client starts a local process bound to that project. If the
-project cannot be established, the process exposes no documents or project details.
+To reuse a verified policy by name, initialize a [private registry](docs/reference/registry.md) and
+substitute your absolute project paths:
+
+```sh
+pnpm lore init
+pnpm lore project add atlas --config /example/atlas/lore.config.json
+pnpm lore link atlas --repo /example/dashboard
+pnpm lore status --project atlas
+```
+
+[Linking repositories](docs/guides/manage-projects.md) updates only the developer registry.
+Automatic workspace selection is planned. MCP clients still supply an explicit policy.
 
 ## Start here
 

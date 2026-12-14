@@ -56,6 +56,21 @@ exercises the [CLI and server together](../../tests/integration/cli.test.ts).
 [simultaneous diagnostic targets](../../tests/isolation/diagnosticsIsolation.test.ts) and verifies
 that configured commands are never executed.
 
+## Registry checks
+
+`pnpm test:registry` checks the schema, canonical bindings, permissions, lock ownership and
+[publication failures](../../src/registry/publication.test.ts). Each registry uses a
+[disposable developer home](../../tests/helpers/syntheticRegistry.ts) independent of project trees.
+
+- `pnpm test:integration` exercises
+  [CLI persistence and concurrent writers](../../tests/integration/registry.test.ts).
+- `pnpm test:compatibility` checks
+  [independent explicit and named probes](../../tests/compatibility/registry.test.ts).
+- `pnpm test:isolation` covers
+  [separate homes and redirected roots](../../tests/isolation/registryIsolation.test.ts). This
+  focused command runs files serially to bound peak child process counts. Sessions within each
+  concurrency test still run together.
+
 ## Optional reference comparison
 
 For a local comparison, supply the absolute path to a trusted previous Node server entrypoint for

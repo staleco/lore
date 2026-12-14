@@ -1,8 +1,64 @@
+import { renameSync, symlinkSync } from 'node:fs';
 import { Readable } from 'node:stream';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
+import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
+import { addProject } from '../registry/projects.ts';
+import { initializeRegistry } from '../registry/storage.ts';
 import { SERVER_INFO } from '../version.ts';
 import { agreement, collectStatus } from './status.ts';
+
+it('denies a root redirected while waiting for client evidence', async () => {
+	const { home, config, directory } = syntheticRegistry();
+	const atlas = syntheticProject();
+	const other = syntheticProject('Meridian');
+	initializeRegistry(directory);
+	addProject(directory, { id: 'atlas', policyPath: atlas.policyPath });
+	const input = new Readable({
+		read() {
+			renameSync(atlas.docsRoot, `${atlas.docsRoot}-moved`);
+			symlinkSync(other.docsRoot, atlas.docsRoot);
+			this.push(Buffer.from('{"location":{"directory":"/example"},"data":[]}'));
+			this.push(null);
+		},
+	});
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	try {
+		const result = await collectStatus(
+			{ project: 'atlas', client: { platform: 'opencode', stdin: true } },
+			input,
+			new AbortController().signal,
+		);
+		expect(result).toMatchObject({
+			client: { snapshot: 'supplied' },
+			registry: { state: 'failed', problem: 'redirected' },
+			probe: { state: 'untested' },
+		});
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
+
+it('keeps a missing registry distinct from a failed probe', async () => {
+	const { home, config } = syntheticRegistry();
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	try {
+		const result = await collectStatus(
+			{ project: 'atlas' },
+			Readable.from([]),
+			new AbortController().signal,
+		);
+		expect(result).toMatchObject({
+			registry: { state: 'failed', problem: 'missing' },
+			probe: { state: 'untested' },
+		});
+		expect(JSON.stringify(result)).not.toContain(home);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
 
 it('distinguishes an untested target from a binding failure without launching a probe', async () => {
 	const { signal } = new AbortController();

@@ -1,9 +1,11 @@
 import type { Readable } from 'node:stream';
 import { collectStatus } from '../diagnostics/status.ts';
 import { SERVER_INFO } from '../version.ts';
-import { parseCommand, UsageError } from './arguments.ts';
+import { parseCommand } from './arguments.ts';
 import { HELP } from './help.ts';
+import { UsageError } from './options.ts';
 import { render, type Output } from './output.ts';
+import { runRegistry } from './registry.ts';
 
 /** Keep version and help independent of project, platform and stdin availability. */
 export async function run(
@@ -17,6 +19,8 @@ export async function run(
 		if (command.name === 'version') {
 			return { code: 0, stdout: `${SERVER_INFO.name} ${SERVER_INFO.version}\n`, stderr: '' };
 		}
+		signal.throwIfAborted();
+		if (command.name === 'registry') return runRegistry(command.command);
 		const report = await collectStatus(command.target, stdin, signal);
 		return render(command.name, report);
 	} catch (error) {

@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest';
-import { parseCommand, UsageError } from './arguments.ts';
+import { parseCommand } from './arguments.ts';
+import { UsageError } from './options.ts';
+
+it('accepts a named status target independently of client options', () => {
+	expect(parseCommand(['status', '--project=atlas', '--platform', 'opencode'])).toEqual({
+		name: 'status',
+		target: { project: 'atlas', client: { platform: 'opencode', stdin: false } },
+	});
+});
 
 it('keeps explicit policy and client targets separate', () => {
 	expect(
@@ -31,6 +39,11 @@ it('keeps explicit policy and client targets separate', () => {
 });
 
 it.each([
+	['doctor', '--project', 'atlas'],
+	['status', '--project', 'atlas', '--config', '/policy'],
+	['status', '--project', 'atlas', '--root', '/docs'],
+	['status', '--project', 'atlas', '--project', 'meridian'],
+	['status', '--project', '../atlas'],
 	['version', '--config', '/private'],
 	['doctor', '--platform', 'unsupported'],
 	['status', '--read-write'],

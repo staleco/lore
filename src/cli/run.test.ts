@@ -1,7 +1,21 @@
 import { Readable } from 'node:stream';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { SERVER_INFO } from '../version.ts';
 import { run } from './run.ts';
+
+it('rejects a registry mutation before I/O when already interrupted', async () => {
+	const { home, config } = syntheticRegistry();
+	vi.stubEnv('HOME', home);
+	vi.stubEnv('XDG_CONFIG_HOME', config);
+	try {
+		const result = await run(['init'], Readable.from([]), AbortSignal.abort());
+		expect(result).toMatchObject({ code: 1, stdout: '' });
+		expect(result.stderr).toContain('interrupted');
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
 
 it('reports the same manifest version and leaves stdin untouched for version and help', async () => {
 	const stdin = Readable.from([]);

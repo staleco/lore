@@ -12,6 +12,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0005   | [Session isolation and filesystem confinement](0005-isolation.md) | Accepted |
 | 0006   | [MCP transport and compatibility](0006-mcp.md)                    | Accepted |
 | 0007   | [Independent versioning and local distribution](0007-releases.md) | Accepted |
+| 0008   | [Developer-owned project registry](0008-project-registry.md)      | Proposed |
 
 ## Recording a decision
 

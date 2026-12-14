@@ -24,9 +24,10 @@
 		"test:cli": "vitest run src/cli/",
 		"test:diagnostics": "vitest run src/diagnostics/",
 		"test:clients": "vitest run src/clients/",
+		"test:registry": "vitest run src/registry/",
 		"test:integration": "vitest run tests/integration/",
 		"test:compatibility": "vitest run tests/compatibility/",
-		"test:isolation": "vitest run tests/isolation/"
+		"test:isolation": "vitest run tests/isolation/ --no-file-parallelism"
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",

@@ -17,7 +17,7 @@ function clientStatus(client: ClientEvidence) {
 
 /** Label observations by source. A probe is a new session, never an existing client connection. */
 export function statusLines(report: Report): string[] {
-	const { installation, binding, probe, client } = report;
+	const { installation, binding, probe, client, registry } = report;
 	const local = !installation.compatible
 		? 'incompatible'
 		: installation.entrypoint
@@ -27,8 +27,12 @@ export function statusLines(report: Report): string[] {
 		`Lore CLI: ${SERVER_INFO.version}`,
 		`Node.js: ${installation.runtime}`,
 		`Local installation: ${local}`,
-		`Project binding: ${binding}`,
 	];
+	if (registry) {
+		lines.push(`Project: ${registry.id}`, `Registry binding: ${registry.state}`);
+		if (registry.state === 'verified') lines.push(`Registered mode: ${registry.mode}`);
+	}
+	lines.push(`Project binding: ${binding}`);
 	if (client) lines.push(...clientStatus(client));
 	else lines.push('Registration: not inspected', 'Client connection: unknown');
 	lines.push(`MCP probe: ${probe.state}`);

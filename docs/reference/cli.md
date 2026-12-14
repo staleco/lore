@@ -19,29 +19,56 @@ pnpm lore doctor --config /absolute/path/to/atlas/lore.config.json
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.
 - `help`, `--help` or no arguments prints usage.
 
-Only `status` and `doctor` accept options. Both run without prompts or confirmation. They leave
-project documents, client settings and existing sessions untouched.
+Commands run without prompts or confirmation. Registry commands manage local mappings. Project
+documents, client settings and existing sessions stay untouched.
 
-## Options
+## Registry commands
 
-| Option                  | Effect                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| `--config PATH`         | Verify one absolute path to a project policy and start an independent read-only MCP probe. |
-| `--root PATH`           | Require the absolute directory to match the policy's canonical root. Requires `--config`.  |
-| `--platform opencode`   | Inspect [OpenCode V2 settings](opencode.md). This is the only supported platform.          |
-| `--client-config PATH`  | Inspect one absolute client file instead of checking global settings.                      |
-| `--server NAME`         | Select one registration by exact, nonblank name in the inspected file.                     |
-| `--client-status-stdin` | Read one OpenCode status snapshot from stdin through EOF.                                  |
+| Command                                                     | Behavior                                                                            |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `init`                                                      | Create private storage and an empty registry if missing. Validate an existing file. |
+| `project add ID --config PATH [--root PATH] [--read-write]` | Register a verified policy and its canonical documentation root.                    |
+| `project list`                                              | List IDs, registered modes and repository counts, including offline projects.       |
+| `project show ID`                                           | Display only that project's stored settings and local paths.                        |
+| `link ID --repo PATH`                                       | Associate an explicit, existing directory with a verified project.                  |
+| `unlink --repo PATH`                                        | Remove only one mapping, including a missing directory by its exact stored path.    |
+
+Use absolute paths and a 1–64 character ID with lowercase ASCII letters, digits and internal
+hyphens. Only `init` creates a missing registry. `project add` defaults to read-only; `--read-write`
+records a developer preference for the project. It cannot enable probe writes or change an MCP
+session. `link` and `unlink` resolve aliases without looking for an enclosing repository. Both
+reject a stored path that now resolves elsewhere. See [recovery](../guides/registry-recovery.md).
+
+Repeating an identical operation or unlinking an absent mapping succeeds without rewriting the
+registry. Reusing an ID with changed settings, registering the same policy twice under different IDs
+or linking a directory to a different project fails with exit `1`. Inspect the stored state before
+retrying. See [project management](../guides/manage-projects.md) and the
+[registry reference](registry.md).
+
+## Diagnostic options
+
+| Option                  | Effect                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `--config PATH`         | Verify one absolute path to a project policy and start an independent read-only MCP probe.    |
+| `--root PATH`           | Require the absolute directory to match the policy's canonical root. Requires `--config`.     |
+| `--project ID`          | `status` only. Check one registered binding. Mutually exclusive with `--config` and `--root`. |
+| `--platform opencode`   | Inspect [OpenCode V2 settings](opencode.md). This is the only supported platform.             |
+| `--client-config PATH`  | Inspect one absolute client file instead of checking global settings.                         |
+| `--server NAME`         | Select one registration by exact, nonblank name in the inspected file.                        |
+| `--client-status-stdin` | Read one OpenCode status snapshot from stdin through EOF.                                     |
 
 The last three options require `--platform opencode`. Supply a value as `--option value` or
 `--option=value`. Duplicate options, missing values, unknown flags and extra positional arguments
-are usage errors. Access flags belong to the [MCP server](../guides/local-mcp-server.md) only.
+are usage errors. Diagnostics do not accept access flags.
 
 Use a [JSON policy](../architecture/configuration.md#example-policy) outside the documentation tree.
 Diagnostics check for a regular policy file of at most 1 MiB before binding. Relative `docsRoot`
 values resolve from the canonical policy file. A missing or conflicting root prevents the probe.
-Without `--config`, the binding is `unspecified` and the probe is `untested`, even when an inspected
-registration specifies a policy.
+Without `--config` or `--project`, the binding is `unspecified` and the probe is `untested`, even
+when an inspected registration specifies a policy. `pnpm lore status --project atlas` rechecks the
+stored policy and root. If either is unavailable or has changed location, the command exits `1`
+without a probe. It can also inspect a client with `--platform opencode`. The stored preference,
+client command arguments and observed probe access are separate facts.
 
 ## Results and exit status
 

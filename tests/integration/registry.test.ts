@@ -1,0 +1,80 @@
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { cliProcess } from '../helpers/cliProcess.ts';
+import { syntheticProject } from '../helpers/syntheticProject.ts';
+import { syntheticRegistry } from '../helpers/syntheticRegistry.ts';
+
+it('persists a registration across CLI processes and unlinks only one checkout', async () => {
+	const { home, file } = syntheticRegistry();
+	const atlas = syntheticProject();
+	const dashboard = syntheticProject('Meridian');
+	const page = dashboard.seed('note.md', 'private sentinel');
+	const settings = readFileSync(dashboard.policyPath);
+	const run = async (...args: string[]) => {
+		const result = await cliProcess(home, args);
+		expect(result).toMatchObject({ code: 0, stderr: '' });
+		return result.stdout;
+	};
+	await run('init');
+	await run('project', 'add', 'atlas', '--config', atlas.policyPath);
+	await run('link', 'atlas', '--repo', atlas.base);
+	await run('link', 'atlas', '--repo', dashboard.base);
+	const before = statSync(file).ino;
+	await run('init');
+	await run('link', 'atlas', '--repo', dashboard.base);
+	expect(statSync(file).ino).toBe(before);
+	expect(await run('project', 'list')).toMatch(/atlas\s+read-only\s+2/);
+	await run('unlink', '--repo', dashboard.base);
+	const details = await run('project', 'show', 'atlas');
+	expect(details).toContain(atlas.policyPath);
+	expect(details).toContain(atlas.docsRoot);
+	expect(details).toContain('Repositories: 1');
+	expect(details).not.toContain(dashboard.base);
+	expect(readFileSync(page, 'utf8')).toBe('private sentinel');
+	expect(readFileSync(dashboard.policyPath)).toEqual(settings);
+	expect(readdirSync(dashboard.base).sort()).toEqual(['docs', 'settings']);
+}, 20_000);
+
+it('distinguishes usage, initialization and recovery failures without leaking input', async () => {
+	const { home, file, directory } = syntheticRegistry();
+	const usage = await cliProcess(home, ['status', '--project', 'bad/path']);
+	expect(usage).toMatchObject({ code: 2, stdout: '' });
+	expect(usage.stderr).not.toContain('bad/path');
+	const missing = await cliProcess(home, ['status', '--project', 'atlas']);
+	expect(missing.code).toBe(1);
+	expect(missing.stderr).toContain('lore init');
+	expect(existsSync(directory)).toBe(false);
+	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	const unknown = await cliProcess(home, ['status', '--project', 'atlas']);
+	expect(unknown.code).toBe(1);
+	expect(unknown.stderr).toContain('project list');
+	writeFileSync(file, '{"schemaVersion":99,"private":"sentinel"}');
+	const failed = await cliProcess(home, ['init']);
+	expect(failed).toMatchObject({ code: 1, stdout: '' });
+	expect(failed.stderr).toContain('Unsupported');
+	expect(failed.stderr).not.toContain('sentinel');
+	expect(readFileSync(file, 'utf8')).toContain('sentinel');
+}, 15_000);
+
+it('preserves every successful concurrent update and permits retry after lock contention', async () => {
+	const { home, directory } = syntheticRegistry();
+	const atlas = syntheticProject();
+	const other = syntheticProject('Meridian');
+	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	const commands = [
+		['project', 'add', 'atlas', '--config', atlas.policyPath],
+		['project', 'add', 'meridian', '--config', other.policyPath],
+	];
+	const results = await Promise.all(commands.map((args) => cliProcess(home, args)));
+	expect(results.some((result) => result.code === 0)).toBe(true);
+	for (const [index, result] of results.entries()) {
+		if (result.code === 0) continue;
+		expect(result.stderr).toContain('locked');
+		const args = commands[index];
+		if (!args) throw new Error('Missing fixture command.');
+		expect((await cliProcess(home, args)).code).toBe(0);
+	}
+	const listed = await cliProcess(home, ['project', 'list']);
+	expect(listed.stdout).toMatch(/atlas[\s\S]+meridian/);
+	expect(readdirSync(directory)).toEqual(['projects.json']);
+}, 15_000);

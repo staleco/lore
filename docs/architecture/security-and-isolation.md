@@ -34,6 +34,11 @@ budget. It treats client commands and snapshots as data. A name match describes 
 the supplied snapshot. It cannot establish the active project, mode or version. Reports omit paths,
 registration names, document metadata, client error text and child stderr.
 
+The [registry](registry.md) is developer-owned. `project show` deliberately displays the selected
+record's local paths for management and recovery. Named status reports only a validated project ID,
+binding outcome and verified preference alongside diagnostic evidence. It rejects redirected paths
+before launching a probe. Linking and unlinking update registry storage only.
+
 ## Filesystem guarantees and limits
 
 The [filesystem layer](../../src/filesystem/confinement.ts) verifies the bound root's device and
@@ -51,9 +56,10 @@ Replacement changes the inode; ownership, extended attributes and ACLs are not c
 These controls assume a trusted local checkout and filesystem support for links and same-directory
 rename. They are not a sandbox against a hostile concurrent process. Node's path-based operations
 cannot prevent every ancestor swap or a write between the final snapshot check and rename. There is
-no cross-process lock or power-loss durability guarantee. An I/O failure can leave newly made parent
-directories, and a hard interruption can leave a hidden staging file. Inspect the working tree
-before retrying after an interruption; never reset unrelated edits.
+no cross-process lock for document writes or power-loss durability guarantee. An I/O failure can
+leave newly made parent directories, and a hard interruption can leave a hidden staging file.
+Inspect the working tree before retrying after an interruption; never reset unrelated edits.
+Registry writers use a [separate lock](registry.md#storage-and-conflicts).
 
 ## Failure evidence
 

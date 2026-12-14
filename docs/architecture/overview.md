@@ -3,7 +3,7 @@
 **Current state:** the [local MCP server](mcp-server.md) runs the
 [document engine](document-engine.md) in the same process and binds one explicit policy at startup.
 The [CLI](../reference/cli.md) inspects local availability, OpenCode settings and optional client
-evidence. The diagram also shows planned registry management.
+evidence. It manages a [developer registry](registry.md) and can diagnose one registered project.
 
 ## Process model
 
@@ -25,17 +25,18 @@ MCP requests ───┴── bound document operations ── confined filesy
 
 ## Source boundaries
 
-| Location           | Responsibility                                                   | Keep out                                     |
-| ------------------ | ---------------------------------------------------------------- | -------------------------------------------- |
-| `src/core/`        | Discovery, metadata, search, ADR operations and document changes | Client APIs, environment variables, JSON-RPC |
-| `src/filesystem/`  | Confined document I/O, canonical paths and byte limits           | Tool dispatch and presentation               |
-| `src/policy/`      | Validate project rules and resolve policy-relative paths         | Workstation defaults                         |
-| `src/projects/`    | Verify repository identity and produce a bound session           | Document retrieval                           |
-| `src/registry/`    | Read and atomically update developer mappings                    | Edits to a project's working tree            |
-| `src/mcp/`         | Framing, negotiation, schemas, validation and dispatch           | Independent document or access logic         |
-| `src/cli/`         | Commands, human output and process exit codes                    | Duplicate application behavior               |
-| `src/diagnostics/` | Collect and distinguish evidence of availability                 | Raw configuration and document output        |
-| `src/clients/`     | Platform-specific inspection, installation and restoration       | Project policy decisions                     |
+| Location             | Responsibility                                                   | Keep out                                     |
+| -------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
+| `src/core/`          | Discovery, metadata, search, ADR operations and document changes | Client APIs, environment variables, JSON-RPC |
+| `src/filesystem/`    | Confined document I/O, canonical paths and byte limits           | Tool dispatch and presentation               |
+| `src/policy/`        | Validate project rules and resolve policy-relative paths         | Workstation defaults                         |
+| `src/configuration/` | Parse bounded developer JSON and reject duplicate keys           | Project authority and client semantics       |
+| `src/projects/`      | Verify repository identity and produce a bound session           | Document retrieval                           |
+| `src/registry/`      | Read and atomically update developer mappings                    | Edits to a project's working tree            |
+| `src/mcp/`           | Framing, negotiation, schemas, validation and dispatch           | Independent document or access logic         |
+| `src/cli/`           | Commands, human output and process exit codes                    | Duplicate application behavior               |
+| `src/diagnostics/`   | Collect and distinguish evidence of availability                 | Raw configuration and document output        |
+| `src/clients/`       | Platform-specific inspection, installation and restoration       | Project policy decisions                     |
 
 The entrypoint assembles these modules. Project resolution consumes validated policy and developer
 settings. The document engine consumes the resulting session and confined filesystem operations.
@@ -44,8 +45,7 @@ Share domain types at the boundary that owns them; keep wire types in the transp
 
 `src/projects/` currently accepts an explicit developer binding only. MCP and the CLI share
 [`src/version.ts`](../../src/version.ts) for software identity. [Diagnostics](diagnostics.md) probe
-a new read-only server. Registry management, automatic workspace selection and client installation
-are planned.
+a new read-only server. Automatic workspace selection and client installation are planned.
 
 ## Example: reading a decision through MCP
 
