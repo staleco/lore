@@ -53,9 +53,34 @@ requires live verification.
 
 The [Phase 6H harness](../guides/verify-opencode.md#run-the-synthetic-check) checks the generated
 loader, concurrent server sessions and restoration under a substitute SDK. This is level 4 evidence.
-The [MVP 3A native preflight](../guides/verify-opencode.md#check-the-native-boundary) has synthetic
-tests only. Native sandbox enforcement is unverified. A preflight pass would provide evidence for
-one restricted Node probe and would not advance client readiness.
+
+**MVP 3A · Native preflight failed six times.** On 2026-12-14 the developer reported six Intel macOS
+[preflight](../guides/verify-opencode.md#check-the-native-boundary) failures. Closure and cleanup
+passed on every run.
+
+1. At `c5a5621`, `probe: failed` covered several possible causes.
+2. With local diagnostics, `probe: stderr` indicated an unrecognized first stderr fragment.
+3. With progress markers, `probe: stderr` and `reached: none` indicated no initialization marker.
+4. With Node.js 24.20.0, the sandboxed version check passed. The combined JavaScript and stdout
+   check reported `phase: javascript`, `probe: stderr` and `reached: none`. Neither the TypeScript
+   entrypoint nor the isolation probe ran.
+5. The version check passed again. Silent JavaScript reported `phase: javascript`,
+   `probe: runtime-loop` and `reached: none`. The run stopped before either output check.
+6. With `profile: root-read`, the version, silent JavaScript and both output checks passed. The
+   staged TypeScript launch reported `phase: typescript`, `probe: node-permission` and
+   `reached: none`. The isolation probe did not run.
+
+Node.js 24.20.0 bundles libuv 1.52.1. Its `deps/uv/src/unix/async.c` uses a read-only open of `/` as
+a placeholder descriptor when `kqueue` supports `EVFILT_USER`. Inspection of the installed Intel
+binary confirmed this call in `uv__async_start`. Progress with the
+[root directory exception](../guides/verify-opencode.md#test-the-root-directory-exception) supports
+this explanation for the event loop failure. It does not prove which system call failed.
+
+Node's main module loader can call `fs.realpathSync`, which inspects ancestors with `lstat`. The
+sixth result does not identify the denied operation or path. The
+[entrypoint experiment](../guides/verify-opencode.md#test-entrypoint-resolution) tests this
+hypothesis under the same root-read profile and requires separate authorization. Native enforcement
+remains unverified. OpenCode stays at level 4 with live verification blocked.
 
 The [live runbook](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
 Verify one unpooled read-only process per eligible local `ctx.location.directory`, no access from

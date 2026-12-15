@@ -1,33 +1,33 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { once } from 'node:events';
-import { closeSync, constants, fstatSync, openSync, readSync, realpathSync } from 'node:fs';
-import { createServer } from 'node:net';
+import { createServer, type Server } from 'node:net';
 import { arch, platform } from 'node:os';
 import { inspect } from '../../../src/registry/location.ts';
-import { environment, PrivateTree } from './environment.ts';
+import { PrivateTree } from './environment.ts';
+import { stderrIssue } from './nativeDiagnostics.ts';
+import { JAVASCRIPT_EXIT, type Launch, prepare, requestedLaunch } from './nativeLaunch.ts';
+import { STAGES } from './sandbox.ts';
 
 const SANDBOX = '/usr/bin/sandbox-exec';
 const OVERALL_MS = 10_000;
 const SHUTDOWN_MS = 2_000;
-const MAX_SOURCE_BYTES = 16 * 1024;
 const MAX_REPLY_BYTES = 16;
+const MAX_PREFIX_BYTES = 512;
 const OVERRIDE = /^(OPENCODE(?:_|$)|NODE_OPTIONS$|NODE_PATH$|DYLD_)/i;
-const RESULTS = ['control', 'read', 'write', 'service', 'child', 'pass'] as const;
+const ORDER = STAGES.map((_, index) => index + 1).join('');
+const EXPECTED = {
+	version: `${process.version}\n`,
+	javascript: '',
+	descriptor: 'fd\n',
+	stdout: 'js\n',
+	typescript: 'ts\n',
+	isolation: `${ORDER}pass\n`,
+};
+const CONNECTION = Symbol('unexpected connection');
+const LISTENER = Symbol('listener failure');
 
-// Fixed policy for a single Node leaf. Paths are sandbox parameters, never profile source.
-const PROFILE = `(version 1)
-(deny default)
-(allow process-exec (literal (param "NODE")))
-(allow sysctl-read)
-(allow file-read* file-map-executable
-  (literal (param "NODE")) (subpath "/usr/lib") (subpath "/System/Library"))
-(allow file-read* (subpath (param "HOME")) (literal "/dev/random") (literal "/dev/urandom"))
-(allow file-write-data (literal (param "CONTROL")))
-(allow file-read* file-write-data (literal "/dev/null"))`;
-
-function eligible(args: string[], env: NodeJS.ProcessEnv) {
-	if (args.length !== 1 || args[0] !== '--native-preflight') return false;
+function eligible(env: NodeJS.ProcessEnv) {
 	if (platform() !== 'darwin' || arch() !== 'x64' || !process.geteuid?.()) return false;
 	if (Object.keys(env).some((key) => OVERRIDE.test(key))) return false;
 	const binary = inspect(SANDBOX);
@@ -35,138 +35,183 @@ function eligible(args: string[], env: NodeJS.ProcessEnv) {
 	return (binary.mode & 0o001n) !== 0n;
 }
 
-/** Copy one bounded, regular source file from the trusted checkout, never the checkout tree. */
-function probeSource() {
-	const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
-	const fd = openSync(new URL('./sandbox.ts', import.meta.url), flags);
-	try {
-		const stats = fstatSync(fd);
-		assert(stats.isFile() && stats.size > 0 && stats.size <= MAX_SOURCE_BYTES);
-		const bytes = Buffer.alloc(stats.size + 1);
-		assert.equal(readSync(fd, bytes), stats.size);
-		return bytes.subarray(0, stats.size);
-	} finally {
-		closeSync(fd);
-	}
+function interruption(signal: AbortSignal) {
+	const reason: unknown = signal.reason;
+	if (reason === CONNECTION) return 'service';
+	if (reason === LISTENER) return 'listener';
+	if (reason instanceof DOMException && reason.name === 'TimeoutError') return 'timeout';
+	return 'cancelled';
 }
 
-function prepare(tree: PrivateTree) {
-	const env = environment(tree);
-	const node = realpathSync.native(process.execPath);
-	const script = tree.file(env.HOME, 'probe.mts', probeSource());
-	const control = tree.file(env.HOME, 'control', 'inside');
-	tree.file(tree.root, 'opencode.json', '{}');
-	const args = [
-		'-D',
-		`NODE=${node}`,
-		'-D',
-		`HOME=${env.HOME}`,
-		'-D',
-		`CONTROL=${control}`,
-		'-p',
-		PROFILE,
-		node,
-		script,
-	];
-	return { env, args };
-}
-
-type Probe = (typeof RESULTS)[number] | 'not run' | 'failed';
+type Stage = (typeof STAGES)[number];
+type Stop = ReturnType<typeof interruption> | 'launch' | 'stream' | 'overflow' | 'stderr';
+type Probe =
+	Stage | Stop | ReturnType<typeof stderrIssue> | 'exit' | 'terminated' | 'empty' | 'invalid';
 type Status = 'not run' | 'pass' | 'fail';
+type Run = { signal: AbortSignal; deadline: number; launch: Launch };
 interface Steps {
-	probe: Probe;
+	phase: keyof typeof EXPECTED | 'not run';
+	probe: Probe | 'not run' | 'pass';
+	reached: Stage | 'none';
 	closure: Status;
 	cleanup: Status;
 }
 
-/** Keep the tree if termination cannot be confirmed. A kill request is not proof of closure. */
-function observe(child: ChildProcessWithoutNullStreams, signal: AbortSignal, steps: Steps) {
-	const closed = Promise.withResolvers<void>();
+/** Only the isolation probe emits progress markers. Startup replies must match exactly. */
+function verdict(steps: Steps, reply: string, code?: number | null): Steps['probe'] {
+	if (steps.phase === 'isolation') {
+		let count = 0;
+		while (count < ORDER.length && reply[count] === ORDER[count]) count++;
+		const stage = STAGES[count - 1];
+		steps.reached = stage ?? 'none';
+		const token = reply.slice(count);
+		if (stage && token === 'fail\n' && code === (stage === 'init' ? 2 : 0)) return stage;
+		if (!token && code === 0) return 'empty';
+	}
+	if (code === undefined) return steps.probe;
+	if (code === null) return 'terminated';
+	if (steps.phase === 'not run') return 'invalid';
+	if (code !== (steps.phase === 'javascript' ? JAVASCRIPT_EXIT : 0)) return 'exit';
+	if (!reply && EXPECTED[steps.phase]) return 'empty';
+	return reply === EXPECTED[steps.phase] ? 'pass' : 'invalid';
+}
+
+function capture(child: ChildProcessWithoutNullStreams, stop: (issue: Stop) => void) {
 	const bytes = Buffer.alloc(MAX_REPLY_BYTES);
+	const diagnostic = Buffer.alloc(MAX_PREFIX_BYTES);
 	let length = 0;
+	let captured = 0;
+	child.on('error', () => stop('launch'));
+	for (const pipe of [child.stdin, child.stdout, child.stderr])
+		pipe.on('error', () => stop('stream'));
+	child.stderr.on('data', (chunk: Buffer) => {
+		captured += chunk.copy(diagnostic, captured);
+		stop('stderr');
+	});
+	child.stdout.on('data', (chunk: Buffer) => {
+		const copied = chunk.copy(bytes, length);
+		length += copied;
+		if (copied !== chunk.length) stop('overflow');
+	});
+	return (steps: Steps, code?: number | null) => {
+		const reply = bytes.toString('utf8', 0, length);
+		steps.probe = verdict(steps, reply, code);
+		if (steps.probe === 'stderr') steps.probe = stderrIssue(diagnostic.subarray(0, captured));
+		diagnostic.fill(0);
+	};
+}
+
+/** Preserve the first failure even if killing the child causes a stream error or signal exit. */
+function observe(child: ChildProcessWithoutNullStreams, signal: AbortSignal, steps: Steps) {
+	const closed = Promise.withResolvers<boolean>();
+	const abort = () => stop(interruption(signal));
+	let finished = false;
 	let timer: NodeJS.Timeout | undefined;
-	function stop() {
-		if (timer || steps.closure === 'pass') return;
+	const report = capture(child, stop);
+	function stop(issue: Stop) {
+		if (timer || finished) return;
+		steps.probe = issue;
 		timer = setTimeout(() => {
 			child.off('close', finish);
-			signal.removeEventListener('abort', stop);
+			signal.removeEventListener('abort', abort);
 			child.stdin.destroy();
 			child.stdout.destroy();
 			child.stderr.destroy();
 			child.unref();
-			closed.resolve();
+			report(steps);
+			closed.resolve(false);
 		}, SHUTDOWN_MS);
 		child.kill('SIGKILL');
 	}
 	function finish(code: number | null) {
+		finished = true;
 		clearTimeout(timer);
-		signal.removeEventListener('abort', stop);
+		signal.removeEventListener('abort', abort);
 		steps.closure = 'pass';
-		if (!timer && !signal.aborted && code === 0) {
-			const reply = bytes.toString('utf8', 0, length);
-			steps.probe = RESULTS.find((result) => `${result}\n` === reply) ?? 'failed';
-		}
-		closed.resolve();
+		report(steps, timer ? undefined : code);
+		closed.resolve(steps.probe === 'pass');
 	}
 	child.once('close', finish);
-	child.on('error', stop);
-	for (const pipe of [child.stdin, child.stdout, child.stderr]) pipe.on('error', stop);
-	child.stderr.on('data', stop);
-	child.stdout.on('data', (chunk: Buffer) => {
-		if (length + chunk.length > bytes.length) return stop();
-		length += chunk.copy(bytes, length);
-	});
-	signal.addEventListener('abort', stop, { once: true });
-	if (signal.aborted) stop();
+	signal.addEventListener('abort', abort, { once: true });
+	if (signal.aborted) abort();
 	child.stdin.end();
 	return closed.promise;
 }
 
+async function closeListener(server: Server, signal: AbortSignal, steps: Steps) {
+	const timeout = AbortSignal.timeout(SHUTDOWN_MS);
+	try {
+		const closed = once(server, 'close', { signal: timeout });
+		server.close();
+		server.unref();
+		await closed;
+	} catch {
+		if (steps.probe === 'pass') steps.probe = timeout.aborted ? 'timeout' : 'listener';
+	}
+	if (signal.aborted && (steps.probe === 'pass' || steps.phase === 'not run'))
+		steps.probe = interruption(signal);
+}
+
+/** Revalidate the shared fixtures and the original deadline before every launch. */
+async function runChecks(tree: PrivateTree, port: number, steps: Steps, run: Run) {
+	const { env, args, checks } = prepare(tree, port, run.launch);
+	for (const [phase, ...command] of checks) {
+		steps.probe = 'not run';
+		tree.check();
+		if (run.signal.aborted || performance.now() >= run.deadline) {
+			steps.probe = run.signal.aborted ? interruption(run.signal) : 'timeout';
+			return;
+		}
+		steps.phase = phase;
+		steps.probe = 'launch';
+		steps.closure = 'not run';
+		const child = spawn(SANDBOX, [...args, ...command], { cwd: env.HOME, env, stdio: 'pipe' });
+		steps.closure = 'fail';
+		if (!(await observe(child, run.signal, steps))) return;
+	}
+}
+
 /** The parent owns the only target. A connection from any source invalidates this exercise. */
-async function exercise(tree: PrivateTree, cancellation: AbortSignal, steps: Steps) {
-	const { env, args } = prepare(tree);
+async function exercise(tree: PrivateTree, steps: Steps, run: Run) {
 	const failure = new AbortController();
-	const signal = AbortSignal.any([failure.signal, cancellation]);
+	const signal = AbortSignal.any([failure.signal, run.signal]);
 	const server = createServer((socket) => {
 		socket.destroy();
-		failure.abort();
+		failure.abort(CONNECTION);
 	});
-	server.on('error', () => failure.abort());
+	server.on('error', () => failure.abort(LISTENER));
 	try {
+		steps.probe = 'listener';
 		server.listen({ host: '127.0.0.1', port: 0, exclusive: true });
 		await once(server, 'listening', { signal });
 		const address = server.address();
 		assert(address && typeof address !== 'string' && address.address === '127.0.0.1');
-		tree.check();
-		signal.throwIfAborted();
-		steps.probe = 'failed';
-		const child = spawn(SANDBOX, [...args, String(address.port)], {
-			cwd: env.HOME,
-			env,
-			stdio: 'pipe',
-		});
-		steps.closure = 'fail';
-		await observe(child, signal, steps);
+		steps.probe = 'not run';
+		await runChecks(tree, address.port, steps, { ...run, signal });
 	} finally {
-		const closed = once(server, 'close', { signal: AbortSignal.timeout(SHUTDOWN_MS) });
-		server.close();
-		server.unref();
-		await closed;
+		await closeListener(server, signal, steps);
 	}
-	signal.throwIfAborted();
 }
 
 /** This preflight has no client target or installation capability, even after a successful run. */
 export async function preflight(args: string[], env: NodeJS.ProcessEnv, cancellation: AbortSignal) {
-	const steps: Steps = { probe: 'not run', closure: 'not run', cleanup: 'not run' };
-	const base = { mode: 'native-preflight', live: 'blocked', steps } as const;
+	const steps: Steps = {
+		phase: 'not run',
+		probe: 'not run',
+		reached: 'none',
+		closure: 'not run',
+		cleanup: 'not run',
+	};
+	const launch = requestedLaunch(args);
+	const label = launch?.profile === 'root-read' ? launch : {};
+	const base = { mode: 'native-preflight', live: 'blocked', ...label, steps } as const;
 	try {
-		if (cancellation.aborted || !eligible(args, env)) return { ...base, outcome: 'refused' };
+		if (!launch || cancellation.aborted || !eligible(env)) return { ...base, outcome: 'refused' };
 		const signal = AbortSignal.any([cancellation, AbortSignal.timeout(OVERALL_MS)]);
 		const deadline = performance.now() + OVERALL_MS;
 		const tree = new PrivateTree();
 		try {
-			await exercise(tree, signal, steps);
+			await exercise(tree, steps, { signal, deadline, launch });
 		} finally {
 			if (steps.closure !== 'fail') {
 				steps.cleanup = 'fail';
@@ -174,9 +219,11 @@ export async function preflight(args: string[], env: NodeJS.ProcessEnv, cancella
 				steps.cleanup = 'pass';
 			}
 		}
-		const timely = !signal.aborted && performance.now() < deadline;
-		if (timely && steps.probe === 'pass' && steps.closure === 'pass')
-			return { ...base, outcome: 'pass' };
+		if (steps.phase === 'isolation' && steps.probe === 'pass' && steps.closure === 'pass') {
+			if (signal.aborted) steps.probe = interruption(signal);
+			else if (performance.now() >= deadline) steps.probe = 'timeout';
+			else return { ...base, outcome: 'pass' };
+		}
 	} catch {
 		// Do not report raw errors, paths or child output.
 	}

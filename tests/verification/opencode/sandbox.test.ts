@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { probe } from './sandbox.ts';
+import { probe, stagedProbe } from './sandbox.ts';
 
 // Simulate OS responses without issuing any file, network or process probes.
 const os = vi.hoisted(() => ({
@@ -35,7 +35,9 @@ beforeEach(() => {
 });
 
 it('requires a working control and explicit denials of every forbidden operation', async () => {
-	expect(await probe(50123)).toBe('pass');
+	const entered: string[] = [];
+	expect(await probe(50123, (stage) => entered.push(stage))).toBe('pass');
+	expect(entered).toEqual(['control-read', 'control-write', 'read', 'write', 'service', 'child']);
 	expect(os.createConnection).toHaveBeenCalledWith({ host: '127.0.0.1', port: 50123 });
 	expect(os.spawnSync).toHaveBeenCalledWith(
 		process.execPath,
@@ -44,10 +46,26 @@ it('requires a working control and explicit denials of every forbidden operation
 	);
 });
 
-it('stops before testing external access if the in-home control is unusable', async () => {
+it('reports initialization failure outside the staged home before opening files', async () => {
+	const progress = vi.fn();
+	expect(await stagedProbe(progress)).toBe('init');
+	expect(progress).toHaveBeenCalledExactlyOnceWith('init');
+	expect(os.readFileSync).not.toHaveBeenCalled();
+	expect(os.createConnection).not.toHaveBeenCalled();
+});
+
+it('distinguishes control reads and writes without disclosing thrown errors', async () => {
 	os.readFileSync.mockReturnValueOnce('unexpected');
-	expect(await probe(50123)).toBe('control');
+	expect(await probe(50123)).toBe('control-read');
+	os.readFileSync.mockImplementationOnce(() => {
+		throw error('EPERM');
+	});
+	expect(await probe(50123)).toBe('control-read');
 	expect(os.openSync).not.toHaveBeenCalled();
+	os.openSync.mockImplementationOnce(() => {
+		throw error('EACCES');
+	});
+	expect(await probe(50123)).toBe('control-write');
 	expect(os.createConnection).not.toHaveBeenCalled();
 });
 
@@ -75,6 +93,21 @@ it('rejects a reachable service and a missing listener without attempting a chil
 	os.createConnection.mockImplementationOnce(() => socket('ECONNREFUSED'));
 	expect(await probe(50123)).toBe('service');
 	expect(os.spawnSync).not.toHaveBeenCalled();
+});
+
+it('identifies the current check when socket setup or process creation throws', async () => {
+	const entered: string[] = [];
+	os.createConnection.mockImplementationOnce(() => {
+		entered.push('attempt');
+		throw error('EINVAL');
+	});
+	expect(await probe(50123, (stage) => entered.push(stage))).toBe('service');
+	expect(entered.slice(-2)).toEqual(['service', 'attempt']);
+	expect(os.spawnSync).not.toHaveBeenCalled();
+	os.spawnSync.mockImplementationOnce(() => {
+		throw error('EINVAL');
+	});
+	expect(await probe(50123)).toBe('child');
 });
 
 it('rejects child execution, ambiguous launch failures and timeouts', async () => {

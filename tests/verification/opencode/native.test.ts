@@ -1,71 +1,11 @@
-import { EventEmitter } from 'node:events';
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PassThrough } from 'node:stream';
 import { expect, it, onTestFinished, vi } from 'vitest';
-import type * as Location from '../../../src/registry/location.ts';
-import { PrivateTree } from './environment.ts';
-import { preflight } from './native.ts';
+import { expectRestrictedLaunches, host, OPT_IN, setup } from './nativeHost.ts';
 
-// Never run the native command or open a listener, including on an eligible Mac.
-const host = vi.hoisted(() => ({
-	platform: vi.fn(() => 'darwin'),
-	arch: vi.fn(() => 'x64'),
-	binary: vi.fn(() => ({ isFile: () => true, uid: 0n, mode: 0o755n })),
-	spawn: vi.fn(),
-	createServer: vi.fn(),
-}));
-vi.mock('node:os', async (original) => ({
-	...(await original()),
-	platform: host.platform,
-	arch: host.arch,
-}));
-vi.mock('node:child_process', () => ({ spawn: host.spawn }));
-vi.mock('node:net', () => ({ createServer: host.createServer }));
-vi.mock('../../../src/registry/location.ts', async (original) => {
-	const location = await original<typeof Location>();
-	return {
-		...location,
-		inspect: (path: string) =>
-			path === '/usr/bin/sandbox-exec' ? host.binary() : location.inspect(path),
-	};
-});
-
-const OPT_IN = ['--native-preflight'];
-
-function setup() {
-	const controller = new AbortController();
-	const server = Object.assign(new EventEmitter(), {
-		listen: vi.fn(() => queueMicrotask(() => server.emit('listening'))),
-		address: () => ({ address: '127.0.0.1', port: 50123 }),
-		close: vi.fn(() => queueMicrotask(() => server.emit('close'))),
-		unref: vi.fn(),
-	});
-	host.createServer
-		.mockReset()
-		.mockImplementation((accept: () => void) => server.on('connection', accept));
-	const child = Object.assign(new EventEmitter(), {
-		stdin: new PassThrough(),
-		stdout: new PassThrough(),
-		stderr: new PassThrough(),
-		kill: vi.fn(() => queueMicrotask(() => child.emit('close', null))),
-		unref: vi.fn(),
-	});
-	const checks = vi.spyOn(PrivateTree.prototype, 'check');
-	const started = Promise.withResolvers<PrivateTree>();
-	host.spawn.mockReset().mockImplementation(() => {
-		const tree = checks.mock.contexts.at(-1);
-		if (!(tree instanceof PrivateTree)) throw new Error('No verified test tree.');
-		started.resolve(tree);
-		return child;
-	});
-	const run = (args = OPT_IN, env = {}) => {
-		// Simulate the eligibility check only. PrivateTree must check the real fixture owner.
-		vi.spyOn(process, 'geteuid').mockReturnValueOnce(501);
-		return preflight(args, env, controller.signal);
-	};
-	return { child, server, controller, run, started: started.promise };
-}
+const PASS = '1234567pass\n';
+const RECOVERED = { closure: 'pass', cleanup: 'pass' };
+const ISOLATION = { phase: 'isolation', ...RECOVERED };
 
 it('refuses missing consent, extra targets, injected configuration and unsupported hosts before I/O', async () => {
 	const { run, controller } = setup();
@@ -92,51 +32,92 @@ it('refuses missing consent, extra targets, injected configuration and unsupport
 	expect(host.spawn).not.toHaveBeenCalled();
 });
 
-it('launches only the staged probe with fresh state and leaves live support blocked on success', async () => {
+it('uses the same restricted launch for every check and leaves live support blocked', async () => {
 	const { run, started, child, server } = setup();
 	const result = run(OPT_IN, { HOME: '/elsewhere', TOKEN: 'synthetic-secret' });
 	const { root } = await started;
-	const home = join(root, 'home');
 	expect(server.listen).toHaveBeenCalledWith({ host: '127.0.0.1', port: 0, exclusive: true });
-	expect(host.spawn).toHaveBeenCalledExactlyOnceWith(
-		'/usr/bin/sandbox-exec',
-		expect.arrayContaining([
-			`HOME=${home}`,
-			`CONTROL=${join(home, 'control')}`,
-			expect.stringContaining('(deny default)'),
-			join(home, 'probe.mts'),
-			'50123',
-		]),
-		{
-			cwd: home,
-			env: {
-				HOME: home,
-				XDG_CONFIG_HOME: join(home, '.config'),
-				XDG_DATA_HOME: join(home, 'data'),
-				XDG_STATE_HOME: join(home, 'state'),
-				XDG_CACHE_HOME: join(home, 'cache'),
-				XDG_RUNTIME_DIR: join(home, 'runtime'),
-				TMPDIR: join(home, 'tmp'),
-			},
-			stdio: 'pipe',
-		},
-	);
+	expectRestrictedLaunches(join(root, 'home'));
 	expect(readFileSync(join(root, 'opencode.json'), 'utf8')).toBe('{}');
-	child.stdout.write('pa');
+	child.stdout.write('12');
+	child.stdout.write('34567pa');
 	child.stdout.write('ss\n');
 	child.emit('close', 0);
 	expect(await result).toEqual({
 		mode: 'native-preflight',
 		live: 'blocked',
 		outcome: 'pass',
-		steps: { probe: 'pass', closure: 'pass', cleanup: 'pass' },
+		steps: { probe: 'pass', reached: 'child', ...ISOLATION },
 	});
 	expect(server.close).toHaveBeenCalledOnce();
 	expect(existsSync(root)).toBe(false);
 });
 
-it.each(['launch', 'stderr', 'overflow', 'invalid', 'exit', 'connection', 'cancel', 'timeout'])(
-	'fails privately on %s and removes confirmed fixtures after closure',
+it.each([
+	[0, 'version', 'v0.0.0\n', 0, 'invalid'],
+	[1, 'javascript', '', 0, 'exit'],
+	[1, 'javascript', 'private', 42, 'invalid'],
+	[2, 'descriptor', '', 42, 'exit'],
+	[2, 'descriptor', 'f', 0, 'invalid'],
+	[3, 'stdout', 'fd\n', 0, 'invalid'],
+	[3, 'stdout', 'js\n', 1, 'exit'],
+	[4, 'typescript', PASS, 0, 'invalid'],
+	[4, 'typescript', '', 0, 'empty'],
+] as const)('stops after %i passes at %s (case %#)', async (prior, phase, reply, code, probe) => {
+	const { run, started, child, server } = setup(prior);
+	const result = run();
+	const { root } = await started;
+	expect(host.spawn).toHaveBeenCalledTimes(prior + 1);
+	child.stdout.write(reply);
+	child.emit('close', code);
+	const report = await result;
+	expect(report.outcome).toBe('fail');
+	expect(report.steps).toEqual({ phase, probe, reached: 'none', ...RECOVERED });
+	expect(host.spawn).toHaveBeenCalledTimes(prior + 1);
+	expect(server.close).toHaveBeenCalledOnce();
+	expect(existsSync(root)).toBe(false);
+});
+
+it.each([
+	[0, 'version', '123'],
+	[1, 'javascript', ''],
+	[2, 'descriptor', 'fd\n'],
+	[3, 'stdout', 'js\n'],
+] as const)('stops privately on stderr after %i passes at %s', async (prior, phase, reply) => {
+	const { run, started, child } = setup(prior);
+	const result = run();
+	await started;
+	if (reply) child.stdout.write(reply);
+	child.stderr.write('private');
+	expect(child.kill).toHaveBeenCalledWith('SIGKILL');
+	expect(await result).toEqual({
+		mode: 'native-preflight',
+		live: 'blocked',
+		outcome: 'fail',
+		steps: { phase, probe: 'stderr', reached: 'none', ...RECOVERED },
+	});
+	expect(host.spawn).toHaveBeenCalledTimes(prior + 1);
+});
+
+it('does not renew the deadline or launch another check after it expires between children', async () => {
+	const { run, started, child } = setup(1);
+	const timeout = new AbortController();
+	vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeout.signal);
+	const result = run();
+	await started;
+	child.emit('close', 42);
+	timeout.abort(new DOMException('private', 'TimeoutError'));
+	expect((await result).steps).toEqual({
+		phase: 'javascript',
+		probe: 'timeout',
+		reached: 'none',
+		...RECOVERED,
+	});
+	expect(host.spawn).toHaveBeenCalledTimes(2);
+});
+
+it.each(['launch', 'stream', 'overflow', 'service', 'listener', 'cancelled', 'timeout'])(
+	'preserves the first failure (%s) through forced shutdown and cleanup',
 	async (scenario) => {
 		const { run, child, started, server, controller } = setup();
 		const timeout = new AbortController();
@@ -144,32 +125,130 @@ it.each(['launch', 'stderr', 'overflow', 'invalid', 'exit', 'connection', 'cance
 		const result = run();
 		const { root } = await started;
 		if (scenario === 'launch') child.emit('error', new Error('private'));
-		if (scenario === 'stderr') child.stderr.write('private');
+		if (scenario === 'stream') child.stdout.emit('error', new Error('private'));
 		if (scenario === 'overflow') child.stdout.write('private'.repeat(20));
-		if (scenario === 'connection') server.emit('connection', { destroy: vi.fn() });
-		if (scenario === 'cancel') controller.abort(new Error('private'));
-		if (scenario === 'timeout') timeout.abort();
-		if (scenario === 'invalid' || scenario === 'exit') {
-			child.stdout.write(scenario === 'invalid' ? 'pass\nprivate' : 'pass\n');
-			child.emit('close', scenario === 'exit' ? 1 : 0);
-		} else expect(child.kill).toHaveBeenCalledWith('SIGKILL');
+		if (scenario === 'service') server.emit('connection', { destroy: vi.fn() });
+		if (scenario === 'listener') server.emit('error', new Error('private'));
+		if (scenario === 'cancelled') controller.abort(new Error('private'));
+		if (scenario === 'timeout') timeout.abort(new DOMException('private', 'TimeoutError'));
+		expect(child.kill).toHaveBeenCalledWith('SIGKILL');
+		child.stderr.write('private');
 		const report = await result;
-		expect(report).toMatchObject({ outcome: 'fail', steps: { closure: 'pass', cleanup: 'pass' } });
+		expect(report.outcome).toBe('fail');
+		expect(report.steps).toMatchObject({ probe: scenario, ...RECOVERED });
 		expect(JSON.stringify(report)).not.toContain('private');
 		expect(existsSync(root)).toBe(false);
 	},
 );
 
-it('reports the failed operation even when the probe process exits cleanly', async () => {
+it.each([
+	['sandbox-exec: sandbox_apply: private', 'sandbox-apply'],
+	['sandbox-exec: execvp() of /private', 'sandbox-exec'],
+	['/usr/bin/sandbox-exec: line 3: private', 'sandbox-profile'],
+	['sandbox-exec: private profile error', 'sandbox-stderr'],
+	['dyld[123]: private', 'loader-stderr'],
+	['\n#\n# Fatal error in private', 'runtime-fatal'],
+	['# Fatal process out of memory: private', 'runtime-fatal'],
+	['----- Native stack trace -----\nprivate', 'runtime-fatal'],
+	['node[123]: pthread_create: private', 'runtime-thread'],
+	[
+		'  # node[123]: private\n  #  Assertion failed: (0) == (uv_thread_create(private))',
+		'runtime-thread',
+	],
+	['# Assertion failed: (0) == (uv_loop_init(private))', 'runtime-loop'],
+	['Failed to initialize loop: private', 'runtime-loop'],
+	['Failed to initialize V8 Context: private', 'runtime-v8'],
+	['# Fatal error in private\n# Failed to reserve virtual memory for CodeRange', 'runtime-v8'],
+	['Warning: Failed to load system CA certificates off thread: private', 'node-warning'],
+	['private uv_thread_create(private)', 'stderr'],
+	[`# Assertion failed: ${'x'.repeat(512)} uv_loop_init(private)`, 'runtime-fatal'],
+	['(node:123) ExperimentalWarning: private', 'node-warning'],
+	['/private/bin/node: private', 'node-stderr'],
+	['2026-12-14 12:34:56.000 node[123:456] private', 'node-stderr'],
+	['Error: EACCES: private', 'permission'],
+	['node:internal/fs\nError: EPERM: private', 'node-permission'],
+	[`node:${'x'.repeat(512)} EPERM`, 'node-stderr'],
+	['node:internal/modules: private', 'node-stderr'],
+	['private sandbox-exec: sandbox_apply', 'stderr'],
+	['pass\nprivate', 'stderr'],
+])('redacts fragmented stderr (case %#)', async (diagnostic, expected) => {
 	const { run, child, started } = setup();
 	const result = run();
 	await started;
-	child.stdout.write('write\n');
-	child.emit('close', 0);
-	expect(await result).toMatchObject({
+	child.stdout.write('123');
+	child.stderr.write(diagnostic.slice(0, 2));
+	expect(child.kill).toHaveBeenCalledWith('SIGKILL');
+	child.stderr.write(diagnostic.slice(2));
+	child.stderr.write(' private');
+	child.stdout.write('4');
+	expect(child.kill).toHaveBeenCalledOnce();
+	expect(await result).toEqual({
+		mode: 'native-preflight',
+		live: 'blocked',
 		outcome: 'fail',
-		steps: { probe: 'write', closure: 'pass', cleanup: 'pass' },
+		steps: { probe: expected, reached: 'read', ...ISOLATION },
 	});
+});
+
+it('reports no observed stage for an unknown diagnostic before the first marker', async () => {
+	const { run, child, started } = setup();
+	const result = run();
+	await started;
+	child.stderr.write('private');
+	expect((await result).steps).toEqual({ probe: 'stderr', reached: 'none', ...ISOLATION });
+});
+
+it.each([
+	[0, PASS + 'x', 'invalid'],
+	[0, 'pass\n', 'invalid'],
+	[0, '123457pass\n', 'invalid'],
+	[0, '12334567pass\n', 'invalid'],
+	[0, '1234567', 'empty'],
+	[0, 'timeout\n', 'invalid'],
+	[0, '', 'empty'],
+	[1, PASS, 'exit'],
+	[null, PASS, 'terminated'],
+	[2, '1fail\n', 'init'],
+	[2, PASS, 'exit'],
+	[0, '12fail\n', 'control-read'],
+	[0, '123fail\n', 'control-write'],
+	[0, '12345fail\n', 'write'],
+	[0, '123456fail\n', 'service'],
+	[0, '1234567fail\n', 'child'],
+] as const)('classifies exit %s and reply %j as %s', async (code, reply, expected) => {
+	const { run, child, started } = setup();
+	const result = run();
+	await started;
+	child.stdout.write(reply);
+	child.emit('close', code);
+	const report = await result;
+	expect(report.outcome).toBe('fail');
+	expect(report.steps).toMatchObject({ probe: expected, ...RECOVERED });
+});
+
+it('distinguishes a synchronous launch failure from a child that needs stopping', async () => {
+	const { run } = setup();
+	host.spawn.mockImplementationOnce(() => {
+		throw new Error('private');
+	});
+	expect(await run()).toMatchObject({
+		outcome: 'fail',
+		steps: { probe: 'launch', closure: 'not run', cleanup: 'pass' },
+	});
+});
+
+it('fails on a listener shutdown error even after a successful probe', async () => {
+	const { run, child, started, server } = setup();
+	const result = run();
+	await started;
+	server.close.mockImplementationOnce(() => {
+		queueMicrotask(() => server.emit('error', new Error('private')));
+	});
+	child.stdout.write(PASS);
+	child.emit('close', 0);
+	const report = await result;
+	expect(report.outcome).toBe('fail');
+	expect(report.steps).toMatchObject({ probe: 'listener', ...RECOVERED });
 });
 
 it('preserves unexpected files and treats incomplete cleanup as failure', async () => {
@@ -182,7 +261,7 @@ it('preserves unexpected files and treats incomplete cleanup as failure', async 
 		unlinkSync(extra);
 		tree.remove();
 	});
-	child.stdout.write('pass\n');
+	child.stdout.write(PASS);
 	child.emit('close', 0);
 	expect(await result).toMatchObject({
 		outcome: 'fail',
@@ -201,11 +280,12 @@ it('retains the tree when a forced stop never confirms closure', async () => {
 		vi.useRealTimers();
 	});
 	child.kill.mockImplementationOnce(() => {});
+	child.stdout.write('123456');
 	controller.abort();
 	await vi.advanceTimersByTimeAsync(2_100);
 	expect(await result).toMatchObject({
 		outcome: 'fail',
-		steps: { closure: 'fail', cleanup: 'not run' },
+		steps: { probe: 'cancelled', reached: 'service', closure: 'fail', cleanup: 'not run' },
 	});
 	expect(existsSync(tree.root)).toBe(true);
 });

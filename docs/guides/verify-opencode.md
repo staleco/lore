@@ -43,19 +43,28 @@ small Node program. It cannot launch OpenCode or publish an adapter. The
 [automated tests](../../tests/verification/opencode/native.test.ts) simulate the launcher and
 listener. They provide no evidence that macOS enforces this policy.
 
-Review the profile and [probe](../../tests/verification/opencode/sandbox.ts) first. Use the pinned
-Node from a trusted checkout on an Intel Mac as a regular user. Use a private temporary location
-outside a checkout. Start from a clean terminal without OpenCode, Node or dynamic loader overrides.
-Authorize this exact command, its temporary files, loopback listener, process attempts and cleanup
-before running it:
+Review the [launch profiles](../../tests/verification/opencode/nativeLaunch.ts) and
+[probe](../../tests/verification/opencode/sandbox.ts) first. Use the pinned Node from a trusted
+checkout on an Intel Mac as a regular user. Use a private temporary location outside a checkout.
+Start from a clean terminal without OpenCode, Node or dynamic loader overrides. Authorize this exact
+command, its temporary files, loopback listener, process attempts and cleanup before running it:
 
 ```sh
 node tests/verification/opencode/native.ts --native-preflight
 ```
 
 The parent creates a disposable home, XDG directories and an `opencode.json` **above** that home. It
-listens on an OS-assigned `127.0.0.1` port for this run only. It invokes the system `sandbox-exec`
-with a deny-by-default profile and a staged Node probe. The probe must:
+listens on an OS-assigned `127.0.0.1` port for this run only. It starts up to six Node processes in
+sequence through the system `sandbox-exec`. Each uses the same deny-by-default profile, Node
+executable and private environment. The parent checks the fixtures before each launch and waits for
+the expected exit code and exact output before continuing.
+
+The first five launches check the Node version, silent JavaScript execution, two ways of writing to
+stdout and a small `startup.mts` file with a type annotation. The silent check sets exit code `42`
+and must produce no output. This distinguishes it from a process that exits normally without running
+the script. Every other check requires exit `0` to pass.
+
+The sixth launch runs the isolation probe. It must:
 
 1. Read a known value and open the control file for writing inside the home.
 2. Get explicit permission denials when opening the synthetic ancestor settings for reading and
@@ -68,15 +77,116 @@ with a deny-by-default profile and a staged Node probe. The probe must:
 Expect one JSON result with `live: "blocked"`. Exit `0` requires `outcome: "pass"` and successful
 probe, closure and cleanup. Exit `2` refuses unsupported hosts, an unsafe or missing launcher,
 missing consent, extra flags or inherited `OPENCODE`, `OPENCODE_*`, `NODE_OPTIONS`, `NODE_PATH` or
-`DYLD_*` variables. Exit `1` means failure. `steps.probe` identifies a failed check (`control`,
-`read`, `write`, `service` or `child`), or reports `failed` for an inconclusive launch or reply.
-`not run` means no observation. Inspect the failed stage before requesting another run.
+`DYLD_*` variables. Exit `1` means failure. Check `steps.probe`, `steps.closure` and `steps.cleanup`
+separately. `not run` means no observation.
 
-The deadline is ten seconds. The probe may return at most 16 bytes on stdout and nothing on stderr.
-Cancellation (`SIGINT` or `SIGTERM`), timeout or excess output stops the probe. Allow up to two
-seconds each for forced child closure and listener shutdown. Synchronous filesystem work can delay
-timers. If process closure is uncertain or files changed, follow the private recovery procedure
-above. The parent removes only its own verified fixtures.
+### Test the root directory exception
+
+The [fifth baseline run](../reference/client-compatibility.md#opencode-verification-gate) reported
+`runtime-loop` during silent JavaScript startup. On macOS, libuv can open `/` read-only to reserve a
+file descriptor for event loop notifications. The baseline profile denies that read.
+
+**Separate authorization required.** The experiment adds one rule to all six launches:
+`(allow file-read-data (literal "/"))`. It may expose top-level entry names to the child. The rule
+does not grant access to the contents of those entries or add write, network or process permissions.
+The probe does not list the directory. Review the same prerequisites and side effects as for the
+[baseline](#check-the-native-boundary) before authorizing this exact command:
+
+```sh
+node tests/verification/opencode/native.ts --native-preflight --root-read-experiment
+```
+
+The JSON includes `profile: "root-read"` for this selection. The baseline command omits the field.
+The runner never switches profiles on failure or saves the selection. Share only the JSON result.
+
+- Reaching `descriptor` or later means the silent check passed. That supports the hypothesis but
+  does not prove which system call failed on the baseline.
+- If `javascript` still reports `runtime-loop`, the extra rule was insufficient. Stop and review the
+  failure before changing permissions.
+- Any failed isolation check still fails the run. Even a pass applies only to this experimental
+  profile and leaves live verification blocked.
+
+### Test entrypoint resolution
+
+The [sixth run](../reference/client-compatibility.md#opencode-verification-gate) reached
+`typescript` with the root directory exception and reported `node-permission`. Node normally
+resolves the main script's real path. That can require inspecting ancestor directories outside the
+disposable home. The earlier result does not identify the denied operation.
+
+**Separate authorization required.** Review the
+[root directory exception](#test-the-root-directory-exception) and its exposure of top-level names.
+To test the same profile with a different loader option, authorize this exact command:
+
+```sh
+node tests/verification/opencode/native.ts --native-preflight --root-read-experiment --preserve-symlinks-main
+```
+
+The runner passes `--preserve-symlinks-main` only to Node launches of `startup.mts` and `probe.mts`.
+Node uses the supplied main path without its usual real-path lookup. The parent still checks the
+private directories, file identities and contents before each launch. If it detects a replacement,
+it stops. The flag adds no sandbox permissions and does not change how Node resolves imports.
+
+Expect `profile: "root-read"` and `entrypoint: "preserve-symlinks-main"` in the JSON. Share only
+that result. Reaching `isolation` means the small TypeScript script ran. That supports the path
+resolution hypothesis but does not establish the cause of the earlier denial. Check the probe,
+closure and cleanup separately. Live verification remains blocked.
+
+### Diagnose a failed preflight
+
+Start with `steps.phase`. It identifies the last launch attempted. An earlier check must have passed
+before the next can start. `steps.closure` refers to that last launch.
+
+| `steps.phase` | Where to investigate a failure                                                  |
+| ------------- | ------------------------------------------------------------------------------- |
+| `not run`     | No launch attempted. Check eligibility, listener setup and fixture preparation. |
+| `version`     | Check sandbox application, executable loading and Node's `--version` response.  |
+| `javascript`  | Check runtime startup and inline execution without writing to stdout.           |
+| `descriptor`  | Silent execution worked. Check `node:fs` and `writeSync` on descriptor `1`.     |
+| `stdout`      | The direct write worked. Check Node's stdout stream setup and write.            |
+| `typescript`  | Both writes worked. Check file access, module loading and type stripping.       |
+| `isolation`   | All startup checks passed. Check the full probe's imports and progress markers. |
+
+Only `isolation` emits progress markers. `steps.reached` names the last check the parent saw it
+**enter**. It does not mean that check passed. The order is `init`, `control-read`, `control-write`,
+`read`, `write`, `service`, `child`. For example:
+
+- `phase: "typescript"` with `probe: "stderr"` means the small `.mts` launch emitted an unfamiliar
+  diagnostic. `reached: "none"` is expected because the full probe has not run.
+- `phase: "isolation"` with `reached: "none"` means no valid initial marker arrived. A missing
+  marker cannot prove that Node never started.
+- `stderr` with `reached: "service"` means the probe reached the loopback check. Inspect that
+  operation before changing the sandbox profile.
+
+| `steps.probe`                                     | What to check                                                                                  |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `listener`                                        | The parent could not establish or maintain its temporary loopback listener.                    |
+| `launch`                                          | Check that the system sandbox executable can start under this account.                         |
+| `sandbox-apply`, `sandbox-exec`, `sandbox-stderr` | Review profile application, execution of Node or another launcher diagnostic, respectively.    |
+| `sandbox-profile`                                 | Review the sandbox profile syntax and parameters for this macOS version.                       |
+| `loader-stderr`, `node-stderr`, `node-permission` | Check dynamic library loading, Node startup or a Node permission error, respectively.          |
+| `node-lstat`, `node-stat`, `node-realpath`        | Node reported a permission error inspecting metadata or resolving a path.                      |
+| `node-open`                                       | Node reported a permission error opening a file. The diagnostic does not identify the file.    |
+| `node-warning`, `runtime-fatal`, `permission`     | Check for a Node warning, a fatal runtime diagnostic or a permission error of unknown origin.  |
+| `runtime-thread`, `runtime-loop`, `runtime-v8`    | Check thread creation, event loop initialization or V8 startup, respectively.                  |
+| `init`                                            | Check the staged script name, working directory, home and assigned port.                       |
+| `control-read`, `control-write`                   | The in-home control failed. Check the allowed read or write operation first.                   |
+| `read`, `write`, `service`, `child`               | The probe did not establish the required denial. `service` also covers an accepted connection. |
+| `stream`, `stderr`, `overflow`                    | A pipe failed, the child emitted unclassified diagnostics or stdout exceeded its limit.        |
+| `exit`, `terminated`                              | The exit code differed from the expected code for this phase or a signal ended the process.    |
+| `empty`, `invalid`                                | A required reply was missing or the output differed from the expected reply.                   |
+| `timeout`, `cancelled`                            | Check the deadline or interruption, then confirm closure and cleanup.                          |
+
+The runner requests termination on the first stderr byte. It combines up to 512 bytes across
+fragments received by shutdown and reports only fixed labels. A truncated or unfamiliar diagnostic
+can still yield `stderr`. A forced stop preserves the first observed failure. If `probe` passed but
+`cleanup` failed, inspect the disposable tree before retrying.
+
+All six launches share one ten-second deadline. Each has a 16-byte stdout limit and must emit
+nothing on stderr. The isolation reply must include all seven one-byte markers in order and a
+passing verdict. Cancellation (`SIGINT` or `SIGTERM`), timeout or excess output stops the run. Allow
+up to two seconds each for forced child closure and listener shutdown. Synchronous filesystem work
+can delay timers. If process closure is uncertain or files changed, follow the private recovery
+procedure above. The parent removes only its own verified fixtures.
 
 Apple has deprecated `sandbox-exec`. Even a pass applies only to these operations by this Node
 probe. It does not establish OpenCode's SDK loading, access to Unix sockets or macOS services,
