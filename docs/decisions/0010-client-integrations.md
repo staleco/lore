@@ -34,14 +34,27 @@ calls on retirement. See the
 [preview contract](../architecture/client-integrations.md#opencode-session-checks).
 
 Treat a location as the scope of the registration. It cannot prove which conversation receives a
-reply. Apply [session isolation](0005-isolation.md) to saved instructions, tool schemas and history
-as well as document reads. Require [client evidence](../plans/opencode-isolation.md#personal-use)
-that a move or a new binding at the same path cannot reuse another project's data. The
-[2.5.1 review](../plans/opencode-isolation.md#session-isolation) leaves that condition unmet.
+reply. Apply [session isolation](0005-isolation.md) to fresh, independent local conversations.
+Require [client evidence](../plans/opencode-isolation.md#personal-use) that each sees only its own
+instructions, tool schemas and results, including after fresh setup at a reused path.
+
+The original proposal also required OpenCode to prevent history transfer on a move. The
+[2.5.1 review](../plans/opencode-isolation.md#session-isolation) found no way to do that from the
+plugin. For the personal MVP, exclude moving, forking or resuming a conversation across projects.
+Document the [risk and workaround](../guides/opencode-adapter.md#keep-projects-separate). Continue
+to revoke calls on an observed move. Revisit host enforcement after the MVP.
 
 Preview by default. Require explicit consent to publish or restore. Create only an absent plugin and
 keep a private proof of ownership outside the client directory. Restore only an unchanged
-installation. Keep live installation closed until a maintainer verifies the client in isolation.
+installation. Keep global installation closed until a maintainer verifies the client in isolation.
+
+For the [personal terminal check](../plans/client-verification.md#standalone-terminal-check), place
+the same generated loader in a private temporary parent outside the linked workspace. The helper
+owns that tree and its cleanup inventory. The developer owns the standalone client and confirms
+closure. This lets a fresh conversation exercise real tool dispatch before global installation.
+Accept normal OpenCode settings and history for this separately authorized synthetic exercise. Defer
+broader repository access checks and sandbox hardening until after MVP 6. A successful call does not
+qualify global discovery, the shared service or installation.
 
 ## Alternatives
 

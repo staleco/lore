@@ -4,8 +4,8 @@
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
 update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
 checkouts. The next priority is [ordinary OpenCode startup](#opencode-first) in linked checkouts.
-Automatic integration is paused for all three daily clients. The version targets below describe the
-longer release plan. No milestone automatically switches a client.
+Global installation remains unverified for all three daily clients. The version targets below
+describe the longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -44,12 +44,45 @@ isolation, failure handling and cleanup.
 
 ### OpenCode first
 
+**MVP 3M · Standalone terminal check prepared.** Next, use the
+[temporary plugin](../guides/opencode-adapter.md#try-a-standalone-conversation) with the installed
+OpenCode terminal after separate authorization. Check automatic discovery and two assistant tool
+calls in a fresh conversation. Record
+[what happened](client-verification.md#standalone-terminal-check) before considering global setup or
+concurrent projects. The global installer remains preview-only.
+
+**MVP 3L · Manual CLI rehearsal available.** Use the
+[disposable walkthrough](../guides/manual-opencode.md) to check two projects and two denied
+locations. OpenCode shell mode would run those same commands manually. It remains unverified and
+requires separate authorization. Neither route exercises the global plugin or advances it beyond
+level 4.
+
+**MVP 3K · Automated first read designed, live driver blocked.** The
+[source review](../reference/client-compatibility.md#mvp-3k-first-read-feasibility) found that macOS
+can identify a known child's original parent. It cannot tell the current harness which child to
+check after an early host exit. Even one launch needs separate permissions and observable MCP
+negotiation. Keep the [trial design](client-verification.md#first-opencode-read) for a candidate
+that supplies that evidence. Defer a private macOS helper and further polling experiments. Use the
+[read-only CLI](../reference/cli.md#document-commands) in linked checkouts meanwhile.
+
+**MVP 3J · Scope the personal MVP to fresh conversations.** Verify automatic selection in
+independent local sessions, including two projects open at once. Keep the global plugin at level 4.
+Follow the [MVP decision rule](personal-mvp.md#remaining-work-and-acceptance-criteria) for new
+limitations. Defer [moving a conversation between projects](#live-project-switching).
+
+**MVP 3I · Session-owned MCP evaluated, level 1.** The
+[open upstream proposal](../reference/client-compatibility.md#mvp-3i-session-owned-mcp) narrows tool
+visibility but does not prevent history transfer. Do not build against the branch. Revisit when a
+released host can isolate history and pending replies and the stock terminal can establish a
+verified attachment before the first prompt. Apply the
+[acceptance cases](opencode-isolation.md#acceptance-cases-for-a-released-candidate) before
+considering support. A merge alone is insufficient.
+
 **MVP 3H · Session isolation assessed. Global plugin remains at level 4.** The
 [startup assertion](opencode-isolation.md#fixed-workspace-bindings) protects reconnects. Fresh names
 and [call guards](../reference/client-compatibility.md#mvp-3h-session-isolation) limit stale calls
-and pending replies in the preview. OpenCode 2.5.1 can still move history between projects. Pause
-ordinary installation until the host can enforce the
-[conversation boundary](opencode-isolation.md#session-isolation) before disclosure.
+and pending replies in the preview. OpenCode 2.5.1 can still move history between projects. This
+ruled out the original scope. See the [narrower target](opencode-isolation.md#personal-use).
 
 The [ordinary startup review](../reference/client-compatibility.md#mvp-3e-ordinary-startup)
 identified stale metadata after relinking as a risk. The
@@ -59,11 +92,6 @@ saved listings on fresh setup, but OpenCode can reconnect without repeating setu
 Hold [MVP 3F.1](opencode-isolation.md#cache-identity) until there is a way to end the old
 registration and prevent its tools, history and pending replies from crossing a binding change.
 Changing a cache key alone cannot provide that guarantee.
-
-The [first read-only check](client-verification.md#first-opencode-read) requires an isolated host,
-verified process ownership and separate authorization. The
-[personal-use limits](opencode-isolation.md#personal-use) apply even to that check. A private host
-cannot qualify the ordinary shared service.
 
 The [MVP 3C.1 guard tests](../reference/client-compatibility.md#mvp-3c1-session-revocation) blocked
 stale calls and withheld pending replies. Pause the
@@ -142,12 +170,26 @@ authorized synthetic writes and demonstrated rollback.
   explicit workspace per invocation. MVP 6 still requires a verified client. Defer Claude Code,
   Cursor and VS Code integrations until after MVP 6.
 
+## Repository access and sandboxing
+
+**Review after MVP 6.** Keep verified bindings, existing denials, confined reads and explicit write
+consent. Defer comprehensive client checks across unlinked, nested, ambiguous and relinked
+repositories. A known wrong-project result or unexpected access still stops the affected workflow.
+Revisit separate child permissions, automated crash recovery and the broader isolation matrix for
+installation verification. The standalone check trusts the developer's client and cannot certify
+those properties.
+
 ## Live project switching
 
-**Post-MVP.** Defer switching projects within a running conversation, applying a relink to an active
-registration and automatically refreshing it when the registry changes. Revisit only when the host
-can retire the previous access, cached metadata, history and pending work before exposing the next
-binding. This does not delay using separate sessions for concurrent projects.
+**Review after MVP 6.** Moving, forking or resuming a conversation across projects can carry old
+messages and instructions. Follow the
+[fresh conversation workflow](../guides/opencode-adapter.md#keep-projects-separate). Revisit support
+when the host can prevent transfer or start the destination with empty history and exclude late
+replies before its first prompt.
+
+Also defer applying a relink to an active registration and refreshing it automatically. Require
+evidence that the host can retire the old connection, tools, metadata and pending work before
+exposing the next binding. Until then, use [fresh setup](opencode-isolation.md#what-must-restart).
 
 ## After a Mac upgrade
 
@@ -163,7 +205,7 @@ builds first. An upgrade alone does not resolve OpenCode's session or catalog be
   separate from the passing rerun.
 - Reassess private listener ownership checks on the new platform if the trial uses a TCP service.
 
-These are follow-up investigations. Any chosen trial must already isolate workstation state, account
+These are follow-up investigations. An automated live driver must isolate workstation state, account
 for its processes, verify endpoints it uses and support bounded recovery. If a deferred mechanism is
 the only way to meet one of those requirements, that trial stays blocked.
 

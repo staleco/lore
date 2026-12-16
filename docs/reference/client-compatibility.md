@@ -6,11 +6,15 @@ or successful MCP probe cannot establish how a running client routes sessions.
 ## Current evidence
 
 OpenCode V2 reached **level 4: synthetic verification passed**. Installation remains preview-only.
-This result applies to the global plugin preview. The
-[reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. The
-[session review](#mvp-3h-session-isolation) rules out daily use on OpenCode 2.5.1 because moves can
-carry prior messages. The [supervised session](#mvp-3c-supervised-session) remains at level 1 after
-a [synthetic guard check](#mvp-3c1-session-revocation). The [embedded SDK](#mvp-3d-embedded-sdk)
+This result applies to the global plugin. The
+[standalone terminal check](../plans/client-verification.md#standalone-terminal-check) uses a
+temporary ancestor plugin. Its live result is unknown. The
+[personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent conversations. The
+[reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. OpenCode 2.5.1 can
+[carry prior messages](#mvp-3h-session-isolation) across projects. The
+[session-owned MCP proposal](#mvp-3i-session-owned-mcp) remains unmerged and does not prevent
+history transfer. The [supervised session](#mvp-3c-supervised-session) remains at level 1 after a
+[synthetic guard check](#mvp-3c1-session-revocation). The [embedded SDK](#mvp-3d-embedded-sdk)
 stopped at level 1. The other five clients reached **level 2: inspection implemented**. Their active
 workspace is unknown and installation and restoration are deferred.
 
@@ -264,8 +268,8 @@ change registrations and request a reload. Neither operation supplies a child ha
 negotiated exchange. The
 [MCP App route](../plans/opencode-isolation.md#what-the-client-can-establish) also rejects missing
 tools before Lore sees the call. The reviewed interfaces do not resolve the three
-[conditions for resuming](../plans/opencode-isolation.md#global-plugin-preview). The earlier
-shutdown investigation remains [deferred](#deferred-investigation-unconfirmed-shutdown).
+[original gaps](../plans/opencode-isolation.md#live-readiness-review). The earlier shutdown
+investigation remains [deferred](#deferred-investigation-unconfirmed-shutdown).
 
 ### MVP 3B: live verification
 
@@ -490,8 +494,110 @@ with disposable Lore servers. No real OpenCode process or native sandbox ran for
   Atlas reply, retires the registration and verifies independent Meridian access after relinking. It
   models the callback boundary, not host delivery.
 
-**Decision:** the [personal-use requirements](../plans/opencode-isolation.md#session-isolation)
-remain unmet. A successful read on a private server would not resolve the history transfer.
+**Decision at MVP 3H:** the
+[original requirements](../plans/opencode-isolation.md#session-isolation) were unmet. A successful
+read on a private server would not resolve the history transfer.
+
+### MVP 3I: session-owned MCP
+
+**2026-12-16 · Level 1: source review only.** Compared Lore `a8055bd`, the
+[2.5.1 release](#mvp-3c-supervised-session) and open
+[OpenCode PR #64362](https://github.com/anomalyco/opencode/pull/64362) at
+`269a66ada0ce08a899b9ff77ff1e07be59375fb5`. The PR changes how a client attaches tools to OpenCode.
+It does not change the scope of a configured local server. Paths below are relative to `packages/`
+at the PR revision. Upstream tests were inspected, not run.
+
+- **Connection.** `protocol/src/groups/session.ts` proposes a WebSocket at
+  `/api/experimental/session/:sessionID/client-mcp`. The connecting application serves MCP, one
+  JSON-RPC message per text frame. `server/src/handlers/client-mcp.ts` resolves the stored session
+  and rejects a conflicting directory. Browser tickets are single-use and scoped to the name,
+  session, directory and workspace ID (`core/src/pty/ticket.ts`). None verifies a Lore binding. The
+  route is absent in 2.5.1. Even on the branch, `client/src/mcp.ts` builds the directory-wide
+  `/api/experimental/client-mcp` URL. The PR adds no automatic terminal attachment.
+- **Visibility.** `core/src/session/context.ts` selects tools by session ID. `core/src/tool.ts` adds
+  them to a copy of the base registry after its transforms. Lore's existing tool transform cannot be
+  assumed to wrap them. `core/src/tool/mcp.ts` checks the generated permission action and defaults
+  to Code Mode. `server/test/client-mcp.test.ts` checks that another session in the same directory
+  keeps its baseline catalog across attach, disconnect and reconnect. It also checks same-name
+  clients in different sessions, permission denial and ticket reuse.
+- **Replacement.** `core/src/mcp/index.ts` checks the caller against the captured owner and looks up
+  the newest connection for that owner and name. A missing owner connection fails without falling
+  back to a directory server. But `core/test/mcp-attach.test.ts` explicitly routes an old snapshot
+  to an identical replacement under the same owner and name. Closing the newest socket can expose an
+  earlier connection on the stack. A session ID alone cannot pin one activation.
+- **History.** The handler subscribes before resolving the session and queues socket closure on move
+  or deletion. The server test checks that moving away and back leaves the old attachment absent and
+  a sibling connected. This is not a move veto or a check at result delivery.
+  `core/src/session/projector.ts` changes location without clearing messages. Forks copy settled
+  messages and inherit instruction state from `core/src/session.ts`. Resuming the same ID does not
+  establish empty history.
+- **Instructions.** On this branch `Mcp.instructions()` reads configured servers, not the
+  session-owned tools. The release handles attached and retained instructions differently.
+  [Issue #71634](https://github.com/anomalyco/opencode/issues/71634) reports stale instructions from
+  an offline configured remote server on Windows desktop 2.5.1. An
+  [upstream response](https://github.com/anomalyco/opencode/issues/71634#issuecomment-7765413890)
+  describes intentional retention for up to 30 days. This is separate from the proposed socket path
+  and is not a reproduction on the Mac. Recheck both paths on any eventual release.
+
+**Decision:** keep the global preview at level 4. The
+[integration assessment](../plans/opencode-isolation.md#session-owned-mcp) explains why even a merge
+would not qualify the existing terminal for daily use.
+
+### MVP 3J: fresh conversations
+
+**2026-12-16 · Scope change only, level 4 unchanged.** The global plugin now targets fresh local
+conversations in independently linked checkouts. Moving, forking or resuming an existing
+conversation across projects is outside the personal MVP. OpenCode can retain earlier content even
+if Lore denies further calls.
+[Start a new conversation](../guides/opencode-adapter.md#keep-projects-separate) in the destination.
+Revisit [history transfer](../plans/roadmap.md#live-project-switching) after MVP 6.
+
+Wrong-project metadata, history or replies in a **fresh** conversation still block support. The
+[first read](../plans/client-verification.md#first-opencode-read) awaits evidence of child ownership
+and confinement on the existing Mac. No live result follows from this change.
+
+### MVP 3K: first read feasibility
+
+**2026-12-16 · Source review only.** Reviewed Lore `a8055bd` with the local MVP 3I–3J documentation,
+Node 24.20.0 and the [pinned OpenCode 2.5.1 source](#mvp-3c-supervised-session) for Intel macOS
+12.7.6. No native probe or client ran. OpenCode paths below are relative to `packages/`.
+
+- **Original parent.** In Apple's
+  [XNU source](https://github.com/apple-oss-distributions/xnu/tree/xnu-8020.140.41/bsd),
+  `kern/kern_proc.c` sets `p_puniqueid` in `pinsertchild`. `sys/proc_internal.h` says it survives
+  reparenting. `sys/proc_info.h` places `PROC_PIDUNIQIDENTIFIERINFO` behind `PRIVATE`.
+  `kern/proc_info.c` reads that identity for a supplied PID. Its `PROC_PPID_ONLY` filter uses the
+  current parent for ordinary processes. Node's `ChildProcess.pid` identifies the directly launched
+  host, not a detached grandchild. The
+  [observer](../../tests/verification/opencode/processObserver.ts) still needs a live host to find
+  the worker. The private query cannot replace a spawn record.
+- **Launch.** `core/src/mcp/stdio.ts` extends the environment and receives the handle after spawn.
+  `util/src/cross-spawn-spawner.ts` defaults to detached on macOS and tracks groups in a `spawn`
+  callback inside the host. `cli/src/server-process.ts` removes both password variables in stdio
+  mode. That does not restrict filesystem or process permissions. `schema/src/mcp.ts` offers no
+  per-child sandbox setting. Lore's
+  [passing profiles](../../tests/verification/opencode/checkoutProfile.ts) applied to
+  supervisor-launched children with an empty working directory. The plugin launch uses the workspace
+  instead.
+- **Handshake.** `core/src/mcp/client.ts` stores `getNegotiatedProtocolVersion()` internally.
+  `MCP.servers` in `core/src/mcp/index.ts` and `GET /api/mcp` expose status, not the agreed
+  revision. `protocol: "legacy"` selects the handshake, not a particular version. Lore supports
+  [multiple revisions](../../src/mcp/initialize.ts).
+- **Dispatch.** `core/src/tool/mcp.ts` uses `Permission.invocation(context)` for a normal tool. The
+  MCP App route instead calls `appCall` without that tool source or Lore's wrapper. The
+  [dispatch guard](../../src/clients/opencode/session.ts) denies an unmatched generated action. Do
+  not disable it for a trial.
+- **Offline model.** `plugin/src/promise/session.ts` allows an HTTP response in `http.request`.
+  `core/src/session/model-request.ts` uses it before sending the request and passes tool calls to
+  the executor. This could exercise normal dispatch without provider traffic. It still requires an
+  HTTP model that initializes offline, a compatible response format and independent network denial.
+  The hook does not cover WebSocket traffic or prove that the terminal works.
+
+**Decision:** keep the global preview at level 4. Retain the
+[two-call trial](../plans/client-verification.md#first-opencode-read) for a candidate that can
+demonstrate
+[ownership, confinement and negotiation](../plans/opencode-isolation.md#global-plugin-preview).
+Defer the private OS interface. No additional history controls are required for this trial.
 
 ## Codex installation prerequisites
 

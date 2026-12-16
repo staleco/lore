@@ -9,6 +9,7 @@ direction. Implementation and adoption have separate milestones.
 | What belongs in each module?          | [Architecture overview](architecture/overview.md)                                             |
 | How do I install or remove the CLI?   | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
 | How do I check my installation?       | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
+| Can I try two projects without setup? | [Disposable CLI walkthrough](guides/manual-opencode.md)                                       |
 | What can a probe verify?              | [Diagnostic evidence](architecture/diagnostics.md)                                            |
 | How do I inspect a registration?      | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
 | How do I check a Claude Code file?    | [Claude Code registration and connection](reference/claude-code.md)                           |
@@ -17,7 +18,8 @@ direction. Implementation and adoption have separate milestones.
 | How do I check a VS Code file?        | [Portable and editor-managed registrations](reference/vscode.md)                              |
 | Which clients can I install?          | [Client compatibility](reference/client-compatibility.md)                                     |
 | How is client readiness assessed?     | [Verification plan and evidence record](plans/client-verification.md)                         |
-| What blocks a private OpenCode run?   | [OpenCode isolation on Intel macOS](plans/opencode-isolation.md)                              |
+| How can I try Lore in OpenCode?       | [Standalone conversation](guides/opencode-adapter.md#try-a-standalone-conversation)           |
+| What blocks automated verification?   | [OpenCode isolation on Intel macOS](plans/opencode-isolation.md)                              |
 | What would a live OpenCode run test?  | [Planned OpenCode verification](guides/verify-opencode.md)                                    |
 | How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |
 | How does the plugin select a project? | [Client integrations](architecture/client-integrations.md)                                    |

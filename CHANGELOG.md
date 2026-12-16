@@ -4,6 +4,12 @@
 
 ### Added
 
+- Prepare a
+  [temporary OpenCode plugin](docs/guides/opencode-adapter.md#try-a-standalone-conversation) for a
+  developer-operated search and read in a fresh standalone conversation. Live use remains
+  unverified.
+- [Try two disposable projects](docs/guides/manual-opencode.md) from the checkout without installing
+  Lore. The interactive helper prepares read-only fixtures and checks ownership before cleanup.
 - The OpenCode preview gives each activation a fresh server name and
   [guards direct reads](docs/plans/opencode-isolation.md#session-isolation) against stale sessions.
   [Plugin snapshot checks](docs/reference/opencode.md#connection-evidence) require the exact

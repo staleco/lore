@@ -17,6 +17,11 @@ unlinked workspace gets instructions for selecting a project and linking the che
 terminal. The [CLI tests](../../src/cli/documents.test.ts) cover project selection, relinking,
 policy limits and denial. Direct use does not establish a client connection or satisfy MVP 6.
 
+**MVP 3L · Optional CLI rehearsal.** [Try two disposable checkouts](../guides/manual-opencode.md)
+from ordinary terminals without installing Lore. Compare Atlas and Meridian reads and verify that
+two unlinked locations return no documents. The OpenCode shell example still needs a separately
+authorized exercise.
+
 **MVP 1 · Per-user CLI setup.** [Link the CLI](../../README.md#install-the-cli-for-your-account)
 from a trusted checkout and run `lore` from another directory. The
 [installation tests](../../tests/installation/cliLink.test.ts) use disposable homes and check that
@@ -34,13 +39,28 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-**OpenCode first · MVP 3H, synthetic verification only.** The
-[global plugin preview](../guides/opencode-adapter.md) pins each registration to the project,
-policy, documentation root and access mode verified at setup. An Atlas registration cannot reconnect
-to Meridian. The [session guard](opencode-isolation.md#session-isolation) can reject stale reads but
-cannot stop OpenCode 2.5.1 from moving prior replies into another project. Concurrent terminal use
-remains blocked. For now, use the [read-only CLI](../reference/cli.md#document-commands) from each
-checkout.
+**Next · MVP 3M.**
+[Try one standalone conversation](../guides/opencode-adapter.md#try-a-standalone-conversation) with
+the installed OpenCode terminal. A helper can prepare a temporary plugin and an empty workspace
+linked to synthetic Atlas documents. After separate authorization, ask the assistant to find and
+read an architecture decision. Check both tool results and confirm shutdown and cleanup. The
+[live result](client-verification.md#standalone-terminal-check) is still unknown.
+
+**OpenCode first · MVP 3J, scope agreed.** Target one fresh, local conversation per checkout. Open
+Atlas and Meridian in separate terminals and let Lore select each project from its link. Both must
+work at the same time without a project switch. The [global plugin](../guides/opencode-adapter.md)
+has passed synthetic checks only. For now, use the
+[read-only CLI](../reference/cli.md#document-commands) from each checkout.
+
+**When an issue comes up**, ask whether it breaks this workflow. Wrong-project data, access in an
+unlinked or ambiguous checkout, unauthorized writes and unsafe cleanup block progress on the
+affected step. For a limitation outside the workflow, explain the impact and workaround in the user
+guide, record when to revisit it in the [roadmap](roadmap.md) and continue. Review deferred issues
+after MVP 6.
+
+For example, OpenCode 2.5.1 can carry earlier replies when a conversation moves. Start a new
+conversation in the destination instead. See the
+[conversation limits](../guides/opencode-adapter.md#keep-projects-separate).
 
 To change a mapping, first end the affected conversations and retire their registration and server.
 Verify the new link, then start with fresh plugin setup, a new connection and an empty conversation.
@@ -48,15 +68,17 @@ Opening a new chat alone does not reset the registration. Until the host can dem
 [handoff](opencode-isolation.md#fixed-workspace-bindings), keep the integration in preview. Defer
 [live project switching](roadmap.md#live-project-switching) and automatic registry refresh.
 
-The [first read-only check](client-verification.md#first-opencode-read) remains blocked. The
-[post-upgrade backlog](roadmap.md#after-a-mac-upgrade) covers additional platform testing. A new Mac
-is not a prerequisite for project selection or a substitute for verified client routing.
+**MVP 3K · Automated verification remains blocked.** The
+[first read-only check](client-verification.md#first-opencode-read) requires evidence of process
+ownership, confinement and protocol negotiation. Leave broader platform testing in the
+[post-upgrade backlog](roadmap.md#after-a-mac-upgrade).
 
 **MVP 6 · Verify daily use in OpenCode before adding clients.** In separately authorized trials:
 
 - Open two projects concurrently and link another checkout to one. Search and read the same relative
-  path with different content. Verify isolation again after a fresh start. An unlinked checkout
-  containing `docs/` and an unlinked nested checkout must stay inactive.
+  path with different content. Verify selection again after a fresh start. Keep existing denials and
+  defer the [broader repository checks](roadmap.md#repository-access-and-sandboxing) until after
+  MVP 6.
 - Confirm restricted sessions cannot create or edit documents. In a separately reviewed writable
   session, require both a writable registration and explicit launch consent. Create and edit only
   synthetic Markdown and verify the resulting files in the owning checkout.
@@ -81,11 +103,12 @@ is not a prerequisite for project selection or a substitute for verified client 
 ## Scope and stopping conditions
 
 Use one developer account, a local checkout and one registry. No container, hosted service or
-additional account is required for CLI setup. For each client, plan isolated temporary state and
-bounded cleanup on the existing account. If workspace authority or isolation cannot be established,
-record the blocker and keep that client at its demonstrated level. Never fall back to a fixed global
-project or infer authority from the process directory. Live execution, workstation changes and
-adoption require separate authorization.
+additional account is required for CLI setup. The standalone check uses temporary Lore state with
+the developer's normal OpenCode settings. For installation verification, plan isolated client state
+and bounded cleanup on the existing account. If workspace authority or isolation cannot be
+established, record the blocker and keep that client at its demonstrated level. Never fall back to a
+fixed global project or infer authority from the process directory. Live execution, workstation
+changes and adoption require separate authorization.
 
 Keep the existing Claude Code, Cursor and VS Code inspectors. Revisit additional integrations and
 broader certification after the three daily clients work. Public distribution would require a

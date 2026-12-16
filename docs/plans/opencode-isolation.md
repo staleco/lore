@@ -2,36 +2,37 @@
 
 ## Personal use
 
-**MVP 3H · Keep the global plugin in preview.** The
-[two-server trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) already
-demonstrated concurrent, confined Lore reads on Intel macOS 12.7.6. OpenCode 2.5.1 can carry history
-across locations. The [session checks](#session-isolation) cannot prevent that transfer.
+**MVP 3J · Verify fresh conversations in fixed workspaces.** One developer can open independent
+local conversations in different checkouts. Each must start with the right project or no Lore
+access. The [two-server trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions)
+demonstrated concurrent, confined reads on Intel macOS 12.7.6. The global plugin still needs live
+verification.
 
-Assume one developer, a trusted Lore checkout, a reviewed client build and trusted local code.
-Mistakes still matter: opening an unlinked nested checkout, resuming an old conversation or
-reassigning a checkout must not disclose another project's data. Treat document text and tool
-arguments as untrusted. Keep [filesystem confinement](../architecture/security-and-isolation.md),
-read-only enforcement and a fixed binding for every Lore process.
+Assume a trusted Lore checkout, a reviewed client build and trusted local code. Treat document text
+and tool arguments as untrusted. Keep
+[filesystem confinement](../architecture/security-and-isolation.md), read-only enforcement and a
+fixed binding for every Lore process in the preview.
 
-For the [global plugin](../decisions/0010-client-integrations.md), require two checks in addition to
-verifying the launch:
+- **Before the first prompt**, verify that each fresh conversation receives only its own tools and
+  instructions. Check unlinked and ambiguous locations too. An automatic retry can retain an
+  [old listing](../reference/client-compatibility.md#mvp-3f-cache-identity). A correct later read
+  cannot clear a failure at startup.
+- **During use**, require independent reads, permission checks and cancellation. A stale call or
+  late reply reaching another conversation blocks support. A new binding at the same path requires
+  [fresh setup](#what-must-restart).
+- **Across projects**, exclude moves, forks and resumes that reuse a conversation. Revoke wrapped
+  calls on observed retirement. Document
+  [what users should do](../guides/opencode-adapter.md#keep-projects-separate) because revoking
+  access cannot erase replies OpenCode already holds.
 
-1. **Before tools appear:** establish that saved instructions and schemas cannot outlive the
-   verified binding. In particular, an automatic retry can retain the old
-   [OpenCode listing](../reference/client-compatibility.md#mvp-3f-cache-identity). A successful read
-   after reconnection cannot establish what the first prompt saw.
-2. **When a conversation changes location:** require the host to prevent reuse across bindings or
-   start with fresh history, tools and requests before the destination can see them. A new server
-   alone cannot withdraw an earlier reply. Asking the developer to avoid moves is insufficient.
-
-The [first read](client-verification.md#first-opencode-read) is a limited observation on an isolated
-host. Keep the [live prerequisites](#live-readiness-review) for the private server design. The
-[post-upgrade work](roadmap.md#after-a-mac-upgrade) can wait where the selected trial already meets
-those requirements. No trial may use the developer's running service as a shortcut.
+The [standalone terminal check](client-verification.md#standalone-terminal-check) uses temporary
+Lore state with a trusted client on the developer's account. It cannot establish the installation
+requirements below. The [automated first read](client-verification.md#first-opencode-read) targets
+an isolated host. Neither exercise uses the developer's running service.
 
 ### Session isolation
 
-**Decision: no-go for personal use on the reviewed build.** The
+**MVP 3H · No-go for the original scope, which included moves.** The
 [source review and synthetic checks](../reference/client-compatibility.md#mvp-3h-session-isolation)
 establish three different boundaries:
 
@@ -49,10 +50,57 @@ establish three different boundaries:
   instruction blocks or every cached inventory. Even an unlinked destination without a plugin can
   inherit messages.
 
-Reconsider ordinary startup when the host can keep history in its original binding or enforce an
-empty destination before any prompt, retire old snapshots and exclude late replies at delivery. Then
-verify the [same-path and move cases](client-verification.md#first-opencode-read) on the actual
-host. More synthetic callbacks or a different Mac cannot establish those host guarantees.
+For [post-MVP switching](roadmap.md#live-project-switching), require the host to keep history in its
+original binding or enforce an empty destination before any prompt, retire old snapshots and exclude
+late replies at delivery. Verify
+[location changes](../guides/verify-opencode.md#exercise-routing-and-access) on the actual host. A
+different Mac alone cannot establish those guarantees.
+
+### Session-owned MCP
+
+**MVP 3I · Do not build a bridge against the open PR.** The
+[source review](../reference/client-compatibility.md#mvp-3i-session-owned-mcp) found a useful
+improvement for two conversations in the same directory. Only the owner gets the attached tools. But
+if Atlas moves to an unlinked checkout, closing its socket still leaves earlier Atlas replies in the
+conversation. The proposed route is also unavailable in the existing 2.5.1 terminal.
+
+If a released host can enforce the [conversation boundary](#session-isolation), prefer a single
+client adapter that starts automatically with a fresh terminal session. It would need a trusted
+local directory and session identity before the first prompt, plus an authenticated connection to
+the intended host. Use the [resolver](../../src/projects/resolveProject.ts) and
+[binding assertion](#startup-check) to start one read-only Lore child. Keep Lore on
+[stdio](../decisions/0006-mcp.md). The adapter would own the child's pipes and the outbound session
+socket, with bounded messages, pending work and shutdown. This requires a separate transport and
+compatibility review. Never fall back to a directory attachment or expose the same project through
+the global plugin alongside it.
+
+Use a fresh name per attachment. Check the caller and binding before dispatch and again before
+returning results. Do not assume the
+[plugin guards](../architecture/client-integrations.md#opencode-session-checks) apply to session
+tools. On disconnect or uncertain ownership, stop forwarding, discard pending results and confirm
+child exit. Require fresh setup and empty history for a new binding.
+
+#### Acceptance cases for a released candidate
+
+Use the [disposable harness requirements](client-verification.md#disposable-harness-requirements)
+and separate live authorization. These are proposed tests, not results.
+
+1. **Startup and scope.** Start two conversations in one checkout and another in Meridian. Attach
+   only the first to Atlas. Check the untouched sibling's first prompt and catalog. Interleave
+   `common.md` reads in Atlas and Meridian. Unlinked, nested unlinked, ambiguous, remote and
+   mismatched locations must receive no Lore tools, instructions or results.
+2. **Access.** Verify the actual handshake, five read tools and both direct mutation denials on the
+   same child. Check effective permissions for direct and Code Mode calls, including denial before
+   dispatch. Reject the wrong owner, ticket reuse and competing names without disturbing another
+   session.
+3. **Replacement.** Delay a read, disconnect and reconnect. Try a captured call against a same-name
+   replacement and close the newest of two connections. Neither a replacement nor an older socket
+   may serve the stale call. Relink the same path and delay or fail startup with a warm database.
+   Inspect the first prompt for stale schemas and instructions.
+4. **History and closure.** Exercise idle, queued and round-trip moves, forks, resumes and deletion
+   during a read. Require refusal before transfer or a clean destination with no inherited content,
+   metadata or late replies. Confirm unrelated sessions still work, both endpoints close, owned
+   children exit and [restoration](../guides/verify-opencode.md#restore-and-check-closure) succeeds.
 
 ### Fixed workspace bindings
 
@@ -242,11 +290,20 @@ to verify exclusive access to the inherited channel under the combined sandbox. 
 servers launched directly by the supervisor. Repeating it cannot show what happens when OpenCode
 owns both launches.
 
-Reopen this design when a client or macOS change, or new evidence on the existing account, addresses
-a [readiness gap](#live-readiness-review). Before resuming native trials, identify a way to track
-every child from spawn through exit, enforce separate permissions and observe negotiation and both
-mutation denials on the client-launched connection. Then test the combined restrictions before
-requesting a live exercise.
+**MVP 3K · Stop before building a live driver.** The
+[one-launch review](../reference/client-compatibility.md#mvp-3k-first-read-feasibility) leaves three
+gaps even with only Atlas and an unlinked control. Reopen the
+[first read](client-verification.md#first-opencode-read) when there is a way to:
+
+1. Account for the child from spawn through exit even if the host dies before reporting a PID. A
+   [parent identity check](#account-for-detached-children) alone cannot do this.
+2. Enforce Atlas-only read grants without passing the host's permissions to write client state,
+   listen or fork. Keep the [actual launch](../../src/clients/opencode/launch.ts) under test.
+3. Observe the negotiated MCP revision on that connection. A second probe, a changed launch command
+   or a connected status cannot establish it.
+
+The first read needs neither a second linked process nor a direct call to a hidden mutation. Keep
+those checks for full verification. Conversation moves are outside this trial.
 
 **MVP 3B.1 decision: test a directly supervised private server first.** The
 [2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification) is eligible for
@@ -270,22 +327,16 @@ owner before sending credentials. Check the reported server version and identity
 proxy settings, inherited endpoints and fallback ports. Never send an API request to the workstation
 service.
 
-The location, plugin and MCP list routes can establish which directory and registration the server
-reports. For the [live scenarios](../guides/verify-opencode.md#exercise-routing-and-access), the
-`v2.5.1` source suggests a possible read check:
+The location, plugin and MCP list routes can corroborate the reported directory and registration.
+Use the [normal tool executor](../reference/client-compatibility.md#mvp-3k-first-read-feasibility)
+for the first read. A scripted model response could request tools without an external provider. It
+must leave dispatch, permission evaluation and results to OpenCode and Lore.
 
-- `packages/protocol/src/groups/mcp.ts` defines an experimental MCP App call for a location and
-  session. `packages/server/src/handlers/mcp.ts` passes the requested tool to `McpTool.appCall`.
-  With `mcp_apps` enabled, `packages/core/src/tool/mcp.ts` defaults tool visibility to both model
-  and app, checks session permissions and calls the MCP server. Whether this works for interleaved
-  `read_doc` calls on the private server remains unverified.
-- The same route rejects absent tools before forwarding a call. Lore omits `write_doc` and
-  `edit_doc` from its [read-only catalog](../reference/mcp-compatibility.md#tool-behavior). A route
-  refusal cannot demonstrate direct denial by a client-launched Lore process. The
-  [synthetic calls](../../tests/verification/opencode/evidence.ts) use independent processes.
-
-Require evidence from the actual client for SDK loading, negotiation, routing, denial and unload.
-Mark unobservable scenarios blocked.
+The earlier MCP App idea cannot verify this path. `McpTool.appCall` asks for permission and calls
+MCP directly, outside the [wrapped executor](../../src/clients/opencode/session.ts). It also rejects
+absent tools before dispatch. A refusal there cannot demonstrate direct denial of `write_doc` or
+`edit_doc` by Lore. The [synthetic calls](../../tests/verification/opencode/evidence.ts) use
+independent processes. Mark unobservable scenarios blocked.
 
 ## Verify the private connection
 
@@ -427,7 +478,7 @@ children only.
 
 **MVP 3B.3i · 2026-12-16 · Blocked.** This review compares the native results with OpenCode `v2.5.1`
 (`d98c6c183c72d0f9aa66108721b2a27c04936df2`). OpenCode paths below are relative to `packages/` at
-that revision. Resolve three questions before testing the combined restrictions:
+that revision. The original review identified three gaps:
 
 1. Can an independent supervisor account for every child from creation through exit, even if the
    private server dies during spawn? See [process recovery](#account-for-detached-children).
@@ -437,6 +488,12 @@ that revision. Resolve three questions before testing the combined restrictions:
    the same client-launched connection? The [MCP App route](#what-the-client-can-establish) filters
    absent tools. An independent process, a changed catalog or a different launch command cannot fill
    that gap.
+
+For the first read, resolve questions 1 and 2 for one launch and observe negotiation on that
+connection. Check the read-only catalog and unchanged fixtures. Reserve direct mutation denial on
+the client-launched connection for
+[full verification](../guides/verify-opencode.md#exercise-routing-and-access). If the client filters
+both calls, record that evidence gap before deciding on installation.
 
 ### Account for detached children
 
@@ -451,10 +508,16 @@ reparenting. Apple's `xnu-8020.140.41` source also rules out assuming that `kque
 `bsd/sys/event.h` says `NOTE_FORK` omits the child PID, and `bsd/kern/kern_event.c` rejects
 `NOTE_TRACK` with `ENOTSUP`. This is source evidence, not a test of the installed kernel.
 
+**MVP 3K · Skip a native helper.** Recording the host's unique ID before it spawns a child could
+help verify a surviving candidate's original parent. But if OpenCode dies before reporting the
+child, the supervisor has no candidate. Looking through other processes on the account would expand
+inspection beyond the trial and still miss children that already exited. An empty snapshot cannot
+authorize cleanup. Keep uncertain fixtures for private review.
+
 Require a mechanism active before the first possible spawn that survives host loss and identifies
-only this run's descendants. Demonstrate loss during spawn, two simultaneous groups and replacement
-during reconnect. Include an unrelated control process. Require bounded counts, independent exit
-evidence for every group and one shutdown deadline. A reused PID, a missing observation or an
+only this run's descendants. Demonstrate loss during spawn. Test two groups and replacement before
+adding concurrency and reconnects. Include an unrelated control. Require bounded counts, independent
+exit evidence for every group and one shutdown deadline. A reused PID, a missing observation or an
 expired deadline fails the trial. Never signal by name, account or an unverified PID. Keep all
 uncertain fixtures. This gap is separate from the
 [deferred shutdown failure](../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown).

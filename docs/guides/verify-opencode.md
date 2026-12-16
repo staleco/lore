@@ -1,6 +1,7 @@
 # Verify the OpenCode V2 adapter
 
-The disposable harness exercises the preview adapter without starting OpenCode. For a read-only
+The disposable harness exercises the preview adapter without starting OpenCode. For the
+developer-operated [standalone conversation](opencode-adapter.md#try-a-standalone-conversation) or a
 preview against your own settings, use the [adapter guide](opencode-adapter.md).
 
 ## Run the synthetic check
@@ -478,19 +479,20 @@ fixtures for [manual recovery](#run-the-synthetic-check).
 
 ## Plan a live run
 
-**MVP 3B.4 · Blocked.** The
+**Live verification of the global plugin remains blocked.** Start with the
+[first read](../plans/client-verification.md#first-opencode-read): one fresh Atlas conversation, one
+unlinked control and restoration. The
 [passing MCP trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) used two
 direct children. The
 [2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification) would own their
 launches. There is no live switch. Use the
 [readiness review](../plans/opencode-isolation.md#live-readiness-review) in this order:
 
-1. **Check feasibility first.** Identify how to track every detached child before the host can
-   disappear, how to enforce separate child permissions and how to observe negotiation and direct
-   mutation denial on a client-launched connection. If any is unavailable on the existing account,
-   record the missing proof and stop before building a driver.
+1. **Check feasibility first.** Identify how to track the child before the host can disappear,
+   enforce separate child permissions and observe negotiation on the client-launched connection. If
+   any is unavailable on the existing account, record the gap and stop before building a driver.
 2. **Prove the boundary on disposable fixtures.** Test
-   [loss during spawn and replacement](../plans/opencode-isolation.md#account-for-detached-children),
+   [host loss during spawn](../plans/opencode-isolation.md#account-for-detached-children),
    [private storage](../plans/opencode-isolation.md#minimize-private-storage) and
    [workspace launches](../plans/opencode-isolation.md#limit-host-and-child-access) together.
    Require the same denial checks for the host and its children, including unrelated TCP, Unix and
@@ -550,6 +552,10 @@ deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
 
 ## Exercise routing and access
 
+These checks extend the first read. Use fresh local conversations throughout. Check the first prompt
+and stored messages as well as tool results. Any cross-project content in independent conversations
+fails the exercise.
+
 Keep both linked locations open **on the same private server**. Two independent servers cannot
 demonstrate isolation within one host. If the selected client surface cannot open both locations on
 that server, record the gap. Do not switch to a workstation service.
@@ -573,9 +579,6 @@ that server, record the gap. Do not switch to a workstation service.
   the old and generated actions. Deny each action separately. Confirm an unwrapped executor cannot
   dispatch. Hold a call during cancellation and another through unload and replacement. Check the
   destination's stored messages as well as the callback result.
-- **Location change:** exercise idle and queued moves, forks, archives and resumes between linked
-  and unlinked locations. Check the first prompt, instructions, history and sentinel reads. Any
-  inherited data fails the [session requirement](../plans/opencode-isolation.md#session-isolation).
 - **Reconnection:** disconnect and reconnect one location, then reload the plugin. Check both
   locations for correct bindings, no duplicate processes and no cross-project results.
 
@@ -583,6 +586,11 @@ Use separate fixtures for conflicting settings, stale policies and registry chan
 a synthetic link, verify that an existing process keeps its original authority until closed. End it
 and require a new process to resolve the current link. See the
 [session boundary](../architecture/security-and-isolation.md#checks-by-operation).
+
+**After the MVP**, before supporting [live switching](../plans/roadmap.md#live-project-switching),
+exercise idle and queued moves, forks, archives and resumes between linked and unlinked locations.
+Check that the host blocks transfer or starts clean, including instructions, history and pending
+replies. Record these checks as deferred, never as a pass for the fresh conversation workflow.
 
 ## Restore and check closure
 
