@@ -2,6 +2,7 @@
 	"name": "@stale-co/lore",
 	"version": "0.0.0",
 	"private": true,
+	"license": "UNLICENSED",
 	"description": "Local-first developer knowledge platform by Stale Co.",
 	"type": "module",
 	"bin": {

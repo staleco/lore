@@ -4,6 +4,8 @@
 
 ### Added
 
+- The [Portfolio Review License](LICENSE) explains how visitors may review Lore’s source code and
+  documentation.
 - An offline [getting started guide](site/index.html) walks through linking two checkouts to one
   Markdown project, checking the CLI and starting a read-only MCP server.
 - `lore project add` and `lore link` accept repeated `--repo PATH` options. Lore saves the entire

@@ -11,6 +11,14 @@ The repository currently lives under `jazicorn`, with a future move to `stale-co
 a project and link several checkouts in one command. Automatic selection in OpenCode, Codex and
 Antigravity is planned.
 
+## License
+
+Copyright © 2026 Jasmine Anderson. All rights reserved.
+
+Lore is a proprietary Stale Co. project. You may view and evaluate the source code and documentation
+as part of Jasmine Anderson’s portfolio. See the [Portfolio Review License](LICENSE) for permissions
+and restrictions.
+
 ## Install the CLI for your account
 
 Use the [pinned Node.js 24 and pnpm versions](CONTRIBUTING.md#local-setup) and a trusted, stable

@@ -68,12 +68,13 @@ footer {
 
 .bar {
 	height: 4.5rem;
-	gap: 1.25rem;
+	gap: min(1.25rem, 3vw);
+	white-space: nowrap;
 }
 
 .brand {
 	color: var(--ink);
-	font: bold 2rem var(--display);
+	font: bold clamp(1.5rem, 8vw, 2rem) var(--display);
 	letter-spacing: -0.05em;
 }
 
@@ -98,18 +99,9 @@ button {
 
 .status {
 	margin-left: auto;
-	padding: 0.35rem 0.65rem;
+	padding: 0.35rem 0.65rem 0.35rem 1.6rem;
 	border-radius: 2rem;
-}
-
-.status::before {
-	content: '';
-	display: inline-block;
-	width: 0.5rem;
-	height: 0.5rem;
-	margin-right: 0.45rem;
-	border-radius: 50%;
-	background: #e49a32;
+	background: radial-gradient(circle at 0.9rem center, #e49a32 0.23rem, transparent 0.27rem);
 }
 
 button {
@@ -294,8 +286,9 @@ code {
 
 pre,
 .example {
+	--accent: #f2eeff;
 	background: #232033;
-	color: #f2eeff;
+	color: var(--accent);
 	padding: 1rem;
 	margin: 1rem 0;
 	border-radius: 0.65rem;
@@ -316,9 +309,10 @@ pre,
 }
 
 .example button {
+	justify-self: end;
 	background: #37334b;
 	border-color: #524d68;
-	color: #f2eeff;
+	color: inherit;
 }
 
 .example button:hover {
@@ -343,6 +337,7 @@ dt {
 }
 
 footer {
+	flex-wrap: wrap;
 	justify-content: space-between;
 	font-size: 0.9rem;
 	padding-block: 1.5rem;
@@ -376,6 +371,14 @@ footer {
 }
 
 @media (width < 36rem) {
+	.example {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	pre {
+		white-space: pre-wrap;
+	}
+
 	.title,
 	nav svg {
 		display: none;

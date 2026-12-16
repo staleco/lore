@@ -171,14 +171,14 @@
 						<li>
 							<h3>Set up the checkout</h3>
 							<p>From the Lore repository root, install dependencies and check the CLI.</p>
-							<pre><code>pnpm install --frozen-lockfile
+							<pre data-example="setup commands"><code>pnpm install --frozen-lockfile
 pnpm lore version</code></pre>
 							<p>Expect <code>lore 0.0.0</code>. Stay in this directory for the next steps.</p>
 						</li>
 						<li>
 							<h3>Initialize your registry</h3>
 							<p>The registry stores links between projects and checkouts on your machine.</p>
-							<pre><code>pnpm lore init</code></pre>
+							<pre data-example="registry command"><code>pnpm lore init</code></pre>
 							<p>Running this again checks the existing registry and keeps your links.</p>
 						</li>
 					</ol>
@@ -209,7 +209,7 @@ pnpm lore version</code></pre>
 					</p>
 					<details>
 						<summary>Example lore.config.json</summary>
-						<pre><code>{
+						<pre data-example="Atlas policy"><code>{
   "docsRoot": "./docs",
   "allowedExtensions": [".md"],
   "excludedPaths": ["private", "notes/scratch"],
@@ -238,7 +238,9 @@ pnpm lore version</code></pre>
 						Replace the example paths with existing absolute paths. Use one <code>--repo</code> per
 						directory.
 					</p>
-					<pre><code>pnpm lore project add atlas --config /example/atlas/lore.config.json \
+					<pre
+						data-example="project registration commands"
+					><code>pnpm lore project add atlas --config /example/atlas/lore.config.json \
   --repo /example/atlas --repo /example/dashboard
 pnpm lore project list
 pnpm lore status --workspace /example/dashboard</code></pre>
@@ -275,7 +277,9 @@ pnpm lore status --workspace /example/dashboard</code></pre>
 						A coding assistant can launch Lore as a local Model Context Protocol (MCP) server. For
 						the <a href="#first-project">Atlas example</a>, start it from the Lore checkout:
 					</p>
-					<pre><code>node src/mcp/server.ts --workspace /example/dashboard</code></pre>
+					<pre
+						data-example="MCP server command"
+					><code>node src/mcp/server.ts --workspace /example/dashboard</code></pre>
 					<p>
 						The server waits silently for JSON-RPC on standard input. A client launching elsewhere
 						needs an absolute path to <code>server.ts</code>. To bypass the registry, replace
@@ -286,9 +290,13 @@ pnpm lore status --workspace /example/dashboard</code></pre>
 					<details>
 						<summary>Try a read without a client</summary>
 						<p>Send this line and wait for the initialization response naming <code>lore</code>.</p>
-						<pre><code>{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}</code></pre>
+						<pre
+							data-example="MCP initialization request"
+						><code>{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}</code></pre>
 						<p>Then send these lines in order:</p>
-						<pre><code>{"jsonrpc":"2.0","method":"notifications/initialized"}
+						<pre
+							data-example="MCP tool list and read messages"
+						><code>{"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"hello.md","endLine":1}}}</code></pre>
 						<p>
@@ -325,7 +333,10 @@ pnpm lore status --workspace /example/dashboard</code></pre>
 						the planned rollout, followed by Codex and Antigravity.
 					</p>
 				</section>
-				<footer>Lore by Stale Co. <a href="#top">Back to top ↑</a></footer>
+				<footer>
+					<span>© 2026 Jasmine Anderson. All rights reserved.<br />A Stale Co. project.</span>
+					<a href="#top">Back to top ↑</a>
+				</footer>
 			</main>
 		</div>
 		<script>
@@ -359,28 +370,31 @@ pnpm lore status --workspace /example/dashboard</code></pre>
 			addEventListener('scroll', highlightSection, { passive: true });
 			addEventListener('resize', highlightSection);
 			highlightSection();
-
 			function addCopyButton(block) {
 				const button = document.createElement('button');
+				function setLabel(action) {
+					button.textContent = action;
+					button.setAttribute('aria-label', `${action} ${block.dataset.example}`);
+				}
 				button.type = 'button';
-				button.textContent = 'Copy';
+				setLabel('Copy');
 				button.setAttribute('aria-live', 'polite');
 				button.onclick = async () => {
 					try {
 						await navigator.clipboard.writeText(block.textContent);
-						button.textContent = 'Copied';
+						setLabel('Copied');
 					} catch {
 						window.getSelection().selectAllChildren(block);
-						button.textContent = 'Selected';
+						setLabel('Selected');
 					}
-					setTimeout(() => (button.textContent = 'Copy'), 2000);
+					setTimeout(() => setLabel('Copy'), 2000);
 				};
 				const wrapper = document.createElement('div');
 				wrapper.className = 'example';
 				block.before(wrapper);
 				wrapper.append(block, button);
 			}
-			document.querySelectorAll('pre').forEach(addCopyButton);
+			document.querySelectorAll('pre[data-example]').forEach(addCopyButton);
 		</script>
 	</body>
 </html>
