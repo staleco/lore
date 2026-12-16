@@ -1,7 +1,8 @@
 # Lore documentation
 
-Start with the [repository overview](../README.md) for what runs today. The design below describes
-the approved direction. Implementation and adoption have separate milestones.
+Open the [getting started site](../site/index.html) locally in a browser to try a first project. See
+the [repository overview](../README.md) for what runs today. The design below describes the approved
+direction. Implementation and adoption have separate milestones.
 
 | Question                              | Read                                                                                          |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -36,6 +37,17 @@ the approved direction. Implementation and adoption have separate milestones.
 | What comes next?                      | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                  |
 
 ## Maintaining these docs
+
+The [single-page guide](../site/index.html) works offline. Keep its examples aligned with the
+[CLI reference](reference/cli.md) and
+[example policy](architecture/configuration.md#example-policy). Review the HTML and
+[stylesheet](../site/styles.css) as public content. These are the only files selected by the
+[Pages workflow](../.github/workflows/pages.yml).
+
+Publication requires separate approval. Confirm the repository supports Pages and check the site's
+visibility, even for a private repository. Select **GitHub Actions** under **Settings → Pages**.
+Once the workflow is on the default branch, run **Actions → Publish Lore docs → Run workflow** on
+`main`. The deployment job reports the site URL.
 
 Use relative Markdown links and examples invented for Lore. Keep architecture descriptions aligned
 with implementation, labeling designs that are still targets. Record rationale in decisions, planned

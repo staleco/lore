@@ -120,6 +120,7 @@ server [binds once at startup](docs/guides/workspace-selection.md).
 
 ## Start here
 
+- [Getting started site](site/index.html) — open locally in a browser for a guided first project.
 - [Documentation index](docs/README.md) — design, decisions and engineering guidance.
 - [Roadmap](docs/plans/roadmap.md) — implementation order and adoption criteria.
 - [Contributing](CONTRIBUTING.md) — local workflow and verification commands.

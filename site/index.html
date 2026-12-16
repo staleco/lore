@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="description"
+			content="Use Lore to share local Markdown across repositories, check a workspace and serve documents over MCP."
+		/>
+		<title>Lore documentation — Getting started</title>
+		<link rel="stylesheet" href="./styles.css" />
+	</head>
+	<body id="top">
+		<a class="skip" href="#overview">Skip to content</a>
+		<header>
+			<div class="bar">
+				<a class="brand" href="#top">
+					<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+						<path fill="currentColor" d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" />
+						<path fill="currentColor" d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" />
+					</svg>
+					Lore
+				</a>
+				<span class="title">Documentation</span>
+				<span class="status">Unreleased</span>
+				<button type="button" id="theme" aria-label="Dark mode" hidden>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z" />
+					</svg>
+				</button>
+			</div>
+		</header>
+
+		<div class="layout">
+			<nav aria-label="Documentation">
+				<h2>Guide</h2>
+				<a href="#overview">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14" />
+					</svg>
+					Overview
+				</a>
+				<a href="#getting-started">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M14 2 4 14h7l-1 8 10-12h-7z" />
+					</svg>
+					Getting started
+				</a>
+				<a href="#first-project">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M2 7V4h7l3 3h10v13H2V7h10" />
+					</svg>
+					Your first project
+				</a>
+				<h2>Reference</h2>
+				<a href="#cli">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="m4 5 7 7-7 7m9 0h8" />
+					</svg>
+					CLI commands
+				</a>
+				<a href="#mcp">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="m11 6 2-2a5 5 0 0 1 7 7l-2 2M6 11l-2 2a5 5 0 0 0 7 7l2-2m-5-2 8-8" />
+					</svg>
+					MCP integration
+				</a>
+				<a href="#clients">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<rect x="2" y="4" width="20" height="13" rx="2" />
+						<path d="M12 17v4m-4 0h8m-11-12 3 3 6-6" />
+					</svg>
+					Client compatibility
+				</a>
+			</nav>
+
+			<main>
+				<section id="overview" tabindex="-1">
+					<svg class="landscape" viewBox="0 0 480 320" aria-hidden="true">
+						<defs>
+							<path
+								id="fir"
+								d="M0 0-5 14-2 13-8 24-4 23-11 37-6 35-14 51H-2V58H2V51H14L6 35 11 37 4 23 8 24 2 13 5 14Z"
+							/>
+							<g id="grove">
+								<use href="#fir" x="0" y="12" />
+								<use href="#fir" transform="translate(16 1) scale(1.25)" />
+								<use href="#fir" x="30" y="14" />
+								<use href="#fir" transform="translate(42 28) scale(.75)" />
+							</g>
+							<path id="star" d="M0-10Q1 0 7 0 1 0 0 10-1 0-7 0-1 0 0-10" />
+						</defs>
+						<circle cx="290" cy="135" r="72" fill="#fff3d1" />
+						<circle cx="290" cy="135" r="81" fill="none" stroke="#fff8ea" />
+						<g fill="#8a6cc9">
+							<use href="#star" x="176" y="67" />
+							<use href="#star" x="397" y="47" />
+							<use href="#star" transform="translate(200 48) scale(.5)" />
+							<use href="#star" transform="translate(367 75) scale(.65)" />
+						</g>
+						<path
+							fill="none"
+							stroke="#624c99"
+							stroke-width="2"
+							d="M234 110q7-2 10 4 3-6 10-5m3-13q4-1 7 3 2-4 7-4m-63 27q5-1 8 3 3-5 8-4"
+						/>
+						<path
+							fill="#c1b2ed"
+							d="m0 175 83-30 24 6 80-53 29 38 12-2 48 40 48-31 35 8 121-55v185H0Z"
+						/>
+						<path
+							fill="#f1ecff"
+							d="m135 133 52-35-7 18 5 1-34 29 12-18-22 10 8-9zm52-35 29 38-13-10-3 5z"
+						/>
+						<path
+							fill="#a490dd"
+							d="m0 176 90-34 29 18 20-3 66 33 30-15 18 4 57-53 48 50 122-53v130H0Z"
+						/>
+						<path fill="#dbd1fc" d="m253 179 57-53-30 45 2-10zm57-53 29 30-19-9 2 12z" />
+						<path fill="#8975c5" d="M0 176q84-23 178 22l36-6 49 14q49-34 117-26l100-53v133H0Z" />
+						<path fill="#d4c8fa" d="M0 213h480v107H0z" />
+						<path
+							fill="#fff5dd"
+							d="M254 214h68l-44 3 53 2-42 3 17 2-53 2 29-4-5-3-42-1zm14 15h48l-26 2 14 2-43 2 23-4zm-21 13h31l-13 3h-28z"
+						/>
+						<path
+							fill="none"
+							stroke="#a995de"
+							stroke-width="2"
+							d="M120 224h85m8 0h20m-71 11h60m-48 26h105m-72 9h27m53-24h60"
+						/>
+						<g fill="#6a56a5">
+							<use href="#grove" transform="translate(110 183) scale(.6)" />
+							<use href="#grove" transform="translate(141 193) scale(.5)" />
+							<path d="M0 174q91 5 154 48l55 10H0Z" />
+							<path d="m480 165-70 14-26 18-45 10-31 12h172Z" />
+						</g>
+						<g fill="#443272">
+							<path d="M356 184v-59h-5l16-35 16 35h-5v59m-23-41h-26v45h26m-32-45 16-21h14v21" />
+							<path d="M366 99V66h2v3q13-6 29 3-8-1-13 6-8-3-16 0v21" />
+							<path fill="#ffe3a2" d="M364 138v-8q3-6 6 0v8zm0 19v-8q3-6 6 0v8zm-27 0v-7h4v7z" />
+							<use href="#grove" transform="translate(391 125) scale(.85)" />
+							<use href="#grove" transform="translate(432 86) scale(1.4)" />
+							<path d="m480 157-55 5-30 11-51-7-34 14-12 20-23 11 49 2 44 16 112 4Z" />
+						</g>
+						<g fill="#302352">
+							<use href="#grove" transform="translate(406 138) scale(1.7)" />
+							<use href="#grove" transform="translate(347 200)" />
+							<use href="#grove" transform="translate(124 230) scale(1.4)" />
+							<path d="M480 195q-73 9-117 50l-90 21 42 12-83 23L0 230v90h480Z" />
+						</g>
+					</svg>
+					<div class="intro">
+						<span class="eyebrow">Overview</span>
+						<h1>What is Lore?</h1>
+						<p>
+							Lore lets you and your coding assistants use the same Markdown docs across
+							repositories. The files stay in the project that owns them.
+						</p>
+						<a class="start" href="#getting-started">Get started →</a>
+					</div>
+				</section>
+
+				<section id="getting-started">
+					<h2>Getting started</h2>
+					<p>
+						Lore runs from a local checkout. You’ll need access to the Lore repository,
+						<strong>Node.js 24.20.0</strong> and <strong>pnpm 12.5.1</strong>.
+					</p>
+					<ol>
+						<li>
+							<h3>Set up the checkout</h3>
+							<p>From the Lore repository root, install dependencies and check the CLI.</p>
+							<pre><code>pnpm install --frozen-lockfile
+pnpm lore version</code></pre>
+							<p>Expect <code>lore 0.0.0</code>. Stay in this directory for the next steps.</p>
+						</li>
+						<li>
+							<h3>Initialize your registry</h3>
+							<p>The registry stores links between projects and checkouts on your machine.</p>
+							<pre><code>pnpm lore init</code></pre>
+							<p>Running this again checks the existing registry and keeps your links.</p>
+						</li>
+					</ol>
+					<details>
+						<summary>Optional: use the lore command from any directory</summary>
+						<p>
+							Preview the link with <code>pnpm run install:cli</code>. If the destination is
+							correct, run <code>pnpm run install:cli --apply</code> from a stable checkout. Keep
+							Node and <code>~/.local/bin</code> on your PATH. Now use <code>lore</code> instead of
+							<code>pnpm lore</code>. Before moving the checkout, preview
+							<code>pnpm run uninstall:cli</code> and append <code>--apply</code> to remove the
+							link.
+						</p>
+					</details>
+				</section>
+
+				<section id="first-project">
+					<h2>Your first project</h2>
+					<p>
+						Suppose Atlas owns the docs for both an API and a dashboard. Create two empty
+						directories outside Lore, <code>atlas/</code> and <code>dashboard/</code>. In Atlas,
+						create <code>docs/hello.md</code> containing one line: <code>Hello Atlas</code>.
+					</p>
+					<h3>Define what Lore can read</h3>
+					<p>
+						Save this policy as <code>atlas/lore.config.json</code>, alongside <code>docs/</code>.
+						Lore resolves <code>docsRoot</code> relative to the policy file.
+					</p>
+					<details>
+						<summary>Example lore.config.json</summary>
+						<pre><code>{
+  "docsRoot": "./docs",
+  "allowedExtensions": [".md"],
+  "excludedPaths": ["private", "notes/scratch"],
+  "limits": {
+    "maxDocBytes": 65536,
+    "defaultListLimit": 10,
+    "maxListLimit": 25,
+    "defaultSearchLimit": 5,
+    "maxSearchLimit": 20,
+    "defaultMatchesPerFile": 2,
+    "maxMatchesPerFile": 5,
+    "maxLineSnippetChars": 120
+  },
+  "adr": {
+    "directory": "decisions",
+    "digits": 4,
+    "bucketSize": 25,
+    "firstBucketStartsAtZero": true
+  },
+  "categories": { "decisions": "Atlas design decisions" },
+  "conventions": ["Record the alternatives considered."]
+}</code></pre>
+					</details>
+					<h3>Link both checkouts</h3>
+					<p>
+						Replace the example paths with existing absolute paths. Use one <code>--repo</code> per
+						directory.
+					</p>
+					<pre><code>pnpm lore project add atlas --config /example/atlas/lore.config.json \
+  --repo /example/atlas --repo /example/dashboard
+pnpm lore project list
+pnpm lore status --workspace /example/dashboard</code></pre>
+					<p>
+						Look for <code>atlas</code> with two links and a successful read-only probe. If a
+						directory is missing or already belongs to another project, Lore saves neither new link.
+						Check the paths and existing mappings before retrying.
+					</p>
+				</section>
+
+				<section id="cli">
+					<h2>CLI commands</h2>
+					<p>
+						Run <code>pnpm lore --help</code> for all options. Use absolute paths for each policy
+						and workspace.
+					</p>
+					<dl>
+						<dt><code>pnpm lore project show atlas</code></dt>
+						<dd>Inspect the saved policy path, access mode and linked repositories.</dd>
+						<dt><code>pnpm lore status --project atlas</code></dt>
+						<dd>Check the registered project with a read-only probe.</dd>
+						<dt><code>pnpm lore doctor --config /example/atlas/lore.config.json</code></dt>
+						<dd>Check a policy directly and see individual pass, warning and failure results.</dd>
+						<dt><code>pnpm lore link atlas --repo /example/web</code></dt>
+						<dd>Connect another existing checkout to Atlas.</dd>
+						<dt><code>pnpm lore unlink --repo /example/web</code></dt>
+						<dd>Remove that mapping. Project files and other links stay in place.</dd>
+					</dl>
+				</section>
+
+				<section id="mcp">
+					<h2>MCP integration</h2>
+					<p>
+						A coding assistant can launch Lore as a local Model Context Protocol (MCP) server. For
+						the <a href="#first-project">Atlas example</a>, start it from the Lore checkout:
+					</p>
+					<pre><code>node src/mcp/server.ts --workspace /example/dashboard</code></pre>
+					<p>
+						The server waits silently for JSON-RPC on standard input. A client launching elsewhere
+						needs an absolute path to <code>server.ts</code>. To bypass the registry, replace
+						<code>--workspace</code> and its path with
+						<code>--config /example/atlas/lore.config.json</code>. Each process serves one project
+						until it exits.
+					</p>
+					<details>
+						<summary>Try a read without a client</summary>
+						<p>Send this line and wait for the initialization response naming <code>lore</code>.</p>
+						<pre><code>{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}</code></pre>
+						<p>Then send these lines in order:</p>
+						<pre><code>{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"hello.md","endLine":1}}}</code></pre>
+						<p>
+							Request 2 lists five read-only tools. Request 3 returns
+							<code>Hello Atlas</code> inside <code>result.content[0].text</code>. Close stdin to
+							finish (Ctrl-D on an empty line in a Unix terminal).
+						</p>
+					</details>
+					<p>
+						Read-only is the default. Enabling edits requires <code>--read-write</code> at launch
+						and, for a workspace, a writable registration. Edits go directly into the source
+						checkout.
+					</p>
+				</section>
+
+				<section id="clients">
+					<h2>Client compatibility</h2>
+					<p>
+						Lore can inspect registrations for six clients. A registration tells you how the client
+						is configured. Only a client status snapshot can report a connection.
+					</p>
+					<dl>
+						<dt>OpenCode V2</dt>
+						<dd>Inspect global settings and an optional snapshot. Installation is preview-only.</dd>
+						<dt>Codex CLI</dt>
+						<dd>Inspect one registration exported by the client over standard input.</dd>
+						<dt>Claude Code</dt>
+						<dd>Inspect one MCP file and an optional initialization event.</dd>
+						<dt>Antigravity, Cursor and VS Code</dt>
+						<dd>Inspect one MCP configuration file. VS Code also accepts editor-managed JSONC.</dd>
+					</dl>
+					<p>
+						Automatic setup is pending live verification for all six clients. OpenCode is first in
+						the planned rollout, followed by Codex and Antigravity.
+					</p>
+				</section>
+				<footer>Lore by Stale Co. <a href="#top">Back to top ↑</a></footer>
+			</main>
+		</div>
+		<script>
+			const theme = document.querySelector('#theme');
+			const systemDark = matchMedia('(prefers-color-scheme: dark)');
+			theme.hidden = false;
+			theme.setAttribute('aria-pressed', systemDark.matches);
+			systemDark.onchange = () => {
+				if (!document.documentElement.style.colorScheme)
+					theme.setAttribute('aria-pressed', systemDark.matches);
+			};
+			theme.onclick = () => {
+				const dark = theme.getAttribute('aria-pressed') !== 'true';
+				document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+				theme.setAttribute('aria-pressed', dark);
+			};
+
+			const links = [...document.querySelectorAll('nav a')];
+			const sections = links.map((link) => document.querySelector(link.hash));
+			function highlightSection() {
+				const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+				const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+				const index = sections.findLastIndex(
+					(section) => section.getBoundingClientRect().top <= offset + 1,
+				);
+				const active = bottom ? links.at(-1) : links[Math.max(index, 0)];
+				if (active.hasAttribute('aria-current')) return;
+				for (const link of links) link.removeAttribute('aria-current');
+				active.setAttribute('aria-current', 'location');
+			}
+			addEventListener('scroll', highlightSection, { passive: true });
+			addEventListener('resize', highlightSection);
+			highlightSection();
+
+			function addCopyButton(block) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = 'Copy';
+				button.setAttribute('aria-live', 'polite');
+				button.onclick = async () => {
+					try {
+						await navigator.clipboard.writeText(block.textContent);
+						button.textContent = 'Copied';
+					} catch {
+						window.getSelection().selectAllChildren(block);
+						button.textContent = 'Selected';
+					}
+					setTimeout(() => (button.textContent = 'Copy'), 2000);
+				};
+				const wrapper = document.createElement('div');
+				wrapper.className = 'example';
+				block.before(wrapper);
+				wrapper.append(block, button);
+			}
+			document.querySelectorAll('pre').forEach(addCopyButton);
+		</script>
+	</body>
+</html>
