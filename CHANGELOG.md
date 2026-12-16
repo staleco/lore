@@ -8,9 +8,12 @@
   search and read Markdown under `docs/` from the linked checkout.
 - `lore install opencode --experimental --apply` installs the
   [global read-only plugin](docs/guides/opencode-adapter.md) once per account. Installation previews
-  by default. Use `lore restore opencode --apply` to remove an unchanged, owned installation. The
+  by default. Use `lore restore opencode --apply` to remove an unchanged, owned installation. Both
+  the
   [first live read](docs/reference/client-compatibility.md#mvp-3n-experimental-global-installation)
-  succeeded after `/reload`.
+  (after `/reload`) and
+  [concurrent two-project reads](docs/reference/client-compatibility.md#mvp-6a-concurrent-reads)
+  (without reload) succeeded.
 - Prepare a
   [temporary OpenCode plugin](docs/guides/opencode-adapter.md#try-a-standalone-conversation) for a
   standalone conversation. Local plugin testing is deferred until after MVP 6.
@@ -28,8 +31,9 @@
   respect the project's policy and always run read-only.
 - The [Portfolio Review License](LICENSE) explains how visitors may review Lore’s source code and
   documentation.
-- An offline [getting started guide](site/index.html) walks through linking two checkouts to one
-  Markdown project, checking the CLI and starting a read-only MCP server.
+- A five-page [documentation site](site/index.html) (`Overview`, `Getting Started`,
+  `CLI & Registry`, `MCP Contract` and `Client Compatibility`) with Light and Dark modes, copyable
+  CLI/MCP snippets and offline-ready static hosting via GitHub Pages.
 - `lore project add` and `lore link` accept repeated `--repo PATH` options. Lore saves the entire
   [batch](docs/guides/manage-projects.md) in one registry update. Unlinked workspace diagnostics now
   show how to list projects and link the intended checkout.

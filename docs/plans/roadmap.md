@@ -3,9 +3,9 @@
 **Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (unreleased).** The
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
 update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
-checkouts. The [OpenCode plugin](#opencode-first) has served one live read after a reload. Next,
-check concurrent projects. The version targets below describe the longer release plan. No milestone
-automatically switches a client.
+checkouts. The [OpenCode plugin](#opencode-first) has passed single-project and two-project
+concurrent read checks. Next, verify linking a second checkout and a fresh restart. The version
+targets below describe the longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -44,9 +44,16 @@ isolation, failure handling and cleanup.
 
 ### OpenCode first
 
-**Next · MVP 6A · Concurrent reads.** After separate authorization, run the
-[two-project check](personal-mvp.md#mvp-6a-concurrent-reads) in fresh OpenCode conversations.
-Require distinct results for the same document path while both projects stay open.
+**Next · MVP 6B · Second checkout and fresh restart.** After separate authorization, run the
+[second-checkout and restart check](personal-mvp.md#mvp-6b-second-checkout-and-fresh-restart) in
+fresh OpenCode conversations. Confirm a second directory linked to Atlas serves Atlas docs and that
+selection holds after a fresh start.
+
+**MVP 6A · Concurrent reads observed.** Two ordinary `opencode` (`v2.5.1`) terminals discovered
+distinct Lore servers without `/reload`, returned distinct `decisions/0004-ownership.md` documents
+for Lore and synthetic Atlas, and preserved Lore's binding on a repeat read. See the
+[observed results](../reference/client-compatibility.md#mvp-6a-concurrent-reads). Keep support at
+level 4 until the remaining [MVP 6](personal-mvp.md#mvp-6-daily-use-in-opencode) checks pass.
 
 **MVP 3N · First global read observed.** Lore was initially missing from `/mcps` after linking. The
 developer used `/reload`, then confirmed

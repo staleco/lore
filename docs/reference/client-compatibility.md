@@ -7,8 +7,9 @@ MCP probe cannot establish how a running client routes sessions.
 
 OpenCode V2 reached **level 4: synthetic verification passed**. The
 [global plugin](../guides/opencode-adapter.md) is available with explicit experimental consent. The
-[first live read](#mvp-3n-experimental-global-installation) succeeded in Lore after `/reload`. The
-[personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent conversations. The
+[first live read](#mvp-3n-experimental-global-installation) succeeded in Lore after `/reload`, and
+[concurrent reads](#mvp-6a-concurrent-reads) succeeded in Lore and synthetic Atlas without reload.
+The [personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent conversations. The
 [reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. OpenCode 2.5.1 can
 [carry prior messages](#mvp-3h-session-isolation) across projects. The
 [session-owned MCP proposal](#mvp-3i-session-owned-mcp) remains unmerged and does not prevent
@@ -19,7 +20,7 @@ workspace is unknown and installation and restoration are deferred.
 
 | Client      | Inspection scope                                                       | Next evidence needed                             |
 | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Fresh startup, concurrent reads and restoration  |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Extra checkout, restart, writes and restoration  |
 | Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes          |
 | Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
 | Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches |
@@ -613,10 +614,37 @@ probe.
   `decisions/0004-ownership.md`. No other tools appeared in the trace.
 
 This was one personal conversation using Lore's own docs. The exact live client and SDK builds were
-not recorded. The [synthetic global check](../plans/client-verification.md#global-terminal-check)
-remains open. [CLI tests](../../src/cli/client.test.ts) cover repeat installation, conflicts and
-restoration in disposable homes. Discovery without reload, client negotiation, concurrent routing,
-process closure and live restoration still need evidence.
+not recorded. [CLI tests](../../src/cli/client.test.ts) cover repeat installation, conflicts and
+restoration in disposable homes. At MVP 3N, discovery without reload, concurrent routing, client
+negotiation, process closure and live restoration remained unverified; see
+[MVP 6A](#mvp-6a-concurrent-reads) below for subsequent discovery without reload and concurrent read
+results.
+
+### MVP 6A: concurrent reads
+
+**2026-12-16 · Developer-reported concurrent reads passed without reload. Level 4.** With the global
+plugin already installed on macOS (`opencode v2.5.1` CLI, Node.js 24.20.0), the developer kept the
+Lore checkout linked read-only and registered a separate synthetic Atlas project read-only with the
+[example policy](../architecture/configuration.md#example-policy) and a distinct
+`decisions/0004-ownership.md` ("Map ownership", assigning the base map to the cartography team).
+Independent CLI probes verified both read-only bindings with five read-only tools and protocol
+`2025-06-18`; those probe results apply only to the CLI probes.
+
+- **Initial discovery:** starting ordinary `opencode` in each directory listed a distinct generated
+  `lore_` server in `/mcps` on first launch with no `/reload` required.
+- **Paired reads:** in fresh `/new` conversations open concurrently, each terminal called only its
+  own generated server's `search_docs` and `read_doc` for `ownership` in `decisions`. Lore matched
+  four decision files and read [ADR 0004](../decisions/0004-ownership.md) ("Project and developer
+  ownership"). Atlas matched one decision file and read its synthetic `decisions/0004-ownership.md`
+  ("Map ownership"). No non-Lore or write tools appeared.
+- **Repeat read:** returning to the Lore conversation while Atlas remained open (without reloading,
+  relinking or switching projects) repeated `read_doc` on Lore's original server and returned the
+  original ADR 0004 content.
+
+The runtime SDK build was not recorded, and live MCP protocol negotiation was not observed directly.
+Support stays at level 4. Linking an additional checkout to one project, fresh restart, write
+denial, authorized synthetic writes, session closure and live restoration remain open under
+[MVP 6](../plans/personal-mvp.md#mvp-6-daily-use-in-opencode).
 
 ## Codex installation prerequisites
 

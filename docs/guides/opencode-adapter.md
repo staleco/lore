@@ -2,9 +2,10 @@
 
 **Experimental, read-only.** Install once for your account, then open each linked checkout with
 `opencode`. The plugin uses the directory OpenCode supplies to select a project. It needs no
-project-local plugin or fixed project in client settings. The
-[first live read](../reference/client-compatibility.md#mvp-3n-experimental-global-installation)
-succeeded after a reload.
+project-local plugin or fixed project in client settings. Both the
+[first live read](../reference/client-compatibility.md#mvp-3n-experimental-global-installation) and
+[concurrent two-project reads](../reference/client-compatibility.md#mvp-6a-concurrent-reads)
+succeeded; remaining MVP 6 checks and live restoration are still pending.
 
 ## Preview the change
 
@@ -85,8 +86,9 @@ unexpected content or a failed call. Do not fall back to shell or file tools.
 ## Keep projects separate
 
 The plugin targets **a fresh conversation in each checkout**. For example, open Atlas in one
-terminal and Meridian in another. Start a new conversation in each. This workflow still needs
-verification in OpenCode.
+terminal and Meridian in another. Start a new conversation in each. Two concurrent read-only
+projects succeeded in [MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads);
+additional checkouts, fresh restarts, writes and restoration still need verification in OpenCode.
 
 OpenCode 2.5.1 can keep earlier messages and instructions when you move a conversation or copy it
 into a fork. Even a checkout with no Lore access could then have Atlas content in its history.

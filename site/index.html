@@ -5,400 +5,526 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta
 			name="description"
-			content="Use Lore to share local Markdown across repositories, check a workspace and serve documents over MCP."
+			content="Lore is a local-first developer knowledge platform by Stale Co. Share Markdown docs across repositories with confined MCP sessions."
 		/>
-		<title>Lore documentation — Getting started</title>
+		<title>Lore — Local-first developer knowledge platform</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+		/>
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
 	<body id="top">
-		<a class="skip" href="#overview">Skip to content</a>
-		<header>
-			<div class="bar">
-				<a class="brand" href="#top">
-					<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
-						<path fill="currentColor" d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" />
-						<path fill="currentColor" d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" />
-					</svg>
-					Lore
-				</a>
-				<span class="title">Documentation</span>
-				<span class="status">Unreleased</span>
-				<button type="button" id="theme" aria-label="Dark mode" hidden>
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z" />
-					</svg>
-				</button>
+		<a class="skip" href="#main">Skip to content</a>
+
+		<header class="site-header">
+			<div class="container header-bar">
+				<div class="brand-group">
+					<a class="brand-link" href="./index.html">
+						<svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+							<path class="mark-book" d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" />
+							<path class="mark-spark" d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" />
+						</svg>
+						<span>Lore</span>
+					</a>
+					<span class="brand-divider" aria-hidden="true"></span>
+					<span class="mono-label text-muted brand-doc-tag">Documentation</span>
+				</div>
+
+				<nav class="header-nav" aria-label="Primary">
+					<a class="mono-label" href="./index.html" aria-current="page">01 Overview</a>
+					<a class="mono-label" href="./getting-started.html">02 Quick Start</a>
+					<a class="mono-label" href="./cli.html">03 CLI</a>
+					<a class="mono-label" href="./mcp.html">04 MCP</a>
+					<a class="mono-label" href="./clients.html">05 Clients</a>
+				</nav>
+
+				<div class="header-utils">
+					<span class="badge badge--experimental mono-label">Unreleased · v0.0.0</span>
+					<button
+						type="button"
+						id="theme-toggle"
+						class="theme-btn"
+						aria-label="Toggle dark mode"
+						aria-pressed="false"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z" />
+						</svg>
+					</button>
+				</div>
 			</div>
 		</header>
 
-		<div class="layout">
-			<nav aria-label="Documentation">
-				<h2>Guide</h2>
-				<a href="#overview">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14" />
-					</svg>
-					Overview
-				</a>
-				<a href="#getting-started">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M14 2 4 14h7l-1 8 10-12h-7z" />
-					</svg>
-					Getting started
-				</a>
-				<a href="#first-project">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M2 7V4h7l3 3h10v13H2V7h10" />
-					</svg>
-					Your first project
-				</a>
-				<h2>Reference</h2>
-				<a href="#cli">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="m4 5 7 7-7 7m9 0h8" />
-					</svg>
-					CLI commands
-				</a>
-				<a href="#mcp">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path d="m11 6 2-2a5 5 0 0 1 7 7l-2 2M6 11l-2 2a5 5 0 0 0 7 7l2-2m-5-2 8-8" />
-					</svg>
-					MCP integration
-				</a>
-				<a href="#clients">
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<rect x="2" y="4" width="20" height="13" rx="2" />
-						<path d="M12 17v4m-4 0h8m-11-12 3 3 6-6" />
-					</svg>
-					Client compatibility
-				</a>
-			</nav>
-
-			<main>
-				<section id="overview" tabindex="-1">
-					<svg class="landscape" viewBox="0 0 480 320" aria-hidden="true">
-						<defs>
-							<path
-								id="fir"
-								d="M0 0-5 14-2 13-8 24-4 23-11 37-6 35-14 51H-2V58H2V51H14L6 35 11 37 4 23 8 24 2 13 5 14Z"
-							/>
-							<g id="grove">
-								<use href="#fir" x="0" y="12" />
-								<use href="#fir" transform="translate(16 1) scale(1.25)" />
-								<use href="#fir" x="30" y="14" />
-								<use href="#fir" transform="translate(42 28) scale(.75)" />
-							</g>
-							<path id="star" d="M0-10Q1 0 7 0 1 0 0 10-1 0-7 0-1 0 0-10" />
-						</defs>
-						<circle cx="290" cy="135" r="72" fill="#fff3d1" />
-						<circle cx="290" cy="135" r="81" fill="none" stroke="#fff8ea" />
-						<g fill="#8a6cc9">
-							<use href="#star" x="176" y="67" />
-							<use href="#star" x="397" y="47" />
-							<use href="#star" transform="translate(200 48) scale(.5)" />
-							<use href="#star" transform="translate(367 75) scale(.65)" />
-						</g>
-						<path
-							fill="none"
-							stroke="#624c99"
-							stroke-width="2"
-							d="M234 110q7-2 10 4 3-6 10-5m3-13q4-1 7 3 2-4 7-4m-63 27q5-1 8 3 3-5 8-4"
-						/>
-						<path
-							fill="#c1b2ed"
-							d="m0 175 83-30 24 6 80-53 29 38 12-2 48 40 48-31 35 8 121-55v185H0Z"
-						/>
-						<path
-							fill="#f1ecff"
-							d="m135 133 52-35-7 18 5 1-34 29 12-18-22 10 8-9zm52-35 29 38-13-10-3 5z"
-						/>
-						<path
-							fill="#a490dd"
-							d="m0 176 90-34 29 18 20-3 66 33 30-15 18 4 57-53 48 50 122-53v130H0Z"
-						/>
-						<path fill="#dbd1fc" d="m253 179 57-53-30 45 2-10zm57-53 29 30-19-9 2 12z" />
-						<path fill="#8975c5" d="M0 176q84-23 178 22l36-6 49 14q49-34 117-26l100-53v133H0Z" />
-						<path fill="#d4c8fa" d="M0 213h480v107H0z" />
-						<path
-							fill="#fff5dd"
-							d="M254 214h68l-44 3 53 2-42 3 17 2-53 2 29-4-5-3-42-1zm14 15h48l-26 2 14 2-43 2 23-4zm-21 13h31l-13 3h-28z"
-						/>
-						<path
-							fill="none"
-							stroke="#a995de"
-							stroke-width="2"
-							d="M120 224h85m8 0h20m-71 11h60m-48 26h105m-72 9h27m53-24h60"
-						/>
-						<g fill="#6a56a5">
-							<use href="#grove" transform="translate(110 183) scale(.6)" />
-							<use href="#grove" transform="translate(141 193) scale(.5)" />
-							<path d="M0 174q91 5 154 48l55 10H0Z" />
-							<path d="m480 165-70 14-26 18-45 10-31 12h172Z" />
-						</g>
-						<g fill="#443272">
-							<path d="M356 184v-59h-5l16-35 16 35h-5v59m-23-41h-26v45h26m-32-45 16-21h14v21" />
-							<path d="M366 99V66h2v3q13-6 29 3-8-1-13 6-8-3-16 0v21" />
-							<path fill="#ffe3a2" d="M364 138v-8q3-6 6 0v8zm0 19v-8q3-6 6 0v8zm-27 0v-7h4v7z" />
-							<use href="#grove" transform="translate(391 125) scale(.85)" />
-							<use href="#grove" transform="translate(432 86) scale(1.4)" />
-							<path d="m480 157-55 5-30 11-51-7-34 14-12 20-23 11 49 2 44 16 112 4Z" />
-						</g>
-						<g fill="#302352">
-							<use href="#grove" transform="translate(406 138) scale(1.7)" />
-							<use href="#grove" transform="translate(347 200)" />
-							<use href="#grove" transform="translate(124 230) scale(1.4)" />
-							<path d="M480 195q-73 9-117 50l-90 21 42 12-83 23L0 230v90h480Z" />
-						</g>
-					</svg>
-					<div class="intro">
-						<span class="eyebrow">Overview</span>
-						<h1>What is Lore?</h1>
-						<p>
-							Lore lets you and your coding assistants use the same Markdown docs across
-							repositories. The files stay in the project that owns them.
-						</p>
-						<a class="start" href="#getting-started">Get started →</a>
+		<main id="main">
+			<!-- 01 · Hero -->
+			<section class="hero-section" aria-labelledby="hero-heading">
+				<div class="container">
+					<div class="coord-strip">
+						<span class="mono-label text-cobalt">
+							+ 00.01 // Local-first developer knowledge platform
+						</span>
+						<span class="mono-label text-muted">
+							Node 24.20 · Protocol 2025-06-18 · Zero cloud sync +
+						</span>
 					</div>
-				</section>
 
-				<section id="getting-started">
-					<h2>Getting started</h2>
-					<p>
-						Lore runs from a local checkout. You’ll need access to the Lore repository,
-						<strong>Node.js 24.20.0</strong> and <strong>pnpm 12.5.1</strong>.
+					<div class="hero-grid">
+						<div>
+							<h1 id="hero-heading" class="hero-title">
+								One knowledge base
+								<em>across every checkout.</em>
+							</h1>
+							<p class="lead">
+								Lore lets developers and coding assistants consult the same project Markdown from
+								multiple repositories. Documentation stays in the checkout that owns it — with
+								automatic project selection, confined reads, and zero manual switching.
+							</p>
+							<div class="cta-row">
+								<a class="btn btn--primary" href="./getting-started.html">Get started →</a>
+								<a class="btn btn--secondary" href="./cli.html#projects-json">
+									Explore architecture
+								</a>
+								<span class="margin-note">
+									<span class="mono-label text-rose" aria-hidden="true">←</span>
+									<span class="note-hand">edits land straight in your repo</span>
+								</span>
+							</div>
+
+							<dl class="hero-specs">
+								<div>
+									<dt class="mono-label">Read-only default</dt>
+									<dd>5 MCP tools; writes require dual consent</dd>
+								</div>
+								<div>
+									<dt class="mono-label">Confined I/O</dt>
+									<dd>Policy outside docsRoot; strict path checks</dd>
+								</div>
+								<div>
+									<dt class="mono-label">Local stdio</dt>
+									<dd>No background daemon or copied database</dd>
+								</div>
+							</dl>
+						</div>
+
+						<div class="blueprint-card" aria-label="Workspace routing diagram">
+							<div class="card-topbar">
+								<span class="mono-label text-cobalt">Blueprint · Workspace routing</span>
+								<span class="mono-label text-muted">Schema v1 · Mode 0600</span>
+							</div>
+
+							<div class="twilight-stage">
+								<div class="bp-row">
+									<div class="bp-node">
+										<span class="mono-label text-muted">Checkout 01</span>
+										<span class="mono-code text-ink">lore/</span>
+										<span class="bp-sub">Owns docs/ + lore.config.json</span>
+									</div>
+									<div class="bp-node bp-node--iris">
+										<span class="mono-label text-iris">Checkout 02 + 03</span>
+										<span class="mono-code text-ink">atlas/ + dashboard/</span>
+										<span class="bp-sub">2 repos → 1 Atlas policy</span>
+									</div>
+								</div>
+
+								<div class="bp-connector mono-label text-cobalt">
+									↓ Explicit --workspace resolution ↓
+								</div>
+
+								<div class="bp-node bp-node--registry">
+									<div class="card-topbar">
+										<span class="mono-label text-cobalt">Developer registry · Private</span>
+										<span class="mono-label text-cobalt">1 repo → 1 project</span>
+									</div>
+									<span class="mono-code text-ink">~/.config/lore/projects.json</span>
+									<span class="bp-sub">
+										Pins policyPath + canonical docsRoot; rechecked on every session start.
+									</span>
+								</div>
+
+								<div class="bp-connector mono-label text-muted">
+									↓ Isolated stdio MCP sessions ↓
+								</div>
+
+								<div class="bp-row">
+									<div class="bp-node bp-node--dark">
+										<span class="mono-label" style="color: var(--lore-terminal-muted)">
+											Session A · Read-only
+										</span>
+										<span class="mono-code">lore_&lt;a1f8&gt;</span>
+										<span class="bp-sub">5 tools → Lore docs</span>
+									</div>
+									<div class="bp-node bp-node--dark-iris">
+										<span class="mono-label text-rose">Session B · Read-only</span>
+										<span class="mono-code">lore_&lt;9c2e&gt;</span>
+										<span class="bp-sub">5 tools → Atlas docs</span>
+									</div>
+								</div>
+							</div>
+
+							<p class="bp-sub" style="margin: 0">
+								Unlinked or ambiguous directories receive zero tools, metadata, or conventions.
+							</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 02 · Live Proof: Concurrent Workspaces -->
+			<section class="home-section" id="concurrent" aria-labelledby="concurrent-heading">
+				<div class="container">
+					<div class="section-header">
+						<div class="card-topbar">
+							<span class="mono-label text-cobalt">02 / Concurrent workspaces</span>
+							<span class="mono-label text-muted">Verified in OpenCode v2.5.1 · MVP 6A</span>
+						</div>
+						<h2 id="concurrent-heading">Two open projects. Zero manual switching.</h2>
+					</div>
+					<p class="lead">
+						Open two ordinary terminals in different linked checkouts at the same time. Both query
+						the exact same path (<code>decisions/0004-ownership.md</code>) through Lore’s
+						account-wide plugin — each returns only its own project’s decision.
 					</p>
-					<ol>
-						<li>
-							<h3>Set up the checkout</h3>
-							<p>From the Lore repository root, install dependencies and check the CLI.</p>
-							<pre data-example="setup commands"><code>pnpm install --frozen-lockfile
-pnpm lore version</code></pre>
-							<p>Expect <code>lore 0.0.0</code>. Stay in this directory for the next steps.</p>
-						</li>
-						<li>
-							<h3>Initialize your registry</h3>
-							<p>The registry stores links between projects and checkouts on your machine.</p>
-							<pre data-example="registry command"><code>pnpm lore init</code></pre>
-							<p>Running this again checks the existing registry and keeps your links.</p>
-						</li>
-					</ol>
-					<details>
-						<summary>Optional: use the lore command from any directory</summary>
-						<p>
-							Preview the link with <code>pnpm run install:cli</code>. If the destination is
-							correct, run <code>pnpm run install:cli --apply</code> from a stable checkout. Keep
-							Node and <code>~/.local/bin</code> on your PATH. Now use <code>lore</code> instead of
-							<code>pnpm lore</code>. Before moving the checkout, preview
-							<code>pnpm run uninstall:cli</code> and append <code>--apply</code> to remove the
-							link.
+
+					<div class="dual-grid">
+						<article class="surface-card">
+							<div class="card-topbar">
+								<div>
+									<h3 class="card-heading">Terminal 01 — Lore</h3>
+									<span class="mono-label text-muted">Workspace: /example/lore</span>
+								</div>
+								<span class="badge badge--verified mono-label">lore_&lt;a1f8&gt; · Connected</span>
+							</div>
+
+							<div class="prompt-strip">
+								<span class="mono-label text-muted">Prompt · /new conversation</span>
+								<p>
+									“Use only Lore’s MCP tools. Search for ownership in decisions and read the
+									matching ADR.”
+								</p>
+							</div>
+
+							<div class="trace-box">
+								<span class="mono-label" style="color: var(--lore-cobalt-terminal)">
+									MCP tool trace · Read-only
+								</span>
+								<pre><code>→ lore_&lt;a1f8&gt;_search_docs("ownership", "decisions") // 4 hits
+→ lore_&lt;a1f8&gt;_read_doc("decisions/0004-ownership.md") // 28 ln</code></pre>
+							</div>
+
+							<div class="adr-result">
+								<h4>ADR 0004 — Project and developer ownership</h4>
+								<p>
+									Project owns docs &amp; policy outside docsRoot. Developer owns local mappings and
+									mode. Lore owns resolution.
+								</p>
+							</div>
+						</article>
+
+						<article class="surface-card surface-card--iris">
+							<div class="card-topbar">
+								<div>
+									<h3 class="card-heading">Terminal 02 — Atlas (synthetic)</h3>
+									<span class="mono-label text-muted">Workspace: /example/atlas</span>
+								</div>
+								<span class="badge badge--iris mono-label">lore_&lt;9c2e&gt; · Connected</span>
+							</div>
+
+							<div class="prompt-strip">
+								<span class="mono-label text-muted">Prompt · /new conversation</span>
+								<p>
+									“Use only Lore’s MCP tools. Search for ownership in decisions and read the
+									matching ADR.”
+								</p>
+							</div>
+
+							<div class="trace-box">
+								<span class="mono-label text-rose">MCP tool trace · Read-only</span>
+								<pre><code>→ lore_&lt;9c2e&gt;_search_docs("ownership", "decisions") // 1 hit
+→ lore_&lt;9c2e&gt;_read_doc("decisions/0004-ownership.md") // 19 ln</code></pre>
+							</div>
+
+							<div class="adr-result adr-result--iris">
+								<h4>ADR 0004 — Map ownership</h4>
+								<p>
+									The cartography team owns the base map and its layer schemas. Repeat reads in
+									Terminal 01 stayed bound to Lore.
+								</p>
+							</div>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- 03 · Quick Start -->
+			<section class="home-section" id="quick-start" aria-labelledby="quickstart-heading">
+				<div class="container">
+					<div class="section-header">
+						<div class="card-topbar">
+							<span class="mono-label text-cobalt">03 / Quick start</span>
+							<span class="mono-label text-muted">Node.js 24.20.0 · pnpm 12.5.1</span>
+						</div>
+						<h2 id="quickstart-heading">Install once. Link each checkout once.</h2>
+					</div>
+
+					<div class="steps-grid">
+						<article class="surface-card">
+							<div class="card-topbar">
+								<span class="mono-label text-cobalt">Step 01</span>
+								<span class="mono-label text-muted">Local only</span>
+							</div>
+							<h3 class="card-heading">Install CLI &amp; init registry</h3>
+							<p>
+								Link <code>~/.local/bin/lore</code> from your trusted checkout and create the
+								private mode-0600 registry.
+							</p>
+							<div class="terminal-card">
+								<div class="terminal-bar">
+									<span class="mono-label">Setup · Zsh</span>
+									<button type="button" class="copy-btn">Copy</button>
+								</div>
+								<pre><code>pnpm run install:cli --apply
+lore init
+lore version</code></pre>
+							</div>
+						</article>
+
+						<article class="surface-card">
+							<div class="card-topbar">
+								<span class="mono-label text-iris">Step 02</span>
+								<span class="mono-label text-muted">Local only</span>
+							</div>
+							<h3 class="card-heading">Register &amp; link repositories</h3>
+							<p>
+								Pin a project policy once and link every checkout that shares its documentation in
+								one atomic update.
+							</p>
+							<div class="terminal-card">
+								<div class="terminal-bar">
+									<span class="mono-label">Registry · Zsh</span>
+									<button type="button" class="copy-btn">Copy</button>
+								</div>
+								<pre><code>lore project add atlas \
+  --config /atlas/lore.config.json \
+  --repo /atlas --repo /dashboard</code></pre>
+							</div>
+						</article>
+
+						<article class="surface-card">
+							<div class="card-topbar">
+								<span class="mono-label text-rose">Step 03</span>
+								<span class="mono-label text-muted">Local only</span>
+							</div>
+							<h3 class="card-heading">Verify &amp; open OpenCode</h3>
+							<p>
+								Probe any workspace read-only from the CLI or opt into the experimental global
+								OpenCode plugin.
+							</p>
+							<div class="terminal-card">
+								<div class="terminal-bar">
+									<span class="mono-label">Verify · Zsh</span>
+									<button type="button" class="copy-btn">Copy</button>
+								</div>
+								<pre><code>lore status --workspace /dashboard
+lore install opencode --experimental \
+  --apply
+lore search "ownership" --workspace "$PWD"</code></pre>
+							</div>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- 04 · CLI & MCP Contract -->
+			<section class="home-section" id="cli-mcp" aria-labelledby="climcp-heading">
+				<div class="container">
+					<div class="section-header">
+						<div class="card-topbar">
+							<span class="mono-label text-cobalt">04 / CLI &amp; MCP contract</span>
+							<span class="mono-label text-muted">5 read-only tools · Dual-consent writes</span>
+						</div>
+						<h2 id="climcp-heading">Predictable commands. Confined protocol.</h2>
+					</div>
+
+					<div class="split-grid">
+						<div class="index-list">
+							<div class="index-row">
+								<span class="mono-code text-ink">lore search QUERY --workspace PATH</span>
+								<span>Bounded literal search across allowed Markdown.</span>
+								<a class="mono-label text-cobalt" href="./cli.html#doc-commands">Read-only →</a>
+							</div>
+							<div class="index-row">
+								<span class="mono-code text-ink">lore read DOC --workspace PATH</span>
+								<span>Print root-relative Markdown with frontmatter.</span>
+								<a class="mono-label text-cobalt" href="./cli.html#doc-commands">Read-only →</a>
+							</div>
+							<div class="index-row">
+								<span class="mono-code text-ink">lore project add ID --config ...</span>
+								<span>Pin policyPath, docsRoot and linked checkouts.</span>
+								<a class="mono-label text-cobalt" href="./cli.html#registry-management">Atomic →</a>
+							</div>
+							<div class="index-row">
+								<span class="mono-code text-ink">lore link ID --repo PATH</span>
+								<span>Associate additional checkouts to an existing ID.</span>
+								<a class="mono-label text-cobalt" href="./cli.html#registry-management">Batch →</a>
+							</div>
+							<div class="index-row">
+								<span class="mono-code text-ink">lore status --workspace PATH</span>
+								<span>Verify binding and run an independent MCP probe.</span>
+								<a class="mono-label text-cobalt" href="./cli.html#doc-commands">Diagnostic →</a>
+							</div>
+							<div class="index-row">
+								<span class="mono-code text-ink">lore doctor --platform opencode</span>
+								<span>Inspect client registration with PASS/WARN/FAIL.</span>
+								<a class="mono-label text-cobalt" href="./clients.html">6 clients →</a>
+							</div>
+						</div>
+
+						<div class="stack">
+							<div class="terminal-card">
+								<div class="terminal-bar">
+									<span class="mono-label">Stdio MCP · JSON-RPC 2.0</span>
+									<button type="button" class="copy-btn">Copy</button>
+								</div>
+								<pre><code>$ node src/mcp/server.ts --workspace /example/dashboard
+
+→ {"method":"initialize","params":{"protocolVersion":"2025-06-18"}}
+← serverInfo: { name: "lore", version: "0.0.0" }
+← tools: [describe_docs, list_docs, search_docs,
+          read_doc, next_adr_number]
+
+→ {"method":"tools/call","params":{"name":"read_doc",
+   "arguments":{"path":"decisions/0004-ownership.md"}}}
+← { "path": "decisions/0004-ownership.md", "lines": 19 }</code></pre>
+							</div>
+
+							<div class="callout callout--rose">
+								<span class="mono-label text-rose">Writes require dual consent</span>
+								<p>
+									Restricted sessions hide and reject <code>edit_doc</code> and
+									<code>write_doc</code>. Writes require both <code>readOnly: false</code> in
+									<code>projects.json</code> and an explicit <code>--read-write</code> flag.
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 05 · Client Compatibility -->
+			<section class="home-section" id="clients-overview" aria-labelledby="clients-heading">
+				<div class="container">
+					<div class="section-header">
+						<div class="card-topbar">
+							<span class="mono-label text-cobalt">05 / Client compatibility</span>
+							<span class="mono-label text-muted">No client promoted beyond observed evidence</span>
+						</div>
+						<h2 id="clients-heading">Six clients inspected. Honest readiness levels.</h2>
+					</div>
+
+					<div class="matrix-card">
+						<div class="matrix-row">
+							<strong class="card-heading">OpenCode V2</strong>
+							<span>
+								Global read-only plugin · <code>lore install opencode --experimental --apply</code>
+							</span>
+							<span class="badge badge--cobalt mono-label">Level 4 · Experimental</span>
+							<a class="mono-label text-cobalt" href="./clients.html#evidence">
+								MVP 3N + 6A passed; 6B next
+							</a>
+						</div>
+						<div class="matrix-row">
+							<strong class="card-heading">Codex CLI</strong>
+							<span>
+								Inspect <code>codex mcp get NAME --json</code> via
+								<code>--client-registration-stdin</code>
+							</span>
+							<span class="badge badge--neutral mono-label">Level 2 · Inspection</span>
+							<span class="mono-label text-muted">Paused · Pre-launch isolation</span>
+						</div>
+						<div class="matrix-row">
+							<strong class="card-heading">Claude Code</strong>
+							<span>Inspect <code>.mcp.json</code> + optional <code>system/init</code> event</span>
+							<span class="badge badge--neutral mono-label">Level 2 · Inspection</span>
+							<span class="mono-label text-muted">Worktree scope &amp; restoration</span>
+						</div>
+						<div class="matrix-row">
+							<strong class="card-heading">Antigravity</strong>
+							<span>Inspect <code>.agents/mcp_config.json</code> literal launch arguments</span>
+							<span class="badge badge--neutral mono-label">Level 2 · Inspection</span>
+							<span class="mono-label text-muted">Paused · Folder-set binding</span>
+						</div>
+						<div class="matrix-row">
+							<strong class="card-heading">Cursor</strong>
+							<span>Inspect <code>.cursor/mcp.json</code> without expanding envFile or vars</span>
+							<span class="badge badge--neutral mono-label">Level 2 · Inspection</span>
+							<span class="mono-label text-muted">Multi-root binding &amp; unload</span>
+						</div>
+						<div class="matrix-row">
+							<strong class="card-heading">VS Code</strong>
+							<span>
+								Inspect portable <code>.mcp.json</code> or editor-managed
+								<code>.vscode/mcp.json</code>
+							</span>
+							<span class="badge badge--neutral mono-label">Level 2 · Inspection</span>
+							<span class="mono-label text-muted">Forwarding &amp; host isolation</span>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="container">
+				<div class="footer-grid">
+					<div class="footer-col">
+						<span class="mono-label text-cobalt">Stale Co. · Local-first platform</span>
+						<p style="margin: 0; font-size: 0.8125rem; max-width: 42ch">
+							Lore keeps Markdown documentation inside the repository that owns it while serving
+							isolated, policy-bound context across every checkout.
 						</p>
-					</details>
-				</section>
+					</div>
+					<div class="footer-col">
+						<span class="mono-label text-muted">Guides</span>
+						<a href="./getting-started.html">Getting started</a>
+						<a href="./cli.html#registry-management">Manage projects</a>
+						<a href="./cli.html#projects-json">Registry design</a>
+						<a href="./clients.html#plugin">OpenCode adapter</a>
+					</div>
+					<div class="footer-col">
+						<span class="mono-label text-muted">Reference</span>
+						<a href="./cli.html">CLI commands</a>
+						<a href="./mcp.html">MCP contract</a>
+						<a href="./cli.html#projects-json">Registry format</a>
+						<a href="./clients.html">Client matrix</a>
+					</div>
+					<div class="footer-col">
+						<span class="mono-label text-muted">Highlights</span>
+						<a href="./index.html#concurrent">Concurrent reads</a>
+						<a href="./mcp.html#read-tools">Read-only tools</a>
+						<a href="./clients.html#ladder">Readiness ladder</a>
+						<a href="./clients.html#evidence">Live evidence</a>
+					</div>
+				</div>
 
-				<section id="first-project">
-					<h2>Your first project</h2>
-					<p>
-						Suppose Atlas owns the docs for both an API and a dashboard. Create two empty
-						directories outside Lore, <code>atlas/</code> and <code>dashboard/</code>. In Atlas,
-						create <code>docs/hello.md</code> containing one line: <code>Hello Atlas</code>.
-					</p>
-					<h3>Define what Lore can read</h3>
-					<p>
-						Save this policy as <code>atlas/lore.config.json</code>, alongside <code>docs/</code>.
-						Lore resolves <code>docsRoot</code> relative to the policy file.
-					</p>
-					<details>
-						<summary>Example lore.config.json</summary>
-						<pre data-example="Atlas policy"><code>{
-  "docsRoot": "./docs",
-  "allowedExtensions": [".md"],
-  "excludedPaths": ["private", "notes/scratch"],
-  "limits": {
-    "maxDocBytes": 65536,
-    "defaultListLimit": 10,
-    "maxListLimit": 25,
-    "defaultSearchLimit": 5,
-    "maxSearchLimit": 20,
-    "defaultMatchesPerFile": 2,
-    "maxMatchesPerFile": 5,
-    "maxLineSnippetChars": 120
-  },
-  "adr": {
-    "directory": "decisions",
-    "digits": 4,
-    "bucketSize": 25,
-    "firstBucketStartsAtZero": true
-  },
-  "categories": { "decisions": "Atlas design decisions" },
-  "conventions": ["Record the alternatives considered."]
-}</code></pre>
-					</details>
-					<h3>Link both checkouts</h3>
-					<p>
-						Replace the example paths with existing absolute paths. Use one <code>--repo</code> per
-						directory.
-					</p>
-					<pre
-						data-example="project registration commands"
-					><code>pnpm lore project add atlas --config /example/atlas/lore.config.json \
-  --repo /example/atlas --repo /example/dashboard
-pnpm lore project list
-pnpm lore status --workspace /example/dashboard</code></pre>
-					<p>
-						Look for <code>atlas</code> with two links and a successful read-only probe. If a
-						directory is missing or already belongs to another project, Lore saves neither new link.
-						Check the paths and existing mappings before retrying.
-					</p>
-				</section>
+				<div class="footer-bottom">
+					<a class="footer-wordmark" href="./index.html">
+						<svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+							<path class="mark-book" d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" />
+							<path class="mark-spark" d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" />
+						</svg>
+						<span>Lore</span>
+					</a>
+					<div class="footer-meta">
+						<span>© 2026 Jasmine Anderson · A Stale Co. project · Portfolio Review License</span>
+						<a class="mono-label text-cobalt" href="#top">Back to top ↑</a>
+					</div>
+				</div>
+			</div>
+		</footer>
 
-				<section id="cli">
-					<h2>CLI commands</h2>
-					<p>
-						Run <code>pnpm lore --help</code> for all options. Use absolute paths for each policy
-						and workspace.
-					</p>
-					<dl>
-						<dt><code>pnpm lore project show atlas</code></dt>
-						<dd>Inspect the saved policy path, access mode and linked repositories.</dd>
-						<dt><code>pnpm lore status --project atlas</code></dt>
-						<dd>Check the registered project with a read-only probe.</dd>
-						<dt><code>pnpm lore doctor --config /example/atlas/lore.config.json</code></dt>
-						<dd>Check a policy directly and see individual pass, warning and failure results.</dd>
-						<dt><code>pnpm lore link atlas --repo /example/web</code></dt>
-						<dd>Connect another existing checkout to Atlas.</dd>
-						<dt><code>pnpm lore unlink --repo /example/web</code></dt>
-						<dd>Remove that mapping. Project files and other links stay in place.</dd>
-					</dl>
-				</section>
-
-				<section id="mcp">
-					<h2>MCP integration</h2>
-					<p>
-						A coding assistant can launch Lore as a local Model Context Protocol (MCP) server. For
-						the <a href="#first-project">Atlas example</a>, start it from the Lore checkout:
-					</p>
-					<pre
-						data-example="MCP server command"
-					><code>node src/mcp/server.ts --workspace /example/dashboard</code></pre>
-					<p>
-						The server waits silently for JSON-RPC on standard input. A client launching elsewhere
-						needs an absolute path to <code>server.ts</code>. To bypass the registry, replace
-						<code>--workspace</code> and its path with
-						<code>--config /example/atlas/lore.config.json</code>. Each process serves one project
-						until it exits.
-					</p>
-					<details>
-						<summary>Try a read without a client</summary>
-						<p>Send this line and wait for the initialization response naming <code>lore</code>.</p>
-						<pre
-							data-example="MCP initialization request"
-						><code>{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}</code></pre>
-						<p>Then send these lines in order:</p>
-						<pre
-							data-example="MCP tool list and read messages"
-						><code>{"jsonrpc":"2.0","method":"notifications/initialized"}
-{"jsonrpc":"2.0","id":2,"method":"tools/list"}
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"hello.md","endLine":1}}}</code></pre>
-						<p>
-							Request 2 lists five read-only tools. Request 3 returns
-							<code>Hello Atlas</code> inside <code>result.content[0].text</code>. Close stdin to
-							finish (Ctrl-D on an empty line in a Unix terminal).
-						</p>
-					</details>
-					<p>
-						Read-only is the default. Enabling edits requires <code>--read-write</code> at launch
-						and, for a workspace, a writable registration. Edits go directly into the source
-						checkout.
-					</p>
-				</section>
-
-				<section id="clients">
-					<h2>Client compatibility</h2>
-					<p>
-						Lore can inspect registrations for six clients. A registration tells you how the client
-						is configured. Only a client status snapshot can report a connection.
-					</p>
-					<dl>
-						<dt>OpenCode V2</dt>
-						<dd>
-							Inspect global settings and an optional snapshot. Preview the experimental global
-							read-only plugin with <code>lore install opencode</code>.
-						</dd>
-						<dt>Codex CLI</dt>
-						<dd>Inspect one registration exported by the client over standard input.</dd>
-						<dt>Claude Code</dt>
-						<dd>Inspect one MCP file and an optional initialization event.</dd>
-						<dt>Antigravity, Cursor and VS Code</dt>
-						<dd>Inspect one MCP configuration file. VS Code also accepts editor-managed JSONC.</dd>
-					</dl>
-					<p>
-						To install once for your account, use
-						<code>lore install opencode --experimental --apply</code>. Automatic workspace selection
-						in OpenCode remains unverified.
-					</p>
-				</section>
-				<footer>
-					<span>© 2026 Jasmine Anderson. All rights reserved.<br />A Stale Co. project.</span>
-					<a href="#top">Back to top ↑</a>
-				</footer>
-			</main>
-		</div>
-		<script>
-			const theme = document.querySelector('#theme');
-			const systemDark = matchMedia('(prefers-color-scheme: dark)');
-			theme.hidden = false;
-			theme.setAttribute('aria-pressed', systemDark.matches);
-			systemDark.onchange = () => {
-				if (!document.documentElement.style.colorScheme)
-					theme.setAttribute('aria-pressed', systemDark.matches);
-			};
-			theme.onclick = () => {
-				const dark = theme.getAttribute('aria-pressed') !== 'true';
-				document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-				theme.setAttribute('aria-pressed', dark);
-			};
-
-			const links = [...document.querySelectorAll('nav a')];
-			const sections = links.map((link) => document.querySelector(link.hash));
-			function highlightSection() {
-				const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-				const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-				const index = sections.findLastIndex(
-					(section) => section.getBoundingClientRect().top <= offset + 1,
-				);
-				const active = bottom ? links.at(-1) : links[Math.max(index, 0)];
-				if (active.hasAttribute('aria-current')) return;
-				for (const link of links) link.removeAttribute('aria-current');
-				active.setAttribute('aria-current', 'location');
-			}
-			addEventListener('scroll', highlightSection, { passive: true });
-			addEventListener('resize', highlightSection);
-			highlightSection();
-			function addCopyButton(block) {
-				const button = document.createElement('button');
-				function setLabel(action) {
-					button.textContent = action;
-					button.setAttribute('aria-label', `${action} ${block.dataset.example}`);
-				}
-				button.type = 'button';
-				setLabel('Copy');
-				button.setAttribute('aria-live', 'polite');
-				button.onclick = async () => {
-					try {
-						await navigator.clipboard.writeText(block.textContent);
-						setLabel('Copied');
-					} catch {
-						window.getSelection().selectAllChildren(block);
-						setLabel('Selected');
-					}
-					setTimeout(() => setLabel('Copy'), 2000);
-				};
-				const wrapper = document.createElement('div');
-				wrapper.className = 'example';
-				block.before(wrapper);
-				wrapper.append(block, button);
-			}
-			document.querySelectorAll('pre[data-example]').forEach(addCopyButton);
-		</script>
+		<script src="./site.js" defer></script>
 	</body>
 </html>

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="description"
+			content="Lore CLI command reference, exit codes, and a visual guide to the normalized ~/.config/lore/projects.json registry schema."
+		/>
+		<title>CLI &amp; Registry — Lore documentation</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+		/>
+		<link rel="stylesheet" href="./styles.css" />
+	</head>
+	<body id="top">
+		<a class="skip" href="#main">Skip to content</a>
+
+		<header class="site-header">
+			<div class="container header-bar">
+				<div class="brand-group">
+					<a class="brand-link" href="./index.html">
+						<svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+							<path class="mark-book" d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" />
+							<path class="mark-spark" d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" />
+						</svg>
+						<span>Lore</span>
+					</a>
+					<span class="brand-divider" aria-hidden="true"></span>
+					<span class="mono-label text-muted brand-doc-tag">Documentation</span>
+				</div>
+
+				<nav class="header-nav" aria-label="Primary">
+					<a class="mono-label" href="./index.html">01 Overview</a>
+					<a class="mono-label" href="./getting-started.html">02 Quick Start</a>
+					<a class="mono-label" href="./cli.html" aria-current="page">03 CLI</a>
+					<a class="mono-label" href="./mcp.html">04 MCP</a>
+					<a class="mono-label" href="./clients.html">05 Clients</a>
+				</nav>
+
+				<div class="header-utils">
+					<span class="badge badge--experimental mono-label">Unreleased · v0.0.0</span>
+					<button
+						type="button"
+						id="theme-toggle"
+						class="theme-btn"
+						aria-label="Toggle dark mode"
+						aria-pressed="false"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z" />
+						</svg>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<div class="container docs-shell">
+			<aside class="left-rail" aria-label="Documentation navigation">
+				<nav class="side-nav">
+					<h2 class="mono-label">Guide</h2>
+					<a href="./index.html">Overview</a>
+					<a href="./getting-started.html">Getting started</a>
+					<a href="./cli.html#registry-management">Manage projects</a>
+					<a href="./cli.html#projects-json">Registry design</a>
+
+					<h2 class="mono-label">Reference</h2>
+					<a href="./cli.html" aria-current="page">CLI commands</a>
+					<a href="./mcp.html">MCP contract</a>
+					<a href="./clients.html">Client compatibility</a>
+				</nav>
+
+				<div class="rail-card" id="exit-codes">
+					<span class="mono-label text-cobalt">+ Exit codes</span>
+					<div class="kv-row">
+						<span class="mono-code text-emerald">0</span>
+						<span class="text-muted">Success / no-op</span>
+					</div>
+					<div class="kv-row">
+						<span class="mono-code text-rose">1</span>
+						<span class="text-muted">Binding / conflict fail</span>
+					</div>
+					<div class="kv-row">
+						<span class="mono-code text-amber">2</span>
+						<span class="text-muted">Invalid usage / flags</span>
+					</div>
+				</div>
+			</aside>
+
+			<main id="main" class="doc-article">
+				<header class="article-header">
+					<div class="coord-strip" style="margin-bottom: 0">
+						<span class="mono-label text-cobalt">03 // Reference / CLI &amp; Registry</span>
+						<span class="mono-label text-muted">Non-interactive · Explicit paths</span>
+					</div>
+
+					<div>
+						<h1 class="article-title">
+							CLI &amp; Registry
+							<span class="article-subtitle">commands, bindings, and schema.</span>
+						</h1>
+					</div>
+
+					<p class="lead">
+						Every Lore command runs without prompts, resolves workspaces explicitly from absolute
+						paths, and validates your private developer registry fresh on each invocation.
+					</p>
+
+					<div class="margin-note" style="margin-left: 0">
+						<span class="mono-label text-rose" aria-hidden="true">←</span>
+						<span class="note-hand">
+							use CLI commands or edit ~/.config/lore/projects.json directly
+						</span>
+					</div>
+				</header>
+
+				<section class="doc-section" id="doc-commands">
+					<div class="doc-section-heading">
+						<span class="mono-label text-cobalt">01 /</span>
+						<h2>Document &amp; diagnostic commands</h2>
+					</div>
+					<p>
+						Search and read Markdown directly from any linked checkout read-only, or inspect
+						bindings and client registrations.
+					</p>
+
+					<div class="ref-table">
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore search QUERY --workspace PATH</span>
+							<span>Case-insensitive literal search respecting policy limits.</span>
+							<span class="mono-label text-cobalt">Read-only</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore read DOC --workspace PATH</span>
+							<span>Print root-relative Markdown with frontmatter intact.</span>
+							<span class="mono-label text-cobalt">Read-only</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore status --workspace PATH</span>
+							<span>Verify registry binding and run independent MCP probe.</span>
+							<span class="mono-label text-cobalt">Probe</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore doctor --platform opencode</span>
+							<span>Run PASS / WARN / FAIL checks for checkout &amp; client.</span>
+							<span class="mono-label text-cobalt">6 clients</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore version</span>
+							<span>Print installed CLI and manifest version (<code>lore 0.0.0</code>).</span>
+							<span class="mono-label text-cobalt">No project</span>
+						</div>
+					</div>
+				</section>
+
+				<section class="doc-section" id="registry-management">
+					<div class="doc-section-heading">
+						<span class="mono-label text-iris">02 /</span>
+						<h2>Registry management</h2>
+					</div>
+					<p>
+						Register policies once and link multiple checkouts atomically. Repeat
+						<code>--repo</code> to add several repositories in one update.
+					</p>
+
+					<div class="ref-table">
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore init</span>
+							<span
+								>Create mode-0600 <code>projects.json</code> if missing; validate if present.</span
+							>
+							<span class="mono-label text-iris">Safe</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore project add ID --config PATH</span>
+							<span
+								>Pin policyPath, docsRoot, access mode &amp; optional
+								<code>--repo</code> list.</span
+							>
+							<span class="mono-label text-iris">Atomic</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore project list / show ID</span>
+							<span>List project IDs and counts or inspect stored local paths.</span>
+							<span class="mono-label text-iris">Inspect</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore link ID --repo PATH...</span>
+							<span>Associate one or more existing directories in one batch.</span>
+							<span class="mono-label text-iris">Batch</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore unlink --repo PATH</span>
+							<span>Remove a single mapping without deleting docs or policies.</span>
+							<span class="mono-label text-iris">Reversible</span>
+						</div>
+					</div>
+
+					<div class="terminal-card">
+						<div class="terminal-bar">
+							<span class="mono-label">Multi-checkout linking · Zsh</span>
+							<button type="button" class="copy-btn">Copy</button>
+						</div>
+						<pre><code>lore link atlas --repo /example/atlas-web --repo /example/atlas-api
+lore project show atlas
+lore unlink --repo /example/atlas-api   # Documents stay untouched</code></pre>
+					</div>
+				</section>
+
+				<section class="doc-section" id="projects-json">
+					<div class="doc-section-heading">
+						<span class="mono-label text-rose">03 /</span>
+						<h2>Inside ~/.config/lore/projects.json</h2>
+					</div>
+					<p>
+						The registry is a normalized two-table JSON file stored outside your repositories so
+						local paths never leak into Git and one directory can belong to at most one project.
+					</p>
+
+					<div class="schema-blueprint">
+						<div class="card-topbar">
+							<span class="mono-label text-cobalt">Schema version 1 · Two normalized tables</span>
+							<span class="mono-label text-muted">Mode 0600 · Max 1 MiB</span>
+						</div>
+						<div class="schema-cols">
+							<div class="schema-table">
+								<span class="mono-code text-cobalt">projects[]</span>
+								<span class="mono-label text-muted">Unique: id &amp; policyPath</span>
+								<div class="schema-field">
+									<span class="mono-code text-ink">id</span>
+									<span class="bp-sub">Stable lowercase project slug (e.g. “atlas”)</span>
+								</div>
+								<div class="schema-field">
+									<span class="mono-code text-ink">policyPath</span>
+									<span class="bp-sub">Canonical absolute path outside docsRoot</span>
+								</div>
+								<div class="schema-field">
+									<span class="mono-code text-ink">docsRoot</span>
+									<span class="bp-sub">Pinned root — blocks silent branch redirection</span>
+								</div>
+								<div class="schema-field">
+									<span class="mono-code text-ink">readOnly</span>
+									<span class="bp-sub">Boolean machine preference (default true)</span>
+								</div>
+							</div>
+
+							<div class="schema-table schema-table--iris">
+								<span class="mono-code text-iris">repositories[]</span>
+								<span class="mono-label text-muted">Unique: path → projectId</span>
+								<div class="schema-field">
+									<span class="mono-code text-ink">path</span>
+									<span class="bp-sub">Canonical directory; at most 1 project per path</span>
+								</div>
+								<div class="schema-field">
+									<span class="mono-code text-ink">projectId</span>
+									<span class="bp-sub">Foreign key matching an existing projects[].id</span>
+								</div>
+								<div class="schema-field">
+									<span class="mono-code text-ink">.git boundary</span>
+									<span class="bp-sub">Nested unlinked repos never inherit outer links</span>
+								</div>
+								<div class="schema-field">
+									<span class="mono-code text-ink">offline safe</span>
+									<span class="bp-sub">Moved checkouts never break unrelated projects</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="callout callout--rose" id="manual-editing">
+						<span class="mono-label text-rose">Manual editing rules · projects.json</span>
+						<p>
+							Keep strict JSON (no comments, trailing commas, or unknown keys), canonical absolute
+							paths, and mode <code>0600</code> (<code>chmod 600 ~/.config/lore/projects.json</code
+							>). Validate with <code>lore project list</code>, and restart OpenCode after
+							reassigning an open repo.
+						</p>
+					</div>
+
+					<div class="callout callout--iris" id="monorepo-linking">
+						<span class="mono-label text-iris">Monorepos &amp; why 1 repo maps to 1 project</span>
+						<p>
+							Unambiguous automatic selection requires one project per workspace. In a monorepo,
+							link app subdirectories (<code>/example/monorepo/apps/atlas</code>) individually and
+							leave the parent unlinked so ancestors never conflict.
+						</p>
+					</div>
+				</section>
+
+				<nav class="doc-pager" aria-label="Pagination">
+					<a class="pager-card" href="./getting-started.html">
+						<span class="mono-label text-muted">← Previous</span>
+						<span class="pager-title">Getting started</span>
+					</a>
+					<a class="pager-card pager-card--next" href="./mcp.html">
+						<span class="mono-label text-cobalt">Next →</span>
+						<span class="pager-title">MCP Contract</span>
+					</a>
+				</nav>
+			</main>
+
+			<aside class="right-rail" aria-label="On this page">
+				<div class="toc">
+					<span class="mono-label text-muted">On this page</span>
+					<ul class="toc-list">
+						<li>
+							<a href="#doc-commands" aria-current="location">01 Document &amp; diagnostics</a>
+						</li>
+						<li><a href="#registry-management">02 Registry management</a></li>
+						<li><a href="#projects-json">03 Inside projects.json</a></li>
+						<li><a href="#manual-editing">Manual editing rules</a></li>
+						<li><a href="#monorepo-linking">Monorepo linking</a></li>
+					</ul>
+				</div>
+
+				<div class="rail-card">
+					<span class="mono-label text-rose">Client plugin commands</span>
+					<div class="mono-code text-ink">
+						lore install opencode
+						<br />
+						lore restore opencode
+					</div>
+					<p style="margin: 0; font-size: 0.8125rem">
+						Both preview by default. Append <code>--experimental --apply</code> to install.
+					</p>
+				</div>
+			</aside>
+		</div>
+
+		<footer class="site-footer">
+			<div class="container">
+				<div class="footer-grid">
+					<div class="footer-col">
+						<span class="mono-label text-cobalt">Stale Co. · Local-first platform</span>
+						<p style="margin: 0; font-size: 0.8125rem; max-width: 42ch">
+							Lore keeps Markdown documentation inside the repository that owns it while serving
+							isolated, policy-bound context across every checkout.
+						</p>
+					</div>
+					<div class="footer-col">
+						<span class="mono-label text-muted">Guides</span>
+						<a href="./getting-started.html">Getting started</a>
+						<a href="./cli.html#registry-management">Manage projects</a>
+						<a href="./cli.html#projects-json">Registry design</a>
+						<a href="./clients.html#plugin">OpenCode adapter</a>
+					</div>
+					<div class="footer-col">
+						<span class="mono-label text-muted">Reference</span>
+						<a href="./cli.html">CLI commands</a>
+						<a href="./mcp.html">MCP contract</a>
+						<a href="./cli.html#projects-json">Registry format</a>
+						<a href="./clients.html">Client matrix</a>
+					</div>
+					<div class="footer-col">
+						<span class="mono-label text-muted">Highlights</span>
+						<a href="./index.html#concurrent">Concurrent reads</a>
+						<a href="./mcp.html#read-tools">Read-only tools</a>
+						<a href="./clients.html#ladder">Readiness ladder</a>
+						<a href="./clients.html#evidence">Live evidence</a>
+					</div>
+				</div>
+
+				<div class="footer-bottom">
+					<a class="footer-wordmark" href="./index.html">
+						<svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+							<path class="mark-book" d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" />
+							<path class="mark-spark" d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" />
+						</svg>
+						<span>Lore</span>
+					</a>
+					<div class="footer-meta">
+						<span>© 2026 Jasmine Anderson · A Stale Co. project · Portfolio Review License</span>
+						<a class="mono-label text-cobalt" href="#top">Back to top ↑</a>
+					</div>
+				</div>
+			</div>
+		</footer>
+
+		<script src="./site.js" defer></script>
+	</body>
+</html>

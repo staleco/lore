@@ -1,8 +1,10 @@
 # Client integrations
 
-**Phase 6H: disposable OpenCode harness.** The [verification plan](../plans/client-verification.md)
-applies the [readiness criteria](../reference/client-compatibility.md#readiness-levels) to each
-client. See [proposed ADR 0010](../decisions/0010-client-integrations.md).
+**Level 4 experimental OpenCode plugin; inspection for six clients.** The
+[verification plan](../plans/client-verification.md) applies the
+[readiness criteria](../reference/client-compatibility.md#readiness-levels) to each client. See
+[client compatibility](../reference/client-compatibility.md) and
+[proposed ADR 0010](../decisions/0010-client-integrations.md).
 
 ## VS Code inspection
 

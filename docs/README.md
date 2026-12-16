@@ -24,6 +24,7 @@ direction. Implementation and adoption have separate milestones.
 | How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |
 | How does the plugin select a project? | [Client integrations](architecture/client-integrations.md)                                    |
 | How do I link repositories?           | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
+| How does the global registry work?    | [Understand and edit the registry](guides/registry-design.md)                                 |
 | Which project owns a workspace?       | [Select a workspace](guides/workspace-selection.md)                                           |
 | How are mappings protected?           | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
 | How do I try a local server?          | [Local MCP walkthrough](guides/local-mcp-server.md)                                           |
@@ -41,11 +42,14 @@ direction. Implementation and adoption have separate milestones.
 
 ## Maintaining these docs
 
-The [single-page guide](../site/index.html) works offline. Keep its examples aligned with the
-[CLI reference](reference/cli.md) and
-[example policy](architecture/configuration.md#example-policy). Review the HTML and
-[stylesheet](../site/styles.css) as public content. These are the only files selected by the
-[Pages workflow](../.github/workflows/pages.yml).
+The [five-page documentation site](../site/index.html) (`index.html`, `getting-started.html`,
+`cli.html`, `mcp.html` and `clients.html`) works offline with system font fallbacks and loads web
+fonts when online. Keep its examples aligned with the [CLI reference](reference/cli.md),
+[MCP contract](reference/mcp-compatibility.md),
+[client compatibility](reference/client-compatibility.md) and
+[example policy](architecture/configuration.md#example-policy). Review the HTML,
+[stylesheet](../site/styles.css) and [client script](../site/site.js) as public content. Only those
+explicitly allowlisted files are selected by the [Pages workflow](../.github/workflows/pages.yml).
 
 Publication requires separate approval. Confirm the repository supports Pages and check the site's
 visibility, even for a private repository. Select **GitHub Actions** under **Settings → Pages**.

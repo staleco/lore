@@ -4,7 +4,9 @@ Use the [installed CLI](../reference/cli.md#cli-setup) or substitute `pnpm lore`
 checkout. These examples use an Atlas project with a
 [policy and documentation directory](local-mcp-server.md#prepare-a-read-only-project) and a separate
 dashboard checkout. Substitute existing absolute paths. The commands update your private
-[registry](../reference/registry.md) outside those checkouts.
+[registry](../reference/registry.md) outside those checkouts. See
+[understand and edit the registry](registry-design.md) for how the registry schema works and how to
+edit `projects.json` directly.
 
 ## Register once
 

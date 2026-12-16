@@ -23,7 +23,7 @@ jobs:
       - name: Select the public files
         run: |
           test ! -L site
-          for file in site/index.html site/styles.css; do
+          for file in site/index.html site/getting-started.html site/cli.html site/mcp.html site/clients.html site/styles.css site/site.js; do
             test -f "$file" && test ! -L "$file" || exit 1
             install -D -m 0644 -t "$RUNNER_TEMP/pages" "$file"
           done

@@ -6,6 +6,12 @@ this workflow before returning to Codex and Antigravity.
 
 ## What works today
 
+**MVP 6A · Concurrent OpenCode reads.** With Lore and a synthetic Atlas project both linked
+read-only, two ordinary `opencode` (`v2.5.1`) terminals discovered distinct Lore servers on first
+startup with no `/reload`. Fresh conversations read each project's own `decisions/0004-ownership.md`
+simultaneously, and a repeat read in Lore kept its original server and content while Atlas stayed
+open. See the [observed results](../reference/client-compatibility.md#mvp-6a-concurrent-reads).
+
 **MVP 3N · First global OpenCode read.** In one linked Lore checkout, the assistant searched for and
 read [ADR 0004](../decisions/0004-ownership.md) through the account-wide plugin. The developer used
 `/reload` before the server appeared. See the
@@ -45,26 +51,26 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-### MVP 6A: concurrent reads
+### MVP 6B: second checkout and fresh restart
 
-**Next · Separate authorization required.** Keep the global plugin installed. Use Lore and an
-independent synthetic Atlas project, each linked read-only. Use the
-[example policy](../architecture/configuration.md#example-policy) for Atlas. Give its
-`docs/decisions/0004-ownership.md` the title “Map ownership” and assign the base map to the
-cartography team. Keep both links fixed.
+**Next · Separate authorization required.** Keep the global plugin installed and both Lore and
+synthetic Atlas linked read-only. Link a second independent synthetic checkout directory to Atlas
+with `lore link atlas --repo PATH` (without changing Atlas's policy or Lore's link).
 
-1. Verify both bindings with `lore status --workspace PATH`. Start ordinary `opencode` in each
-   directory. Check `/mcps` for distinct Lore servers. Record first discovery separately from any
-   recovery. Complete any reload before starting the paired check.
-2. Use `/new` in each terminal. With both open, ask each assistant to search for `ownership` in
-   `decisions` and read the matching ADR using only Lore. Compare the actual tool names, paths and
-   results against each project's document. A matching path alone cannot distinguish the projects.
-3. Return to the first conversation and repeat the read. Require the original server and content
-   without reloading, relinking or switching projects. Stop on mixed results, unexpected tools or
-   lost access. Record only sanitized outcomes.
+1. Verify all three bindings with `lore status --workspace PATH`. Confirm the second checkout
+   resolves to `atlas` read-only with five tools.
+2. Start ordinary `opencode` in the second checkout and in Lore. Record first discovery in `/mcps`
+   separately from any `/reload`. Start fresh `/new` conversations and confirm the second checkout
+   reads Atlas's `decisions/0004-ownership.md` ("Map ownership") via only Lore's MCP tools while
+   Lore still reads its own ADR 0004.
+3. Close the OpenCode terminals and start fresh `opencode` sessions in Lore and the second Atlas
+   checkout. Confirm automatic project selection and distinct servers hold after a fresh start,
+   without relinking or manual switching. Stop on mixed results, unexpected tools or lost access.
+   Record only sanitized outcomes.
 
-This checks two active conversations. The additional checkout, fresh restart and restoration checks
-below remain part of MVP 6. Defer project-local plugin testing until after MVP 6.
+This completes the multi-checkout and restart read checks under MVP 6. Write denial, authorized
+synthetic writes, closure and restoration checks remain part of MVP 6. Defer project-local plugin
+testing until after MVP 6.
 
 ### Scope and limitations
 
@@ -93,10 +99,11 @@ ownership, confinement and protocol negotiation. Leave broader platform testing 
 
 Before adding clients, verify the following in separately authorized trials:
 
-- Open two projects concurrently and link another checkout to one. Search and read the same relative
-  path with different content. Verify selection again after a fresh start. Keep existing denials and
-  defer the [broader repository checks](roadmap.md#repository-access-and-sandboxing) until after
-  MVP 6.
+- Two concurrent projects passed
+  [MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads) on the same relative path
+  with different content. Still verify linking another checkout to one project and confirm selection
+  again after a fresh start. Keep existing denials and defer the
+  [broader repository checks](roadmap.md#repository-access-and-sandboxing) until after MVP 6.
 - Confirm restricted sessions cannot create or edit documents. In a separately reviewed writable
   session, require both a writable registration and explicit launch consent. Create and edit only
   synthetic Markdown and verify the resulting files in the owning checkout.
