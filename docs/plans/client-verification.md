@@ -54,6 +54,9 @@ review all additional permissions needed for client storage, local IPC, SDK disc
 children. Prove isolation and recovery again with those permissions. A private server alone does not
 isolate storage or prevent access to other services.
 
+For OpenCode, apply the [private server isolation plan](opencode-isolation.md) before a live
+exercise. Keep synthetic, native Node and actual client evidence separate.
+
 - Keep the live entrypoint out of ordinary tests, CI and the public CLI. Require explicit opt-in for
   the authorized client build. Refuse arbitrary target homes, registries and service endpoints.
 - Allocate a fresh private root. Create synthetic projects, a registry and client state within it.

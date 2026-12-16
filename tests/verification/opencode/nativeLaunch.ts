@@ -24,6 +24,16 @@ const PROFILES = {
 	'root-read': `${PROFILE}\n(allow file-read-data (literal "/"))`,
 };
 
+// Separate opt-in only. A service may accept on one loopback port, never initiate connections.
+export function serviceProfile(port: number) {
+	assert(Number.isInteger(port) && port >= 49152 && port <= 65535);
+	return `${PROFILES['root-read']}
+(allow network-bind network-inbound (local tcp "localhost:${port}"))
+(allow process-fork)
+(allow file-read* (subpath (param "ATLAS")) (subpath (param "MERIDIAN")))
+(allow file-write-create file-write-unlink (literal (param "CONTROL")))`;
+}
+
 export type Launch =
 	{ profile: 'baseline' } | { profile: 'root-read'; entrypoint?: 'preserve-symlinks-main' };
 
@@ -38,9 +48,9 @@ export function requestedLaunch(args: string[]): Launch | undefined {
 }
 
 /** Copy one bounded, regular source file from the trusted checkout, never the checkout tree. */
-function probeSource() {
+export function probeSource(name: 'sandbox.ts' | 'serviceProbe.ts') {
 	const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
-	const fd = openSync(new URL('./sandbox.ts', import.meta.url), flags);
+	const fd = openSync(new URL(name, import.meta.url), flags);
 	try {
 		const stats = fstatSync(fd);
 		assert(stats.isFile() && stats.size > 0 && stats.size <= MAX_SOURCE_BYTES);
@@ -58,7 +68,7 @@ export function prepare(tree: PrivateTree, port: number, launch: Launch) {
 	const node = realpathSync.native(process.execPath);
 	const source = 'const value: string = "ts\\n"; process.stdout.write(value);\n';
 	const entry = tree.file(env.HOME, 'startup.mts', source);
-	const script = tree.file(env.HOME, 'probe.mts', probeSource());
+	const script = tree.file(env.HOME, 'probe.mts', probeSource('sandbox.ts'));
 	const control = tree.file(env.HOME, 'control', 'inside');
 	tree.file(tree.root, 'opencode.json', '{}');
 	const params = ['-D', `NODE=${node}`, '-D', `HOME=${env.HOME}`, '-D', `CONTROL=${control}`];

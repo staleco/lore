@@ -194,9 +194,113 @@ Apple has deprecated `sandbox-exec`. Even a pass applies only to these operation
 probe. It does not establish OpenCode's SDK loading, access to Unix sockets or macOS services,
 isolation of allowed descendants, or compatibility with an existing background service.
 
+## Test a private Node service
+
+**MVP 3B.3 · Separate authorization required.** Review the
+[isolation plan](../plans/opencode-isolation.md),
+[runner](../../tests/verification/opencode/boundary.ts) and
+[staged probe](../../tests/verification/opencode/serviceProbe.ts). Use a clean external terminal on
+the reviewed Intel Mac with Node.js 24.20.0 and the
+[baseline prerequisites](#check-the-native-boundary). The runner also refuses Node command-line
+options, `NODE_*`, `BUN_*` and `*_PROXY` environment overrides. Authorize this exact command and the
+temporary effects below before running it:
+
+```sh
+node tests/verification/opencode/boundary.ts --native-boundary --private-server-experiment
+```
+
+The parent creates a private home, registry, Atlas and Meridian fixtures, ancestor settings and two
+control listeners: an OS-assigned IPv4 loopback port and a Unix socket in the private tree. It
+starts up to two sandboxed Node hosts in sequence. Each may launch one detached Node worker. Neither
+run starts OpenCode or publishes a plugin.
+
+The [experimental profile](../../tests/verification/opencode/nativeLaunch.ts) uses the literal root
+read exception, with its possible exposure of top-level names, and `--preserve-symlinks-main` for
+the staged script. It adds reads of the two synthetic checkouts, creation and removal of one
+writable data file, a loopback listener on one random high port per trial and permission to fork.
+The only allowed executable is Node. The trusted probe limits the number of launches; the profile
+does not enforce that count. No outbound connection grant is added.
+
+1. Both host and worker must read both synthetic control documents, create and remove the scratch
+   file, and receive explicit denials for document and registry write opens, ancestor settings
+   access and connections to both control listeners. This tests OS access, not project routing.
+2. The supervisor checks the exact announced endpoint and exchanges two disposable 16-byte values
+   over a single TCP connection. In the first trial it closes stdin normally. In the second it sends
+   `SIGKILL` to the owned host while the worker is running. The worker must exit on loss of its
+   input pipe. The supervisor checks the worker group with signal zero and requires it to disappear.
+   It never sends a termination signal to a reported process number.
+3. Both trials share 20 seconds. Each staged process has an eight-second watchdog. Each host and
+   worker pair shares 160 bytes of stdout. Any stderr stops the trial. Allow up to two seconds for
+   forced closure, two for group confirmation and two for listener shutdown. Synchronous filesystem
+   operations can delay timers. An occupied port fails the trial without retry.
+
+Share only the JSON result. Exit `2` means refusal, `1` failure and `0` success. Require
+`outcome: "pass"`, `trial: "loss"`, `phase: "shutdown"` and passing `closure`, `controls` and
+`cleanup` in `steps`. `live` remains `"blocked"`. On failure, check the last trial, phase and
+optional `issue` label (`projects`, `settings`, `storage`, `tcp`, `unix`, `listen` or a sanitized
+stderr category). `SIGINT` and `SIGTERM` request cancellation. Uncertain worker identity, closure or
+changed fixtures can leave the private tree for [manual recovery](#run-the-synthetic-check). Check
+the [shutdown diagnostics](#interpret-shutdown-failures) before considering another run.
+
+## Test early host loss
+
+**MVP 3B.3a · Separate authorization required.** Use the
+[private Node service prerequisites](#test-a-private-node-service) and a regular account with
+matching real and effective user IDs. Review the
+[observer](../../tests/verification/opencode/processObserver.ts). Authorize this exact command, its
+temporary files, listeners, subprocesses and cleanup:
+
+```sh
+node tests/verification/opencode/boundary.ts --native-boundary --early-crash-experiment
+```
+
+This runs one trial with the same disposable fixtures, sandbox profile, TCP and Unix controls and
+private loopback exchange. The Node host performs the isolation checks. It starts one detached
+worker and announces only that spawning succeeded. The worker waits on stdin without inheriting
+either output pipe or reporting its identity. This trial tests recovery, not worker initialization.
+
+1. Outside the sandbox, the supervisor starts `/usr/bin/pgrep` up to three times. It requires one
+   direct child, checks that child leads its own group under the same account and checks the direct
+   children again. Each query allows 750 ms, 32 bytes of numeric output and no stderr. Allow up to
+   500 ms more for forced helper closure. No command lines, process IDs or output enter the report.
+2. With the group present, the supervisor sends `SIGKILL` to the owned host. The worker loses its
+   input pipe. Only signal zero checks the group. Require host closure and group disappearance
+   within six seconds of releasing the spawn, before the worker's eight-second watchdog can expire.
+   The service trial's overall and shutdown limits still apply.
+3. Share only the JSON result. Require `trial: "early-loss"`, `phase: "shutdown"`, passing
+   `closure`, `controls` and `cleanup`, and `outcome: "pass"`. `live` remains `"blocked"`. Failure
+   in `observation` means the supervisor could not confirm a live worker group. If identity or
+   closure is uncertain, preserve the fixtures for [manual recovery](#run-the-synthetic-check).
+
+A pass covers controlled host loss **after** independent observation. A crash before observation
+finishes can leave an unidentified child. See the
+[remaining isolation requirements](../plans/opencode-isolation.md#stop-before-live-execution).
+
+## Interpret shutdown failures
+
+**MVP 3B.3b.** Both Node service experiments report `steps.recovery` when the supervisor cannot
+confirm closure. Read the three fields together:
+
+- `host`: `closed` means Node observed the host's `close` event. `exit-only` means the host exited
+  but stream closure was unconfirmed. `unconfirmed` means even exit was uncertain.
+- `group`: `not checked` means host closure timed out. `unidentified` means the supervisor lacked a
+  verified worker ID. Otherwise, the last signal-zero check found the group `present` or `gone`, was
+  `denied` or returned another error (`check-error`).
+- `deadline`: `host` or `group` identifies the two-second limit that expired. `early-window` means
+  the six-second limit from spawn release applied first. `none` means the check failed without
+  reaching a recovery deadline. `steps.overall: "timeout"` separately flags the 20-second limit.
+
+For example, `host: "closed"`, `group: "gone"` and `deadline: "group"` mean the first evidence of
+disappearance came too late. `present` describes the last check, not the group's current state.
+Neither result permits cleanup. Preserve the private tree until ownership and closure are
+independently established. Do not widen permissions or repeat a trial without review and separate
+authorization. A new run cannot confirm closure for a previous run.
+
 ## Plan a live run
 
-**MVP 3B · Blocked.** There is no live switch. Before adding a driver for the
+**MVP 3B.4 · Blocked.** The
+[native service result](../reference/client-compatibility.md#mvp-3b3-private-node-service) covers
+two cooperating Node processes. There is no live switch. Before adding a driver for the
 [2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification), address these gaps
 from the OpenCode `v2.5.1` source review. Prove the revised boundary on disposable fixtures on the
 existing account. A live exercise requires separate authorization.
@@ -216,9 +320,10 @@ existing account. A live exercise requires separate authorization.
   tracks direct children that cannot spawn. OpenCode's `packages/core/src/mcp/stdio.ts` uses
   `packages/util/src/cross-spawn-spawner.ts`, which can create separate process groups on macOS.
   Limit launches to the required executables and track every owned group under one shutdown
-  deadline. Test interruption during startup and loss of the server with MCP children running.
-  Confirm every exit independently before cleanup. If ownership or closure is uncertain, preserve
-  the private tree for [recovery](#restore-and-check-closure).
+  deadline. Test [loss during spawn](../plans/opencode-isolation.md#stop-before-live-execution) as
+  well as loss of the server with known MCP children running. Confirm every exit independently
+  before cleanup. If ownership or closure is uncertain, preserve the private tree for
+  [recovery](#restore-and-check-closure).
 
 Use the [verification record](../plans/client-verification.md#verification-record) for one exact
 OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
@@ -259,10 +364,10 @@ deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
    trusted checkout and registration of `ctx.mcp.transform`. Verify discovery both on reload and on
    a fresh private server start. A [synthetic host](../../tests/helpers/adapterHost.ts) cannot
    supply this evidence.
-4. Open the Atlas subdirectory. Check `/mcps` there. Confirm the actual launch uses that local
-   `ctx.location.directory`, pinned Node and server paths, the disposable `XDG_CONFIG_HOME`,
-   `--read-only`, `pool: false` and `protocol: "legacy"`. Observe a classic `initialize` exchange
-   and acceptance of a
+4. Open the Atlas subdirectory. Check `GET /api/mcp` for that directory on the verified private
+   server. Confirm the actual launch uses that local `ctx.location.directory`, pinned Node and
+   server paths, the disposable `XDG_CONFIG_HOME`, `--read-only`, `pool: false` and
+   `protocol: "legacy"`. Observe a classic `initialize` exchange and acceptance of a
    [supported revision](../reference/mcp-compatibility.md#session-and-transport). A
    [snapshot by name](../reference/opencode.md#connection-evidence) alone is insufficient.
 
@@ -279,6 +384,8 @@ that server, record the gap. Do not switch to a workstation service.
 - **Read-only access:** check the [five read tools](../reference/mcp-compatibility.md#tool-behavior)
   in the underlying MCP catalog, even for Atlas. Check how OpenCode groups or filters them. Neither
   mutation may be exposed. Confirm direct mutation denial on disposable data and unchanged bytes.
+  Record a [client-side refusal](../plans/opencode-isolation.md#what-the-client-can-establish)
+  separately from a rejection returned by Lore.
 - **Denied locations:** on fresh setup, the unrelated directory, unlinked nested checkout, ambiguous
   mapping and stale policy must get no Lore registration or metadata. A location with `workspaceID`
   is ineligible.
@@ -298,8 +405,8 @@ and require a new process to resolve the current link. See the
 
 1. On a normal run, keep the private server open. Preview restoration, then have the harness restore
    the unchanged owned pair. Verify that the transform unloads and the owned MCP processes exit.
-   Check `/mcps` in both locations and confirm unrelated registrations still work. Forced server
-   shutdown cannot count as successful plugin unload.
+   Check `GET /api/mcp` for both locations and confirm unrelated registrations still work. Forced
+   server shutdown cannot count as successful plugin unload.
 2. Confirm the loader and receipt are absent. A plugin directory created by Lore should disappear
    only if empty. Repeat restoration and expect a no-op. Compare settings, registry, policies,
    documents and unrelated plugins with the baseline, preserving any deliberate unrelated changes.

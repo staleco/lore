@@ -9,7 +9,7 @@ import { stderrIssue } from './nativeDiagnostics.ts';
 import { JAVASCRIPT_EXIT, type Launch, prepare, requestedLaunch } from './nativeLaunch.ts';
 import { STAGES } from './sandbox.ts';
 
-const SANDBOX = '/usr/bin/sandbox-exec';
+export const SANDBOX = '/usr/bin/sandbox-exec';
 const OVERALL_MS = 10_000;
 const SHUTDOWN_MS = 2_000;
 const MAX_REPLY_BYTES = 16;
@@ -27,7 +27,7 @@ const EXPECTED = {
 const CONNECTION = Symbol('unexpected connection');
 const LISTENER = Symbol('listener failure');
 
-function eligible(env: NodeJS.ProcessEnv) {
+export function eligible(env: NodeJS.ProcessEnv) {
 	if (platform() !== 'darwin' || arch() !== 'x64' || !process.geteuid?.()) return false;
 	if (Object.keys(env).some((key) => OVERRIDE.test(key))) return false;
 	const binary = inspect(SANDBOX);

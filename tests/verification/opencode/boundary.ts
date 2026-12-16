@@ -1,0 +1,195 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { randomInt } from 'node:crypto';
+import { once } from 'node:events';
+import { realpathSync, type BigIntStats } from 'node:fs';
+import { createServer, type Server } from 'node:net';
+import { join } from 'node:path';
+import { inspect, owned, sameFile } from '../../../src/registry/location.ts';
+import { PrivateTree } from './environment.ts';
+import { fixtures, type Fixtures } from './fixtures.ts';
+import { eligible, SANDBOX } from './native.ts';
+import { probeSource, serviceProfile } from './nativeLaunch.ts';
+import { observerAvailable } from './processObserver.ts';
+import { superviseService, type ServiceSteps, type Trial } from './serviceSession.ts';
+
+const OVERALL_MS = 20_000;
+const CLOSE_MS = 2_000;
+const HOST = '127.0.0.1';
+type Status = 'not run' | 'pass' | 'fail';
+interface Steps extends ServiceSteps {
+	trial: Trial | 'not run';
+	controls: Status;
+	cleanup: Status;
+	overall?: 'timeout';
+}
+
+function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trial[] | undefined {
+	if (args.length !== 2 || args[0] !== '--native-boundary') return;
+	if (Object.keys(env).some((key) => /^(BUN_|NODE_|.*_PROXY$)/i.test(key)) || !eligible(env))
+		return;
+	if (args[1] === '--private-server-experiment') return ['normal', 'loss'];
+	if (args[1] === '--early-crash-experiment' && observerAvailable()) return ['early-loss'];
+}
+
+function decoyServer(failure: AbortController) {
+	const server = createServer((socket) => {
+		socket.destroy();
+		failure.abort();
+	});
+	server.on('error', () => failure.abort());
+	return server;
+}
+
+function controls(tree: PrivateTree, failure: AbortController) {
+	const path = join(tree.root, 's');
+	assert(Buffer.byteLength(path) < 104);
+	assert(!inspect(path));
+	const tcp = decoyServer(failure);
+	const unix = decoyServer(failure);
+	let original: BigIntStats | undefined;
+	function check() {
+		assert(tcp.listening && unix.listening);
+		const stats = inspect(path);
+		assert(stats && stats.isSocket() && owned(stats) && stats.nlink === 1n);
+		assert(original && sameFile(original, stats) && original.birthtimeNs === stats.birthtimeNs);
+		tree.check([path]);
+	}
+	async function listen(signal: AbortSignal) {
+		tcp.listen({ host: HOST, port: 0, exclusive: true });
+		await once(tcp, 'listening', { signal });
+		const address = tcp.address();
+		assert(address && typeof address !== 'string' && address.address === HOST);
+		unix.listen(path);
+		await once(unix, 'listening', { signal });
+		original = inspect(path);
+		check();
+		return address.port;
+	}
+	return { check, listen, tcp, unix };
+}
+
+async function close(server: Server, check?: () => void) {
+	server.unref();
+	if (!server.listening) return;
+	// libuv unlinks a named socket when closing. Do not request that on a replaced path.
+	check?.();
+	const closed = once(server, 'close', { signal: AbortSignal.timeout(CLOSE_MS) });
+	server.close();
+	await closed;
+}
+
+type Service = { port: number; trial: Trial; decoy: number };
+
+function launch(data: Fixtures, script: string, { port, trial, decoy }: Service) {
+	const { env, atlas, meridian } = data;
+	const node = realpathSync.native(process.execPath);
+	const slot = join(env.XDG_DATA_HOME, 'slot');
+	const parameters = {
+		NODE: node,
+		HOME: env.HOME,
+		CONTROL: slot,
+		ATLAS: atlas.checkout,
+		MERIDIAN: meridian.checkout,
+	};
+	const args = Object.entries(parameters).flatMap(([name, value]) => ['-D', `${name}=${value}`]);
+	args.push('-p', serviceProfile(port), node, '--preserve-symlinks-main', script);
+	args.push(trial === 'early-loss' ? 'early-host' : 'host', String(port), String(decoy));
+	return spawn(SANDBOX, args, { cwd: env.HOME, env, stdio: 'pipe' });
+}
+
+async function exercise(
+	tree: PrivateTree,
+	steps: Steps,
+	cancellation: AbortSignal,
+	trials: Trial[],
+) {
+	const failure = new AbortController();
+	const signal = AbortSignal.any([cancellation, failure.signal]);
+	const data = fixtures(tree);
+	const script = tree.file(data.env.HOME, 'service.mts', probeSource('serviceProbe.ts'));
+	tree.file(tree.root, 'opencode.json', '{}');
+	tree.check();
+	const guard = controls(tree, failure);
+	steps.controls = 'fail';
+	try {
+		const decoy = await guard.listen(signal);
+		for (const trial of trials) {
+			steps.trial = trial;
+			steps.phase = 'setup';
+			steps.closure = 'not run';
+			const port = randomInt(49152, 65536);
+			assert(port !== decoy);
+			guard.check();
+			signal.throwIfAborted();
+			const start = () => launch(data, script, { port, trial, decoy });
+			const target = { port, trial, check: guard.check };
+			await superviseService(start, target, steps, signal);
+			guard.check();
+		}
+	} finally {
+		const results = await Promise.allSettled([close(guard.unix, guard.check), close(guard.tcp)]);
+		assert(results.every((result) => result.status === 'fulfilled'));
+		steps.controls = failure.signal.aborted ? 'fail' : 'pass';
+	}
+	signal.throwIfAborted();
+}
+
+async function runTrials(steps: Steps, trials: Trial[], signal: AbortSignal) {
+	const tree = new PrivateTree();
+	try {
+		await exercise(tree, steps, signal, trials);
+	} finally {
+		if (steps.closure !== 'fail' && steps.controls !== 'fail') {
+			steps.cleanup = 'fail';
+			tree.remove();
+			steps.cleanup = 'pass';
+		}
+	}
+}
+
+/** This experiment cannot reach a client launch, a live service or an installation branch. */
+export async function boundary(args: string[], env: NodeJS.ProcessEnv, cancellation: AbortSignal) {
+	const steps: Steps = {
+		trial: 'not run',
+		phase: 'setup',
+		closure: 'not run',
+		controls: 'not run',
+		cleanup: 'not run',
+	};
+	const base = { mode: 'native-boundary', live: 'blocked', steps } as const;
+	try {
+		const trials = cancellation.aborted ? undefined : authorizedTrials(args, env);
+		if (!trials) return { ...base, outcome: 'refused' };
+		const timeout = AbortSignal.timeout(OVERALL_MS);
+		const signal = AbortSignal.any([cancellation, timeout]);
+		const deadline = performance.now() + OVERALL_MS;
+		try {
+			await runTrials(steps, trials, signal);
+		} finally {
+			// Report the whole-run limit independently of shorter recovery deadlines.
+			if (timeout.aborted || performance.now() >= deadline) steps.overall = 'timeout';
+		}
+		if (!signal.aborted && !steps.overall) return { ...base, outcome: 'pass' };
+	} catch {
+		// Only the fixed phase and recovery labels may leave the disposable exercise.
+	}
+	return { ...base, outcome: 'fail' };
+}
+
+if (import.meta.main) {
+	const controller = new AbortController();
+	const interrupt = () => controller.abort();
+	process.on('SIGINT', interrupt);
+	process.on('SIGTERM', interrupt);
+	try {
+		const pinned = process.version === 'v24.20.0' && process.execArgv.length === 0;
+		const args = pinned ? process.argv.slice(2) : [];
+		const report = await boundary(args, process.env, controller.signal);
+		process.stdout.write(`${JSON.stringify(report)}\n`);
+		process.exitCode = report.outcome === 'pass' ? 0 : report.outcome === 'refused' ? 2 : 1;
+	} finally {
+		process.off('SIGINT', interrupt);
+		process.off('SIGTERM', interrupt);
+	}
+}

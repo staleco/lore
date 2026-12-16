@@ -90,10 +90,65 @@ Node's main module loader can call `fs.realpathSync`, which inspects ancestors w
 Skipping that lookup for the staged scripts allowed the seventh run to progress. The comparison does
 not identify the operation or path denied on the sixth run.
 
+### MVP 3B.3: private Node service
+
+**Passed on 2026-12-15.** The developer ran the
+[private service experiment](../guides/verify-opencode.md#test-a-private-node-service) on Intel
+macOS with Node.js 24.20.0, using `326afd4` plus the local MVP 3B changes. The
+[runner](../../tests/verification/opencode/boundary.ts) completed normal shutdown before testing
+forced host loss. It reported `trial: loss`, `phase: shutdown`, `closure: pass`, `controls: pass`,
+`cleanup: pass` and `outcome: pass`.
+
+In both trials, the host and detached worker read both synthetic documents and used the scratch
+file. They received denials for document and registry write opens, ancestor settings access and
+connections to the TCP and Unix controls. The supervisor completed the private loopback exchange and
+confirmed the reported worker group disappeared after each shutdown.
+
+The worker identified itself before the supervisor stopped the host. The experiment did not test a
+crash during spawn, client storage or project routing. No OpenCode process ran in this experiment.
+
+### MVP 3B.3a: early host loss
+
+**Failed on 2026-12-15.** The developer ran the
+[early host loss trial](../guides/verify-opencode.md#test-early-host-loss) on Intel macOS with
+Node.js 24.20.0, using `326afd4` plus the local MVP 3B.3a changes. The result was
+`trial: early-loss`, `phase: shutdown`, `closure: fail`, `controls: pass`, `cleanup: not run` and
+`outcome: fail`.
+
+The [supervisor](../../tests/verification/opencode/serviceSession.ts) completed the loopback
+exchange, independently identified the silent worker and confirmed its group existed. It could not
+confirm closure. The report does not distinguish a host closure timeout, a group check error or a
+missed deadline for group disappearance. It cannot establish whether a process remained alive. The
+runner preserved the private tree for
+[manual recovery](../guides/verify-opencode.md#run-the-synthetic-check).
+
+### MVP 3B.3b: shutdown diagnostics
+
+**Native rerun passed on 2026-12-15.** The developer repeated the
+[early host loss trial](../guides/verify-opencode.md#test-early-host-loss) on Intel macOS with
+Node.js 24.20.0, using `326afd4` plus the local MVP 3B.3b changes. The result was
+`trial: early-loss`, `phase: shutdown`, `closure: pass`, `controls: pass`, `cleanup: pass` and
+`outcome: pass`.
+
+The supervisor independently identified the silent worker before stopping the host. It confirmed
+host closure and worker group disappearance within the deadlines and removed this run's fixtures.
+The trial did not cover a crash before observation finishes.
+
+#### Deferred investigation: unconfirmed shutdown
+
+The first run failed to confirm closure. The cause remains unknown. The successful rerun emitted no
+[recovery labels](../guides/verify-opencode.md#interpret-shutdown-failures) and cannot establish
+closure for the first run. Only the
+[synthetic tests](../../tests/verification/opencode/boundary.test.ts) exercised the new failure
+diagnostics.
+
+Reopen the investigation if closure fails again or independent evidence becomes available for the
+first run. On recurrence, record only the sanitized phase, recovery, controls and cleanup outcomes.
+Keep the original fixtures until ownership and process closure are independently confirmed.
+
 ### MVP 3B: live verification
 
-**Blocked at level 4.** The seventh result reported `live: blocked`. The sandbox denied the Node
-probe's loopback connection and child launch. OpenCode needs both capabilities for a private run.
+**MVP 3B.4 remains blocked at level 4.** All native Node experiments reported `live: blocked`.
 
 Read-only inspection on 2026-12-15 identified the Intel macOS CLI candidate as **2.5.1** from its
 embedded version and user agent. The Anomaly Innovations, Inc. signature passed strict verification.
@@ -105,6 +160,11 @@ CLI build includes plugin runtime modules. This identifies the expected SDK, but
 [generated loader](../../src/clients/opencode/artifact.ts) has yet to resolve it in a real host. The
 [isolation review](../guides/verify-opencode.md#plan-a-live-run) must also cover private storage,
 service access and recovery of the server and its MCP children.
+
+The [private server design](../plans/opencode-isolation.md) still requires independent evidence of
+listener ownership before authentication and recovery of children even if the server dies before
+reporting them. The [synthetic tests](../../tests/verification/opencode/boundary.test.ts) preserve
+the private tree when worker identity is unknown.
 
 The [live runbook](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
 Verify one unpooled read-only process per eligible local `ctx.location.directory`, no access from

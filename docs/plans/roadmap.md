@@ -45,11 +45,22 @@ daily clients. Apply these steps within that sequence:
 - **6I preparation (MVP 3A) — complete.** The
   [restricted Node preflight](../reference/client-compatibility.md#mvp-3a-node-preflight) passed on
   Intel macOS with both experimental options. This verifies only the tested operations.
-- **6I — Live verification (MVP 3B) — blocked.** Qualify the
+- **6I preparation (MVP 3B.1–3B.3) — complete for Node.** The
+  [private Node service](../reference/client-compatibility.md#mvp-3b3-private-node-service) passed
+  normal shutdown and forced host loss after the detached worker identified itself.
+- **6I preparation (MVP 3B.3a–3B.3b) — controlled rerun passed.** The
+  [rerun](../reference/client-compatibility.md#mvp-3b3b-shutdown-diagnostics) passed after
+  independent worker identification. Investigation of the
+  [first shutdown failure](../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
+  is deferred. Next, verify
+  [listener ownership](opencode-isolation.md#what-the-client-can-establish) before authentication.
+  Recovery from a [crash before identification](opencode-isolation.md#stop-before-live-execution)
+  remains required.
+- **6I — Live verification (MVP 3B.4) — blocked.** Qualify the
   [OpenCode candidate](../reference/client-compatibility.md#mvp-3b-live-verification) and meet the
   [live isolation requirements](client-verification.md#disposable-harness-requirements) on the
-  existing account. Run the [OpenCode exercise](../guides/verify-opencode.md#plan-a-live-run) only
-  with a reviewed boundary and separate authorization. Record a blocker if isolation is unavailable.
+  existing account before implementing a driver. The
+  [OpenCode exercise](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
 - **6J — Installation decision.** Review the
   [OpenCode gate](../reference/client-compatibility.md#opencode-verification-gate). Defer support if
   binding, isolation or restoration remains unverified. Any change to the public installer needs its
