@@ -11,14 +11,23 @@ import type { Output } from './output.ts';
 export interface ClientCommand {
 	readonly action: AdapterAction;
 	readonly apply: boolean;
+	readonly experimental: boolean;
 }
 
 export function clientArguments(action: AdapterAction, args: string[]): ClientCommand {
 	const [platform, ...options] = args;
 	if (platform !== 'opencode') throw new UsageError('Expected platform: opencode.');
-	const { apply } = flags(options, { apply: { type: 'boolean' } });
-	return { action, apply: apply ?? false };
+	const { apply, experimental } = flags(options, {
+		apply: { type: 'boolean' },
+		experimental: { type: 'boolean' },
+	});
+	if (experimental && action !== 'install')
+		throw new UsageError('--experimental is only valid for install opencode.');
+	return { action, apply: apply ?? false, experimental: experimental ?? false };
 }
+
+const OPT_IN = 'For experimental global installation, use --experimental --apply.';
+const UNVERIFIED = 'Experimental: OpenCode V2 loading and workspace selection are unverified.';
 
 const MESSAGES = {
 	install:
@@ -31,14 +40,18 @@ const MESSAGES = {
 	absent: 'OpenCode adapter already absent.',
 };
 
-export function runClient({ action, apply }: ClientCommand): Output {
+export function runClient({ action, apply, experimental }: ClientCommand): Output {
 	const pending = action === 'install' && OPEN_CODE_SUPPORT !== 'verified';
-	const notice = 'Installation requires verified OpenCode V2 loading and location isolation.';
-	if (pending && apply) return { code: 1, stdout: '', stderr: `${notice}\n` };
+	if (pending && apply && !experimental) {
+		const notice = 'Installation requires verified OpenCode V2 support unless you opt in.';
+		return { code: 1, stdout: '', stderr: `${notice} ${OPT_IN}\n` };
+	}
 	try {
 		const result = changeAdapter(registryDirectory(), action, apply);
-		const message = `${MESSAGES[result]}\n`;
-		return { code: 0, stdout: pending ? `${message}${notice}\n` : message, stderr: '' };
+		const lines = [MESSAGES[result]];
+		if (pending) lines.push(UNVERIFIED);
+		if (pending && result === 'install') lines.push(OPT_IN);
+		return { code: 0, stdout: `${lines.join('\n')}\n`, stderr: '' };
 	} catch (error) {
 		return { code: 1, stdout: '', stderr: `${adapterFailure(error)}\n` };
 	}

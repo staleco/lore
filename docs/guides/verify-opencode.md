@@ -1,8 +1,8 @@
 # Verify the OpenCode V2 adapter
 
-The disposable harness exercises the preview adapter without starting OpenCode. For the
-developer-operated [standalone conversation](opencode-adapter.md#try-a-standalone-conversation) or a
-preview against your own settings, use the [adapter guide](opencode-adapter.md).
+The disposable harness exercises the adapter without starting OpenCode. For experimental global
+installation and a conversation in the ordinary terminal, use the
+[adapter guide](opencode-adapter.md).
 
 ## Run the synthetic check
 
@@ -479,7 +479,7 @@ fixtures for [manual recovery](#run-the-synthetic-check).
 
 ## Plan a live run
 
-**Live verification of the global plugin remains blocked.** Start with the
+**Automated live verification remains blocked.** Start with the
 [first read](../plans/client-verification.md#first-opencode-read): one fresh Atlas conversation, one
 unlinked control and restoration. The
 [passing MCP trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) used two

@@ -14,7 +14,7 @@ function setup(collision = false) {
 	return { ...data, adapter: candidate(tree) };
 }
 
-it('keeps the public installer closed even in an eligible disposable home', async () => {
+it('refuses apply without experimental opt-in even in an eligible disposable home', async () => {
 	const { tree, env, adapter } = setup();
 	const denied = await cliProcess(env.HOME, ['install', 'opencode', '--apply'], 'yes\n');
 	expect(denied.code).toBe(1);

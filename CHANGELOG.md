@@ -4,16 +4,19 @@
 
 ### Added
 
+- `lore install opencode --experimental --apply` installs the
+  [global read-only plugin](docs/guides/opencode-adapter.md) once per account. Installation previews
+  by default. Use `lore restore opencode --apply` to remove an unchanged, owned installation. Live
+  discovery and tool calls remain unverified.
 - Prepare a
   [temporary OpenCode plugin](docs/guides/opencode-adapter.md#try-a-standalone-conversation) for a
-  developer-operated search and read in a fresh standalone conversation. Live use remains
-  unverified.
+  standalone conversation. Local plugin testing is deferred until after MVP 6.
 - [Try two disposable projects](docs/guides/manual-opencode.md) from the checkout without installing
   Lore. The interactive helper prepares read-only fixtures and checks ownership before cleanup.
 - The OpenCode preview gives each activation a fresh server name and
   [guards direct reads](docs/plans/opencode-isolation.md#session-isolation) against stale sessions.
   [Plugin snapshot checks](docs/reference/opencode.md#connection-evidence) require the exact
-  generated name. Live installation remains blocked.
+  generated name.
 - The OpenCode plugin preview now
   [checks the original workspace binding](docs/plans/opencode-isolation.md#fixed-workspace-bindings)
   on every server start. A retry after relinking fails before Lore sends any project information.
@@ -48,9 +51,7 @@
 - `lore status` and `lore doctor` accept `--platform codex --client-registration-stdin` to inspect
   one Codex CLI registration and compare its launch arguments with an independent read-only probe.
   The active Codex workspace and connection remain unknown.
-- `lore install opencode` previews a location-scoped, read-only OpenCode V2 adapter. Live
-  installation awaits client verification. `lore restore opencode` previews removal of an owned
-  adapter and requires `--apply` to act. Global diagnostics report adapter and restoration evidence.
+- Global OpenCode diagnostics report adapter and restoration evidence.
 - `lore status --workspace PATH` and MCP startup with `--workspace PATH` select one registered
   project from a checkout or nested directory. Selection respects worktree boundaries and rejects
   ambiguous mappings. Workspace writes require both a writable registration and `--read-write`.

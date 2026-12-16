@@ -4,7 +4,7 @@ import { changeAdapter } from '../../src/clients/opencode/installation.ts';
 import { cliProcess } from '../helpers/cliProcess.ts';
 import { snapshot, syntheticAdapter } from '../helpers/syntheticClient.ts';
 
-it('previews installation, blocks unverified clients and rejects noninteractive overrides', async () => {
+it('previews installation and rejects stdin in place of experimental opt-in', async () => {
 	const { home, directory, plugins, settings } = syntheticAdapter();
 	const preview = await cliProcess(home, ['install', 'opencode']);
 	expect(preview).toMatchObject({ code: 0, stderr: '' });

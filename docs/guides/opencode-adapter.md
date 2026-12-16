@@ -1,82 +1,86 @@
-# Try the OpenCode adapter
+# Install Lore globally for OpenCode V2
 
-**Global installation is preview-only.** To check whether the assistant can use Lore, start with the
-temporary plugin below. It uses the [same adapter](../../src/clients/opencode/plugin.ts) as the
-global preview. Real OpenCode discovery and tool calls remain unverified.
+**Experimental, read-only.** Install once for your account, then open each linked checkout with
+`opencode`. The plugin uses the directory OpenCode supplies to select a project. It needs no
+project-local plugin or fixed project in client settings. Live discovery and tool calls are
+[unverified](../reference/client-compatibility.md).
 
-## Try a standalone conversation
+## Preview the change
 
-**MVP 3M · Separate authorization required.** Use one trusted OpenCode V2 terminal on your Mac, one
-new conversation and two read-only calls. The
-[helper](../../tests/verification/opencode/terminal.ts) prepares a temporary plugin and synthetic
-Atlas project with its own registry.
+Use the [per-user CLI](../../README.md#install-the-cli-for-your-account) from a trusted, stable
+checkout with the [pinned tools](../../CONTRIBUTING.md#local-setup). Use the same configuration base
+as OpenCode: `~/.config` by default, or the absolute `XDG_CONFIG_HOME` when set. The `opencode/`
+directory must already exist and belong to you. No `opencode.json` or `opencode.jsonc` file is
+required.
 
-OpenCode's [standalone mode](https://opencode.ai/docs/cli/#background-service) starts a private
-server. It can still load your usual settings, other plugins and MCP servers, save history and send
-context to your selected model. Review the
-[scope](../plans/client-verification.md#standalone-terminal-check) before authorizing the temporary
-files, client launch, model use and cleanup. Use a trusted temporary base and two ordinary terminals
-with the same `TMPDIR`. Leave unrelated registrations alone.
-
-### Prepare and open
-
-From the trusted Lore checkout with [Node.js 24.20.0](../../.node-version), run in terminal one:
+[Initialize the registry and link a synthetic project](manage-projects.md#register-once) before the
+first check. The example below uses the dashboard checkout linked to Atlas and its
+[hello.md](local-mcp-server.md#prepare-a-read-only-project). Substitute your absolute checkout path.
 
 ```sh
-node tests/verification/opencode/terminal.ts --prepare-plugin
+lore status --workspace /example/dashboard
+lore install opencode
 ```
 
-Keep it open. Copy the **one command it prints** into terminal two once authorized. It runs
-`opencode --standalone` with a new, empty `workspace` directory. Do not add a project flag, copy a
-plugin into a checkout or change `XDG_CONFIG_HOME`. The helper gives you **15 minutes** including
-shutdown. It does not start or stop OpenCode.
+Check for `Project: atlas` and five read-only tools. The second command previews the global change
+without writing. Resolve any [conflict](#recover-a-conflict) first.
 
-OpenCode [discovers plugins](https://opencode.ai/docs/plugins/#discover) under `.opencode/plugins/`
-in [ancestor directories](https://opencode.ai/docs/config/#locations). The temporary parent holds
-`lore.ts` in that location. Only the workspace is linked. The registry, policy and Markdown are
-outside it. The loader uses the helper's Node executable and the trusted checkout.
+## Install for your account
 
-### Ask the assistant
+Review all links before applying. The plugin can activate in **every eligible linked workspace**,
+including future links. It launches Lore read-only even when the project allows writes. OpenCode
+[watches its plugin directory](https://opencode.ai/docs/plugins/#reload), so the change can affect a
+running service immediately. Obtain separate authorization for workstation changes and
+[live use](../plans/client-verification.md#global-terminal-check).
+
+```sh
+lore install opencode --experimental --apply
+```
+
+Lore creates `opencode/plugins/lore.ts` and the private ownership receipt
+`lore/opencode-plugin.json` under the configuration base. It creates `plugins/` if needed and leaves
+`lore/projects.json`, OpenCode settings and other registrations intact. Repeating the command checks
+the existing pair. Restore before moving the checkout or changing the Node executable.
+
+`--experimental` alone still previews. `--apply` alone exits `1` while support is unverified.
+Installation confirms the files on disk. Only OpenCode can demonstrate that it loaded the plugin.
+
+## Check evidence
+
+```sh
+lore status --platform opencode --workspace /example/dashboard
+```
+
+Expect an installed adapter and eligible restoration. A missing static `mcp.servers` registration is
+normal because the plugin adds the server at runtime. A successful probe is independent of the
+[client connection](../reference/opencode.md#connection-evidence).
+
+From the linked dashboard checkout, start `opencode` normally. Use a fresh conversation and
+synthetic data only. OpenCode can load other settings, save history and send context to your model.
 
 1. In the new terminal, open `/mcps`. Look for one connected `lore_` server followed by 32 lowercase
    hexadecimal digits. If missing, disconnected or ambiguous, stop. Do not add a server by hand.
 2. Use `/new` in that workspace after the plugin loads. Only a fresh conversation observed by the
    plugin can use its tools. Send this prompt:
 
-   > Use only Lore's MCP tools. Search for "architecture", read the matching decision and tell me
-   > what it chose and why. Cite the document path. If Lore is unavailable, stop.
+   > Use only Lore's MCP tools. Search for "hello.md", read the matching document and tell me what
+   > it says. Cite the document path. If Lore is unavailable, stop.
 
 3. Inspect both tool calls in the conversation. They must use the same generated server:
 
-   | Tool suffix    | Expected observation                                                  |
-   | -------------- | --------------------------------------------------------------------- |
-   | `_search_docs` | Query `architecture` finds only `decisions/0001-example.md`.          |
-   | `_read_doc`    | Reading that path reveals SQLite for offline search, even on a train. |
+   | Tool suffix    | Expected observation                        |
+   | -------------- | ------------------------------------------- |
+   | `_search_docs` | Query `hello.md` finds the path `hello.md`. |
+   | `_read_doc`    | Reading that path returns `Hello Atlas`.    |
 
-The search snippet omits the answer. A plausible summary alone cannot verify the read. If asked,
-allow only the two intended reads for this turn. The [guard](../../src/clients/opencode/session.ts)
-checks both the short `lore_` action and the generated action. Stop on another tool, a write
-request, unexpected content or a failed call. Do not fall back to shell or file tools.
-
-### Close and recover
-
-On success or failure, exit the standalone client. Confirm the private server and its Lore child
-have exited before typing `done` and pressing Enter in terminal one. Use the unique trial directory
-to distinguish this run when checking processes privately. Leave the shared service running.
-
-`Synthetic fixtures removed.` (exit `0`) confirms only that the helper checked and removed its
-files. It cannot remove OpenCode history or verify the conversation. Never run
-`lore restore opencode` for this temporary plugin. That command targets the global installation.
-
-If ownership or shutdown is uncertain, press Ctrl+C in the helper and keep the trial for review.
-Timeout, interruption, unexpected input or changed files also stop cleanup (exit `1`). The loader
-can remain discoverable there. Avoid reopening the directory until you confirm closure and inspect
-that exact tree privately. Never remove files by prefix. Invalid arguments or a noninteractive
-terminal exit `2` before setup.
+The query matches the path only. A plausible summary alone cannot verify the read. If asked, allow
+only the two intended reads for this turn. The [guard](../../src/clients/opencode/session.ts) checks
+both the short `lore_` action and the generated action. Stop on another tool, a write request,
+unexpected content or a failed call. Do not fall back to shell or file tools.
 
 ## Keep projects separate
 
-The preview targets **a fresh conversation in each checkout**. For example, open Atlas in one
+The plugin targets **a fresh conversation in each checkout**. For example, open Atlas in one
 terminal and Meridian in another. Start a new conversation in each. This workflow still needs
 verification in OpenCode.
 
@@ -93,50 +97,19 @@ Disconnecting Lore cannot remove those messages.
 - **Seeing the wrong project in a fresh conversation?** Stop using the integration and
   [report it privately](../../SECURITY.md). This is a failure even if a later read looks correct.
 
-## Preview the change
-
-For the global preview, use the [pinned tools](../../CONTRIBUTING.md#local-setup), an
-[initialized registry](manage-projects.md) and an existing OpenCode configuration directory.
-
-```sh
-pnpm lore status --workspace /example/dashboard/src
-pnpm lore install opencode
-```
-
-Substitute a linked local directory. The first command should report a verified binding and five
-tools. The second checks the proposed global plugin location without writing. It reports a preview
-or an actionable conflict. `install opencode --apply` currently exits `1` before any change.
-
-The [planned live exercise](verify-opencode.md) requires a disposable harness and separate
-authorization. A successful preview does not establish that OpenCode loaded the plugin.
-
-The proposed plugin applies to every eligible local location, including future links. It uses
-read-only access even for projects registered as writable. It leaves existing client settings and
-registrations in place. No project-local configuration is needed.
-
-## Check evidence
-
-```sh
-pnpm lore status --platform opencode --workspace /example/dashboard/src
-```
-
-Read the adapter, static registration, workspace, probe and connection lines separately. An owned
-loader can exist without a static `mcp.servers` entry. Only
-[client evidence](../reference/opencode.md#connection-evidence) can report a connection. A global
-file may be overridden in the current location.
-
 ## Restore an owned adapter
 
 Use the original checkout, configuration base and Node executable. Preview first:
 
 ```sh
-pnpm lore restore opencode
+lore restore opencode
 ```
 
-For an authorized restoration, `pnpm lore restore opencode --apply` removes only the unchanged
-loader and its receipt. An absent pair is a no-op. The client watches plugin files; check `/mcps` in
-each affected location and confirm the baseline registrations. A filesystem change alone cannot
-prove that an existing session has ended.
+For an authorized restoration, `lore restore opencode --apply` removes only the unchanged loader and
+its receipt. An absent pair is a no-op. The client watches plugin files; check `/mcps` in each
+affected location and confirm the baseline registrations. A filesystem change alone cannot prove
+that an existing session has ended. Closing a terminal can leave the shared service running. Confirm
+the affected Lore processes have exited before changing links or removing fixtures.
 
 ## Recover a conflict
 
@@ -150,3 +123,22 @@ After interruption, confirm no writer is active. Follow the
 directory and `.projects-*.tmp` files beside the receipt. Only a maintainer who can establish
 ownership should reconcile leftovers or an incomplete pair. Repeat the preview and check other
 plugins and settings before reconnecting.
+
+## Try a standalone conversation
+
+**Deferred until after MVP 6.** The
+[local check](../plans/client-verification.md#standalone-terminal-check) uses a temporary ancestor
+plugin instead of global discovery. Only consider it with no global Lore plugin active and separate
+authorization for the client, model, temporary files and cleanup.
+
+From the trusted Lore checkout, run `node tests/verification/opencode/terminal.ts --prepare-plugin`.
+Keep the helper open and run the printed `opencode --standalone` command in another terminal with
+the same `TMPDIR`. This private server can still use your normal settings and history. Check `/mcps`
+and start a fresh conversation. Ask Lore to search for `architecture` and read the matching
+decision. Expect `decisions/0001-example.md` and SQLite for offline search on a train.
+
+Within 15 minutes, exit the client and confirm the private server and Lore child have stopped. Type
+`done` in the helper to remove its unchanged files. Never use the global restore command for this
+plugin. If uncertain, press Ctrl+C to retain the tree. Timeout, unexpected input or changed files
+also stop cleanup. The loader can remain discoverable there. Review that exact directory privately
+before reopening or removing it.

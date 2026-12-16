@@ -7,7 +7,7 @@ export const HELP = `Usage: lore version | --version
        lore unlink --repo PATH
        lore search QUERY --workspace PATH
        lore read DOCUMENT --workspace PATH
-       lore install opencode       (preview only pending client verification)
+       lore install opencode [--experimental] [--apply]
        lore restore opencode [--apply]
        lore status [options]
        lore doctor [options]
@@ -37,4 +37,6 @@ Client options require the corresponding --platform.
 Choose at most one of --workspace, --project and --config. Probes are always read-only.
 Projects default to read-only. Unlink removes only the repository mapping.
 Repeat --repo on project add or link to save all requested mappings together.
-Restore previews by default. --apply removes only an unchanged, owned adapter.`;
+OpenCode installation and restoration preview by default.
+Install the unverified global read-only plugin with --experimental --apply.
+Restore with --apply to remove only an unchanged, owned adapter.`;

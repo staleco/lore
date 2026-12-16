@@ -107,14 +107,15 @@ process counts. Sessions and writers within concurrency tests still run together
 
 - `pnpm test:clients` exercises location transforms, collisions, idempotence, interrupted writes,
   changes by another writer and exact restoration in disposable homes.
-- `pnpm test:cli` and `pnpm test:integration` check preview, consent, the
-  [live installation gate and disk evidence](../../tests/integration/adapter.test.ts).
+- `pnpm test:cli` checks [experimental installation and restoration](../../src/cli/client.test.ts).
+  `pnpm test:integration` checks
+  [preview, consent and disk evidence](../../tests/integration/adapter.test.ts).
 - `pnpm test:compatibility` loads the [generated plugin](../../tests/compatibility/adapter.test.ts)
   in a bounded Node process with a substitute SDK. `pnpm test:isolation` runs
   [two adapter launches](../../tests/isolation/adapterIsolation.test.ts) against independent trees.
 
-These tests exercise the internal publisher directly. They never install a real plugin, start
-OpenCode or establish [live client compatibility](../reference/client-compatibility.md).
+These tests publish only in disposable homes. They never change workstation settings, start OpenCode
+or establish [live client compatibility](../reference/client-compatibility.md).
 
 Run the [standalone harness](../guides/verify-opencode.md#run-the-synthetic-check) and its failure
 cases together:
@@ -123,7 +124,7 @@ cases together:
 pnpm exec vitest run tests/verification/opencode/ --no-file-parallelism
 ```
 
-The suite checks consent, service overrides, ownership conflicts, the public installation gate,
+The suite checks consent, service overrides, ownership conflicts, refusal of `--apply` alone,
 malformed replies, child failure, cancellation, timeouts, overflow and cleanup. It loads a generated
 adapter with a substitute SDK, verifies three denied locations and checks simultaneous MCP sessions
 against different policies. Keep real client execution out of tests and CI. A separately authorized

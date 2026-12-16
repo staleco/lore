@@ -13,7 +13,7 @@ import { publishAdapter, restoreAdapter } from './publication.ts';
 
 export type AdapterAction = 'install' | 'restore';
 
-/** Public installation requires recorded live verification, independent of developer consent. */
+/** Experimental opt-in permits installation without changing the verified support level. */
 export const OPEN_CODE_SUPPORT: 'preview' | 'verified' = 'preview';
 
 /** Preview and application use the same preconditions. Recheck the plan under the registry lock. */

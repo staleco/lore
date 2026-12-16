@@ -46,15 +46,18 @@ to revoke calls on an observed move. Revisit host enforcement after the MVP.
 
 Preview by default. Require explicit consent to publish or restore. Create only an absent plugin and
 keep a private proof of ownership outside the client directory. Restore only an unchanged
-installation. Keep global installation closed until a maintainer verifies the client in isolation.
+installation. Require verified client support for installation with `--apply` alone.
 
-For the [personal terminal check](../plans/client-verification.md#standalone-terminal-check), place
-the same generated loader in a private temporary parent outside the linked workspace. The helper
-owns that tree and its cleanup inventory. The developer owns the standalone client and confirms
-closure. This lets a fresh conversation exercise real tool dispatch before global installation.
-Accept normal OpenCode settings and history for this separately authorized synthetic exercise. Defer
-broader repository access checks and sandbox hardening until after MVP 6. A successful call does not
-qualify global discovery, the shared service or installation.
+The original proposal deferred all installation until isolated verification. A temporary ancestor
+plugin cannot demonstrate global discovery with ordinary startup. For the personal MVP, allow
+`lore install opencode --experimental --apply` to publish the same read-only loader and receipt
+before verification. This opt-in changes no ownership, binding or access checks.
+
+Use the developer's usual settings, history and shared service for the separately authorized
+[global terminal check](../plans/client-verification.md#global-terminal-check). A running host could
+load the plugin in any linked workspace immediately. Review links before installation. Defer local
+plugin testing, broader repository access checks and sandbox hardening until after MVP 6. A
+successful read alone cannot establish verified support.
 
 ## Alternatives
 

@@ -25,10 +25,11 @@ fixed binding for every Lore process in the preview.
   [what users should do](../guides/opencode-adapter.md#keep-projects-separate) because revoking
   access cannot erase replies OpenCode already holds.
 
-The [standalone terminal check](client-verification.md#standalone-terminal-check) uses temporary
-Lore state with a trusted client on the developer's account. It cannot establish the installation
-requirements below. The [automated first read](client-verification.md#first-opencode-read) targets
-an isolated host. Neither exercise uses the developer's running service.
+The [global terminal check](client-verification.md#global-terminal-check) uses the developer's
+ordinary shared service and synthetic documents. The
+[automated first read](client-verification.md#first-opencode-read) targets an isolated host for
+verified support. Defer [local discovery](client-verification.md#standalone-terminal-check) until
+after MVP 6.
 
 ### Session isolation
 

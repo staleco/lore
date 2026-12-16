@@ -8,8 +8,9 @@ The repository currently lives under `jazicorn`, with a future move to `stale-co
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
 **Status: [personal MVP 2](docs/plans/personal-mvp.md) · project onboarding (unreleased).** Register
-a project once, then search and read its documentation from any linked checkout. Automatic selection
-in OpenCode, Codex and Antigravity is planned.
+a project once, then search and read its documentation from any linked checkout. The
+[global OpenCode plugin](docs/guides/opencode-adapter.md) is experimental. Automatic selection in
+Codex and Antigravity is planned.
 
 ## License
 
@@ -80,11 +81,11 @@ inspect a registration separately:
 Only a client status snapshot can report a connection. See
 [troubleshooting](docs/guides/troubleshooting.md) for missing evidence or failed checks.
 
-With an initialized registry and an existing OpenCode configuration directory, use
-`pnpm lore install opencode` to [preview the read-only adapter](docs/guides/opencode-adapter.md).
-The [disposable harness](docs/guides/verify-opencode.md#run-the-synthetic-check) exercises the
-candidate with a simulated host. All [six clients](docs/reference/client-compatibility.md) still
-require [live verification](docs/plans/client-verification.md) before installation.
+With an initialized registry and an existing OpenCode configuration directory, preview the
+[global read-only plugin](docs/guides/opencode-adapter.md) with `lore install opencode`. To opt in,
+use `lore install opencode --experimental --apply` once for your account. Open a linked checkout
+with `opencode` and start a fresh conversation. Discovery and tool calls in the real client
+[remain unverified](docs/reference/client-compatibility.md).
 
 To serve Markdown and look up or number decisions, start the server with an explicit policy:
 

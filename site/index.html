@@ -320,7 +320,10 @@ pnpm lore status --workspace /example/dashboard</code></pre>
 					</p>
 					<dl>
 						<dt>OpenCode V2</dt>
-						<dd>Inspect global settings and an optional snapshot. Installation is preview-only.</dd>
+						<dd>
+							Inspect global settings and an optional snapshot. Preview the experimental global
+							read-only plugin with <code>lore install opencode</code>.
+						</dd>
 						<dt>Codex CLI</dt>
 						<dd>Inspect one registration exported by the client over standard input.</dd>
 						<dt>Claude Code</dt>
@@ -329,8 +332,9 @@ pnpm lore status --workspace /example/dashboard</code></pre>
 						<dd>Inspect one MCP configuration file. VS Code also accepts editor-managed JSONC.</dd>
 					</dl>
 					<p>
-						Automatic setup is pending live verification for all six clients. OpenCode is first in
-						the planned rollout, followed by Codex and Antigravity.
+						To install once for your account, use
+						<code>lore install opencode --experimental --apply</code>. Automatic workspace selection
+						in OpenCode remains unverified.
 					</p>
 				</section>
 				<footer>

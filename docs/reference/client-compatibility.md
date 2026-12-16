@@ -1,14 +1,13 @@
 # Client compatibility
 
-**Unreleased. No client is cleared for live installation.** A configuration reader, synthetic host
-or successful MCP probe cannot establish how a running client routes sessions.
+**Unreleased. No client has verified support.** A configuration reader, synthetic host or successful
+MCP probe cannot establish how a running client routes sessions.
 
 ## Current evidence
 
-OpenCode V2 reached **level 4: synthetic verification passed**. Installation remains preview-only.
-This result applies to the global plugin. The
-[standalone terminal check](../plans/client-verification.md#standalone-terminal-check) uses a
-temporary ancestor plugin. Its live result is unknown. The
+OpenCode V2 reached **level 4: synthetic verification passed**. The
+[global plugin](../guides/opencode-adapter.md) is available with explicit experimental consent. The
+[global terminal check](../plans/client-verification.md#global-terminal-check) is pending. The
 [personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent conversations. The
 [reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. OpenCode 2.5.1 can
 [carry prior messages](#mvp-3h-session-isolation) across projects. The
@@ -20,7 +19,7 @@ workspace is unknown and installation and restoration are deferred.
 
 | Client      | Inspection scope                                                       | Next evidence needed                             |
 | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Routing, cache, child isolation and MCP replies  |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Global discovery, tool results and restoration   |
 | Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes          |
 | Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
 | Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches |
@@ -263,9 +262,9 @@ driver. No OpenCode process ran as part of this review.
 
 ### MVP 3B.3j: pause live verification
 
-**2026-12-16 · Level 4.** Keep installation closed for OpenCode 2.5.1. Its plugin MCP interface can
-change registrations and request a reload. Neither operation supplies a child handle or the
-negotiated exchange. The
+**2026-12-16 · Level 4.** This review deferred installation for OpenCode 2.5.1. Its plugin MCP
+interface can change registrations and request a reload. Neither operation supplies a child handle
+or the negotiated exchange. The
 [MCP App route](../plans/opencode-isolation.md#what-the-client-can-establish) also rejects missing
 tools before Lore sees the call. The reviewed interfaces do not resolve the three
 [original gaps](../plans/opencode-isolation.md#live-readiness-review). The earlier shutdown
@@ -299,10 +298,9 @@ Verify one unpooled read-only process per eligible local `ctx.location.directory
 ineligible locations, preserved registrations and exact restoration. A private-server result does
 not verify shared-service behavior.
 
-Only reviewed evidence can change the
-[installation gate](../../src/clients/opencode/installation.ts). Restrict support to verified client
-versions and platforms. Acceptance for an adopter follows the separate
-[pilot sequence](../plans/roadmap.md#adoption-and-rollback).
+Only reviewed evidence can change the [support level](../../src/clients/opencode/installation.ts).
+Restrict support to verified client versions and platforms. Acceptance for an adopter follows the
+separate [pilot sequence](../plans/roadmap.md#adoption-and-rollback).
 
 ### MVP 3C: supervised session
 
@@ -416,7 +414,7 @@ relative to `packages/`.
 
 The [personal-use review](../plans/opencode-isolation.md#personal-use) sets the next evidence
 needed. The [live readiness gaps](../plans/opencode-isolation.md#live-readiness-review) still block
-the proposed private trial. Installation remains preview-only.
+the proposed private trial.
 
 ### MVP 3F: cache identity
 
@@ -598,6 +596,15 @@ Node 24.20.0 and the [pinned OpenCode 2.5.1 source](#mvp-3c-supervised-session) 
 demonstrate
 [ownership, confinement and negotiation](../plans/opencode-isolation.md#global-plugin-preview).
 Defer the private OS interface. No additional history controls are required for this trial.
+
+### MVP 3N: experimental global installation
+
+**Level 4.** [CLI tests](../../src/cli/client.test.ts) cover explicit opt-in, repeated installation,
+conflict refusal and restoration in disposable homes with and without a settings file. The
+[installer](../../src/clients/opencode/installation.ts) writes the global loader and receipt.
+Installation alone cannot establish SDK loading, workspace selection or assistant tool dispatch.
+Verify these through [ordinary startup](../plans/client-verification.md#global-terminal-check). The
+deferred standalone check uses a different discovery location.
 
 ## Codex installation prerequisites
 

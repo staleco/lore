@@ -6,13 +6,34 @@ has a candidate adapter and
 [compatibility record](../reference/client-compatibility.md) owns the current evidence and blockers
 for each client.
 
+## Global terminal check
+
+**MVP 3N · Experimental installation available, live result unknown.** Use the
+[global plugin guide](../guides/opencode-adapter.md) on the developer's existing account. The
+personal MVP requires ordinary `opencode` startup with the shared service. Neither the CLI rehearsal
+nor the temporary plugin is a prerequisite.
+
+1. Record the client build, Lore revision and baseline registrations privately. Agree on the
+   synthetic project, registry changes and restoration. Review all linked workspaces because a
+   running service can load the global plugin immediately. Obtain separate authorization for
+   workstation changes and live client use, including model access and history.
+2. Preview and install the global plugin once. Start `opencode` in the linked dashboard checkout. In
+   a fresh conversation check the generated connection and inspect both `search_docs` and `read_doc`
+   results. Stop on a missing or ambiguous connection, another tool, unexpected access or
+   wrong-project content. A probe, connection name or model answer alone cannot establish a pass.
+3. On any outcome, follow the agreed
+   [restoration steps](../guides/opencode-adapter.md#restore-an-owned-adapter). Check the original
+   settings and registrations, confirm the Lore connection and process closed and record any
+   unresolved cleanup. Plugin restoration preserves the registry and client history.
+
+Record only sanitized outcomes. Success permits planning concurrent checks. It does not promote the
+plugin beyond level 4 or replace the [verified support review](#decide-what-the-evidence-supports).
+
 ## Standalone terminal check
 
-**MVP 3M · Prepared, live result unknown.** Can the assistant find and read a decision through Lore
-in one fresh conversation? Start with the
-[terminal guide](../guides/opencode-adapter.md#try-a-standalone-conversation). The optional manual
-CLI walkthrough is not a prerequisite. This is a personal workflow check, separate from the
-[installation decision](#decide-what-the-evidence-supports).
+**MVP 3M · Deferred until after MVP 6.** The
+[temporary plugin](../guides/opencode-adapter.md#try-a-standalone-conversation) tests local
+discovery separately. Do not combine it with the global plugin.
 
 - **Authorize one run.** Record the installed OpenCode V2 build and the trusted checkout revision.
   Agree on the two commands in the guide, one synthetic prompt, model use and cleanup. Use the
@@ -32,15 +53,14 @@ CLI walkthrough is not a prerequisite. This is a personal workflow check, separa
 
 The developer trusts the installed client with its normal account access, storage and model
 connection. This check does not establish OS confinement, the negotiated protocol revision,
-cross-repository access controls or discovery from the global plugin directory. Keep the global
-preview at level 4. Revisit comprehensive repository checks and sandbox hardening after MVP 6.
+cross-repository access controls or discovery from the global plugin directory.
 
 ## Decide what the evidence supports
 
-Verify the first OpenCode workflow before returning to Codex CLI and Antigravity. Defer Claude Code,
-Cursor and VS Code until after the personal MVP. A blocked candidate stays at its last demonstrated
-level. Record the missing proof before moving on. Apply
-[proposed ADR 0010](../decisions/0010-client-integrations.md) to each candidate: identify the
+The following criteria govern verified support. Verify the first OpenCode workflow before returning
+to Codex CLI and Antigravity. Defer Claude Code, Cursor and VS Code until after the personal MVP. A
+blocked candidate stays at its last demonstrated level. Record the missing proof before moving on.
+Apply [proposed ADR 0010](../decisions/0010-client-integrations.md) to each candidate: identify the
 trusted binding, who owns the registration and how to undo only Lore's changes.
 
 1. **Define the target.** Select one client surface, exact client and SDK versions, operating system
@@ -69,12 +89,12 @@ Report suspected disclosure through the [private channel](../../SECURITY.md).
 ## Disposable harness requirements
 
 The [Phase 6H harness](../../tests/verification/opencode/run.ts) accepts only a synthetic run with
-publication and cleanup consent. The [public CLI](../../src/cli/client.ts) refuses OpenCode
-installation while support is in preview. The following requirements apply to live extensions of
-that harness for installation verification. A reviewed execution boundary, exact build selection and
-separate authorization are prerequisites for Phase 6I. Evaluate a native run on the existing macOS
-account using isolated temporary state. A different `HOME` alone cannot establish isolation. If the
-client can reach existing services or user settings, keep live verification blocked.
+publication and cleanup consent. The [CLI](../../src/cli/client.ts) requires explicit experimental
+opt-in to install while support is in preview. The following requirements apply to live extensions
+of that harness for installation verification. A reviewed execution boundary, exact build selection
+and separate authorization are prerequisites for Phase 6I. Evaluate a native run on the existing
+macOS account using isolated temporary state. A different `HOME` alone cannot establish isolation.
+If the client can reach existing services or user settings, keep live verification blocked.
 
 The [MVP 3A preflight](../guides/verify-opencode.md#check-the-native-boundary) tests a restricted
 Node process against disposable settings and a loopback service. Its native execution requires
@@ -95,14 +115,14 @@ installer exercise only the [global plugin preview](opencode-isolation.md#global
   configuration inherited from ancestors. Stop if the host cannot enforce this.
 - For the global preview, use the [installer](../../src/clients/opencode/installation.ts) only
   against that generated registry. Require a successful preview and consent covering publication and
-  cleanup. Keep the public gate closed. Never hand-write a loader or receipt, substitute the SDK
-  during a live run or change the support constant for testing.
+  cleanup. Never hand-write a loader or receipt, substitute the SDK during a live run or change the
+  support constant for testing.
 - Set finite startup, scenario, shutdown and overall deadlines, child counts and output byte limits
   before launch. Track owned processes and files. On timeout, cancellation or overflow, stop the
   exercise and use a bounded recovery path. Preserve uncertain state for private review.
 - Before live use, test refusal of missing opt-in, unsafe paths, inherited service connections and
   ownership changes. Simulate child failures, excess output, timeouts and interruption. Verify
-  repeatable cleanup and the public installation refusal using synthetic fixtures.
+  repeatable cleanup and refusal of `--apply` alone using synthetic fixtures.
 
 ## First OpenCode read
 

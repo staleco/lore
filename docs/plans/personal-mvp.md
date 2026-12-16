@@ -39,12 +39,12 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-**Next · MVP 3M.**
-[Try one standalone conversation](../guides/opencode-adapter.md#try-a-standalone-conversation) with
-the installed OpenCode terminal. A helper can prepare a temporary plugin and an empty workspace
-linked to synthetic Atlas documents. After separate authorization, ask the assistant to find and
-read an architecture decision. Check both tool results and confirm shutdown and cleanup. The
-[live result](client-verification.md#standalone-terminal-check) is still unknown.
+**Next · MVP 3N · Global OpenCode installation.** The
+[experimental installer](../guides/opencode-adapter.md) is available. After separate authorization,
+install once for the account and launch `opencode` normally from a linked synthetic checkout. Verify
+discovery, search and read in a fresh conversation, then check
+[restoration](client-verification.md#global-terminal-check). The MVP requires global discovery.
+Defer the MVP 3M temporary project-local plugin check until after MVP 6.
 
 **OpenCode first · MVP 3J, scope agreed.** Target one fresh, local conversation per checkout. Open
 Atlas and Meridian in separate terminals and let Lore select each project from its link. Both must
@@ -102,10 +102,9 @@ ownership, confinement and protocol negotiation. Leave broader platform testing 
 
 ## Scope and stopping conditions
 
-Use one developer account, a local checkout and one registry. No container, hosted service or
-additional account is required for CLI setup. The standalone check uses temporary Lore state with
-the developer's normal OpenCode settings. For installation verification, plan isolated client state
-and bounded cleanup on the existing account. If workspace authority or isolation cannot be
+Use one developer account, a local checkout and one registry. The personal check uses the
+developer's normal OpenCode settings and shared service. For verified support, plan isolated client
+state and bounded cleanup on the existing account. If workspace authority or isolation cannot be
 established, record the blocker and keep that client at its demonstrated level. Never fall back to a
 fixed global project or infer authority from the process directory. Live execution, workstation
 changes and adoption require separate authorization.

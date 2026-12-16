@@ -87,17 +87,19 @@ visible Markdown path permitted by the project's policy. See [exit codes](#resul
 
 ## Client commands
 
-| Command                    | Behavior                                                              |
-| -------------------------- | --------------------------------------------------------------------- |
-| `install opencode`         | Preview a global, location-aware read-only plugin.                    |
-| `install opencode --apply` | Reserved. Exits `1` without writing until client verification passes. |
-| `restore opencode`         | Preview removal of an unchanged, owned installation.                  |
-| `restore opencode --apply` | Remove the owned plugin and receipt, or succeed if already absent.    |
+| Command                                   | Behavior                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `install opencode [--experimental]`       | Preview the global read-only plugin without writing.               |
+| `install opencode --experimental --apply` | Install for this account or confirm the existing owned pair.       |
+| `install opencode --apply`                | Exit `1` without writing while client support is unverified.       |
+| `restore opencode`                        | Preview removal of an unchanged, owned installation.               |
+| `restore opencode --apply`                | Remove the owned plugin and receipt, or succeed if already absent. |
 
 Use an initialized registry and an existing OpenCode configuration directory under the same
-configuration base. A conflict exits `1`. Other platforms, extra options and duplicate flags exit
-`2`. No client command reads stdin, runs the client or edits JSONC. See the
-[adapter guide](../guides/opencode-adapter.md) and [support status](client-compatibility.md).
+configuration base. A conflict exits `1`. Other platforms, `--experimental` on restore, unknown
+options and duplicate flags exit `2`. No client command reads stdin, runs the client or edits JSONC.
+A successful install confirms files on disk. See the [adapter guide](../guides/opencode-adapter.md)
+and [support status](client-compatibility.md).
 
 ## Registry commands
 

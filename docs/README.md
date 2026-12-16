@@ -18,7 +18,7 @@ direction. Implementation and adoption have separate milestones.
 | How do I check a VS Code file?        | [Portable and editor-managed registrations](reference/vscode.md)                              |
 | Which clients can I install?          | [Client compatibility](reference/client-compatibility.md)                                     |
 | How is client readiness assessed?     | [Verification plan and evidence record](plans/client-verification.md)                         |
-| How can I try Lore in OpenCode?       | [Standalone conversation](guides/opencode-adapter.md#try-a-standalone-conversation)           |
+| How can I try Lore in OpenCode?       | [Experimental global installation](guides/opencode-adapter.md)                                |
 | What blocks automated verification?   | [OpenCode isolation on Intel macOS](plans/opencode-isolation.md)                              |
 | What would a live OpenCode run test?  | [Planned OpenCode verification](guides/verify-opencode.md)                                    |
 | How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |

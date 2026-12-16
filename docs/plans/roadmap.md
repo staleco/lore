@@ -17,7 +17,7 @@ describe the longer release plan. No milestone automatically switches a client.
 | 3     | 0.3.0 · Diagnostics           | Implement `lore version`, `lore status`, `lore status --platform opencode` and `lore doctor`. Explain missing registrations, launch failures, timeouts, unavailable evidence and version discrepancies.                  |
 | 4     | 0.4.0 · Registry              | Support `lore init`, `lore project add/list/show`, `lore link`, `lore unlink` and `lore status --project <id>`. Exercise missing directories, duplicate mappings and interrupted updates. Unlink removes only a mapping. |
 | 5     | 0.5.0 · Selection             | Verify [workspace selection](../architecture/configuration.md) across nested paths, worktrees and aliases. Demonstrate no disclosure or cross-project effects for missing, conflicting or ambiguous bindings.            |
-| 6     | 0.6.0 · Clients               | Introduce `lore install <platform>` only for verified clients. Require developer approval, idempotent changes, preservation of unrelated configuration and tested restore steps.                                         |
+| 6     | 0.6.0 · Clients               | Require verification for non-experimental installation. Require developer approval, idempotent changes, preservation of unrelated configuration and tested restore steps.                                                |
 | 7     | 0.7–0.9 · Stabilization       | Collect adopter results, measure performance, exercise upgrades and recovery, and complete a client compatibility matrix. Use Lore's own docs as another project once safe.                                              |
 | 8     | 1.0.0 · Independent operation | Document stable CLI, registry and MCP contracts. Obtain acceptance from two projects with different policies. Demonstrate upgrading or restoring one without disrupting the other.                                       |
 
@@ -44,12 +44,14 @@ isolation, failure handling and cleanup.
 
 ### OpenCode first
 
-**MVP 3M · Standalone terminal check prepared.** Next, use the
-[temporary plugin](../guides/opencode-adapter.md#try-a-standalone-conversation) with the installed
-OpenCode terminal after separate authorization. Check automatic discovery and two assistant tool
-calls in a fresh conversation. Record
-[what happened](client-verification.md#standalone-terminal-check) before considering global setup or
-concurrent projects. The global installer remains preview-only.
+**MVP 3N · Experimental global installation available.** After separate authorization, use the
+[account-wide plugin](../guides/opencode-adapter.md) with ordinary `opencode` startup. Verify
+[automatic discovery, search, read and restoration](client-verification.md#global-terminal-check) in
+a linked synthetic checkout before testing concurrent projects. Keep support at level 4.
+
+**MVP 3M · Local plugin check deferred until after MVP 6.** The
+[standalone helper](../guides/opencode-adapter.md#try-a-standalone-conversation) exercises a
+temporary ancestor plugin. It cannot demonstrate global discovery or shared-service behavior.
 
 **MVP 3L · Manual CLI rehearsal available.** Use the
 [disposable walkthrough](../guides/manual-opencode.md) to check two projects and two denied
@@ -176,8 +178,8 @@ authorized synthetic writes and demonstrated rollback.
 consent. Defer comprehensive client checks across unlinked, nested, ambiguous and relinked
 repositories. A known wrong-project result or unexpected access still stops the affected workflow.
 Revisit separate child permissions, automated crash recovery and the broader isolation matrix for
-installation verification. The standalone check trusts the developer's client and cannot certify
-those properties.
+verified support. The personal check trusts the developer's client and cannot certify those
+properties.
 
 ## Live project switching
 
