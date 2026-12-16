@@ -4,9 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -20,9 +25,45 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
-      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Check Conventional Commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node --input-type=module -e '
+          import { execFileSync } from "node:child_process";
+          const base = process.env.BASE_SHA;
+          const head = process.env.HEAD_SHA;
+          const out = execFileSync("git", ["log", "--no-merges", "--format=%H%x1f%s", `${base}..${head}`], { encoding: "utf8" }).trim();
+          if (!out) process.exit(0);
+          const pattern = /^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([a-z0-9][a-z0-9._/-]*\))?!?: \S/;
+          const invalid = [];
+          for (const line of out.split("\n")) {
+            const [sha, subject] = line.split("\x1f");
+            if (!pattern.test(subject)) invalid.push(`${sha.slice(0, 7)} ${subject}`);
+          }
+          if (invalid.length > 0) {
+            console.error("Non-Conventional Commit subjects found:\n" + invalid.join("\n"));
+            process.exit(1);
+          }
+          '

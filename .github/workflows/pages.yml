@@ -21,12 +21,36 @@ jobs:
         with:
           persist-credentials: false
       - name: Select the public files
+        shell: bash
         run: |
           test ! -L site
-          for file in site/index.html site/getting-started.html site/cli.html site/mcp.html site/clients.html site/styles.css site/site.js; do
+          allowlist=(
+            site/index.html
+            site/getting-started.html
+            site/cli.html
+            site/mcp.html
+            site/clients.html
+            site/styles.css
+            site/site.js
+          )
+          for file in "${allowlist[@]}"; do
             test -f "$file" && test ! -L "$file" || exit 1
             install -D -m 0644 -t "$RUNNER_TEMP/pages" "$file"
           done
+          while IFS= read -r -d '' found; do
+            matched=0
+            for allowed in "${allowlist[@]}"; do
+              if [ "$found" = "$allowed" ]; then
+                matched=1
+                break
+              fi
+            done
+            if [ "$matched" -ne 1 ]; then
+              echo "Unlisted entry in site/: $found" >&2
+              exit 1
+            fi
+          done < <(find site -mindepth 1 -print0)
+          : > "$RUNNER_TEMP/pages/.nojekyll"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: ${{ runner.temp }}/pages
