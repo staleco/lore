@@ -1,0 +1,35 @@
+{
+	"docsRoot": "./docs",
+	"allowedExtensions": [".md"],
+	"excludedPaths": [],
+	"limits": {
+		"maxDocBytes": 131072,
+		"defaultListLimit": 10,
+		"maxListLimit": 100,
+		"defaultSearchLimit": 5,
+		"maxSearchLimit": 20,
+		"defaultMatchesPerFile": 2,
+		"maxMatchesPerFile": 5,
+		"maxLineSnippetChars": 120
+	},
+	"adr": {
+		"directory": "decisions",
+		"digits": 4,
+		"bucketSize": 25,
+		"firstBucketStartsAtZero": false
+	},
+	"categories": {
+		"architecture": "Module responsibilities, data flow and security boundaries.",
+		"decisions": "Architecture decision records and their rationale.",
+		"engineering": "Engineering standards and testing practices.",
+		"guides": "Setup, verification and troubleshooting walkthroughs.",
+		"plans": "Roadmap, proposals and acceptance criteria.",
+		"reference": "CLI, registry, MCP and client contracts.",
+		"root": "Lore documentation index."
+	},
+	"conventions": [
+		"Use relative Markdown links and synthetic examples.",
+		"Distinguish implemented behavior from proposals and verification targets.",
+		"Keep four-digit ADRs directly in decisions/ and link them from decisions/README.md. Use the suggested number, not the bucket path."
+	]
+}

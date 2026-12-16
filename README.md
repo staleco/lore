@@ -84,8 +84,8 @@ Only a client status snapshot can report a connection. See
 With an initialized registry and an existing OpenCode configuration directory, preview the
 [global read-only plugin](docs/guides/opencode-adapter.md) with `lore install opencode`. To opt in,
 use `lore install opencode --experimental --apply` once for your account. Open a linked checkout
-with `opencode` and start a fresh conversation. Discovery and tool calls in the real client
-[remain unverified](docs/reference/client-compatibility.md).
+with `opencode` and start a fresh conversation. If Lore is missing after the first link, see
+[how to check discovery](docs/guides/opencode-adapter.md#check-evidence).
 
 To serve Markdown and look up or number decisions, start the server with an explicit policy:
 
@@ -112,6 +112,32 @@ registry and repository boundaries. Run `pnpm test:isolation` to exercise simult
 probes. Tests use disposable synthetic projects and require no registrations or credentials.
 
 ## Register a project
+
+### Register Lore itself
+
+From the **Lore checkout root**, run these commands with the installed CLI. Skip `lore init` if you
+already initialized your [private registry](docs/reference/registry.md).
+
+```sh
+lore init
+lore project add lore --config "$PWD/lore.config.json" --repo "$PWD"
+lore status --workspace "$PWD"
+```
+
+Expect `Project: lore`, `Registry binding: verified` and `Probe mode: read-only`. The
+[project policy](lore.config.json) serves Markdown under [docs/](docs/README.md) only. Document
+paths start there, so omit the `docs/` prefix:
+
+```sh
+lore search "0004-ownership.md" --workspace "$PWD"
+lore read decisions/0004-ownership.md --workspace "$PWD"
+```
+
+These commands check the CLI binding.
+[OpenCode discovery](docs/guides/opencode-adapter.md#check-evidence) requires a separate check in
+the client.
+
+### Register another project
 
 Start with an
 [existing policy and documentation root](docs/guides/local-mcp-server.md#prepare-a-read-only-project).

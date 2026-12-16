@@ -57,5 +57,12 @@ with implementation, labeling designs that are still targets. Record rationale i
 work in plans and observable behavior in reference pages. Add task guides and release notes when
 their workflows are available. Link new pages from this index or the relevant section index.
 
-This directory is Lore's own knowledge base. It can become a test of day-to-day use after the engine
-is verified. Automated tests must still use isolated synthetic projects.
+## Use Lore to read these docs
+
+[Register the Lore checkout](../README.md#register-lore-itself) to search and read this directory
+with the CLI. The [policy](../lore.config.json) resolves `./docs` from the repository root. For
+example, `README.md` refers to this index. Automated tests still use isolated synthetic projects.
+
+Lore keeps [four-digit decisions](decisions/README.md#recording-a-decision) directly in
+`decisions/`. The `next_adr_number` tool always suggests a numbered subdirectory. Use `nextNumber`
+and ignore `suggestedPathPrefix` for this project. Revisit flat-directory suggestions after MVP 6.

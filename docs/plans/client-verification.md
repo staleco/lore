@@ -8,7 +8,9 @@ for each client.
 
 ## Global terminal check
 
-**MVP 3N · Experimental installation available, live result unknown.** Use the
+**MVP 3N · Synthetic exercise pending.** The
+[personal read in Lore](../reference/client-compatibility.md#mvp-3n-experimental-global-installation)
+succeeded after a reload. It did not exercise the synthetic project or restoration below. Use the
 [global plugin guide](../guides/opencode-adapter.md) on the developer's existing account. The
 personal MVP requires ordinary `opencode` startup with the shared service. Neither the CLI rehearsal
 nor the temporary plugin is a prerequisite.

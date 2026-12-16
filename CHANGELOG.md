@@ -4,10 +4,13 @@
 
 ### Added
 
+- [Register Lore itself](README.md#register-lore-itself) with the included `lore.config.json` to
+  search and read Markdown under `docs/` from the linked checkout.
 - `lore install opencode --experimental --apply` installs the
   [global read-only plugin](docs/guides/opencode-adapter.md) once per account. Installation previews
-  by default. Use `lore restore opencode --apply` to remove an unchanged, owned installation. Live
-  discovery and tool calls remain unverified.
+  by default. Use `lore restore opencode --apply` to remove an unchanged, owned installation. The
+  [first live read](docs/reference/client-compatibility.md#mvp-3n-experimental-global-installation)
+  succeeded after `/reload`.
 - Prepare a
   [temporary OpenCode plugin](docs/guides/opencode-adapter.md#try-a-standalone-conversation) for a
   standalone conversation. Local plugin testing is deferred until after MVP 6.

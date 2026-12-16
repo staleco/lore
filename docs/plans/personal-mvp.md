@@ -6,6 +6,12 @@ this workflow before returning to Codex and Antigravity.
 
 ## What works today
 
+**MVP 3N · First global OpenCode read.** In one linked Lore checkout, the assistant searched for and
+read [ADR 0004](../decisions/0004-ownership.md) through the account-wide plugin. The developer used
+`/reload` before the server appeared. See the
+[observed results](../reference/client-compatibility.md#mvp-3n-experimental-global-installation) and
+[first-link workaround](../guides/opencode-adapter.md#check-evidence).
+
 **MVP 2 · Project onboarding (unreleased).** [Register a project](../guides/manage-projects.md) and
 link several repositories with one `lore project add` command. Repeat `--repo` on `lore link` to add
 more. A conflict rejects the entire batch. Check a binding with `lore status --workspace PATH`. An
@@ -39,18 +45,28 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-**Next · MVP 3N · Global OpenCode installation.** The
-[experimental installer](../guides/opencode-adapter.md) is available. After separate authorization,
-install once for the account and launch `opencode` normally from a linked synthetic checkout. Verify
-discovery, search and read in a fresh conversation, then check
-[restoration](client-verification.md#global-terminal-check). The MVP requires global discovery.
-Defer the MVP 3M temporary project-local plugin check until after MVP 6.
+### MVP 6A: concurrent reads
 
-**OpenCode first · MVP 3J, scope agreed.** Target one fresh, local conversation per checkout. Open
-Atlas and Meridian in separate terminals and let Lore select each project from its link. Both must
-work at the same time without a project switch. The [global plugin](../guides/opencode-adapter.md)
-has passed synthetic checks only. For now, use the
-[read-only CLI](../reference/cli.md#document-commands) from each checkout.
+**Next · Separate authorization required.** Keep the global plugin installed. Use Lore and an
+independent synthetic Atlas project, each linked read-only. Use the
+[example policy](../architecture/configuration.md#example-policy) for Atlas. Give its
+`docs/decisions/0004-ownership.md` the title “Map ownership” and assign the base map to the
+cartography team. Keep both links fixed.
+
+1. Verify both bindings with `lore status --workspace PATH`. Start ordinary `opencode` in each
+   directory. Check `/mcps` for distinct Lore servers. Record first discovery separately from any
+   recovery. Complete any reload before starting the paired check.
+2. Use `/new` in each terminal. With both open, ask each assistant to search for `ownership` in
+   `decisions` and read the matching ADR using only Lore. Compare the actual tool names, paths and
+   results against each project's document. A matching path alone cannot distinguish the projects.
+3. Return to the first conversation and repeat the read. Require the original server and content
+   without reloading, relinking or switching projects. Stop on mixed results, unexpected tools or
+   lost access. Record only sanitized outcomes.
+
+This checks two active conversations. The additional checkout, fresh restart and restoration checks
+below remain part of MVP 6. Defer project-local plugin testing until after MVP 6.
+
+### Scope and limitations
 
 **When an issue comes up**, ask whether it breaks this workflow. Wrong-project data, access in an
 unlinked or ambiguous checkout, unauthorized writes and unsafe cleanup block progress on the
@@ -73,7 +89,9 @@ Opening a new chat alone does not reset the registration. Until the host can dem
 ownership, confinement and protocol negotiation. Leave broader platform testing in the
 [post-upgrade backlog](roadmap.md#after-a-mac-upgrade).
 
-**MVP 6 · Verify daily use in OpenCode before adding clients.** In separately authorized trials:
+### MVP 6: daily use in OpenCode
+
+Before adding clients, verify the following in separately authorized trials:
 
 - Open two projects concurrently and link another checkout to one. Search and read the same relative
   path with different content. Verify selection again after a fresh start. Keep existing denials and

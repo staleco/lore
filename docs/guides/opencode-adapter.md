@@ -2,8 +2,9 @@
 
 **Experimental, read-only.** Install once for your account, then open each linked checkout with
 `opencode`. The plugin uses the directory OpenCode supplies to select a project. It needs no
-project-local plugin or fixed project in client settings. Live discovery and tool calls are
-[unverified](../reference/client-compatibility.md).
+project-local plugin or fixed project in client settings. The
+[first live read](../reference/client-compatibility.md#mvp-3n-experimental-global-installation)
+succeeded after a reload.
 
 ## Preview the change
 
@@ -59,7 +60,10 @@ From the linked dashboard checkout, start `opencode` normally. Use a fresh conve
 synthetic data only. OpenCode can load other settings, save history and send context to your model.
 
 1. In the new terminal, open `/mcps`. Look for one connected `lore_` server followed by 32 lowercase
-   hexadecimal digits. If missing, disconnected or ambiguous, stop. Do not add a server by hand.
+   hexadecimal digits. If you just linked a previously unlinked checkout and Lore is missing,
+   confirm the workspace binding above. When other sessions can tolerate a reload, try `/reload`
+   once and check `/mcps` again. A reload can affect other open locations. If the server is still
+   missing, disconnected or ambiguous, stop. Do not add a server by hand.
 2. Use `/new` in that workspace after the plugin loads. Only a fresh conversation observed by the
    plugin can use its tools. Send this prompt:
 

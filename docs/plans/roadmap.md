@@ -3,9 +3,9 @@
 **Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (unreleased).** The
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
 update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
-checkouts. The next priority is [ordinary OpenCode startup](#opencode-first) in linked checkouts.
-Global installation remains unverified for all three daily clients. The version targets below
-describe the longer release plan. No milestone automatically switches a client.
+checkouts. The [OpenCode plugin](#opencode-first) has served one live read after a reload. Next,
+check concurrent projects. The version targets below describe the longer release plan. No milestone
+automatically switches a client.
 
 ## Delivery sequence
 
@@ -44,10 +44,16 @@ isolation, failure handling and cleanup.
 
 ### OpenCode first
 
-**MVP 3N · Experimental global installation available.** After separate authorization, use the
-[account-wide plugin](../guides/opencode-adapter.md) with ordinary `opencode` startup. Verify
-[automatic discovery, search, read and restoration](client-verification.md#global-terminal-check) in
-a linked synthetic checkout before testing concurrent projects. Keep support at level 4.
+**Next · MVP 6A · Concurrent reads.** After separate authorization, run the
+[two-project check](personal-mvp.md#mvp-6a-concurrent-reads) in fresh OpenCode conversations.
+Require distinct results for the same document path while both projects stay open.
+
+**MVP 3N · First global read observed.** Lore was initially missing from `/mcps` after linking. The
+developer used `/reload`, then confirmed
+[search and read in the Lore checkout](../reference/client-compatibility.md#mvp-3n-experimental-global-installation).
+Keep support at level 4. The
+[synthetic exercise and restoration](client-verification.md#global-terminal-check) remain
+outstanding. Revisit [automatic refresh](#live-project-switching) after MVP 6.
 
 **MVP 3M · Local plugin check deferred until after MVP 6.** The
 [standalone helper](../guides/opencode-adapter.md#try-a-standalone-conversation) exercises a

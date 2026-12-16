@@ -7,7 +7,7 @@ MCP probe cannot establish how a running client routes sessions.
 
 OpenCode V2 reached **level 4: synthetic verification passed**. The
 [global plugin](../guides/opencode-adapter.md) is available with explicit experimental consent. The
-[global terminal check](../plans/client-verification.md#global-terminal-check) is pending. The
+[first live read](#mvp-3n-experimental-global-installation) succeeded in Lore after `/reload`. The
 [personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent conversations. The
 [reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. OpenCode 2.5.1 can
 [carry prior messages](#mvp-3h-session-isolation) across projects. The
@@ -19,7 +19,7 @@ workspace is unknown and installation and restoration are deferred.
 
 | Client      | Inspection scope                                                       | Next evidence needed                             |
 | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Global discovery, tool results and restoration   |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Fresh startup, concurrent reads and restoration  |
 | Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes          |
 | Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
 | Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches |
@@ -37,7 +37,7 @@ levels describe inspection. Later levels require an installation candidate.
 3. **Adapter preview:** a proposed change can be inspected without writes, including its scope,
    conflicts and recovery path.
 4. **Synthetic verification passed:** disposable fixtures demonstrate binding, denial, isolation,
-   repeatable publication and ownership-checked restoration. The real host remains unverified.
+   repeatable publication and ownership-checked restoration. Live coverage is incomplete.
 5. **Live verification passed:** the actual client passed all required scenarios, including closure
    and restoration, for a
    [recorded combination](../plans/client-verification.md#verification-record).
@@ -599,12 +599,24 @@ Defer the private OS interface. No additional history controls are required for 
 
 ### MVP 3N: experimental global installation
 
-**Level 4.** [CLI tests](../../src/cli/client.test.ts) cover explicit opt-in, repeated installation,
-conflict refusal and restoration in disposable homes with and without a settings file. The
-[installer](../../src/clients/opencode/installation.ts) writes the global loader and receipt.
-Installation alone cannot establish SDK loading, workspace selection or assistant tool dispatch.
-Verify these through [ordinary startup](../plans/client-verification.md#global-terminal-check). The
-deferred standalone check uses a different discovery location.
+**2026-12-16 · Developer-reported live read passed after reload. Level 4.** The developer installed
+the global plugin on macOS and then linked the Lore checkout read-only. The independent CLI probe
+verified the binding and reported five read-only tools. Its protocol result applies only to that
+probe.
+
+- **Initial discovery:** `/mcps` did not list Lore. After `/reload` the developer saw the server.
+  The cause is unknown. See the
+  [first-link workaround](../guides/opencode-adapter.md#check-evidence).
+- **Assistant read:** the OpenCode terminal showed `describe_docs`, `search_docs` and `read_doc` on
+  the same generated Lore server. The search for `ownership` in `decisions` found
+  [ADR 0004](../decisions/0004-ownership.md). The assistant read and correctly cited
+  `decisions/0004-ownership.md`. No other tools appeared in the trace.
+
+This was one personal conversation using Lore's own docs. The exact live client and SDK builds were
+not recorded. The [synthetic global check](../plans/client-verification.md#global-terminal-check)
+remains open. [CLI tests](../../src/cli/client.test.ts) cover repeat installation, conflicts and
+restoration in disposable homes. Discovery without reload, client negotiation, concurrent routing,
+process closure and live restoration still need evidence.
 
 ## Codex installation prerequisites
 
