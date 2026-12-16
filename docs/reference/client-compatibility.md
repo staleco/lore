@@ -148,12 +148,28 @@ Keep the original fixtures until ownership and process closure are independently
 
 ### MVP 3B.3c: listener ownership
 
-**Native result pending.** The
-[synthetic tests](../../tests/verification/opencode/listenerObserver.test.ts) simulate macOS socket
-records. They check that the supervisor withholds the challenge on mismatched ownership, listener
-replacement, an ambiguous connection, cancellation or timeout. The
-[listener trial](../guides/verify-opencode.md#verify-listener-ownership) requires separate
-authorization. The earlier native passes did not exercise these checks.
+**Passed on 2026-12-15.** The developer ran the
+[listener trial](../guides/verify-opencode.md#verify-listener-ownership) on Intel macOS with Node.js
+24.20.0 and the changes recorded in `cbb6381`. The result was `trial: ownership`, `phase: shutdown`,
+`ownership: pass`, `closure: pass`, `controls: pass`, `cleanup: pass` and `outcome: pass`.
+
+The [observer](../../tests/verification/opencode/listenerObserver.ts) confirmed that the sandboxed
+Node host held the loopback listener. After connecting, it matched the host's accepted socket to
+both ends of the supervisor's open connection. The supervisor then sent the disposable challenge on
+that same connection and verified the reply.
+
+The [synthetic tests](../../tests/verification/opencode/listenerObserver.test.ts) cover mismatched
+ownership, listener replacement, ambiguous connections, cancellation and timeout. The native run did
+not exercise those failures or authenticate to OpenCode.
+
+### MVP 3B.3d: private storage
+
+**Native result pending.** The [storage trial](../guides/verify-opencode.md#verify-private-storage)
+requires separate authorization. The
+[control tests](../../tests/verification/opencode/storageProbe.test.ts) simulate permission denials.
+The [inventory tests](../../tests/verification/opencode/storageInventory.test.ts) exercise
+disposable files with a simulated process. They cover replacement, unexpected entries, ownership and
+size changes, cancellation and missing closure. Actual client storage remains unverified.
 
 ### MVP 3B: live verification
 
@@ -170,10 +186,11 @@ CLI build includes plugin runtime modules. This identifies the expected SDK, but
 [isolation review](../guides/verify-opencode.md#plan-a-live-run) must also cover private storage,
 service access and recovery of the server and its MCP children.
 
-The [private server design](../plans/opencode-isolation.md) still requires independent evidence of
-listener ownership before authentication and recovery of children even if the server dies before
-reporting them. The [synthetic tests](../../tests/verification/opencode/boundary.test.ts) preserve
-the private tree when worker identity is unknown.
+The [private server design](../plans/opencode-isolation.md#verify-the-private-connection) requires
+the driver to verify each OpenCode connection before authentication. It must also account for
+children even if the server dies before reporting them. The
+[synthetic tests](../../tests/verification/opencode/boundary.test.ts) preserve the private tree when
+worker identity is unknown.
 
 The [live runbook](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
 Verify one unpooled read-only process per eligible local `ctx.location.directory`, no access from

@@ -54,9 +54,12 @@ daily clients. Apply these steps within that sequence:
   [first shutdown failure](../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
   is deferred. Recovery from a
   [crash before identification](opencode-isolation.md#stop-before-live-execution) remains required.
-- **6I preparation (MVP 3B.3c) — native result pending.** Verify
-  [listener ownership](../reference/client-compatibility.md#mvp-3b3c-listener-ownership) and the
-  accepted connection before sending the disposable challenge.
+- **6I preparation (MVP 3B.3c) — passed for Node.** The
+  [listener trial](../reference/client-compatibility.md#mvp-3b3c-listener-ownership) verified the
+  host's listener and accepted connection before sending the disposable challenge.
+- **6I preparation (MVP 3B.3d) — native result pending.** Verify
+  [private storage](../reference/client-compatibility.md#mvp-3b3d-private-storage) with a sandboxed
+  Node probe and check file ownership before cleanup.
 - **6I — Live verification (MVP 3B.4) — blocked.** Qualify the
   [OpenCode candidate](../reference/client-compatibility.md#mvp-3b-live-verification) and meet the
   [live isolation requirements](client-verification.md#disposable-harness-requirements) on the

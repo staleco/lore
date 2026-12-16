@@ -57,6 +57,30 @@ automatic retries, redirects and substitution of a pooled connection. The
 [native trial](../guides/verify-opencode.md#verify-listener-ownership) must pass before relying on
 this approach.
 
+## Isolate private storage
+
+**MVP 3B.3d · Node experiment.** OpenCode `v2.5.1` derives its application directories from XDG and
+temporary roots in `packages/util/src/global-roots.ts`. `packages/util/src/global.ts` places logs
+under data. The CLI selects a database name in `packages/cli/src/database-path.ts`, and
+`packages/core/src/database/database.ts` enables write-ahead logging.
+
+The [storage trial](../guides/verify-opencode.md#verify-private-storage) models these locations with
+seven fixed names and 43 bytes of synthetic content. The supervisor creates all directories, at most
+three levels below the disposable home. The
+[probe](../../tests/verification/opencode/storageProbe.ts) creates files exclusively and returns a
+SHA-256 digest of their ordered descriptor metadata. This lets the supervisor detect a replacement
+even when its name and bytes match.
+
+After closure the [inventory](../../tests/verification/opencode/storageInventory.ts) checks the
+original tree, receipt, ownership, mode, link count and exact bytes. It stops at the first unknown
+entry without descending into it. It rechecks the whole set before removing anything and each parent
+and file version immediately before unlinking. These path checks assume a private tree without a
+concurrent writer; checking and unlinking are separate operations.
+
+The trial covers one trusted Node process. The profile limits names; the probe limits bytes. A live
+client can create directories, rotate logs and replace files. Require a separate inventory and
+ownership evidence for those operations before allowing them.
+
 ## Boundaries to test
 
 1. **State.** Reuse the [private tree](../../tests/verification/opencode/environment.ts) and

@@ -44,14 +44,15 @@ export class PrivateTree {
 	readonly #directories = new Map([[this.root, lstatSync(this.root, { bigint: true })]]);
 	readonly #files = new Map<string, { stats: BigIntStats; bytes: Buffer }>();
 
-	#parent(path: string) {
+	/** Revalidate an original directory before handling a separately verified probe file. */
+	checkParent(path: string) {
 		const original = this.#directories.get(path);
 		assert(original);
 		checkDirectory(path, original);
 	}
 
 	directory(parent: string, name: string) {
-		this.#parent(parent);
+		this.checkParent(parent);
 		const path = join(parent, name);
 		assert.equal(dirname(path), parent);
 		mkdirSync(path, { mode: PRIVATE_DIR });
@@ -60,7 +61,7 @@ export class PrivateTree {
 	}
 
 	file(parent: string, name: string, content: string | Buffer) {
-		this.#parent(parent);
+		this.checkParent(parent);
 		const path = join(parent, name);
 		assert.equal(dirname(path), parent);
 		const bytes = Buffer.from(content);
@@ -69,7 +70,7 @@ export class PrivateTree {
 		return path;
 	}
 
-	/** The installer checks its own extra entries. Stop at the first unexpected name. */
+	/** Callers verify their own exact extra entries. Stop at the first unexpected name. */
 	check(extras: readonly string[] = []) {
 		for (const [path, original] of this.#directories) {
 			checkDirectory(path, original);
@@ -92,7 +93,7 @@ export class PrivateTree {
 	remove() {
 		this.check();
 		for (const [path, { stats }] of this.#files) {
-			this.#parent(dirname(path));
+			this.checkParent(dirname(path));
 			unchanged(path, stats);
 			unlinkSync(path);
 		}

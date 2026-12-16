@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { closeSync, constants, fstatSync, openSync, readSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
 import { environment, type PrivateTree } from './environment.ts';
+import type { Fixtures } from './fixtures.ts';
+import { STORAGE } from './storageProbe.ts';
 
 const MAX_SOURCE_BYTES = 16 * 1024;
 // Only the silent JavaScript check may succeed with a nonzero exit.
@@ -8,20 +11,24 @@ export const JAVASCRIPT_EXIT = 42;
 const PRESERVE_MAIN = '--preserve-symlinks-main';
 
 // Fixed policy for a single Node leaf. Paths are sandbox parameters, never profile source.
-const PROFILE = `(version 1)
+const BASE = `(version 1)
 (deny default)
 (allow process-exec (literal (param "NODE")))
 (allow sysctl-read)
 (allow file-read* file-map-executable
   (literal (param "NODE")) (subpath "/usr/lib") (subpath "/System/Library"))
-(allow file-read* (subpath (param "HOME")) (literal "/dev/random") (literal "/dev/urandom"))
+(allow file-read* (subpath (param "HOME")) (literal "/dev/random") (literal "/dev/urandom"))`;
+const NULL_DEVICE = '(allow file-read* file-write-data (literal "/dev/null"))';
+const PROFILE = `${BASE}
 (allow file-write-data (literal (param "CONTROL")))
-(allow file-read* file-write-data (literal "/dev/null"))`;
+${NULL_DEVICE}`;
+const PROJECT_READ = '(allow file-read* (subpath (param "ATLAS")) (subpath (param "MERIDIAN")))';
 
 // libuv can open "/" as a placeholder descriptor. Never grant a subtree or retry automatically.
+const ROOT_READ = '(allow file-read-data (literal "/"))';
 const PROFILES = {
 	baseline: PROFILE,
-	'root-read': `${PROFILE}\n(allow file-read-data (literal "/"))`,
+	'root-read': `${PROFILE}\n${ROOT_READ}`,
 };
 
 // Separate opt-in only. A service may accept on one loopback port, never initiate connections.
@@ -30,7 +37,7 @@ export function serviceProfile(port: number) {
 	return `${PROFILES['root-read']}
 (allow network-bind network-inbound (local tcp "localhost:${port}"))
 (allow process-fork)
-(allow file-read* (subpath (param "ATLAS")) (subpath (param "MERIDIAN")))
+${PROJECT_READ}
 (allow file-write-create file-write-unlink (literal (param "CONTROL")))`;
 }
 
@@ -48,7 +55,7 @@ export function requestedLaunch(args: string[]): Launch | undefined {
 }
 
 /** Copy one bounded, regular source file from the trusted checkout, never the checkout tree. */
-export function probeSource(name: 'sandbox.ts' | 'serviceProbe.ts') {
+export function probeSource(name: 'sandbox.ts' | 'serviceProbe.ts' | 'storageProbe.ts') {
 	const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 	const fd = openSync(new URL(name, import.meta.url), flags);
 	try {
@@ -60,6 +67,30 @@ export function probeSource(name: 'sandbox.ts' | 'serviceProbe.ts') {
 	} finally {
 		closeSync(fd);
 	}
+}
+
+/** Only the supervisor creates directories. Grant neither subtree writes nor unlink or fork. */
+export function prepareStorage({ tree, env, atlas, meridian }: Fixtures) {
+	const data = tree.directory(env.XDG_DATA_HOME, 'opencode');
+	tree.directory(data, 'log');
+	for (const root of [env.XDG_CACHE_HOME, env.XDG_STATE_HOME, env.TMPDIR]) {
+		tree.directory(root, 'opencode');
+	}
+	tree.file(tree.root, 'opencode.json', '{}');
+	const script = tree.file(env.HOME, 'storage.mts', probeSource('storageProbe.ts'));
+	const node = realpathSync.native(process.execPath);
+	const params = { NODE: node, HOME: env.HOME, ATLAS: atlas.checkout, MERIDIAN: meridian.checkout };
+	const args = Object.entries(params).flatMap(([key, value]) => ['-D', `${key}=${value}`]);
+	const rules = STORAGE.map(([name], index) => {
+		args.push('-D', `FILE${index}=${join(env.HOME, name)}`);
+		return `(literal (param "FILE${index}"))`;
+	});
+	const profile = `${BASE}
+${NULL_DEVICE}
+${ROOT_READ}
+${PROJECT_READ}
+(allow file-write-create file-write-data ${rules.join(' ')})`;
+	return [...args, '-p', profile, node, PRESERVE_MAIN, script];
 }
 
 /** Only staged mains can skip Node's path walk. The parent rechecks the tree before each launch. */

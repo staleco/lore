@@ -56,12 +56,25 @@ function collect(child: ReturnType<typeof start>, stop: () => void, bytes: numbe
 
 /** Only the supervisor runs these fixed system tools, with internally constructed filters. */
 export function query(tool: Tool, args: string[], signal: AbortSignal) {
+	return boundedOutput(() => start(tool, args), signal, {
+		bytes: TOOLS[tool].bytes,
+		timeout: QUERY_MS,
+		close: CLOSE_MS,
+	});
+}
+
+/** One non-forking child, no stdin or stderr. Trust its output only after pipe closure. */
+export function boundedOutput(
+	launch: () => ReturnType<typeof start>,
+	signal: AbortSignal,
+	limits: { bytes: number; timeout: number; close: number; closed?: () => void },
+) {
 	signal.throwIfAborted();
-	const deadline = performance.now() + QUERY_MS;
+	const deadline = performance.now() + limits.timeout;
 	const result = Promise.withResolvers<Buffer>();
-	const child = start(tool, args);
+	const child = launch();
 	let stopping = false;
-	let timer = setTimeout(stop, QUERY_MS);
+	let timer = setTimeout(stop, limits.timeout);
 	function stop() {
 		if (stopping) return;
 		stopping = true;
@@ -69,21 +82,25 @@ export function query(tool: Tool, args: string[], signal: AbortSignal) {
 		child.stdout.destroy();
 		child.stderr.destroy();
 		timer = setTimeout(() => {
+			child.off('close', finish);
 			child.unref();
 			signal.removeEventListener('abort', stop);
 			result.reject(new ObserverClosureError('Observer closure unconfirmed.'));
-		}, CLOSE_MS);
+		}, limits.close);
 		child.kill('SIGKILL');
 	}
-	const output = collect(child, stop, TOOLS[tool].bytes);
-	child.once('close', (code, exitSignal) => {
+	const output = collect(child, stop, limits.bytes);
+	function finish(code: number | null, exitSignal: NodeJS.Signals | null) {
 		clearTimeout(timer);
 		signal.removeEventListener('abort', stop);
+		limits.closed?.();
 		if (stopping || code !== 0 || exitSignal || performance.now() >= deadline) {
 			result.reject(new Error('Process observation failed.'));
 		} else result.resolve(output());
-	});
+	}
+	child.once('close', finish);
 	signal.addEventListener('abort', stop, { once: true });
+	if (signal.aborted) stop();
 	return result.promise;
 }
 

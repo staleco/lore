@@ -325,6 +325,36 @@ helper output.
    `ownership`, `closure`, `controls` and `cleanup`, and `outcome: "pass"`. A successful ownership
    check alone does not prove the exchange or shutdown succeeded. `live` remains `"blocked"`.
 
+## Verify private storage
+
+**MVP 3B.3d · Separate authorization required.** Use the
+[private Node service prerequisites](#test-a-private-node-service). Review the
+[storage boundary](../plans/opencode-isolation.md#isolate-private-storage) and authorize this exact
+command and its temporary effects before running it in a clean external terminal:
+
+```sh
+node tests/verification/opencode/boundary.ts --native-boundary --private-storage-experiment
+```
+
+The supervisor creates a fresh home, XDG directories, registry, settings and two synthetic projects.
+It launches one sandboxed Node process with the literal root read exception and
+`--preserve-symlinks-main`. The [profile](../../tests/verification/opencode/nativeLaunch.ts) allows
+reads of the synthetic checkouts. It grants no network, fork or unlink access.
+
+1. Require permission denials for write opens on the staged script, client and ancestor settings,
+   registry, policies and documents. Also require denial of ancestor settings reads and unexpected
+   file creation in the data, configuration and runtime directories.
+2. Create seven private files representing a database, its WAL and shared-memory files, a log,
+   cache, state and temporary data. Allow eight seconds, 64 bytes of stdout for the receipt, no
+   stderr and up to two seconds for forced closure. The overall limit is 20 seconds.
+3. After closure, verify the complete inventory before cleanup. If controls, closure or inventory
+   fail, preserve the tree for [manual recovery](#run-the-synthetic-check). A cleanup failure can
+   leave a partially removed tree. Never retry with broader permissions.
+
+Share only the JSON result. Require `trial: "storage"`, `phase: "shutdown"`, passing `controls`,
+`closure`, `inventory` and `cleanup`, and `outcome: "pass"`. The receipt stays private. This trial
+does not run SQLite or OpenCode. `live` remains `"blocked"`.
+
 ## Plan a live run
 
 **MVP 3B.4 · Blocked.** The

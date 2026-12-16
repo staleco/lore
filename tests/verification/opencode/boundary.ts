@@ -10,28 +10,33 @@ import { PrivateTree } from './environment.ts';
 import { fixtures, type Fixtures } from './fixtures.ts';
 import { listenerAvailable } from './listenerObserver.ts';
 import { eligible, SANDBOX } from './native.ts';
-import { probeSource, serviceProfile } from './nativeLaunch.ts';
-import { observerAvailable } from './processObserver.ts';
+import { prepareStorage, probeSource, serviceProfile } from './nativeLaunch.ts';
+import { boundedOutput, observerAvailable } from './processObserver.ts';
 import { superviseService, type ServiceSteps, type Trial } from './serviceSession.ts';
+import { verifyStorage } from './storageInventory.ts';
 
 const OVERALL_MS = 20_000;
 const CLOSE_MS = 2_000;
+const STORAGE_MS = 8_000;
+const RECEIPT_BYTES = 64;
 const HOST = '127.0.0.1';
 type Status = 'not run' | 'pass' | 'fail';
 interface Steps extends ServiceSteps {
-	trial: Trial | 'not run';
+	trial: Trial | 'storage' | 'not run';
+	inventory?: Status;
 	controls: Status;
 	cleanup: Status;
 	overall?: 'timeout';
 }
 
-function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trial[] | undefined {
+function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trial[] | 'storage' | undefined {
 	if (args.length !== 2 || args[0] !== '--native-boundary') return;
 	if (Object.keys(env).some((key) => /^(BUN_|NODE_|.*_PROXY$)/i.test(key)) || !eligible(env))
 		return;
 	if (args[1] === '--private-server-experiment') return ['normal', 'loss'];
 	if (args[1] === '--early-crash-experiment' && observerAvailable()) return ['early-loss'];
 	if (args[1] === '--listener-ownership-experiment' && listenerAvailable()) return ['ownership'];
+	if (args[1] === '--private-storage-experiment') return 'storage';
 }
 
 function decoyServer(failure: AbortController) {
@@ -137,13 +142,47 @@ async function exercise(
 	signal.throwIfAborted();
 }
 
-async function runTrials(steps: Steps, trials: Trial[], signal: AbortSignal) {
+async function storage(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
+	steps.trial = 'storage';
+	steps.inventory = 'not run';
+	const data = fixtures(tree);
+	const { env } = data;
+	const args = prepareStorage(data);
+	tree.check();
+	const start = () => {
+		steps.phase = 'startup';
+		const child = spawn(SANDBOX, args, { cwd: env.HOME, env, stdio: ['ignore', 'pipe', 'pipe'] });
+		steps.closure = 'fail';
+		steps.controls = 'fail';
+		return child;
+	};
+	const receipt = await boundedOutput(start, signal, {
+		bytes: RECEIPT_BYTES,
+		timeout: STORAGE_MS,
+		close: CLOSE_MS,
+		closed: () => {
+			steps.closure = 'pass';
+		},
+	});
+	steps.phase = 'shutdown';
+	assert(receipt.length === RECEIPT_BYTES && /^[a-f0-9]+$/.test(receipt.toString('latin1')));
+	steps.controls = 'pass';
+	steps.inventory = 'fail';
+	const remove = verifyStorage(data, receipt);
+	steps.inventory = 'pass';
+	return remove;
+}
+
+async function runTrials(steps: Steps, trials: Trial[] | 'storage', signal: AbortSignal) {
 	const tree = new PrivateTree();
+	let removeStorage: (() => void) | undefined;
 	try {
-		await exercise(tree, steps, signal, trials);
+		if (trials === 'storage') removeStorage = await storage(tree, steps, signal);
+		else await exercise(tree, steps, signal, trials);
 	} finally {
-		if (steps.closure !== 'fail' && steps.controls !== 'fail') {
+		if (steps.closure !== 'fail' && steps.controls !== 'fail' && steps.inventory !== 'fail') {
 			steps.cleanup = 'fail';
+			removeStorage?.();
 			tree.remove();
 			steps.cleanup = 'pass';
 		}
