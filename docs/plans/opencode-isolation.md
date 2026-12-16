@@ -81,6 +81,61 @@ The trial covers one trusted Node process. The profile limits names; the probe l
 client can create directories, rotate logs and replace files. Require a separate inventory and
 ownership evidence for those operations before allowing them.
 
+## Check adapter and registry access
+
+**MVP 3B.3e · Node experiment.** The
+[checkout trial](../guides/verify-opencode.md#verify-checkout-access) tests whether the real Lore
+adapter can select a linked workspace without reading ancestor settings or document contents. Native
+execution requires separate authorization.
+
+### What needs access
+
+The [generated loader](../../src/clients/opencode/artifact.ts) imports `@opencode/plugin` by name
+and Lore's [adapter](../../src/clients/opencode/plugin.ts) by file URL. In OpenCode `v2.5.1`,
+`packages/cli/script/build.ts` bundles plugin runtime modules and `packages/plugin/src/runtime.ts`
+registers them with Bun. Start with no access to workstation `node_modules`, package caches or the
+network. Only the real host can demonstrate discovery of `plugins/lore.ts` and resolution of its
+SDK. The [synthetic host](../../tests/helpers/adapterHost.ts) substitutes `Plugin.define`.
+
+The [checkout profile](../../tests/verification/opencode/checkoutProfile.ts) derives its paths from
+the trusted checkout and [disposable fixtures](../../tests/verification/opencode/fixtures.ts):
+
+- **Code.** Allow reads of the staged probe, the in-memory
+  [location helper](../../tests/helpers/openCodeContext.ts), Lore's package manifest and the 21
+  TypeScript files in the adapter's runtime graph. Pass canonical files as literal sandbox
+  parameters. Never grant the checkout subtree. OpenCode's `packages/plugin/src/source.bun.ts` also
+  scans local imports for changes. Watching those files remains a live-host question.
+- **Registry.** Allow data reads of the generated `projects.json`. The
+  [directory check](../../src/registry/location.ts) inspects every component below the filesystem
+  root through the registry directory and checks each component's `.git` child. Grant metadata only
+  on those exact paths, including absent markers. A permission error cannot stand in for a missing
+  marker. Never grant settings reads or directory listings for this check.
+- **Workspace.** Allow metadata for canonical paths, the
+  [checkout markers](../../src/projects/workspace.ts) up to the outermost candidate link and the
+  document roots. Allow reads of the two synthetic policies. The
+  [binding check](../../src/projects/verifyBinding.ts) verifies the root without discovering
+  documents. Keep Markdown unreadable in this process.
+
+### Evidence and limits
+
+The [launcher](../../tests/verification/opencode/nativeLaunch.ts) limits the sandbox to 128 path
+parameters and 32 KiB of arguments. Each reviewed checkout file must be a nonempty, user-owned
+regular file of at most 64 KiB, with one link, no set-ID bits and no group or other write access.
+The supervisor compares file identity and version before launch and after a successful reply and
+closure. These snapshots assume a trusted checkout without concurrent edits.
+
+The [probe](../../tests/verification/opencode/checkoutProbe.ts) imports `openCodePlugin` directly.
+Both linked controls must produce the exact [read-only launch](../../src/clients/opencode/launch.ts)
+and dispose of it. Silence alone cannot prove correct selection. The probe also checks the nested
+marker and missing policy independently so that a metadata denial fails the trial.
+
+The [MCP entrypoint](../../src/mcp/server.ts) has a different import graph, reads
+[package metadata](../../src/version.ts) and needs document discovery. A separate follow-up must
+exercise the actual `--workspace` and `--read-only` command without injecting the staged probe's
+`--preserve-symlinks-main` flag. Reuse the
+[session checks](../../tests/verification/opencode/evidence.ts) with independently constructed
+commands. Neither Node result establishes client-launched access.
+
 ## Boundaries to test
 
 1. **State.** Reuse the [private tree](../../tests/verification/opencode/environment.ts) and

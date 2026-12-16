@@ -57,9 +57,12 @@ daily clients. Apply these steps within that sequence:
 - **6I preparation (MVP 3B.3c) — passed for Node.** The
   [listener trial](../reference/client-compatibility.md#mvp-3b3c-listener-ownership) verified the
   host's listener and accepted connection before sending the disposable challenge.
-- **6I preparation (MVP 3B.3d) — native result pending.** Verify
-  [private storage](../reference/client-compatibility.md#mvp-3b3d-private-storage) with a sandboxed
-  Node probe and check file ownership before cleanup.
+- **6I preparation (MVP 3B.3d) — passed for Node.** The
+  [storage trial](../reference/client-compatibility.md#mvp-3b3d-private-storage) verified protected
+  paths and seven synthetic files before cleanup.
+- **6I preparation (MVP 3B.3e) — native result pending.** Verify
+  [adapter and registry access](../reference/client-compatibility.md#mvp-3b3e-checkout-access) under
+  a read-only sandbox. SDK resolution still requires the actual OpenCode host.
 - **6I — Live verification (MVP 3B.4) — blocked.** Qualify the
   [OpenCode candidate](../reference/client-compatibility.md#mvp-3b-live-verification) and meet the
   [live isolation requirements](client-verification.md#disposable-harness-requirements) on the

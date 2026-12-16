@@ -6,30 +6,34 @@ import { realpathSync, type BigIntStats } from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import { join } from 'node:path';
 import { inspect, owned, sameFile } from '../../../src/registry/location.ts';
+import { CHECKOUT_STAGES } from './checkoutProbe.ts';
 import { PrivateTree } from './environment.ts';
 import { fixtures, type Fixtures } from './fixtures.ts';
 import { listenerAvailable } from './listenerObserver.ts';
 import { eligible, SANDBOX } from './native.ts';
-import { prepareStorage, probeSource, serviceProfile } from './nativeLaunch.ts';
+import { prepareCheckout, prepareStorage, probeSource, serviceProfile } from './nativeLaunch.ts';
 import { boundedOutput, observerAvailable } from './processObserver.ts';
 import { superviseService, type ServiceSteps, type Trial } from './serviceSession.ts';
 import { verifyStorage } from './storageInventory.ts';
 
 const OVERALL_MS = 20_000;
 const CLOSE_MS = 2_000;
-const STORAGE_MS = 8_000;
-const RECEIPT_BYTES = 64;
+const LEAF_MS = 8_000;
+const LEAF_BYTES = 64;
 const HOST = '127.0.0.1';
 type Status = 'not run' | 'pass' | 'fail';
+type Leaf = 'storage' | 'checkout';
+type Trials = Trial[] | Leaf;
 interface Steps extends ServiceSteps {
-	trial: Trial | 'storage' | 'not run';
+	trial: Trial | Leaf | 'not run';
 	inventory?: Status;
+	checkout?: (typeof CHECKOUT_STAGES)[number] | 'sources' | 'launch' | 'invalid' | 'pass';
 	controls: Status;
 	cleanup: Status;
 	overall?: 'timeout';
 }
 
-function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trial[] | 'storage' | undefined {
+function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trials | undefined {
 	if (args.length !== 2 || args[0] !== '--native-boundary') return;
 	if (Object.keys(env).some((key) => /^(BUN_|NODE_|.*_PROXY$)/i.test(key)) || !eligible(env))
 		return;
@@ -37,6 +41,7 @@ function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trial[] | 'st
 	if (args[1] === '--early-crash-experiment' && observerAvailable()) return ['early-loss'];
 	if (args[1] === '--listener-ownership-experiment' && listenerAvailable()) return ['ownership'];
 	if (args[1] === '--private-storage-experiment') return 'storage';
+	if (args[1] === '--checkout-access-experiment') return 'checkout';
 }
 
 function decoyServer(failure: AbortController) {
@@ -142,12 +147,8 @@ async function exercise(
 	signal.throwIfAborted();
 }
 
-async function storage(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
-	steps.trial = 'storage';
-	steps.inventory = 'not run';
-	const data = fixtures(tree);
-	const { env } = data;
-	const args = prepareStorage(data);
+async function leaf(data: Fixtures, args: string[], steps: Steps, signal: AbortSignal) {
+	const { tree, env } = data;
 	tree.check();
 	const start = () => {
 		steps.phase = 'startup';
@@ -156,16 +157,44 @@ async function storage(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
 		steps.controls = 'fail';
 		return child;
 	};
-	const receipt = await boundedOutput(start, signal, {
-		bytes: RECEIPT_BYTES,
-		timeout: STORAGE_MS,
+	const reply = await boundedOutput(start, signal, {
+		bytes: LEAF_BYTES,
+		timeout: LEAF_MS,
 		close: CLOSE_MS,
 		closed: () => {
 			steps.closure = 'pass';
 		},
 	});
 	steps.phase = 'shutdown';
-	assert(receipt.length === RECEIPT_BYTES && /^[a-f0-9]+$/.test(receipt.toString('latin1')));
+	return reply;
+}
+
+async function checkout(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
+	steps.trial = 'checkout';
+	steps.checkout = 'sources';
+	const data = fixtures(tree);
+	const launch = prepareCheckout(data);
+	launch.verify();
+	steps.checkout = 'launch';
+	const reply = await leaf(data, launch.args, steps, signal);
+	if (!reply.equals(Buffer.from('pass\n'))) {
+		const stage = CHECKOUT_STAGES.find((name) => reply.equals(Buffer.from(`!${name}\n`)));
+		steps.checkout = stage ?? 'invalid';
+		throw new Error('Checkout access check failed.');
+	}
+	steps.checkout = 'sources';
+	launch.verify();
+	tree.check();
+	steps.checkout = 'pass';
+	steps.controls = 'pass';
+}
+
+async function storage(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
+	steps.trial = 'storage';
+	steps.inventory = 'not run';
+	const data = fixtures(tree);
+	const receipt = await leaf(data, prepareStorage(data), steps, signal);
+	assert(receipt.length === LEAF_BYTES && /^[a-f0-9]+$/.test(receipt.toString('latin1')));
 	steps.controls = 'pass';
 	steps.inventory = 'fail';
 	const remove = verifyStorage(data, receipt);
@@ -173,11 +202,12 @@ async function storage(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
 	return remove;
 }
 
-async function runTrials(steps: Steps, trials: Trial[] | 'storage', signal: AbortSignal) {
+async function runTrials(steps: Steps, trials: Trials, signal: AbortSignal) {
 	const tree = new PrivateTree();
 	let removeStorage: (() => void) | undefined;
 	try {
 		if (trials === 'storage') removeStorage = await storage(tree, steps, signal);
+		else if (trials === 'checkout') await checkout(tree, steps, signal);
 		else await exercise(tree, steps, signal, trials);
 	} finally {
 		if (steps.closure !== 'fail' && steps.controls !== 'fail' && steps.inventory !== 'fail') {

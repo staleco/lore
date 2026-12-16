@@ -355,6 +355,39 @@ Share only the JSON result. Require `trial: "storage"`, `phase: "shutdown"`, pas
 `closure`, `inventory` and `cleanup`, and `outcome: "pass"`. The receipt stays private. This trial
 does not run SQLite or OpenCode. `live` remains `"blocked"`.
 
+## Verify checkout access
+
+**MVP 3B.3e · Separate authorization required.** Use the
+[private Node service prerequisites](#test-a-private-node-service). Review the
+[allowed files](../plans/opencode-isolation.md#check-adapter-and-registry-access) and keep the
+trusted checkout idle during the trial. Authorize this exact command and its temporary effects
+before running it in a clean external terminal:
+
+```sh
+node tests/verification/opencode/boundary.ts --native-boundary --checkout-access-experiment
+```
+
+The supervisor creates a disposable home, XDG directories, settings, registry and synthetic
+projects. It stages one Node probe with `--preserve-symlinks-main`. The sandbox retains the literal
+`/` read exception, which can expose top-level names. It grants no network access, forks or writes
+to the checkout or fixtures.
+
+1. Import Lore's adapter and a simulated location editor. Check workspace metadata and require
+   permission denials for reads of ancestor settings, client settings and both control documents.
+   Require denial of write opens on the staged probe, registry and both policies.
+2. Check the proposed read-only commands for Atlas and Meridian and dispose of both registrations.
+   Require no registration for a nested checkout, an unlinked directory, a missing policy or a
+   remote workspace. The probe never runs the commands or loads the OpenCode SDK.
+3. Allow eight seconds, 64 bytes of stdout, no stderr and up to two seconds for forced closure. The
+   overall limit is 20 seconds. After closure, recheck the checkout files and private tree before
+   cleanup.
+
+Share only the JSON result. Require `trial: "checkout"`, `phase: "shutdown"`, passing `checkout`,
+`controls`, `closure` and `cleanup`, and `outcome: "pass"`. `live` remains `"blocked"`. On failure,
+`checkout` identifies the last check (`sources`, `launch`, `imports`, `metadata`, `protection`,
+`linked` or `inactive`) or an `invalid` reply. Preserve uncertain fixtures for
+[manual recovery](#run-the-synthetic-check). Never expand permissions to retry.
+
 ## Plan a live run
 
 **MVP 3B.4 · Blocked.** The
@@ -366,10 +399,10 @@ existing account. A live exercise requires separate authorization.
 
 - **Files and SDK.** Confine database, log, cache and temporary writes to private client state.
   Allow the host to resolve its own `@opencode/plugin` and read the trusted adapter. The
-  [registry checks](../../src/registry/location.ts) inspect ancestors and `.git` markers. The staged
-  entrypoint experiment does not cover those reads or the
-  [actual MCP launch](../../src/clients/opencode/launch.ts). Verify both without exposing ancestor
-  settings or allowing writes to the checkout.
+  [checkout trial](#verify-checkout-access) targets registry ancestors and `.git` markers from Node.
+  Verify those reads in the real host and the
+  [actual MCP launch](../../src/clients/opencode/launch.ts) without exposing ancestor settings or
+  allowing writes to the checkout.
 - **Private service.** [Verify listener ownership](#verify-listener-ownership) before sending
   credentials. In `packages/cli/src/services/standalone.ts`, `--standalone` starts an HTTP server on
   a dynamically assigned loopback port. Closing stdin requests server shutdown. Prove that only the

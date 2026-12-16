@@ -1,22 +1,25 @@
 import assert from 'node:assert/strict';
 import { closeSync, constants, fstatSync, openSync, readSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkoutProfile } from './checkoutProfile.ts';
 import { environment, type PrivateTree } from './environment.ts';
 import type { Fixtures } from './fixtures.ts';
 import { STORAGE } from './storageProbe.ts';
 
 const MAX_SOURCE_BYTES = 16 * 1024;
+const MAX_CHECKOUT_BYTES = 32 * 1024;
 // Only the silent JavaScript check may succeed with a nonzero exit.
 export const JAVASCRIPT_EXIT = 42;
 const PRESERVE_MAIN = '--preserve-symlinks-main';
 
 // Fixed policy for a single Node leaf. Paths are sandbox parameters, never profile source.
-const BASE = `(version 1)
+const RUNTIME = `(version 1)
 (deny default)
 (allow process-exec (literal (param "NODE")))
 (allow sysctl-read)
 (allow file-read* file-map-executable
-  (literal (param "NODE")) (subpath "/usr/lib") (subpath "/System/Library"))
+  (literal (param "NODE")) (subpath "/usr/lib") (subpath "/System/Library"))`;
+const BASE = `${RUNTIME}
 (allow file-read* (subpath (param "HOME")) (literal "/dev/random") (literal "/dev/urandom"))`;
 const NULL_DEVICE = '(allow file-read* file-write-data (literal "/dev/null"))';
 const PROFILE = `${BASE}
@@ -55,7 +58,9 @@ export function requestedLaunch(args: string[]): Launch | undefined {
 }
 
 /** Copy one bounded, regular source file from the trusted checkout, never the checkout tree. */
-export function probeSource(name: 'sandbox.ts' | 'serviceProbe.ts' | 'storageProbe.ts') {
+export function probeSource(
+	name: 'sandbox.ts' | 'serviceProbe.ts' | 'storageProbe.ts' | 'checkoutProbe.ts',
+) {
 	const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 	const fd = openSync(new URL(name, import.meta.url), flags);
 	try {
@@ -67,6 +72,22 @@ export function probeSource(name: 'sandbox.ts' | 'serviceProbe.ts' | 'storagePro
 	} finally {
 		closeSync(fd);
 	}
+}
+
+/** Unlike the service and storage experiments, this leaf cannot read the home or project trees. */
+export function prepareCheckout(data: Fixtures) {
+	const { tree, env } = data;
+	tree.file(tree.root, 'opencode.json', '{}');
+	const script = tree.file(env.HOME, 'checkout.mts', probeSource('checkoutProbe.ts'));
+	const { args, rules, node, root, verify } = checkoutProfile(data);
+	const profile = `${RUNTIME}
+${NULL_DEVICE}
+${ROOT_READ}
+(allow file-read* (literal "/dev/random") (literal "/dev/urandom"))
+${rules}`;
+	args.push('-p', profile, node, PRESERVE_MAIN, script, root);
+	assert(Buffer.byteLength(args.join('\0')) + 1 <= MAX_CHECKOUT_BYTES);
+	return { args, verify };
 }
 
 /** Only the supervisor creates directories. Grant neither subtree writes nor unlink or fork. */

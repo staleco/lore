@@ -164,12 +164,31 @@ not exercise those failures or authenticate to OpenCode.
 
 ### MVP 3B.3d: private storage
 
-**Native result pending.** The [storage trial](../guides/verify-opencode.md#verify-private-storage)
-requires separate authorization. The
-[control tests](../../tests/verification/opencode/storageProbe.test.ts) simulate permission denials.
-The [inventory tests](../../tests/verification/opencode/storageInventory.test.ts) exercise
+**Passed on 2026-12-15.** The developer ran the
+[storage trial](../guides/verify-opencode.md#verify-private-storage) on Intel macOS with Node.js
+24.20.0 and the changes recorded in `d12a391`. The result was `trial: storage`, `phase: shutdown`,
+`controls: pass`, `closure: pass`, `inventory: pass`, `cleanup: pass` and `outcome: pass`.
+
+The [sandboxed probe](../../tests/verification/opencode/storageProbe.ts) confirmed that the sandbox
+denied write opens on protected files. It created seven synthetic files. After the process closed,
+the supervisor verified their identity, ownership and contents and removed the private tree. The
+trial did not run SQLite or OpenCode.
+
+The [control tests](../../tests/verification/opencode/storageProbe.test.ts) simulate permission
+denials. The [inventory tests](../../tests/verification/opencode/storageInventory.test.ts) exercise
 disposable files with a simulated process. They cover replacement, unexpected entries, ownership and
 size changes, cancellation and missing closure. Actual client storage remains unverified.
+
+### MVP 3B.3e: checkout access
+
+**Native result pending.** The [checkout trial](../guides/verify-opencode.md#verify-checkout-access)
+requires separate authorization. The
+[probe tests](../../tests/verification/opencode/checkoutProbe.test.ts) exercise Lore's adapter with
+disposable projects and simulated permission denials. They check two read-only launches, disposal
+and four inactive locations. The
+[profile tests](../../tests/verification/opencode/checkoutProfile.test.ts) compare the reviewed file
+list with the runtime imports and simulate launch, source replacement, cancellation and unconfirmed
+closure. Neither test starts OpenCode or an MCP server.
 
 ### MVP 3B: live verification
 
@@ -183,8 +202,10 @@ Recheck the executable before any authorized exercise.
 In OpenCode tag `v2.5.1`, `packages/plugin/package.json` declares `@opencode/plugin` **2.5.1**. The
 CLI build includes plugin runtime modules. This identifies the expected SDK, but the
 [generated loader](../../src/clients/opencode/artifact.ts) has yet to resolve it in a real host. The
-[isolation review](../guides/verify-opencode.md#plan-a-live-run) must also cover private storage,
-service access and recovery of the server and its MCP children.
+[checkout trial](../plans/opencode-isolation.md#check-adapter-and-registry-access) addresses Lore's
+imports and workspace checks. The [isolation review](../guides/verify-opencode.md#plan-a-live-run)
+must also cover client-created files, service access and recovery of the server and its MCP
+children.
 
 The [private server design](../plans/opencode-isolation.md#verify-the-private-connection) requires
 the driver to verify each OpenCode connection before authentication. It must also account for
