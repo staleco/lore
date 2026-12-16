@@ -1,8 +1,8 @@
 # Working in Lore
 
 Lore is Stale Co.'s independent, local-first developer knowledge platform. Work in this checkout.
-The current GitHub owner is `jazicorn`; a move to `stale-co` is planned. The private package name
-`@stale-co/lore` is independent of repository ownership. Use relative links.
+The GitHub owner is `stale-co`. The private package name `@stale-co/lore` is independent of
+repository ownership. Use relative links.
 
 ## Start here
 
@@ -232,8 +232,9 @@ manually for correctness, scope and unintended changes. Report each skipped chec
 
 ## Handoff
 
-Update affected guidance and contracts alongside changes. Record user-visible changes under
-Unreleased in the [changelog](CHANGELOG.md). Apply the
+Update affected guidance and contracts alongside changes. Do not hand-edit the
+[changelog](CHANGELOG.md); it is generated from Conventional Commits by Commitizen
+([`.cz.toml`](.cz.toml)) on version bumps. Apply the
 [definition of done](.codex/engineering/CODING_STANDARDS.md) and report:
 
 1. Files created, modified or removed and why.

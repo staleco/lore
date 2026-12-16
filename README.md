@@ -4,8 +4,9 @@ Lore is a local-first developer knowledge platform by Stale Co. Its goal is to l
 their coding tools consult the same project documentation from several repositories. The Markdown
 files stay with the project that owns them. Edits land in that checkout for review.
 
-The repository currently lives under `jazicorn`, with a future move to `stale-co` planned.
-`@stale-co/lore` is the private package name, independent of the GitHub owner.
+The repository lives under `stale-co`. `@stale-co/lore` is the package name, independent of
+repository ownership; the manifest stays `"private": true` until public package distribution is
+decided separately.
 
 **Status: [personal MVP 2](docs/plans/personal-mvp.md) · project onboarding (unreleased).** Register
 a project once, then search and read its documentation from any linked checkout. The
@@ -14,11 +15,12 @@ Codex and Antigravity is planned.
 
 ## License
 
-Copyright © 2026 Jasmine Anderson. All rights reserved.
+Copyright © 2026 Stale Co.
 
-Lore is a proprietary Stale Co. project. You may view and evaluate the source code and documentation
-as part of Jasmine Anderson’s portfolio. See the [Portfolio Review License](LICENSE) for permissions
-and restrictions.
+Lore's local core (engine, CLI, MCP server, diagnostics and client adapters) is open source under
+the [Apache License 2.0](LICENSE); see [NOTICE](NOTICE) for attribution details. Lore and Stale Co.
+trademarks remain reserved. Any future hosted, team or enterprise offerings live separately from
+this repository. See [ADR 0012](docs/decisions/0012-open-core-licensing.md).
 
 ## Install the CLI for your account
 

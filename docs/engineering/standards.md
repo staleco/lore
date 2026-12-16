@@ -33,6 +33,5 @@ contract, project selection, authority or persisted data. Include migration and 
 instructions when changing stored state. Keep private documents and local registrations out of
 patches, review attachments and CI logs.
 
-Use repository-relative links and owner-independent workflows. The current GitHub owner is
-`jazicorn`. When the repository moves to `stale-co`, verify remotes, branch protections and CI
-permissions separately from package versioning.
+Use repository-relative links and owner-independent workflows. The GitHub owner is `stale-co`.
+Verify remotes, branch protections and CI permissions separately from package versioning.
