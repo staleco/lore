@@ -43,6 +43,7 @@ class Session {
 		child.stderr.on('data', (chunk: Buffer) => {
 			this.stop(chunk.length > this.#remaining ? 'overflow' : 'exit');
 		});
+		if (signal.aborted) this.stop();
 	}
 
 	#cancel = () => this.stop('cancelled');
@@ -117,20 +118,19 @@ class Session {
 
 export type Channel = Pick<Session, 'request' | 'finish'>;
 
-/** Limit total launches, not just concurrent children. All three trusted Node programs are leaves. */
-export function supervisor(env: ReturnType<typeof environment>, signal: AbortSignal) {
+/** Limit total launches, not just concurrent children. Only supervise non-forking leaves. */
+export function superviseLeaves<T>(
+	signal: AbortSignal,
+	limit: 2 | typeof MAX_CHILDREN,
+	launch: (input: T) => ChildProcessWithoutNullStreams,
+) {
 	const children: Session[] = [];
 	let stopped = false;
-	function start(args: string[], startup = STARTUP_MS): Channel {
+	function start(input: T, startup = STARTUP_MS): Channel {
 		signal.throwIfAborted();
-		assert(!stopped && children.length < MAX_CHILDREN);
+		assert(!stopped && children.length < limit);
 		assert(Number.isSafeInteger(startup) && startup > 0 && startup <= STARTUP_MS);
-		const child = spawn(process.execPath, [...LEAF_FLAGS, ...args], {
-			cwd: env.HOME,
-			env,
-			stdio: 'pipe',
-		});
-		const session = new Session(child, signal, startup);
+		const session = new Session(launch(input), signal, startup);
 		children.push(session);
 		return session;
 	}
@@ -141,6 +141,17 @@ export function supervisor(env: ReturnType<typeof environment>, signal: AbortSig
 		assert(exits.every(Boolean));
 	}
 	return { start, close };
+}
+
+/** The synthetic host and servers use Node permissions, never the native sandbox launch. */
+export function supervisor(env: ReturnType<typeof environment>, signal: AbortSignal) {
+	return superviseLeaves(signal, MAX_CHILDREN, (args: string[]) =>
+		spawn(process.execPath, [...LEAF_FLAGS, ...args], {
+			cwd: env.HOME,
+			env,
+			stdio: 'pipe',
+		}),
+	);
 }
 
 export type Supervisor = ReturnType<typeof supervisor>;

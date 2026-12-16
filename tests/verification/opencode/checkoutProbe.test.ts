@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { openCodePlugin } from '../../../src/clients/opencode/plugin.ts';
 import { openCodeContext } from '../../helpers/openCodeContext.ts';
-import { checkLocations, checkProtection, runCheckout } from './checkoutProbe.ts';
+import {
+	checkLocations,
+	checkProtection,
+	checkWorkingDirectory,
+	checkoutReply,
+	runCheckout,
+} from './checkoutProbe.ts';
 import { PrivateTree } from './environment.ts';
 import { fixtures } from './fixtures.ts';
 import { prepareCheckout } from './nativeLaunch.ts';
@@ -66,7 +72,16 @@ function setup() {
 it('imports the real adapter, verifies both linked launches and leaves four locations inactive', async () => {
 	const { run, tree, stages, data } = setup();
 	await run();
-	expect(stages).toEqual(['metadata', 'protection', 'linked', 'inactive']);
+	expect(stages).toEqual([
+		'adapter-import',
+		'helper-import',
+		'exports',
+		'construct',
+		'metadata',
+		'protection',
+		'linked',
+		'inactive',
+	]);
 	const reads = controls.open.mock.calls.filter(([, flags]) => !(flags & constants.O_WRONLY));
 	expect(reads.map(([path]) => path)).toEqual([
 		join(tree.root, 'opencode.json'),
@@ -84,6 +99,59 @@ it('imports the real adapter, verifies both linked launches and leaves four loca
 	for (const [, flags] of writes) expect(flags & (constants.O_TRUNC | constants.O_CREAT)).toBe(0);
 	controls.active = false;
 	tree.remove();
+});
+
+it('distinguishes an initialization error from an import denial without revealing the path', async () => {
+	const failure = Object.assign(error('EPERM'), { syscall: 'uv_cwd', path: '/private/home' });
+	const reply = await checkoutReply(() => {
+		throw failure;
+	});
+	expect(reply).toBe('!init:EPERM:uv_cwd\n');
+});
+
+it('binds each checkout mode to its exact working directory before importing the adapter', () => {
+	const home = '/synthetic/home';
+	const cwd = join(home, 'cwd');
+	const option = ['checkout-cwd'];
+	checkWorkingDirectory(home, home, []);
+	checkWorkingDirectory(home, cwd, option);
+	expect(() => checkWorkingDirectory(home, home, option)).toThrow();
+	expect(() => checkWorkingDirectory(home, cwd, [])).toThrow();
+	expect(() => checkWorkingDirectory(home, `${cwd}-other`, option)).toThrow();
+	expect(() => checkWorkingDirectory(home, cwd, [cwd])).toThrow();
+	expect(() => checkWorkingDirectory(home, cwd, [...option, cwd])).toThrow();
+});
+
+it.each([
+	['adapter', '!adapter-import:EACCES:lstat\n'],
+	['helper', '!helper-import:ERR_MODULE_NOT_FOUND:unknown\n'],
+	['exports', '!exports:ERR_ASSERTION:unknown\n'],
+	['construction', '!construct:syntax:unknown\n'],
+])('identifies a failure during %s before any workspace checks', async (fault, expected) => {
+	const load = vi.fn<(url: string) => Promise<unknown>>();
+	if (fault === 'adapter') {
+		load.mockRejectedValueOnce(Object.assign(error('EACCES'), { syscall: 'lstat', path: ROOT }));
+	} else {
+		const plugin = () => {
+			throw new SyntaxError('private');
+		};
+		load.mockResolvedValueOnce({ openCodePlugin: plugin });
+		if (fault === 'helper') load.mockRejectedValueOnce(error('ERR_MODULE_NOT_FOUND'));
+		else load.mockResolvedValueOnce(fault === 'exports' ? {} : { openCodeContext });
+	}
+	const reply = await checkoutReply((enter) => runCheckout('/synthetic/home', ROOT, enter, load));
+	expect(reply).toBe(expected);
+});
+
+it('ignores private fields, misleading messages and accessors on thrown values', async () => {
+	const getter = vi.fn(() => 'open');
+	const failure = Object.defineProperty(error('/private/file'), 'syscall', { get: getter });
+	failure.message = 'EPERM: operation not permitted, open /private/file';
+	for (const value of [failure, 'private', Object.assign(error('private'), { syscall: ROOT })]) {
+		const reply = await checkoutReply(vi.fn<() => Promise<void>>().mockRejectedValue(value));
+		expect(reply).toBe('!init:other:unknown\n');
+	}
+	expect(getter).not.toHaveBeenCalled();
 });
 
 it.each([

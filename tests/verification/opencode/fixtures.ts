@@ -18,11 +18,12 @@ function project(tree: PrivateTree, name: 'Atlas' | 'Meridian') {
 	const category = policy.adr.directory;
 	const decisions = tree.directory(docsRoot, category);
 	const number = '1'.padStart(policy.adr.digits, '0');
-	tree.file(decisions, `${number}-example.md`, `# ${name}`);
+	const decision = tree.file(decisions, `${number}-example.md`, `# ${name}`);
 	const sentinel = `${id}-only`;
-	tree.file(docsRoot, 'common.md', sentinel);
+	const common = tree.file(docsRoot, 'common.md', sentinel);
 	const registration = { id, policyPath, docsRoot, readOnly: name !== 'Atlas' };
-	return { checkout, workspace, registration, sentinel, category };
+	const documents = [docsRoot, decisions, decision, common] as const;
+	return { checkout, workspace, registration, sentinel, category, documents };
 }
 
 export type Target = ReturnType<typeof project>;

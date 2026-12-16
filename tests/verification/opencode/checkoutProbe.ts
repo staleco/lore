@@ -7,8 +7,50 @@ import type { LaunchPaths } from '../../../src/clients/opencode/launch.ts';
 import type { openCodePlugin } from '../../../src/clients/opencode/plugin.ts';
 import type { openCodeContext } from '../../helpers/openCodeContext.ts';
 
-export const CHECKOUT_STAGES = ['imports', 'metadata', 'protection', 'linked', 'inactive'] as const;
+export type CheckoutTrial = 'checkout' | 'checkout-cwd';
+export const CHECKOUT_CWD = 'cwd';
+
+export const CHECKOUT_STAGES = [
+	'init',
+	'adapter-import',
+	'helper-import',
+	'exports',
+	'construct',
+	'metadata',
+	'protection',
+	'linked',
+	'inactive',
+] as const;
+export const CHECKOUT_ERRORS = [
+	'EPERM',
+	'EACCES',
+	'ENOENT',
+	'ENOTDIR',
+	'ELOOP',
+	'ERR_ACCESS_DENIED',
+	'ERR_MODULE_NOT_FOUND',
+	'ERR_INVALID_PACKAGE_CONFIG',
+	'ERR_UNKNOWN_FILE_EXTENSION',
+	'ERR_INVALID_TYPESCRIPT_SYNTAX',
+	'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX',
+	'ERR_ASSERTION',
+	'syntax',
+	'other',
+] as const;
+export const CHECKOUT_OPERATIONS = [
+	'uv_cwd',
+	'getcwd',
+	'access',
+	'lstat',
+	'stat',
+	'realpath',
+	'readlink',
+	'open',
+	'read',
+	'unknown',
+] as const;
 type Stage = (typeof CHECKOUT_STAGES)[number];
+type Enter = (stage: Stage) => void;
 type Adapter = {
 	plugin: ReturnType<typeof openCodePlugin>;
 	location: typeof openCodeContext;
@@ -72,7 +114,7 @@ export async function checkLocations(
 	adapter: Adapter,
 	paths: LaunchPaths,
 	root: string,
-	enter: (stage: Stage) => void,
+	enter: Enter,
 ) {
 	enter('linked');
 	const atlas = join(root, 'atlas/src');
@@ -99,14 +141,26 @@ function hasFunction<K extends keyof Exports>(module: unknown, key: K): module i
 	);
 }
 
-export async function runCheckout(home: string, checkout: string, enter: (stage: Stage) => void) {
+function importModule(url: string): Promise<unknown> {
+	return import(url);
+}
+
+export async function runCheckout(
+	home: string,
+	checkout: string,
+	enter: Enter,
+	load = importModule,
+) {
 	const root = dirname(home);
 	const config = join(home, '.config');
 	const paths = { node: process.execPath, server: join(checkout, 'src/mcp/server.ts'), config };
-	const load = (name: string): Promise<unknown> => import(pathToFileURL(join(checkout, name)).href);
-	const plugin = await load('src/clients/opencode/plugin.ts');
-	const helper = await load('tests/helpers/openCodeContext.ts');
+	enter('adapter-import');
+	const plugin = await load(pathToFileURL(join(checkout, 'src/clients/opencode/plugin.ts')).href);
+	enter('helper-import');
+	const helper = await load(pathToFileURL(join(checkout, 'tests/helpers/openCodeContext.ts')).href);
+	enter('exports');
 	assert(hasFunction(plugin, 'openCodePlugin') && hasFunction(helper, 'openCodeContext'));
+	enter('construct');
 	const adapter = { plugin: plugin.openCodePlugin(paths), location: helper.openCodeContext };
 	enter('metadata');
 	checkMetadata(root);
@@ -115,22 +169,61 @@ export async function runCheckout(home: string, checkout: string, enter: (stage:
 	await checkLocations(adapter, paths, root, enter);
 }
 
-if (import.meta.main) {
-	let stage: Stage = 'imports';
+/** Inspect only data properties. Never format a thrown value or invoke diagnostic getters. */
+function failure(stage: Stage, error: unknown) {
 	try {
-		const home = import.meta.dirname;
-		const checkout = process.argv[2];
-		assert(process.argv.length === 3 && checkout && isAbsolute(checkout));
-		assert(basename(dirname(home)).startsWith('lore-verification-'));
-		assert(import.meta.filename === join(dirname(home), 'home/checkout.mts'));
-		assert(process.cwd() === home && process.env.HOME === home);
-		assert(process.env.XDG_CONFIG_HOME === join(home, '.config'));
-		await runCheckout(home, checkout, (next) => {
+		if (error instanceof Error) {
+			const code: unknown = Object.getOwnPropertyDescriptor(error, 'code')?.value;
+			const syscall: unknown = Object.getOwnPropertyDescriptor(error, 'syscall')?.value;
+			const fallback = error instanceof SyntaxError ? 'syntax' : 'other';
+			const category = CHECKOUT_ERRORS.find((label) => label === code) ?? fallback;
+			const operation = CHECKOUT_OPERATIONS.find((label) => label === syscall) ?? 'unknown';
+			return `!${stage}:${category}:${operation}\n`;
+		}
+	} catch {
+		// Even an uninspectable exception must leave only a fixed failure label.
+	}
+	return `!${stage}:other:unknown\n`;
+}
+
+/** Return exactly one bounded reply, including for failures before the first dynamic import. */
+export async function checkoutReply(run: (enter: Enter) => Promise<void>) {
+	let stage: Stage = 'init';
+	try {
+		await run((next) => {
 			stage = next;
 		});
-		writeSync(1, 'pass\n');
+		return 'pass\n';
+	} catch (error) {
+		return failure(stage, error);
+	}
+}
+
+/** The supervisor can select a fixed sibling of the staged script, never supply a cwd path. */
+export function checkWorkingDirectory(home: string, cwd: string, options: string[]) {
+	if (!options.length) {
+		assert.equal(cwd, home);
+		return;
+	}
+	assert.deepEqual(options, ['checkout-cwd']);
+	assert.equal(cwd, join(home, CHECKOUT_CWD));
+}
+
+if (import.meta.main) {
+	const reply = await checkoutReply((enter) => {
+		const home = import.meta.dirname;
+		const checkout = process.argv[2];
+		assert(checkout && isAbsolute(checkout));
+		assert(basename(dirname(home)).startsWith('lore-verification-'));
+		assert(import.meta.filename === join(dirname(home), 'home/checkout.mts'));
+		assert(process.env.HOME === home);
+		assert(process.env.XDG_CONFIG_HOME === join(home, '.config'));
+		checkWorkingDirectory(home, process.cwd(), process.argv.slice(3));
+		return runCheckout(home, checkout, enter);
+	});
+	try {
+		assert.equal(writeSync(1, reply), reply.length);
 	} catch {
-		// A completed negative observation emits a fixed failure label, never a raw exception.
-		writeSync(1, `!${stage}\n`);
+		process.exitCode = 1;
 	}
 }

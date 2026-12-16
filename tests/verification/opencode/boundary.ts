@@ -6,28 +6,37 @@ import { realpathSync, type BigIntStats } from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import { join } from 'node:path';
 import { inspect, owned, sameFile } from '../../../src/registry/location.ts';
-import { CHECKOUT_STAGES } from './checkoutProbe.ts';
+import {
+	CHECKOUT_ERRORS,
+	CHECKOUT_OPERATIONS,
+	CHECKOUT_STAGES,
+	type CheckoutTrial,
+} from './checkoutProbe.ts';
 import { PrivateTree } from './environment.ts';
 import { fixtures, type Fixtures } from './fixtures.ts';
 import { listenerAvailable } from './listenerObserver.ts';
+import { mcpTrial, type McpStage } from './mcpTrial.ts';
 import { eligible, SANDBOX } from './native.ts';
 import { prepareCheckout, prepareStorage, probeSource, serviceProfile } from './nativeLaunch.ts';
 import { boundedOutput, observerAvailable } from './processObserver.ts';
 import { superviseService, type ServiceSteps, type Trial } from './serviceSession.ts';
 import { verifyStorage } from './storageInventory.ts';
+import { OVERALL_MS } from './supervisor.ts';
 
-const OVERALL_MS = 20_000;
 const CLOSE_MS = 2_000;
 const LEAF_MS = 8_000;
 const LEAF_BYTES = 64;
 const HOST = '127.0.0.1';
 type Status = 'not run' | 'pass' | 'fail';
-type Leaf = 'storage' | 'checkout';
-type Trials = Trial[] | Leaf;
+type Standalone = 'storage' | CheckoutTrial | 'mcp';
+type Trials = Trial[] | Standalone;
 interface Steps extends ServiceSteps {
-	trial: Trial | Leaf | 'not run';
+	trial: Trial | Standalone | 'not run';
+	mcp?: McpStage;
 	inventory?: Status;
 	checkout?: (typeof CHECKOUT_STAGES)[number] | 'sources' | 'launch' | 'invalid' | 'pass';
+	checkoutError?: (typeof CHECKOUT_ERRORS)[number];
+	operation?: (typeof CHECKOUT_OPERATIONS)[number];
 	controls: Status;
 	cleanup: Status;
 	overall?: 'timeout';
@@ -42,6 +51,8 @@ function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trials | unde
 	if (args[1] === '--listener-ownership-experiment' && listenerAvailable()) return ['ownership'];
 	if (args[1] === '--private-storage-experiment') return 'storage';
 	if (args[1] === '--checkout-access-experiment') return 'checkout';
+	if (args[1] === '--checkout-cwd-experiment') return 'checkout-cwd';
+	if (args[1] === '--mcp-sessions-experiment') return 'mcp';
 }
 
 function decoyServer(failure: AbortController) {
@@ -147,12 +158,17 @@ async function exercise(
 	signal.throwIfAborted();
 }
 
-async function leaf(data: Fixtures, args: string[], steps: Steps, signal: AbortSignal) {
+async function leaf(
+	data: Fixtures,
+	{ args, cwd }: { args: string[]; cwd: string },
+	steps: Steps,
+	signal: AbortSignal,
+) {
 	const { tree, env } = data;
 	tree.check();
 	const start = () => {
 		steps.phase = 'startup';
-		const child = spawn(SANDBOX, args, { cwd: env.HOME, env, stdio: ['ignore', 'pipe', 'pipe'] });
+		const child = spawn(SANDBOX, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
 		steps.closure = 'fail';
 		steps.controls = 'fail';
 		return child;
@@ -169,17 +185,34 @@ async function leaf(data: Fixtures, args: string[], steps: Steps, signal: AbortS
 	return reply;
 }
 
-async function checkout(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
-	steps.trial = 'checkout';
+/** Verify the entire frame before copying any label into the supervisor's report. */
+function checkoutFailure(reply: Buffer, steps: Steps) {
+	const [name, code, syscall] = reply.toString('latin1').slice(1, -1).split(':');
+	const stage = CHECKOUT_STAGES.find((label) => label === name);
+	const category = CHECKOUT_ERRORS.find((label) => label === code);
+	const operation = CHECKOUT_OPERATIONS.find((label) => label === syscall);
+	steps.checkout = 'invalid';
+	if (!stage || !category || !operation) return;
+	if (!reply.equals(Buffer.from(`!${stage}:${category}:${operation}\n`))) return;
+	steps.checkout = stage;
+	steps.checkoutError = category;
+	steps.operation = operation;
+}
+
+async function checkout(
+	tree: PrivateTree,
+	trial: CheckoutTrial,
+	steps: Steps,
+	signal: AbortSignal,
+) {
 	steps.checkout = 'sources';
 	const data = fixtures(tree);
-	const launch = prepareCheckout(data);
+	const launch = prepareCheckout(data, trial);
 	launch.verify();
 	steps.checkout = 'launch';
-	const reply = await leaf(data, launch.args, steps, signal);
+	const reply = await leaf(data, launch, steps, signal);
 	if (!reply.equals(Buffer.from('pass\n'))) {
-		const stage = CHECKOUT_STAGES.find((name) => reply.equals(Buffer.from(`!${name}\n`)));
-		steps.checkout = stage ?? 'invalid';
+		checkoutFailure(reply, steps);
 		throw new Error('Checkout access check failed.');
 	}
 	steps.checkout = 'sources';
@@ -190,10 +223,10 @@ async function checkout(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
 }
 
 async function storage(tree: PrivateTree, steps: Steps, signal: AbortSignal) {
-	steps.trial = 'storage';
 	steps.inventory = 'not run';
 	const data = fixtures(tree);
-	const receipt = await leaf(data, prepareStorage(data), steps, signal);
+	const launch = { args: prepareStorage(data), cwd: data.env.HOME };
+	const receipt = await leaf(data, launch, steps, signal);
 	assert(receipt.length === LEAF_BYTES && /^[a-f0-9]+$/.test(receipt.toString('latin1')));
 	steps.controls = 'pass';
 	steps.inventory = 'fail';
@@ -206,9 +239,11 @@ async function runTrials(steps: Steps, trials: Trials, signal: AbortSignal) {
 	const tree = new PrivateTree();
 	let removeStorage: (() => void) | undefined;
 	try {
+		if (Array.isArray(trials)) return await exercise(tree, steps, signal, trials);
+		steps.trial = trials;
 		if (trials === 'storage') removeStorage = await storage(tree, steps, signal);
-		else if (trials === 'checkout') await checkout(tree, steps, signal);
-		else await exercise(tree, steps, signal, trials);
+		else if (trials === 'mcp') await mcpTrial(tree, steps, signal);
+		else await checkout(tree, trials, steps, signal);
 	} finally {
 		if (steps.closure !== 'fail' && steps.controls !== 'fail' && steps.inventory !== 'fail') {
 			steps.cleanup = 'fail';

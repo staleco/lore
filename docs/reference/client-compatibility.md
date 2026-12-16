@@ -11,8 +11,8 @@ unknown and installation and restoration are deferred.
 
 | Client      | Inspection scope                                                       | Next evidence needed                             |
 | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Live SDK loading, location isolation and unload  |
-| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Trusted session binding and precedence           |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Child ownership, permissions and MCP responses   |
+| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Session binding and effective launch settings    |
 | Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
 | Antigravity | [One MCP file](antigravity.md); connection unknown                     | Multi-root isolation and lifecycle per surface   |
 | Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload   |
@@ -181,14 +181,86 @@ size changes, cancellation and missing closure. Actual client storage remains un
 
 ### MVP 3B.3e: checkout access
 
-**Native result pending.** The [checkout trial](../guides/verify-opencode.md#verify-checkout-access)
-requires separate authorization. The
-[probe tests](../../tests/verification/opencode/checkoutProbe.test.ts) exercise Lore's adapter with
-disposable projects and simulated permission denials. They check two read-only launches, disposal
-and four inactive locations. The
+**Failed on 2026-12-15.** The developer ran the
+[checkout trial](../guides/verify-opencode.md#verify-checkout-access) with the changes recorded in
+`bc1d105`. The result was `trial: checkout`, `phase: shutdown`, `checkout: imports`,
+`closure: pass`, `controls: fail`, `cleanup: not run`, `outcome: fail` and `live: blocked`.
+
+The staged Node process reported a failure before the metadata, protection or workspace checks. The
+original `imports` label also covered startup checks, export validation and adapter construction. It
+does not establish whether a file open failed or the sandbox denied access. The supervisor confirmed
+closure and left the private tree for
+[manual recovery](../guides/verify-opencode.md#run-the-synthetic-check).
+
+### MVP 3B.3f: checkout diagnostics
+
+**Failed on 2026-12-15.** The developer repeated the checkout trial with the
+[revised diagnostics](../guides/verify-opencode.md#diagnose-checkout-failures) and the same sandbox
+permissions. The result was `trial: checkout`, `phase: shutdown`, `checkout: init`,
+`checkoutError: EPERM`, `operation: uv_cwd`, `closure: pass`, `controls: fail`, `cleanup: not run`,
+`outcome: fail` and `live: blocked`.
+
+The probe could not read its working directory with `process.cwd()`. It stopped before importing the
+adapter or helper. This identifies the failing operation on the rerun, not the precise sandbox rule
+or the cause of the first failure. Each run left its own private tree for review.
+
+### MVP 3B.3g: empty working directory
+
+**Passed on 2026-12-15.** The developer ran the
+[empty working directory trial](../guides/verify-opencode.md#test-an-empty-working-directory). The
+result was `trial: checkout-cwd`, `phase: shutdown`, `checkout: pass`, `controls: pass`,
+`closure: pass`, `cleanup: pass`, `outcome: pass` and `live: blocked`.
+
+The staged Node probe initialized in `home/cwd`, imported the adapter and checked the protected
+files. It verified both read-only launch configurations and their disposal. All four inactive
+locations stayed inactive. It did not execute either command or start OpenCode. Cleanup applies only
+to this run.
+
+The [probe tests](../../tests/verification/opencode/checkoutProbe.test.ts) use disposable projects
+and simulated permission denials. The
 [profile tests](../../tests/verification/opencode/checkoutProfile.test.ts) compare the reviewed file
-list with the runtime imports and simulate launch, source replacement, cancellation and unconfirmed
-closure. Neither test starts OpenCode or an MCP server.
+list with the runtime imports and simulate both launches, source replacement, cancellation and
+unconfirmed closure. They also check that an unexpected entry in the working directory prevents
+cleanup.
+
+### MVP 3B.3h: sandboxed MCP sessions
+
+**Passed on 2026-12-16.** The developer ran the
+[two-server trial](../guides/verify-opencode.md#verify-sandboxed-mcp-sessions) on Intel macOS with
+Node.js 24.20.0, using `bc1d105` plus the local MVP 3B.3f–3B.3h changes. The result was
+`trial: mcp`, `phase: shutdown`, `mcp: pass`, `controls: pass`, `closure: pass`, `cleanup: pass`,
+`outcome: pass` and `live: blocked`.
+
+The supervisor started two real Lore servers in `home/cwd` with separate sandbox profiles,
+`--workspace` and `--read-only`. Neither needed `--preserve-symlinks-main`. Both sessions completed
+initialization and discovery before either read `common.md`. Each advertised the five read tools,
+returned its own category choices and document content, and rejected direct `write_doc` and
+`edit_doc` calls in read-only mode. Both processes closed cleanly. The supervisor rechecked the
+sources and fixtures before removing this run's tree.
+
+The [automated tests](../../tests/verification/opencode/mcpTrial.test.ts) simulate the processes and
+use Lore's MCP dispatcher with synthetic policies. They check the grants and reject mixed category
+choices, incorrect document content, successful mutations, changed fixtures and uncertain closure.
+
+### MVP 3B.3i: live readiness review
+
+**Blocked at level 4 on 2026-12-16.** The
+[source review](../plans/opencode-isolation.md#live-readiness-review) identified two differences
+from the passing trial. OpenCode chooses the workspace as the default child working directory and
+starts the children itself. The supervisor has no demonstrated way to account for every detached
+child if the host dies during launch. The trial also did not establish that the host can preserve
+separate grants or forward direct calls to hidden tools. Review those gaps before building a live
+driver. No OpenCode process ran as part of this review.
+
+### MVP 3B.3j: pause live verification
+
+**2026-12-16 · Level 4.** Keep installation closed for OpenCode 2.5.1. Its plugin MCP interface can
+change registrations and request a reload. Neither operation supplies a child handle or the
+negotiated exchange. The
+[MCP App route](../plans/opencode-isolation.md#what-the-client-can-establish) also rejects missing
+tools before Lore sees the call. The reviewed interfaces do not resolve the three
+[conditions for resuming](../plans/opencode-isolation.md). The earlier shutdown investigation
+remains [deferred](#deferred-investigation-unconfirmed-shutdown).
 
 ### MVP 3B: live verification
 
@@ -235,6 +307,48 @@ the intended session. Verify configuration precedence, nested checkouts, simulta
 cached catalogs and reconnection in an authorized disposable client. Demonstrate exact restoration
 of unrelated settings and previous registrations, including after interruption. CLI evidence does
 not establish compatibility with other Codex surfaces.
+
+### MVP 4A: Codex CLI feasibility
+
+**2026-12-16 · Level 2.** The local CLI has a candidate for one explicitly selected workspace.
+Automatic selection on ordinary Codex startup remains unproven. This review used the Codex source
+tag `rust-v0.178.0` (`1009efd55b938f3e7c7e04d2ca19e4e54b2d389d`). Paths below are relative to
+`codex-rs/`. No installed build or running session was checked.
+
+- **Workspace.** `core/config.schema.json` gives `projects.<path>` a trust level, not a per-project
+  MCP command. `core/src/session/mcp_runtime.rs` supplies a fallback directory from the session
+  configuration. `rmcp-client/src/stdio_server_launcher.rs` prefers the server's configured `cwd`.
+  Neither the child directory nor the [registration export](codex.md#scope-and-limits) establishes
+  the intended workspace. The reviewed `initialize` request in `codex-mcp/src/rmcp_client.rs` does
+  not supply a trusted root before
+  [Lore binds](../architecture/configuration.md#resolution-contract).
+- **Precedence.** For ordinary local settings, CLI overrides take precedence over trusted project
+  files (closest wins), then the selected profile and user settings. Managed restrictions still
+  apply. `config/src/loader/mod.rs` and `config/src/merge.rs` show why winning a field is
+  insufficient: tables merge recursively. Overriding a command and arguments can retain an older
+  `env`, `cwd` or `environment_id`. `cli/src/mcp_cmd.rs` omits the environment ID from the JSON
+  export. Refuse a collision or unknown effective launch instead of merging into it.
+- **Concurrent sessions.** `codex-mcp/src/connection_manager.rs` can defer startup using a cached
+  catalog and considers pooling for local discovery outside legacy mode. The stdio fingerprint in
+  `codex-mcp/src/tool_catalog_cache.rs` includes arguments. Different workspace arguments can
+  distinguish entries, but a registry change at the same path need not change those arguments.
+  Require independent connections, fresh catalogs and actual reads after reconnect or relinking.
+  Check that an unlinked checkout receives no cached instructions, categories or tools.
+
+**Smallest candidate, not implemented.** For one fresh local `codex exec` invocation, a trusted
+launcher could take one explicit absolute directory and use it for both Codex `--cd` and Lore
+`--workspace`. `utils/cli/src/shared_options.rs` defines `--cd`; `exec/src/lib.rs` passes CLI
+overrides and a default directory to the embedded server. Evaluate a launch-only `--config` override
+for a new local stdio entry with a trusted Node executable, the
+[Lore server](../../src/mcp/server.ts), the intended registry and `--read-only`. Never change
+project trust or write a shared registration. Exclude resume, worktree creation, extra roots, remote
+execution and additional overrides. The interactive CLI and editors need their own evidence.
+
+Before execution, establish how to verify the effective entry and prevent reuse in another
+workspace. A separate `mcp get` cannot do this. Require
+[isolated verification](../plans/client-verification.md) of the actual protocol, routing, denials,
+child lifetime and restoration. If the effective launch cannot be established before disclosure,
+stop at inspection.
 
 ## Claude Code installation prerequisites
 

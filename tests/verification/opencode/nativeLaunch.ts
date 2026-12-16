@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { closeSync, constants, fstatSync, openSync, readSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkoutProfile } from './checkoutProfile.ts';
+import { MCP_ENTRYPOINT } from '../../../src/diagnostics/installation.ts';
+import { CHECKOUT_CWD, type CheckoutTrial } from './checkoutProbe.ts';
+import { checkoutProfile, mcpProfiles } from './checkoutProfile.ts';
 import { environment, type PrivateTree } from './environment.ts';
-import type { Fixtures } from './fixtures.ts';
+import type { Fixtures, Target } from './fixtures.ts';
 import { STORAGE } from './storageProbe.ts';
 
 const MAX_SOURCE_BYTES = 16 * 1024;
@@ -74,20 +76,43 @@ export function probeSource(
 	}
 }
 
-/** Unlike the service and storage experiments, this leaf cannot read the home or project trees. */
-export function prepareCheckout(data: Fixtures) {
-	const { tree, env } = data;
-	tree.file(tree.root, 'opencode.json', '{}');
-	const script = tree.file(env.HOME, 'checkout.mts', probeSource('checkoutProbe.ts'));
-	const { args, rules, node, root, verify } = checkoutProfile(data);
+function readOnlyArgs(
+	{ args, rules, node }: { args: string[]; rules: string; node: string },
+	command: string[],
+) {
 	const profile = `${RUNTIME}
 ${NULL_DEVICE}
 ${ROOT_READ}
 (allow file-read* (literal "/dev/random") (literal "/dev/urandom"))
 ${rules}`;
-	args.push('-p', profile, node, PRESERVE_MAIN, script, root);
+	args.push('-p', profile, node, ...command);
 	assert(Buffer.byteLength(args.join('\0')) + 1 <= MAX_CHECKOUT_BYTES);
-	return { args, verify };
+	return args;
+}
+
+/** Unlike the service and storage experiments, this leaf cannot read the home or project trees. */
+export function prepareCheckout(data: Fixtures, trial: CheckoutTrial = 'checkout') {
+	const { tree, env } = data;
+	tree.file(tree.root, 'opencode.json', '{}');
+	const script = tree.file(env.HOME, 'checkout.mts', probeSource('checkoutProbe.ts'));
+	const cwd = trial === 'checkout-cwd' ? tree.directory(env.HOME, CHECKOUT_CWD) : env.HOME;
+	const profile = checkoutProfile(data, trial);
+	const command = [PRESERVE_MAIN, script, profile.root];
+	if (trial === 'checkout-cwd') command.push(trial);
+	const args = readOnlyArgs(profile, command);
+	return { args, cwd, verify: profile.verify };
+}
+
+/** Construct both commands before spawning. No adapter output, Node flags or staged main. */
+export function prepareMcp(data: Fixtures) {
+	const cwd = data.tree.directory(data.env.HOME, CHECKOUT_CWD);
+	const { profile, verify } = mcpProfiles(data);
+	const args = new Map<Target, string[]>();
+	for (const target of [data.atlas, data.meridian]) {
+		const command = [MCP_ENTRYPOINT, '--workspace', target.workspace, '--read-only'];
+		args.set(target, readOnlyArgs(profile(target), command));
+	}
+	return { args, cwd, verify };
 }
 
 /** Only the supervisor creates directories. Grant neither subtree writes nor unlink or fork. */

@@ -383,40 +383,119 @@ to the checkout or fixtures.
    cleanup.
 
 Share only the JSON result. Require `trial: "checkout"`, `phase: "shutdown"`, passing `checkout`,
-`controls`, `closure` and `cleanup`, and `outcome: "pass"`. `live` remains `"blocked"`. On failure,
-`checkout` identifies the last check (`sources`, `launch`, `imports`, `metadata`, `protection`,
-`linked` or `inactive`) or an `invalid` reply. Preserve uncertain fixtures for
-[manual recovery](#run-the-synthetic-check). Never expand permissions to retry.
+`controls`, `closure` and `cleanup`, and `outcome: "pass"`. `live` remains `"blocked"`. Preserve
+uncertain fixtures for [manual recovery](#run-the-synthetic-check). Never expand permissions to
+retry.
+
+### Diagnose checkout failures
+
+**MVP 3B.3f.** The [first trial](../reference/client-compatibility.md#mvp-3b3e-checkout-access)
+reported `checkout: "imports"`. That label covered five stages. A separately authorized rerun uses
+the same command and permissions and reports the last stage entered in `steps.checkout`:
+
+| Stage            | What to check                                                                    |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `init`           | Arguments, staged script location, working directory and disposable environment. |
+| `adapter-import` | Node resolution and loading of Lore's adapter and its dependencies.              |
+| `helper-import`  | Loading the simulated location editor.                                           |
+| `exports`        | Both modules must export the expected functions.                                 |
+| `construct`      | Creating the plugin with the read-only launch paths.                             |
+
+Later stages are `metadata`, `protection`, `linked` and `inactive`. A caught probe failure can
+report `steps.checkoutError` and `steps.operation`, for example `EACCES` and `lstat`. Only fixed
+labels are accepted. `syntax` identifies a syntax error without a recognized code. `other` and
+`unknown` mean the error or operation could not be classified. The supervisor omits paths, error
+messages and stacks. A permission error alone does not identify which rule caused it.
+
+`sources` covers preparation and rechecking files. `launch` covers starting and observing the
+process. `invalid` means the reply failed validation. `phase: "shutdown"` with `closure: "pass"`
+means the supervisor received the result after process closure. Check `controls` and `cleanup`
+separately. An early failure leaves `controls: "fail"` even if the probe never tested protected
+files.
+
+### Test an empty working directory
+
+**MVP 3B.3g · Separate authorization required.** The
+[diagnostic rerun](../reference/client-compatibility.md#mvp-3b3f-checkout-diagnostics) reported
+`EPERM` from `uv_cwd` before either import. Review the
+[working directory exception](../plans/opencode-isolation.md#isolate-the-working-directory) and use
+the [checkout prerequisites](#verify-checkout-access). Authorize this exact command and its
+temporary effects before running it in a clean external terminal:
+
+```sh
+node tests/verification/opencode/boundary.ts --native-boundary --checkout-cwd-experiment
+```
+
+The supervisor creates a fresh private tree with one extra empty directory, `home/cwd`. It starts
+the probe there and permits reading that exact directory, including listing its names. The grant
+does not extend to its children or parent. The probe checks its working directory before importing
+the adapter. The same checkout checks, limits and cleanup rules apply. An unexpected entry prevents
+cleanup. Preserve uncertain fixtures for [manual recovery](#run-the-synthetic-check).
+
+Share only the JSON result. Require `trial: "checkout-cwd"`, `phase: "shutdown"`, passing
+`checkout`, `controls`, `closure` and `cleanup`, and `outcome: "pass"`. `live` remains `"blocked"`.
+If it fails, use the [checkout diagnostics](#diagnose-checkout-failures). Each trial applies only to
+its own fixtures.
+
+## Verify sandboxed MCP sessions
+
+**MVP 3B.3h · Separate authorization required.** Use the
+[checkout prerequisites](#verify-checkout-access) and review the
+[two sandbox profiles](../plans/opencode-isolation.md#isolate-two-mcp-sessions). Keep the trusted
+checkout idle. Authorize this exact command and its temporary effects before running it in a clean
+external terminal:
+
+```sh
+node tests/verification/opencode/boundary.ts --native-boundary --mcp-sessions-experiment
+```
+
+The supervisor creates a disposable home, XDG directories, registry, settings and synthetic
+projects. It starts two Node processes in `home/cwd` with the real Lore MCP entrypoint and separate
+`--workspace` values. Both use `--read-only` without extra Node flags. The literal `/` read
+exception can expose top-level names. Neither server can fork, use the network or write to the
+fixtures. The trial uses stdio throughout and does not start OpenCode.
+
+1. Initialize both sessions. Check the five read-only tools, project categories and ADR settings.
+2. Read `common.md` in each session and require the matching project content. Call `write_doc` and
+   `edit_doc` directly against that disposable file in each session. Require both read-only errors.
+3. Close both inputs and require clean exits. Recheck the source files and disposable tree before
+   cleanup.
+
+Each server has five seconds for its first reply, ten seconds total and a 128 KiB output budget. Any
+stderr fails the trial. Allow two seconds for shutdown and up to two more to confirm a forced stop.
+The overall deadline is 20 seconds.
+
+Share only the JSON result. Require `trial: "mcp"`, `phase: "shutdown"`, passing `mcp`, `controls`,
+`closure` and `cleanup`, and `outcome: "pass"`. `live` remains `"blocked"`. On failure, `steps.mcp`
+identifies the last stage: `sources`, `launch`, `initialize`, `read`, `mutations`, `finish` or
+`fixtures`. `initialize` includes tool discovery and `describe_docs`. `sources` also covers the
+post-exit comparison. `steps.issue` may classify stderr without exposing it. Preserve uncertain
+fixtures for [manual recovery](#run-the-synthetic-check).
 
 ## Plan a live run
 
 **MVP 3B.4 · Blocked.** The
-[native service result](../reference/client-compatibility.md#mvp-3b3-private-node-service) covers
-two cooperating Node processes. There is no live switch. Before adding a driver for the
-[2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification), address these gaps
-from the OpenCode `v2.5.1` source review. Prove the revised boundary on disposable fixtures on the
-existing account. A live exercise requires separate authorization.
+[passing MCP trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) used two
+direct children. The
+[2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification) would own their
+launches. There is no live switch. Use the
+[readiness review](../plans/opencode-isolation.md#live-readiness-review) in this order:
 
-- **Files and SDK.** Confine database, log, cache and temporary writes to private client state.
-  Allow the host to resolve its own `@opencode/plugin` and read the trusted adapter. The
-  [checkout trial](#verify-checkout-access) targets registry ancestors and `.git` markers from Node.
-  Verify those reads in the real host and the
-  [actual MCP launch](../../src/clients/opencode/launch.ts) without exposing ancestor settings or
-  allowing writes to the checkout.
-- **Private service.** [Verify listener ownership](#verify-listener-ownership) before sending
-  credentials. In `packages/cli/src/services/standalone.ts`, `--standalone` starts an HTTP server on
-  a dynamically assigned loopback port. Closing stdin requests server shutdown. Prove that only the
-  intended participants can use the private endpoint and that neither the host nor its children can
-  reach unrelated listeners, Unix sockets or macOS services. A blanket loopback exception would
-  defeat the [native denial check](#check-the-native-boundary).
-- **Process recovery.** The [synthetic supervisor](../../tests/verification/opencode/supervisor.ts)
-  tracks direct children that cannot spawn. OpenCode's `packages/core/src/mcp/stdio.ts` uses
-  `packages/util/src/cross-spawn-spawner.ts`, which can create separate process groups on macOS.
-  Limit launches to the required executables and track every owned group under one shutdown
-  deadline. Test [loss during spawn](../plans/opencode-isolation.md#stop-before-live-execution) as
-  well as loss of the server with known MCP children running. Confirm every exit independently
-  before cleanup. If ownership or closure is uncertain, preserve the private tree for
-  [recovery](#restore-and-check-closure).
+1. **Check feasibility first.** Identify how to track every detached child before the host can
+   disappear, how to enforce separate child permissions and how to observe negotiation and direct
+   mutation denial on a client-launched connection. If any is unavailable on the existing account,
+   record the missing proof and stop before building a driver.
+2. **Prove the boundary on disposable fixtures.** Test
+   [loss during spawn and replacement](../plans/opencode-isolation.md#account-for-detached-children),
+   [private storage](../plans/opencode-isolation.md#minimize-private-storage) and
+   [workspace launches](../plans/opencode-isolation.md#limit-host-and-child-access) together.
+   Require the same denial checks for the host and its children, including unrelated TCP, Unix and
+   macOS services. Confirm every exit before cleanup. Native trials need separate authorization.
+3. **Review one exact exercise.** Once those checks pass, review a directly supervised private
+   server, the executable digest, fixed loopback port, fresh credential, bounded output, time and
+   storage limits, and restoration procedure. [Verify ownership](#verify-listener-ownership) on
+   every connection before authentication. Require separate authorization before starting OpenCode
+   or publishing the disposable plugin.
 
 Use the [verification record](../plans/client-verification.md#verification-record) for one exact
 OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
@@ -440,10 +519,10 @@ deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
    baseline of settings bytes, plugin directory entries, registry, policies, project files and
    active registrations. Confirm the loader and receipt are absent. Verify the two linked targets
    independently with [workspace diagnostics](workspace-selection.md#verify-a-link).
-4. Establish a private OpenCode server for the exercise. The CLI's `--standalone` mode requests a
-   private server; it does not isolate storage. Confirm the server belongs to this run and that
-   observations target it. Do not use automatic shared-service discovery. Confirm the baseline
-   registration works and no Lore tools or instructions are present.
+4. Supervise the private server directly in `serve --stdio` mode with the reviewed address and port.
+   The CLI's `--standalone` mode requests a dynamic port and does not isolate storage. Confirm the
+   server belongs to this run and that observations target it. Do not use automatic shared-service
+   discovery. Confirm the baseline registration works and no Lore tools or instructions are present.
 
 ## Verify discovery and connection
 

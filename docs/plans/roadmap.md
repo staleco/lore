@@ -2,9 +2,9 @@
 
 **Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (unreleased).** The
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
-update. The next priority is OpenCode, followed by Codex, Antigravity and daily workflow
-verification. This sequence builds on Phase 6H. The version targets below describe the longer
-release plan. No milestone automatically switches a client.
+update. The next priority is Codex CLI while OpenCode live verification is paused. Antigravity and
+daily workflow verification follow. This sequence builds on Phase 6H. The version targets below
+describe the longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -60,9 +60,22 @@ daily clients. Apply these steps within that sequence:
 - **6I preparation (MVP 3B.3d) — passed for Node.** The
   [storage trial](../reference/client-compatibility.md#mvp-3b3d-private-storage) verified protected
   paths and seven synthetic files before cleanup.
-- **6I preparation (MVP 3B.3e) — native result pending.** Verify
-  [adapter and registry access](../reference/client-compatibility.md#mvp-3b3e-checkout-access) under
-  a read-only sandbox. SDK resolution still requires the actual OpenCode host.
+- **6I preparation (MVP 3B.3e) — native trial failed.** The
+  [checkout trial](../reference/client-compatibility.md#mvp-3b3e-checkout-access) stopped before
+  workspace verification. Closure passed and cleanup did not run.
+- **6I preparation (MVP 3B.3f) — native rerun failed.** The
+  [checkout diagnostics](../reference/client-compatibility.md#mvp-3b3f-checkout-diagnostics)
+  identified `EPERM` from `uv_cwd` before the adapter import.
+- **6I preparation (MVP 3B.3g) — passed for Node.** The adapter checks passed with a
+  [dedicated empty working directory](../reference/client-compatibility.md#mvp-3b3g-empty-working-directory)
+  and a literal read grant for that directory.
+- **6I preparation (MVP 3B.3h) — passed for Node.** Two concurrent
+  [sandboxed MCP sessions](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions)
+  returned distinct project data, advertised five read-only tools and rejected both mutations.
+- **6I preparation (MVP 3B.3i–3B.3j) — paused at level 4.** The
+  [feasibility decision](../reference/client-compatibility.md#mvp-3b3j-pause-live-verification)
+  records why the Node trials cannot resolve the remaining
+  [client requirements](opencode-isolation.md#live-readiness-review). Move to Codex.
 - **6I — Live verification (MVP 3B.4) — blocked.** Qualify the
   [OpenCode candidate](../reference/client-compatibility.md#mvp-3b-live-verification) and meet the
   [live isolation requirements](client-verification.md#disposable-harness-requirements) on the
@@ -72,8 +85,14 @@ daily clients. Apply these steps within that sequence:
   [OpenCode gate](../reference/client-compatibility.md#opencode-verification-gate). Defer support if
   binding, isolation or restoration remains unverified. Any change to the public installer needs its
   own review.
-- **6K onward — Remaining clients.** Apply the same evidence requirements to Codex and Antigravity
-  in MVP 4 and 5. Defer Claude Code, Cursor and VS Code integrations until after MVP 6.
+- **6K (MVP 4A) — Codex CLI source review complete, level 2.** The
+  [review](../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility) identified a possible
+  binding for one explicit local invocation. Automatic registration remains unresolved.
+- **MVP 4B — proposed synthetic preview.** Test whether one verified directory can determine both
+  launches without editing settings. Reject conflicting or unknown inputs before producing a launch.
+  Require separate evidence of the client's effective configuration before any live trial.
+- **MVP 5 onward.** Apply the same evidence requirements to Antigravity. Defer Claude Code, Cursor
+  and VS Code integrations until after MVP 6.
 
 ## Assisted discovery
 

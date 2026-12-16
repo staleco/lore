@@ -49,13 +49,29 @@ function payload(result: Record<string, unknown>) {
 	return value;
 }
 
+/** A complete read-only catalog can still expose another project's category choices. */
+function checkCategories(line: string, target: Target) {
+	const { tools } = response(line, 3);
+	assert(Array.isArray(tools));
+	for (const tool of tools) {
+		assert(isRecord(tool));
+		if (tool.name !== 'list_docs' && tool.name !== 'search_docs') continue;
+		assert(isRecord(tool.inputSchema));
+		const { properties } = tool.inputSchema;
+		assert(isRecord(properties) && isRecord(properties.category));
+		assert.deepEqual(properties.category.enum, [target.category, 'root']);
+	}
+}
+
 async function initialize(channel: Channel, target: Target) {
 	const probe = new ProbeProtocol();
 	let line = await channel.request(INITIALIZE);
 	const { instructions } = response(line, 1);
 	assert(typeof instructions === 'string' && instructions.includes(`${target.category} (1)`));
+	let id = 1;
 	for (let input = probe.receive(line); input; input = probe.receive(line)) {
 		line = await channel.request(input);
+		if (++id === 3) checkCategories(line, target);
 	}
 	assert.equal(probe.finish().state, 'available');
 	const { adr, totalDocs } = payload(response(line, 4));
@@ -80,17 +96,33 @@ async function checkMutations(channel: Channel, { sentinel }: Target) {
 	assert.deepEqual(await call(channel, 7, 'edit_doc', edit), denied);
 }
 
+export type SessionStage = 'initialize' | 'read' | 'mutations' | 'finish';
+
 /** Require both sessions to finish initialization before reading either sentinel. */
-export async function checkSessions(data: Fixtures, supervisor: Supervisor) {
+export async function checkPair(
+	data: Fixtures,
+	start: (target: Target) => Channel,
+	enter?: (stage: SessionStage) => void,
+) {
 	const sessions = [data.atlas, data.meridian].map((target) => ({
 		target,
-		channel: supervisor.start([MCP_ENTRYPOINT, '--workspace', target.workspace, '--read-only']),
+		channel: start(target),
 	}));
+	enter?.('initialize');
 	await Promise.all(sessions.map(({ channel, target }) => initialize(channel, target)));
+	enter?.('read');
 	for (const { channel, target } of sessions) {
 		const value = payload(await call(channel, 5, 'read_doc', { path: PATH }));
 		assert.equal(value.content, target.sentinel);
 	}
+	enter?.('mutations');
 	for (const { channel, target } of sessions) await checkMutations(channel, target);
+	enter?.('finish');
 	await Promise.all(sessions.map(({ channel }) => channel.finish()));
+}
+
+export function checkSessions(data: Fixtures, supervisor: Supervisor) {
+	return checkPair(data, (target) =>
+		supervisor.start([MCP_ENTRYPOINT, '--workspace', target.workspace, '--read-only']),
+	);
 }

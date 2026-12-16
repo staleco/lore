@@ -1,19 +1,22 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { dirname, join } from 'node:path';
 import ts from 'typescript';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import type * as Location from '../../../src/registry/location.ts';
 import { boundary } from './boundary.ts';
-import { CHECKOUT_FILES } from './checkoutProfile.ts';
+import { checkoutReply } from './checkoutProbe.ts';
+import { CHECKOUT_FILES, MCP_FILES } from './checkoutProfile.ts';
 import { PrivateTree } from './environment.ts';
 import { fixtures } from './fixtures.ts';
 import { prepareCheckout } from './nativeLaunch.ts';
 import { helper } from './observerHost.ts';
+import { checkReadOnlyProfile } from './profileAssertions.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const PLUGIN = 'src/clients/opencode/plugin.ts';
 const FLAGS = ['--native-boundary', '--checkout-access-experiment'];
+const CWD_FLAGS = ['--native-boundary', '--checkout-cwd-experiment'];
 const os = vi.hoisted(() => ({
 	spawn: vi.fn<(file: string, args: string[], options: unknown) => unknown>(),
 	eligible: vi.fn(() => true),
@@ -38,10 +41,14 @@ vi.mock('../../../src/registry/location.ts', async (original) => {
 });
 
 /** Discover imports in tests only. Reject every unreviewed target before opening it. */
-it('allows exactly the runtime graph, location helper and package manifest', () => {
-	const files = new Set([PLUGIN, 'tests/helpers/openCodeContext.ts']);
+it.each([
+	{ name: 'adapter', roots: [PLUGIN, 'tests/helpers/openCodeContext.ts'], grants: CHECKOUT_FILES },
+	{ name: 'server', roots: ['src/mcp/server.ts'], grants: MCP_FILES },
+])('limits $name source grants to its runtime graph and manifest', ({ roots, grants }) => {
+	const files = new Set(roots);
 	for (const file of files) {
-		expect(CHECKOUT_FILES).toContain(file);
+		expect(grants).toContain(file);
+		if (file === 'package.json') continue;
 		const { outputText } = ts.transpileModule(readFileSync(join(ROOT, file), 'utf8'), {
 			fileName: file,
 			compilerOptions: {
@@ -56,7 +63,8 @@ it('allows exactly the runtime graph, location helper and package manifest', () 
 			files.add(join(dirname(file), fileName));
 		}
 	}
-	expect([...CHECKOUT_FILES].sort()).toEqual([...files, 'package.json'].sort());
+	files.add('package.json');
+	expect([...grants].sort()).toEqual([...files].sort());
 });
 
 function setup() {
@@ -80,10 +88,13 @@ function setup() {
 
 it('rejects combined flags, custom roots, overrides and ineligible hosts before setup', async () => {
 	const { run, checks, cancel } = setup();
-	for (const args of [FLAGS.slice(1), [...FLAGS, '--live'], [...FLAGS, '/private']]) {
-		expect((await run(args)).outcome).toBe('refused');
+	for (const flags of [FLAGS, CWD_FLAGS]) {
+		for (const args of [flags.slice(1), [...flags, '--live'], [...flags, '/private']]) {
+			expect((await run(args)).outcome).toBe('refused');
+		}
+		expect((await run(flags, { BUN_OPTIONS: 'private' })).outcome).toBe('refused');
 	}
-	expect((await run(FLAGS, { BUN_OPTIONS: 'private' })).outcome).toBe('refused');
+	expect((await run([...FLAGS, ...CWD_FLAGS.slice(1)])).outcome).toBe('refused');
 	os.eligible.mockReturnValueOnce(false);
 	expect((await run()).outcome).toBe('refused');
 	cancel.abort();
@@ -92,36 +103,8 @@ it('rejects combined flags, custom roots, overrides and ineligible hosts before 
 	expect(os.spawn).not.toHaveBeenCalled();
 });
 
-function grants(args: string[], line: string) {
-	const params = new Map<string, string>();
-	for (const arg of args) {
-		const index = arg.indexOf('=');
-		if (index > 0) params.set(arg.slice(0, index), arg.slice(index + 1));
-	}
-	return [...line.matchAll(/\(literal \(param "(PATH\d+)"\)\)/g)].map((match) =>
-		params.get(match[1] ?? ''),
-	);
-}
-
-function checkProfile(args: string[], root: string) {
-	const profile = args[args.indexOf('-p') + 1];
-	if (!profile) throw new Error('Missing sandbox profile.');
-	expect(profile).toContain('(deny default)');
-	expect(profile).not.toContain(ROOT);
-	expect(profile).not.toContain(root);
-	expect(profile).not.toMatch(/process-fork|network-|file-write-(?!data)/);
-	expect(profile.match(/\(subpath [^)]+\)/g)).toEqual([
-		'(subpath "/usr/lib")',
-		'(subpath "/System/Library")',
-	]);
-	const lines = profile.split('\n');
-	expect(lines.filter((line) => line.includes('file-write'))).toEqual([
-		'(allow file-read* file-write-data (literal "/dev/null"))',
-	]);
-	const reads = grants(
-		args,
-		lines.find((line) => line.startsWith('(allow file-read-data file')) ?? '',
-	);
+function checkProfile(args: string[], root: string, extraReads: string[]) {
+	const { reads, metadata } = checkReadOnlyProfile(args, root);
 	expect(reads.sort()).toEqual(
 		[
 			...CHECKOUT_FILES.map((name) => join(ROOT, name)),
@@ -129,42 +112,35 @@ function checkProfile(args: string[], root: string) {
 			join(root, 'home/.config/lore/projects.json'),
 			join(root, 'atlas/settings/policy.json'),
 			join(root, 'meridian/settings/policy.json'),
+			...extraReads,
 		].sort(),
 	);
-	checkMetadata(args, lines, root);
-}
-
-function checkMetadata(args: string[], lines: string[], root: string) {
-	const metadata = grants(
-		args,
-		lines.find((line) => line.startsWith('(allow file-read-metadata')) ?? '',
-	);
-	for (let path = join(root, 'home/.config/lore'); path !== '/'; path = dirname(path)) {
-		expect(metadata).toContain(path);
-		expect(metadata).toContain(join(path, '.git'));
-	}
 	expect(metadata).toContain(join(root, 'atlas/src/nested/.git'));
 	expect(metadata).toContain(join(root, 'meridian/docs'));
-	expect(metadata).not.toContain(join(ROOT, '.git'));
-	expect(metadata).not.toContain(join(root, 'opencode.json'));
 }
 
-it('launches a single restricted probe and cleans up only after its exact reply and closure', async () => {
+it.each(['checkout', 'checkout-cwd'])('confines and cleans up one %s probe', async (trial) => {
 	const { child, root, run } = setup();
-	const pending = run();
+	const isolated = trial === 'checkout-cwd';
+	const pending = run(isolated ? CWD_FLAGS : FLAGS);
 	expect(os.spawn).toHaveBeenCalledOnce();
 	const call = os.spawn.mock.calls[0];
 	if (!call) throw new Error('Missing launch.');
 	const [file, args, options] = call;
 	const home = join(root(), 'home');
+	const cwd = join(home, 'cwd');
+	if (isolated) expect(readdirSync(cwd)).toEqual([]);
+	else expect(existsSync(cwd)).toBe(false);
 	expect(file).toBe('/usr/bin/sandbox-exec');
 	expect(options).toMatchObject({
-		cwd: home,
+		cwd: isolated ? cwd : home,
 		env: { HOME: home },
 		stdio: ['ignore', 'pipe', 'pipe'],
 	});
-	expect(args.slice(-3)).toEqual(['--preserve-symlinks-main', join(home, 'checkout.mts'), ROOT]);
-	checkProfile(args, root());
+	const expected = ['--preserve-symlinks-main', join(home, 'checkout.mts'), ROOT];
+	if (isolated) expected.push('checkout-cwd');
+	expect(args.slice(-expected.length)).toEqual(expected);
+	checkProfile(args, root(), isolated ? [cwd] : []);
 	child.stdout.write('pa');
 	expect(existsSync(home)).toBe(true);
 	child.complete('ss\n');
@@ -173,7 +149,7 @@ it('launches a single restricted probe and cleans up only after its exact reply 
 		live: 'blocked',
 		outcome: 'pass',
 		steps: {
-			trial: 'checkout',
+			trial,
 			phase: 'shutdown',
 			checkout: 'pass',
 			controls: 'pass',
@@ -181,7 +157,7 @@ it('launches a single restricted probe and cleans up only after its exact reply 
 			cleanup: 'pass',
 		},
 	});
-	expect(existsSync(home)).toBe(false);
+	expect(existsSync(root())).toBe(false);
 });
 
 it.each(['count', 'bytes'])('rejects excess path parameter %s before spawning', (limit) => {
@@ -200,33 +176,86 @@ it.each(['missing', 'link'])('refuses a %s in the reviewed source list', async (
 	expect(os.spawn).not.toHaveBeenCalled();
 });
 
-it.each(['source', 'registry'])('rejects a passing reply after a changed %s', async (change) => {
+it.each(['source', 'registry', 'cwd'])('rejects success after a changed %s', async (change) => {
 	const { run, root, child } = setup();
-	const pending = run();
+	const pending = run(change === 'cwd' ? CWD_FLAGS : FLAGS);
 	if (change === 'source') os.source = 'changed';
-	else writeFileSync(join(root(), 'home/.config/lore/projects.json'), 'private');
+	if (change === 'registry')
+		writeFileSync(join(root(), 'home/.config/lore/projects.json'), 'private');
+	const extra = join(root(), 'home/cwd/unexpected');
+	if (change === 'cwd') writeFileSync(extra, 'private', { flag: 'wx' });
 	child.complete('pass\n');
 	expect(await pending).toMatchObject({
 		outcome: 'fail',
 		steps: { checkout: 'sources', closure: 'pass', cleanup: 'not run' },
 	});
 	expect(existsSync(root())).toBe(true);
+	if (change === 'cwd') expect(readFileSync(extra, 'utf8')).toBe('private');
+});
+
+it('reports a sanitized probe failure only after closure and keeps the fixtures', async () => {
+	const { run, child, root } = setup();
+	const pending = run();
+	const failure = Object.assign(new Error(root()), {
+		code: 'EPERM',
+		syscall: 'open',
+		path: root(),
+	});
+	const reply = await checkoutReply((enter) => {
+		enter('adapter-import');
+		throw failure;
+	});
+	child.stdout.write(reply);
+	expect(existsSync(root())).toBe(true);
+	child.emit('close', 0, null);
+	const report = await pending;
+	expect(report).toMatchObject({
+		outcome: 'fail',
+		live: 'blocked',
+		steps: {
+			checkout: 'adapter-import',
+			checkoutError: 'EPERM',
+			operation: 'open',
+			phase: 'shutdown',
+			closure: 'pass',
+			controls: 'fail',
+			cleanup: 'not run',
+		},
+	});
+	expect(JSON.stringify(report)).not.toContain(root());
+	expect(existsSync(root())).toBe(true);
+});
+
+it.each(['metadata', 'protection', 'linked', 'inactive'])('retains the %s stage', async (stage) => {
+	const { run, child } = setup();
+	const pending = run();
+	child.complete(`!${stage}:ERR_ASSERTION:unknown\n`);
+	expect(await pending).toMatchObject({
+		outcome: 'fail',
+		steps: { checkout: stage, checkoutError: 'ERR_ASSERTION', operation: 'unknown' },
+	});
 });
 
 it.each([
-	['!metadata\n', 'metadata'],
-	['!protection\n', 'protection'],
-	['!linked\n', 'linked'],
-	['!inactive\n', 'inactive'],
-	['!imports\n', 'imports'],
-	['pass\nprivate', 'invalid'],
-	['!private\n', 'invalid'],
-])('accepts only fixed checkout labels (case %#)', async (text, stage) => {
+	'!imports\n',
+	'pass\nprivate',
+	'!private:EPERM:open\n',
+	'!helper-import:private:open\n',
+	'!metadata:EPERM:private\n',
+	'!init:EPERM:open:private\n',
+	'!init:EPERM:open\r\n',
+	'!init:EPERM:open\npass\n',
+])('rejects malformed or unrecognized checkout replies (case %#)', async (text) => {
 	const { run, child, root } = setup();
 	const pending = run();
 	child.complete(text);
 	const report = await pending;
-	expect(report).toMatchObject({ outcome: 'fail', steps: { checkout: stage, controls: 'fail' } });
+	expect(report).toMatchObject({
+		outcome: 'fail',
+		steps: { checkout: 'invalid', controls: 'fail' },
+	});
+	expect(report.steps).not.toHaveProperty('checkoutError');
+	expect(report.steps).not.toHaveProperty('operation');
 	expect(JSON.stringify(report)).not.toContain('private');
 	expect(JSON.stringify(report)).not.toContain(root());
 });

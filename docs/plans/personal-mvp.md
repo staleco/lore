@@ -30,16 +30,20 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-3. **OpenCode.** The MVP 3A
+3. **OpenCode · paused at level 4.** Resume when new evidence addresses the
+   [isolation and observation gaps](opencode-isolation.md#live-readiness-review). The MVP 3A
    [restricted Node preflight](../reference/client-compatibility.md#mvp-3a-node-preflight) passed
    with both experimental options. For MVP 3B, establish
    [isolation and recovery](../guides/verify-opencode.md#plan-a-live-run) for the exact client,
    private server and MCP children before a separately authorized trial of the
    [preview adapter](../guides/opencode-adapter.md). Verify SDK loading, per-location selection,
    denial, reconnection and unloading under the [verification plan](client-verification.md).
-4. **Codex.** Start with the [CLI surface](../reference/codex.md). Establish a trustworthy session
-   workspace and configuration precedence before implementing reversible setup. Verify editor
-   surfaces independently.
+4. **Codex CLI · current investigation, level 2.** The
+   [source review](../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility) suggests using
+   one explicit directory for a fresh local invocation. Test that pairing on synthetic checkouts
+   first. It could remove the need to select a project by name, but opening an ordinary terminal or
+   editor session still needs a trustworthy workspace signal. Verify each surface independently
+   before implementing reversible setup.
 5. **Antigravity.** Check the [target surface](../reference/antigravity.md) for trustworthy folder
    identity, including multi-root windows. Prove separate lifetimes and restoration before enabling
    installation.
