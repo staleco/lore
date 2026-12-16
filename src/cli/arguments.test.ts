@@ -3,6 +3,26 @@ import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 
 it.each([
+	['search', '--workspace=/app'],
+	['search', ' \t', '--workspace=/app'],
+	['search', 'topic', 'extra', '--workspace=/app'],
+	['search', 'topic', '--workspace=/app', '--workspace=/other'],
+	['search', 'topic', '--workspace=/app', '--project=atlas'],
+	['search', 'topic', '--workspace=/app', '--read-write'],
+	['read', 'guide.md'],
+	['read', 'guide.md', '--workspace', 'relative'],
+	['read', 'guide.md', '--workspace=/app/.git'],
+	['read', 'guide.md', '--workspace=/app', '--config=/policy'],
+	['read', '--unknown', '--workspace=/app'],
+	['read', '/guide.md', '--workspace=/app'],
+	['read', 'notes/../guide.md', '--workspace=/app'],
+	['read', 'notes\\guide.md', '--workspace=/app'],
+	['read', '.hidden/guide.md', '--workspace=/app'],
+])('rejects invalid document arguments before binding: %s %s', (...argv) => {
+	expect(() => parseCommand(argv)).toThrow(UsageError);
+});
+
+it.each([
 	['antigravity', '/example/.agents/mcp_config.json'],
 	['cursor', '/example/.cursor/mcp.json'],
 	['vscode', '/example/.vscode/mcp.json'],

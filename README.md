@@ -8,8 +8,8 @@ The repository currently lives under `jazicorn`, with a future move to `stale-co
 `@stale-co/lore` is the private package name, independent of the GitHub owner.
 
 **Status: [personal MVP 2](docs/plans/personal-mvp.md) · project onboarding (unreleased).** Register
-a project and link several checkouts in one command. Automatic selection in OpenCode, Codex and
-Antigravity is planned.
+a project once, then search and read its documentation from any linked checkout. Automatic selection
+in OpenCode, Codex and Antigravity is planned.
 
 ## License
 
@@ -42,6 +42,19 @@ Expect the link under your home directory, the package version and a warning abo
 project. [Register a project](#register-a-project) to check its documentation. Setup leaves shell
 profiles and assistant settings alone. See [updates and removal](docs/reference/cli.md#cli-setup)
 before moving the checkout. To work without installing, use `pnpm lore` from the checkout root.
+
+## Search and read documentation
+
+From a [linked checkout](#register-a-project), search for a term, then read a path from the results:
+
+```sh
+lore search "authentication" --workspace "$PWD"
+lore read architecture/overview.md --workspace "$PWD"
+```
+
+Replace `architecture/overview.md` with a path relative to the project's documentation root. The
+[document commands](docs/reference/cli.md#document-commands) are read-only. Each invocation uses the
+workspace you supply, so two terminals can use different projects at the same time.
 
 ## Check a client or start a server
 

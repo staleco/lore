@@ -13,6 +13,11 @@ more. A conflict rejects the entire batch. Check a binding with `lore status --w
 unlinked workspace gets instructions for selecting a project and linking the checkout.
 [Registry tests](../../tests/integration/registry.test.ts) cover the workflow and conflict recovery.
 
+**Direct use · read-only CLI (unreleased).**
+[Search and read](../reference/cli.md#document-commands) with an explicit `--workspace` in each
+terminal. The [CLI tests](../../src/cli/documents.test.ts) cover project selection, relinking,
+policy limits and denial. Direct use does not establish a client connection or satisfy MVP 6.
+
 **MVP 1 · Per-user CLI setup.** [Link the CLI](../../README.md#install-the-cli-for-your-account)
 from a trusted checkout and run `lore` from another directory. The
 [installation tests](../../tests/installation/cliLink.test.ts) use disposable homes and check that
@@ -38,15 +43,16 @@ These are targets. Each slice needs its own review. Check
    private server and MCP children before a separately authorized trial of the
    [preview adapter](../guides/opencode-adapter.md). Verify SDK loading, per-location selection,
    denial, reconnection and unloading under the [verification plan](client-verification.md).
-4. **Codex CLI · current investigation, level 2.** The
-   [source review](../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility) suggests using
-   one explicit directory for a fresh local invocation. Test that pairing on synthetic checkouts
-   first. It could remove the need to select a project by name, but opening an ordinary terminal or
-   editor session still needs a trustworthy workspace signal. Verify each surface independently
-   before implementing reversible setup.
-5. **Antigravity.** Check the [target surface](../reference/antigravity.md) for trustworthy folder
-   identity, including multi-root windows. Prove separate lifetimes and restoration before enabling
-   installation.
+4. **Codex CLI · paused at level 2.** The
+   [synthetic preview](../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview)
+   paired one explicit directory with the right project. Resume when the
+   [effective launch and workspace](../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
+   can be verified before tools appear, including after a directory change. Verify editors
+   separately.
+5. **Antigravity · paused at level 2.** The
+   [host check](../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
+   Intel CLI package. Resume when a local host can enforce one checkout and one verified launch per
+   session, including after folder changes. Confirm runtime compatibility and independent cleanup.
 6. **Verify daily use.** In authorized trials, open two projects concurrently and link a second
    checkout to one of them. Confirm every supported session sees only its own content and tools,
    including after reconnect. An unlinked checkout containing `docs/` must stay inactive. Verify

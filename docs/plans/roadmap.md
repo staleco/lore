@@ -2,9 +2,10 @@
 
 **Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (unreleased).** The
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
-update. The next priority is Codex CLI while OpenCode live verification is paused. Antigravity and
-daily workflow verification follow. This sequence builds on Phase 6H. The version targets below
-describe the longer release plan. No milestone automatically switches a client.
+update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
+checkouts. Automatic integration is paused for all three daily clients. This sequence builds on
+Phase 6H. The version targets below describe the longer release plan. No milestone automatically
+switches a client.
 
 ## Delivery sequence
 
@@ -88,11 +89,23 @@ daily clients. Apply these steps within that sequence:
 - **6K (MVP 4A) — Codex CLI source review complete, level 2.** The
   [review](../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility) identified a possible
   binding for one explicit local invocation. Automatic registration remains unresolved.
-- **MVP 4B — proposed synthetic preview.** Test whether one verified directory can determine both
-  launches without editing settings. Reject conflicting or unknown inputs before producing a launch.
-  Require separate evidence of the client's effective configuration before any live trial.
-- **MVP 5 onward.** Apply the same evidence requirements to Antigravity. Defer Claude Code, Cursor
-  and VS Code integrations until after MVP 6.
+- **MVP 4B — synthetic pairing passed, Codex remains at level 2.** The
+  [launch preview](../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview) pairs
+  `--cd` and `--workspace` for a fresh local invocation with empty settings.
+- **MVP 4C — Codex CLI paused at level 2.** The
+  [isolation review](../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
+  found no way to verify the effective launch before disclosure or keep a fixed override scoped to
+  the intended checkout during interactive directory changes.
+- **MVP 5A — Antigravity review complete, level 2.** The
+  [surface review](../reference/client-compatibility.md#mvp-5a-antigravity-feasibility) found no
+  verified route on ordinary startup. An editor using the Agent Client Protocol (ACP) could supply a
+  workspace and a session-specific MCP launch together.
+- **MVP 5B — Antigravity paused at level 2.** The
+  [host check](../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
+  Intel CLI package but no verified way to keep the folder set and MCP registrations aligned.
+- **Direct use — implemented.** The [read-only CLI](personal-mvp.md#what-works-today) resolves one
+  explicit workspace per invocation. MVP 6 still requires a verified client. Defer Claude Code,
+  Cursor and VS Code integrations until after MVP 6.
 
 ## Assisted discovery
 

@@ -12,9 +12,9 @@ unknown and installation and restoration are deferred.
 | Client      | Inspection scope                                                       | Next evidence needed                             |
 | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
 | OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Child ownership, permissions and MCP responses   |
-| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Session binding and effective launch settings    |
+| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes          |
 | Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
-| Antigravity | [One MCP file](antigravity.md); connection unknown                     | Multi-root isolation and lifecycle per surface   |
+| Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches |
 | Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload   |
 | VS Code     | [One portable or editor-managed file](vscode.md); connection unknown   | Forwarding, execution host and provider disposal |
 
@@ -350,6 +350,74 @@ workspace. A separate `mcp get` cannot do this. Require
 child lifetime and restoration. If the effective launch cannot be established before disclosure,
 stop at inspection.
 
+### MVP 4B: synthetic Codex launch preview
+
+**2026-12-16 · Passed for Lore only. Codex remains at level 2.** The
+[test helper](../../tests/verification/codex/launch.ts) models a fresh local `exec --cd PATH`
+invocation with empty settings. It verifies one absolute directory against the disposable registry
+and uses the same directory for `--cd` and `--workspace`. The in-memory `mcp_servers.lore` proposal
+specifies the running Node executable, Lore entrypoint, `--read-only` and the fixture's
+`XDG_CONFIG_HOME`. It does not serialize TOML, start Codex or publish a registration.
+
+The [focused tests](../../tests/verification/codex/launch.test.ts) compare each proposed launch with
+the [registration inspector](codex.md) and bind two Lore sessions in process. Each reads its own
+`common.md`. Unlinking prevents a new preview. After relinking, only a new session uses the new
+mapping. An unlinked nested checkout cannot inherit its parent's link.
+
+Invalid invocations, unknown hosts and any nonempty settings yield `refused`. Failed workspace or
+policy checks yield `inactive`. Neither outcome includes launch data. An empty baseline is a fixture
+assumption. Before proposing a real adapter, determine how to establish the effective local command,
+environment and workspace before Codex starts a server or exposes cached tools. The preview cannot
+establish that a later launch still resolves to the same project.
+
+### MVP 4C: Codex configuration isolation
+
+**2026-12-16 · Pause at level 2.** A fresh `codex exec` process isolates one in-memory tool cache.
+It does not establish the [preview's empty settings](#mvp-4b-synthetic-codex-launch-preview). The
+interactive CLI adds a second risk: a fixed Lore workspace can outlive the directory it was chosen
+for. This is a [source review](#mvp-4a-codex-cli-feasibility) of `rust-v0.178.0`, with paths
+relative to `codex-rs/`. No Codex process ran.
+
+**One invocation.** `exec/src/lib.rs` passes the working directory and CLI overrides to an embedded
+server. `--ignore-user-config` skips the user file, while `config/src/loader/mod.rs` checks project
+settings separately. Trusted project files can still contribute MCP settings. `--ephemeral` controls
+session persistence and `--ignore-rules` concerns execution policy. Neither isolates MCP
+configuration. Do not use `--trust` to make the trial work: it saves a trust decision.
+
+`config/src/state.rs` merges enabled layers. For example, an existing `mcp_servers.lore.env` can
+retain other keys when the preview supplies `XDG_CONFIG_HOME`. For local stdio,
+`utils/pty/src/child_command.rs` clears the inherited environment. `rmcp-client/src/utils.rs` builds
+a new one from defaults, selected `env_vars`, certificate settings and explicit `env`, then filters
+restricted names. The proposed registry path alone cannot verify that environment.
+`core/src/config/mod.rs` also applies managed requirements and collects plugin registrations;
+`codex-mcp/src/catalog.rs` resolves competing entries.
+
+**Cached tools.** `core/src/mcp.rs` creates a connection pool and tool cache for an MCP manager.
+`core/src/thread_manager.rs` can share that manager across threads. The cache in
+`codex-mcp/src/tool_catalog_cache.rs` has 32 slots and a 30-minute reuse limit. Its key does not
+track changes to Lore's registry. A fresh embedded process starts without those entries. A new
+thread in an existing process need not. Even with eager startup, an optional server can supply
+cached tools while connecting (`codex-mcp/src/connection_manager/tool_catalog.rs`).
+
+**Interactive use.** `tui/src/daemon_startup.rs` excludes the implicit shared daemon for
+`--no-daemon` or an MCP configuration override. That only applies to server selection.
+`tui/src/app/working_directory.rs` can start or fork a thread in another directory.
+`tui/src/app/config_persistence.rs` rebuilds configuration with the new directory and the original
+CLI overrides. A switch from Atlas to an unlinked worktree could therefore keep an explicit
+`--workspace` pointing at Atlas. A fresh connection with those arguments would still be wrong.
+
+**When to resume.** `config/read` can report settings for a directory, but `thread/start` loads
+configuration again without requiring the versions just inspected. See
+`app-server/src/config_manager_service.rs`, `app-server/src/request_processors/thread_processor.rs`
+and `app-server-protocol/src/protocol/v2/thread.rs`. MCP status is too late for this check:
+`app-server/src/request_processors/mcp_processor.rs` can request discovery, which creates eager
+connections in `codex-mcp/src/mcp/mod.rs`.
+
+Revisit a surface when it can verify the effective local launch and registry binding before startup
+or cached tool exposure. Require a new check on every workspace transition, or enforce a single
+workspace for the entire invocation. An unlinked destination must receive no Lore registration or
+metadata. Follow the [verification plan](../plans/client-verification.md) before live use.
+
 ## Claude Code installation prerequisites
 
 The [file inspector](claude-code.md) checks one configuration and an optional initialization event.
@@ -389,6 +457,112 @@ read-only tools, including after a catalog refresh. Confirm that cached schemas 
 from another project never appear. Require a preview, explicit consent, repeatable application and
 exact restoration of owned changes after interruption, preserving unrelated registrations. Lore
 currently creates no Antigravity registration to restore.
+
+### MVP 5A: Antigravity feasibility
+
+**2026-12-16 · Level 2.** The standalone IDE meets the published requirements for Intel macOS
+12.7.6. The App does not. The CLI offers a possible integration through an editor. See the
+[host check](#mvp-5b-antigravity-host-check) for package requirements and remaining blockers. This
+review used Google's documentation, release metadata and public protocol and editor source. No
+installed build or running session was checked.
+
+**Ordinary startup.** Google's _Get started_, _Download_ and _Changelog_ distinguish three surfaces:
+
+- **App 2.41.1** requires macOS 13 or later. A project can include several folders or start a new
+  worktree. Trusting every folder enables repository MCP settings. It does not link those folders to
+  a Lore project.
+- **Standalone IDE 2.10.0** lists macOS 12 or later and an Intel download. The MCP Store and raw
+  configuration support personal and workspace entries. The documented interface does not show how
+  to check all open folders before starting a server or retire its tools on a folder change.
+- **CLI** has an Intel download. Google's release index listed `1.5.30`, while the installer's
+  `darwin_amd64` manifest offered `1.5.31`. Neither establishes Monterey compatibility. `--add-dir`
+  and `/add-dir` expand the workspace. `/resume` restores the conversation's project and `/fork` can
+  target another project. A fixed launch argument can outlive the intended checkout.
+
+Google's _Customization discovery_ and _Settings_ describe parent discovery up to the repository
+root in the App and CLI. CLI `--settings` overrides `settings.json`, not `mcp_config.json`. A
+running CLI server can keep a conflicting name. `/mcp` can reload settings and restart servers.
+Neither a headless `init` tool list nor a configured `cwd` proves which server is connected. Plugin
+variables `PLUGIN_ROOT` and `PLUGIN_DATA` identify plugin storage.
+
+The _Hooks_ reference lists `workspacePaths` on `SessionStart`. It runs before the first model
+invocation, with no documented guarantee that it precedes MCP discovery. Its output can inject
+conversation steps, not register a session server. User and workspace hook failures can also let
+execution continue. A `PreToolUse` check would be too late to protect initialization metadata.
+
+**Candidate: CLI through the Agent Client Protocol (ACP).** Google's _Agent Client Protocol_ guide
+describes `agy acp --process-per-session`, which gives each session a worker. ACP v1 `session/new`
+can carry an absolute `cwd`, optional `additionalDirectories` and a list of `mcpServers` together
+(`agentclientprotocol/agent-client-protocol`, `2624ef67b53d`, `schema/v1/schema.json`). This is an
+editor launching the CLI, separate from the standalone IDE and interactive terminal.
+
+A single transmitted path need not mean a single open folder. In `zed-industries/zed` at
+`329ef4875474`, `crates/agent_servers/src/acp/v1.rs` sends only the first working directory when the
+agent lacks the additional directories capability. An editor with Atlas and an unlinked checkout
+could then send the same `cwd` as Atlas alone. A relay reading only that request cannot tell which
+folders are open.
+
+**Decision.** Consider only a trusted local launcher that knows the complete folder set before
+constructing a fresh session. For exactly one verified checkout, it could use the
+[resolver](../architecture/configuration.md#resolution-contract) and supply one read-only stdio
+entry with the same `--workspace`. Omit Lore for unlinked or ambiguous locations, including nested
+checkouts without their own link. Exclude added folders, resume and fork until a fresh binding can
+be enforced. Lore must still verify the binding at startup.
+
+Before proposing an adapter, identify a compatible build and a host that can enforce those limits.
+CLI `1.5.26` release notes describe lazy tool loading and collision handling for client-supplied
+servers. Neither a separate worker nor a unique name rules out other registrations, shared state or
+cached metadata. Require evidence of the effective local launch, independent sessions, reconnection
+and cleanup under the [verification plan](../plans/client-verification.md).
+
+### MVP 5B: Antigravity host check
+
+**2026-12-16 · Pause at level 2.** Intel macOS 12 has a CLI package candidate. None of the reviewed
+editor integrations establishes one fixed checkout and one verified Lore launch per session. This
+review used public metadata and source only. No binaries were downloaded or run.
+
+**Build selection.** Homebrew's `antigravity-cli` cask at `e4ed05910aa2` declares Monterey as the
+minimum and selects the same Intel `1.5.31-6688508300099584` archive as Google's updater manifest.
+The ACP Registry entry at `3947e4d039bd` instead selects `1.5.29` with `acp --process-per-session`.
+Its Intel archive URL and published SHA-256 match the older Homebrew cask at `a196b3d7652c`.
+Google's `1.5.30` release notes report a fix for ACP ignoring saved permission rules. Do not treat
+the two launch paths as equivalent. Package metadata cannot verify execution on macOS 12.7.6.
+
+**Zed 1.32.0** lists Intel and Monterey in `docs/src/macos.md`. At `zed-industries/zed` revision
+`53049128656d`, the following paths are relative to `crates/`:
+
+- **Selection.** `project/src/project.rs` builds default directories from visible worktrees. A lone
+  file contributes its parent and an empty window can fall back to the home directory. In
+  `agent_servers/src/acp/v1.rs`, sending additional directories depends on the agent's capabilities.
+  A single `cwd` cannot establish that the developer opened exactly one checkout.
+- **Competing launches.** `project/src/context_server_store.rs` merges settings across visible
+  worktrees, keeping the first entry per server ID. `agent_servers/src/acp.rs` and its v1 adapter
+  forward available enabled configurations independently of the directories sent. For example, a
+  server from a second folder can accompany just the first folder's path. Even an empty forwarded
+  list says nothing about Antigravity's own
+  [configuration sources](antigravity.md#scope-and-connection).
+- **Extension scope.** `project/src/context_server_store/extension.rs` gives the MCP command
+  provider a snapshot of visible worktree IDs. It does not identify the target ACP session or let
+  the provider approve its final server list.
+- **Folder changes.** `agent_ui/src/agent_panel.rs` updates active and retained conversations when
+  worktrees change. `acp_thread/src/acp_thread.rs` updates local session information. This path does
+  not require closing the old ACP session first. Restarting Zed's own MCP server cannot establish
+  that the agent retired its copy.
+- **Reconnect and shutdown.** `agent_ui/src/conversation_view.rs` can load a saved session during
+  recovery. The ACP v1 adapter collects current MCP settings again on load and resume. On release it
+  requests `session/close` only if supported. Neither step verifies closure of an MCP child or
+  removal of earlier instructions and tools from concurrent sessions.
+
+**Other advertised hosts.** Google requires IntelliJ-based IDEs `2026.2.1` or later. IntelliJ IDEA's
+`2026.2` installation guide lists macOS 15 and 26. Android Studio Rabbit 2 introduced ACP, but
+Android's _Add an MCP server_ guide excludes stdio from the IDE's own MCP integration. The ACP guide
+does not establish a separate way to supply a verified per-session Lore command.
+
+**Resume only with new host evidence.** Require a trusted launcher that can reject missing, extra or
+changing folders before exposure, control the effective MCP registrations and start a fresh binding
+on reconnect. Then verify the exact build, concurrent isolation and cleanup under the
+[client verification plan](../plans/client-verification.md). Another synthetic ACP request cannot
+establish those host guarantees.
 
 ## Cursor installation prerequisites
 

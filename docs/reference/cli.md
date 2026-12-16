@@ -57,6 +57,34 @@ exclude a hostile process racing each operation.
 Commands run without prompts. Registry commands manage local mappings. Client changes require
 explicit consent.
 
+## Document commands
+
+Search or read a [linked project's documentation](../guides/workspace-selection.md) directly from
+the terminal. Supply one query or document path first, followed by `--workspace PATH` or
+`--workspace=PATH`. The workspace must be an absolute directory in a linked checkout.
+
+```sh
+lore search "authentication" --workspace /example/dashboard
+lore read architecture/overview.md --workspace /example/dashboard
+```
+
+- **`search QUERY`** matches a case-insensitive literal substring in relative paths and lines,
+  including frontmatter. Quote phrases. Lore trims the query and prints each matching path followed
+  by one-based line numbers and snippets. A path-only match has no snippets. The project's defaults
+  limit the files and lines shown, and long snippets end in `...`. If more files matched, Lore
+  reports how many it showed out of the total. `No matches.` is a successful result.
+- **`read DOCUMENT`** prints the Markdown including frontmatter. Use a path from search, relative to
+  the documentation root, not the workspace. Omit the root directory itself. For example, if the
+  root is `/example/atlas/docs`, the example reads `/example/atlas/docs/architecture/overview.md`.
+  CRLF becomes LF. Lore preserves tabs and line breaks in Markdown and replaces terminal control
+  characters in displayed text.
+
+Both commands open a fresh read-only session even for writable registrations. They do not read
+stdin. Missing, blank or option-like operands, unsafe path segments and extra or repeated options
+exit `2`. An unlinked or ambiguous workspace, a denied or missing document, or a file over the
+policy byte limit exits `1` with empty stdout. Check `lore status --workspace PATH` and use a
+visible Markdown path permitted by the project's policy. See [exit codes](#results-and-exit-status).
+
 ## Client commands
 
 | Command                    | Behavior                                                              |

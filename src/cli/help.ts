@@ -5,6 +5,8 @@ export const HELP = `Usage: lore version | --version
        lore project show ID
        lore link ID --repo PATH [--repo PATH]...
        lore unlink --repo PATH
+       lore search QUERY --workspace PATH
+       lore read DOCUMENT --workspace PATH
        lore install opencode       (preview only pending client verification)
        lore restore opencode [--apply]
        lore status [options]
@@ -29,7 +31,9 @@ Diagnostic options:
   --client-registration-stdin
                             Read codex mcp get NAME --json through EOF (Codex only)
 
-All paths must be absolute. Client options require the corresponding --platform.
+Search paths and text, or read Markdown, in one linked workspace (read-only).
+DOCUMENT is relative to the documentation root. All other paths must be absolute.
+Client options require the corresponding --platform.
 Choose at most one of --workspace, --project and --config. Probes are always read-only.
 Projects default to read-only. Unlink removes only the repository mapping.
 Repeat --repo on project add or link to save all requested mappings together.

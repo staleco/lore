@@ -1,0 +1,113 @@
+import { mkdirSync, readFileSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { expect, it, onTestFinished, vi } from 'vitest';
+import { syntheticWorkspace } from '../../tests/helpers/syntheticWorkspace.ts';
+import { linkRepository, unlinkRepository } from '../registry/repositories.ts';
+import { run } from './run.ts';
+
+function workspace() {
+	const fixture = syntheticWorkspace();
+	vi.stubEnv('HOME', fixture.home);
+	vi.stubEnv('XDG_CONFIG_HOME', fixture.config);
+	onTestFinished(() => {
+		vi.unstubAllEnvs();
+	});
+	return fixture;
+}
+
+function cli(...argv: string[]) {
+	return run(argv, Readable.from([]), new AbortController().signal);
+}
+
+it('reads only the linked document and resolves each invocation against current links', async () => {
+	const { app, nested, tree, atlas, meridian, directory } = workspace();
+	const path = 'design/common.md';
+	atlas.seed(path, '# Atlas\r\n\tDetails\r\n');
+	meridian.seed(path, '# Meridian');
+	const read = (workspacePath: string) => cli('read', path, '--workspace', workspacePath);
+	expect(await read(nested)).toEqual({ code: 0, stdout: '# Atlas\n\tDetails\n', stderr: '' });
+	expect(await read(tree)).toEqual({ code: 0, stdout: '# Meridian', stderr: '' });
+	unlinkRepository(directory, app);
+	expect(await read(nested)).toMatchObject({ code: 1, stdout: '' });
+	linkRepository(directory, 'meridian', app);
+	expect((await read(nested)).stdout).toBe('# Meridian');
+});
+
+it('shows bounded snippets, path-only hits and empty results for one project', async () => {
+	const { app, tree, atlas, meridian } = workspace();
+	atlas.seed('a.md', '# Intro\nOpen book with a long title\nsecond book');
+	atlas.seed('b.md', 'book');
+	atlas.seed('private/hidden.md', 'book');
+	meridian.seed('notes/book.md', 'Other text');
+	const search = (directory: string) => cli('search', 'BOOK', `--workspace=${directory}`);
+	expect(await search(app)).toEqual({
+		code: 0,
+		stdout: 'a.md\n  2: Open book with a...\nShowing 1 of 2 matching files.\n',
+		stderr: '',
+	});
+	expect(await search(tree)).toEqual({ code: 0, stdout: 'notes/book.md\n', stderr: '' });
+	expect(await cli('search', 'Open book', '--workspace', tree)).toEqual({
+		code: 0,
+		stdout: 'No matches.\n',
+		stderr: '',
+	});
+});
+
+it('keeps an ambiguous workspace and an unlinked nested checkout inactive', async () => {
+	const { nested, atlas, meridian, directory } = workspace();
+	atlas.seed('common.md', 'secret one');
+	meridian.seed('common.md', 'secret two');
+	linkRepository(directory, 'meridian', nested);
+	const search = () => cli('search', 'secret', '--workspace', nested);
+	expect(await search()).toMatchObject({ code: 1, stdout: '' });
+	unlinkRepository(directory, nested);
+	mkdirSync(join(nested, '.git'));
+	const denied = await search();
+	expect(denied).toMatchObject({ code: 1, stdout: '' });
+	expect(denied.stderr).toContain('lore link');
+	expect(denied.stderr).not.toContain(nested);
+	expect(denied.stderr).not.toContain('secret');
+});
+
+it('withholds earlier matches if a later document exceeds the selected policy limit', async () => {
+	const { tree, meridian } = workspace();
+	meridian.seed('a.md', 'secret result');
+	meridian.seed('z.md', 'x'.repeat(meridian.policy.limits.maxDocBytes + 1));
+	const result = await cli('search', 'secret', '--workspace', tree);
+	expect(result).toMatchObject({ code: 1, stdout: '' });
+	expect(result.stderr).toContain('size');
+	expect(result.stderr).not.toContain('secret');
+	expect(result.stderr).not.toContain(meridian.docsRoot);
+});
+
+it('rejects unsafe or unavailable reads without echoing arguments or changing data', async () => {
+	const { app, atlas, meridian, file } = workspace();
+	const registry = readFileSync(file);
+	const source = meridian.seed('common.md', 'secret');
+	symlinkSync(source, join(atlas.docsRoot, 'alias.md'));
+	atlas.seed('private/hidden.md', 'secret');
+	atlas.seed('large.md', 'x'.repeat(atlas.policy.limits.maxDocBytes + 1));
+	for (const path of ['alias.md', 'private/hidden.md', 'large.md', 'missing.md', 'other.txt']) {
+		const denied = await cli('read', path, '--workspace', app);
+		expect(denied).toMatchObject({ code: 1, stdout: '' });
+		expect(denied.stderr).toContain('Markdown');
+		for (const value of [path, app, atlas.docsRoot, meridian.docsRoot, 'secret'])
+			expect(denied.stderr).not.toContain(value);
+	}
+	const invalid = await cli('read', 'secret.md', '--workspace', app, '--read-write');
+	expect(invalid).toMatchObject({ code: 2, stdout: '' });
+	expect(invalid.stderr).not.toContain('secret');
+	expect(readFileSync(file)).toEqual(registry);
+	expect(readFileSync(source, 'utf8')).toBe('secret');
+});
+
+it('keeps control sequences out of displayed Markdown, paths and snippets', async () => {
+	const { app, atlas } = workspace();
+	const path = 'line\nbreak.md';
+	atlas.seed(path, 'book\u001b[2J\n');
+	expect((await cli('read', path, '--workspace', app)).stdout).toBe('book�[2J\n');
+	expect((await cli('search', 'book', '--workspace', app)).stdout).toBe(
+		'line�break.md\n  1: book�[2J\n',
+	);
+});

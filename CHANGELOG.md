@@ -4,6 +4,9 @@
 
 ### Added
 
+- [Search and read Markdown](docs/reference/cli.md#document-commands) from a linked checkout with
+  `lore search QUERY --workspace PATH` and `lore read DOCUMENT --workspace PATH`. Both commands
+  respect the project's policy and always run read-only.
 - The [Portfolio Review License](LICENSE) explains how visitors may review Lore’s source code and
   documentation.
 - An offline [getting started guide](site/index.html) walks through linking two checkouts to one

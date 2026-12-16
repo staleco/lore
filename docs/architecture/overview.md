@@ -2,7 +2,7 @@
 
 **Current state:** the [local MCP server](mcp-server.md) runs the
 [document engine](document-engine.md) in the same process and binds one project at startup. The
-[CLI](../reference/cli.md) checks local availability and manages a
+[CLI](../reference/cli.md) searches and reads documents, checks local availability and manages a
 [developer registry](registry.md). It can diagnose one project and inspect a registration for
 [OpenCode](../reference/opencode.md), [Codex](../reference/codex.md),
 [Claude Code](../reference/claude-code.md), [Antigravity](../reference/antigravity.md),
@@ -60,7 +60,11 @@ a new read-only server. The [OpenCode adapter](client-integrations.md) is in pre
    numbers yield a clear error.
 4. The filesystem layer checks the target and size before reading. The engine parses frontmatter and
    applies any requested line range.
-5. The adapter returns a [protocol result](../reference/mcp-compatibility.md). A later CLI interface
-   could render the same domain result without parsing MCP output.
+5. The adapter returns a [protocol result](../reference/mcp-compatibility.md).
+
+The [document CLI](../../src/cli/documents.ts) binds a linked workspace read-only for each
+invocation. It calls the same engine directly for search and path-based reads. It renders results
+only after the operation succeeds, so a failed scan cannot print partial matches. The
+[CLI tests](../../src/cli/documents.test.ts) use separate projects with identical document paths.
 
 See [isolation rules](security-and-isolation.md) and [ADR 0002](../decisions/0002-modules.md).
