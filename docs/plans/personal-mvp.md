@@ -30,10 +30,11 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-3. **OpenCode.** MVP 3A adds a
-   [native preflight](../guides/verify-opencode.md#check-the-native-boundary) with simulated tests.
-   The next step is a separately authorized probe on the existing account. Establish isolation for
-   the exact client and its children before a live trial of the
+3. **OpenCode.** The MVP 3A
+   [restricted Node preflight](../reference/client-compatibility.md#mvp-3a-node-preflight) passed
+   with both experimental options. For MVP 3B, establish
+   [isolation and recovery](../guides/verify-opencode.md#plan-a-live-run) for the exact client,
+   private server and MCP children before a separately authorized trial of the
    [preview adapter](../guides/opencode-adapter.md). Verify SDK loading, per-location selection,
    denial, reconnection and unloading under the [verification plan](client-verification.md).
 4. **Codex.** Start with the [CLI surface](../reference/codex.md). Establish a trustworthy session

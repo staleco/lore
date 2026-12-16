@@ -54,9 +54,13 @@ requires live verification.
 The [Phase 6H harness](../guides/verify-opencode.md#run-the-synthetic-check) checks the generated
 loader, concurrent server sessions and restoration under a substitute SDK. This is level 4 evidence.
 
-**MVP 3A · Native preflight failed six times.** On 2026-12-14 the developer reported six Intel macOS
-[preflight](../guides/verify-opencode.md#check-the-native-boundary) failures. Closure and cleanup
-passed on every run.
+### MVP 3A: Node preflight
+
+**Passed on the seventh run.** On Intel macOS 12.7.6 with Node.js 24.20.0, the developer reported
+success only with the
+[combined experiment](../guides/verify-opencode.md#test-entrypoint-resolution). The
+[baseline](../guides/verify-opencode.md#check-the-native-boundary) remains the default. Closure and
+cleanup passed on all seven runs, including the six failures reported on 2026-12-14.
 
 1. At `c5a5621`, `probe: failed` covered several possible causes.
 2. With local diagnostics, `probe: stderr` indicated an unrecognized first stderr fragment.
@@ -69,6 +73,12 @@ passed on every run.
 6. With `profile: root-read`, the version, silent JavaScript and both output checks passed. The
    staged TypeScript launch reported `phase: typescript`, `probe: node-permission` and
    `reached: none`. The isolation probe did not run.
+7. With the changes subsequently committed as `3434d73`, `profile: root-read` and
+   `entrypoint: preserve-symlinks-main`, all five startup checks passed. The result was
+   `phase: isolation`, `reached: child`, `probe: pass`, `closure: pass`, `cleanup: pass` and
+   `outcome: pass`. The probe read the in-home control and opened it for writing. macOS denied
+   attempts to open the synthetic ancestor settings for reading and writing, connect to the test
+   listener and start another Node process.
 
 Node.js 24.20.0 bundles libuv 1.52.1. Its `deps/uv/src/unix/async.c` uses a read-only open of `/` as
 a placeholder descriptor when `kqueue` supports `EVFILT_USER`. Inspection of the installed Intel
@@ -76,11 +86,25 @@ binary confirmed this call in `uv__async_start`. Progress with the
 [root directory exception](../guides/verify-opencode.md#test-the-root-directory-exception) supports
 this explanation for the event loop failure. It does not prove which system call failed.
 
-Node's main module loader can call `fs.realpathSync`, which inspects ancestors with `lstat`. The
-sixth result does not identify the denied operation or path. The
-[entrypoint experiment](../guides/verify-opencode.md#test-entrypoint-resolution) tests this
-hypothesis under the same root-read profile and requires separate authorization. Native enforcement
-remains unverified. OpenCode stays at level 4 with live verification blocked.
+Node's main module loader can call `fs.realpathSync`, which inspects ancestors with `lstat`.
+Skipping that lookup for the staged scripts allowed the seventh run to progress. The comparison does
+not identify the operation or path denied on the sixth run.
+
+### MVP 3B: live verification
+
+**Blocked at level 4.** The seventh result reported `live: blocked`. The sandbox denied the Node
+probe's loopback connection and child launch. OpenCode needs both capabilities for a private run.
+
+Read-only inspection on 2026-12-15 identified the Intel macOS CLI candidate as **2.5.1** from its
+embedded version and user agent. The Anomaly Innovations, Inc. signature passed strict verification.
+The executable's SHA-256 is `2597d42cb7b5397ffa2616a1ddc169574b187d5bdc4aa8319d8f257ff3afb4d8`.
+Recheck the executable before any authorized exercise.
+
+In OpenCode tag `v2.5.1`, `packages/plugin/package.json` declares `@opencode/plugin` **2.5.1**. The
+CLI build includes plugin runtime modules. This identifies the expected SDK, but the
+[generated loader](../../src/clients/opencode/artifact.ts) has yet to resolve it in a real host. The
+[isolation review](../guides/verify-opencode.md#plan-a-live-run) must also cover private storage,
+service access and recovery of the server and its MCP children.
 
 The [live runbook](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
 Verify one unpooled read-only process per eligible local `ctx.location.directory`, no access from

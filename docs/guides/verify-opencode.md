@@ -41,7 +41,9 @@ Paths, child output and configuration are excluded from the report.
 [preflight](../../tests/verification/opencode/native.ts) tests a candidate macOS sandbox with a
 small Node program. It cannot launch OpenCode or publish an adapter. The
 [automated tests](../../tests/verification/opencode/native.test.ts) simulate the launcher and
-listener. They provide no evidence that macOS enforces this policy.
+listener. In the [seven native runs](../reference/client-compatibility.md#mvp-3a-node-preflight),
+only the [combined experiment](#test-entrypoint-resolution) passed. The command below still selects
+the original baseline. Each new run requires its own authorization.
 
 Review the [launch profiles](../../tests/verification/opencode/nativeLaunch.ts) and
 [probe](../../tests/verification/opencode/sandbox.ts) first. Use the pinned Node from a trusted
@@ -82,7 +84,7 @@ separately. `not run` means no observation.
 
 ### Test the root directory exception
 
-The [fifth baseline run](../reference/client-compatibility.md#opencode-verification-gate) reported
+The [fifth baseline run](../reference/client-compatibility.md#mvp-3a-node-preflight) reported
 `runtime-loop` during silent JavaScript startup. On macOS, libuv can open `/` read-only to reserve a
 file descriptor for event loop notifications. The baseline profile denies that read.
 
@@ -108,10 +110,10 @@ The runner never switches profiles on failure or saves the selection. Share only
 
 ### Test entrypoint resolution
 
-The [sixth run](../reference/client-compatibility.md#opencode-verification-gate) reached
-`typescript` with the root directory exception and reported `node-permission`. Node normally
-resolves the main script's real path. That can require inspecting ancestor directories outside the
-disposable home. The earlier result does not identify the denied operation.
+The [sixth run](../reference/client-compatibility.md#mvp-3a-node-preflight) reached `typescript`
+with the root directory exception and reported `node-permission`. Node normally resolves the main
+script's real path. That can require inspecting ancestor directories outside the disposable home.
+The earlier result does not identify the denied operation.
 
 **Separate authorization required.** Review the
 [root directory exception](#test-the-root-directory-exception) and its exposure of top-level names.
@@ -126,10 +128,10 @@ Node uses the supplied main path without its usual real-path lookup. The parent 
 private directories, file identities and contents before each launch. If it detects a replacement,
 it stops. The flag adds no sandbox permissions and does not change how Node resolves imports.
 
-Expect `profile: "root-read"` and `entrypoint: "preserve-symlinks-main"` in the JSON. Share only
-that result. Reaching `isolation` means the small TypeScript script ran. That supports the path
-resolution hypothesis but does not establish the cause of the earlier denial. Check the probe,
-closure and cleanup separately. Live verification remains blocked.
+The seventh run passed with `profile: "root-read"` and `entrypoint: "preserve-symlinks-main"` on
+Intel macOS 12.7.6 with Node.js 24.20.0. Reaching `isolation` only confirms startup. Require
+`outcome: "pass"` and check the probe, closure and cleanup separately. Share only the JSON result.
+This selection remains experimental and `live` stays `"blocked"`.
 
 ### Diagnose a failed preflight
 
@@ -194,13 +196,29 @@ isolation of allowed descendants, or compatibility with an existing background s
 
 ## Plan a live run
 
-**Separate authorization required.** There is no live switch. The synthetic children run trusted
-code with Node writes and subprocess creation disabled. They can read files for registry ancestor
-checks. This does not isolate a real client's filesystem discovery, network or service access.
-Before adding a live driver, review the [native evidence](#check-the-native-boundary), exact client
-and SDK builds, and a policy that permits the required MCP children while confining them to the
-disposable state and trusted code. Verify service isolation and bounded shutdown of the entire
-process tree. If these cannot be established on the existing account, keep the live run blocked.
+**MVP 3B · Blocked.** There is no live switch. Before adding a driver for the
+[2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification), address these gaps
+from the OpenCode `v2.5.1` source review. Prove the revised boundary on disposable fixtures on the
+existing account. A live exercise requires separate authorization.
+
+- **Files and SDK.** Confine database, log, cache and temporary writes to private client state.
+  Allow the host to resolve its own `@opencode/plugin` and read the trusted adapter. The
+  [registry checks](../../src/registry/location.ts) inspect ancestors and `.git` markers. The staged
+  entrypoint experiment does not cover those reads or the
+  [actual MCP launch](../../src/clients/opencode/launch.ts). Verify both without exposing ancestor
+  settings or allowing writes to the checkout.
+- **Private service.** In `packages/cli/src/services/standalone.ts`, `--standalone` starts an HTTP
+  server on a dynamically assigned loopback port. Closing stdin requests server shutdown. Prove that
+  only the intended participants can use the private endpoint and that neither the host nor its
+  children can reach unrelated listeners, Unix sockets or macOS services. A blanket loopback
+  exception would defeat the [native denial check](#check-the-native-boundary).
+- **Process recovery.** The [synthetic supervisor](../../tests/verification/opencode/supervisor.ts)
+  tracks direct children that cannot spawn. OpenCode's `packages/core/src/mcp/stdio.ts` uses
+  `packages/util/src/cross-spawn-spawner.ts`, which can create separate process groups on macOS.
+  Limit launches to the required executables and track every owned group under one shutdown
+  deadline. Test interruption during startup and loss of the server with MCP children running.
+  Confirm every exit independently before cleanup. If ownership or closure is uncertain, preserve
+  the private tree for [recovery](#restore-and-check-closure).
 
 Use the [verification record](../plans/client-verification.md#verification-record) for one exact
 OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
