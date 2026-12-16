@@ -39,6 +39,24 @@ reports. For the [live scenarios](../guides/verify-opencode.md#exercise-routing-
 Require evidence from the actual client for SDK loading, negotiation, routing, denial and unload.
 Mark unobservable scenarios blocked.
 
+## Verify the private connection
+
+**MVP 3B.3c · Node experiment.** A matching readiness URL does not prove which process accepted a
+connection. A listener can change between inspection and connection. A later `GET /api/info` reply
+cannot protect a credential already sent.
+
+The [listener observer](../../tests/verification/opencode/listenerObserver.ts) checks the supervised
+host's IPv4 TCP listener before connecting. It then holds the connection open without sending data.
+A second snapshot must show the same listening descriptor and one distinct established descriptor
+under the same host and user. Its local and remote addresses and ports must match the supervisor's
+socket in reverse. Send the disposable challenge only on that socket.
+
+These are snapshots of one trusted host. They do not rule out descriptor sharing, reuse or other
+listeners. A future client driver must verify each new connection before authentication and prevent
+automatic retries, redirects and substitution of a pooled connection. The
+[native trial](../guides/verify-opencode.md#verify-listener-ownership) must pass before relying on
+this approach.
+
 ## Boundaries to test
 
 1. **State.** Reuse the [private tree](../../tests/verification/opencode/environment.ts) and

@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { createConnection } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hasCode } from '../../../src/registry/errors.ts';
+import { connectOwned, type ListenerEvidence } from './listenerObserver.ts';
 import { stderrIssue } from './nativeDiagnostics.ts';
 import { observeWorker } from './processObserver.ts';
 import { checkEndpoint } from './serverIdentity.ts';
@@ -21,8 +22,8 @@ type Recovery = {
 	group: GroupState | 'unidentified' | 'not checked';
 	deadline: 'host' | 'group' | 'early-window' | 'none';
 };
-export type Trial = 'normal' | 'loss' | 'early-loss';
-export type ServiceSteps = {
+export type Trial = 'normal' | 'loss' | 'early-loss' | 'ownership';
+export type ServiceSteps = ListenerEvidence & {
 	phase: 'setup' | 'startup' | 'worker' | 'exchange' | 'observation' | 'shutdown';
 	closure: 'not run' | 'fail' | 'pass';
 	recovery?: Recovery;
@@ -60,11 +61,21 @@ async function confirmGone(
 }
 
 /** A service must prove possession of the second token without receiving it over TCP. */
-async function exchange(port: number, tokens: Buffer, signal: AbortSignal) {
+async function exchange(
+	connection: { child: Host; target: Target; steps: ServiceSteps },
+	tokens: Buffer,
+	signal: AbortSignal,
+) {
 	signal.throwIfAborted();
-	const socket = createConnection({ host: '127.0.0.1', port, signal });
+	const { child, target, steps } = connection;
+	const { port, trial } = target;
+	const socket =
+		trial === 'ownership'
+			? await connectOwned(child, port, signal, steps)
+			: createConnection({ host: '127.0.0.1', port, signal });
 	let length = 0;
 	try {
+		signal.throwIfAborted();
 		socket.end(tokens.subarray(0, TOKEN_BYTES));
 		for await (const chunk of socket) {
 			assert(Buffer.isBuffer(chunk) && length + chunk.length <= TOKEN_BYTES);
@@ -246,13 +257,13 @@ export async function superviseService(
 	try {
 		await session.ready.promise;
 		monitor.run.throwIfAborted();
-		await exchange(target.port, tokens, monitor.run);
+		await exchange({ child, target, steps }, tokens, monitor.run);
 		monitor.run.throwIfAborted();
 		if (target.trial === 'early-loss') steps.phase = 'observation';
 		await session.worker.verify(monitor.run);
 		monitor.run.throwIfAborted();
 		steps.phase = 'shutdown';
-		const loss = target.trial !== 'normal';
+		const loss = target.trial === 'loss' || target.trial === 'early-loss';
 		monitor.close(loss);
 		await monitor.closed;
 		monitor.run.throwIfAborted();
@@ -264,7 +275,7 @@ export async function superviseService(
 		const deadline = performance.now() + SHUTDOWN_MS;
 		const recovery = await session.confirm(await monitor.closed, deadline);
 		if (recovery) steps.recovery = recovery;
-		else steps.closure = 'pass';
+		else if (steps.ownership !== 'helper-unconfirmed') steps.closure = 'pass';
 	}
 	assert(steps.closure === 'pass');
 }

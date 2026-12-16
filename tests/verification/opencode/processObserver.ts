@@ -2,14 +2,19 @@ import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { inspect } from '../../../src/registry/location.ts';
 
-const PGREP = '/usr/bin/pgrep';
+const TOOLS = {
+	worker: { path: '/usr/bin/pgrep', bytes: 32 },
+	listener: { path: '/usr/sbin/lsof', bytes: 512 },
+};
+type Tool = keyof typeof TOOLS;
 const QUERY_MS = 750;
 const CLOSE_MS = 500;
-const OUTPUT_BYTES = 32;
-type Host = Pick<ChildProcess, 'pid' | 'exitCode' | 'signalCode' | 'killed'>;
+export type Host = Pick<ChildProcess, 'pid' | 'exitCode' | 'signalCode' | 'killed'>;
 
-function observerUid() {
-	const binary = inspect(PGREP);
+export class ObserverClosureError extends Error {}
+
+export function observerUid(tool: Tool) {
+	const binary = inspect(TOOLS[tool].path);
 	const uid = process.getuid?.();
 	if (
 		uid !== undefined &&
@@ -24,19 +29,19 @@ function observerUid() {
 }
 
 export function observerAvailable() {
-	return observerUid() !== undefined;
+	return observerUid('worker') !== undefined;
 }
 
-function start(args: string[]) {
-	return spawn(PGREP, args, {
+function start(tool: Tool, args: string[]) {
+	return spawn(TOOLS[tool].path, args, {
 		cwd: '/',
 		env: { LC_ALL: 'C' },
 		stdio: ['ignore', 'pipe', 'pipe'],
 	});
 }
 
-function collect(child: ReturnType<typeof start>, stop: () => void) {
-	const buffer = Buffer.alloc(OUTPUT_BYTES);
+function collect(child: ReturnType<typeof start>, stop: () => void, bytes: number) {
+	const buffer = Buffer.alloc(bytes);
 	let length = 0;
 	child.on('error', stop);
 	child.stderr.on('error', stop);
@@ -49,12 +54,12 @@ function collect(child: ReturnType<typeof start>, stop: () => void) {
 	return () => buffer.subarray(0, length);
 }
 
-/** Never select by command name or arguments. Only the supervisor runs this fixed system tool. */
-function query(args: string[], signal: AbortSignal) {
+/** Only the supervisor runs these fixed system tools, with internally constructed filters. */
+export function query(tool: Tool, args: string[], signal: AbortSignal) {
 	signal.throwIfAborted();
 	const deadline = performance.now() + QUERY_MS;
 	const result = Promise.withResolvers<Buffer>();
-	const child = start(args);
+	const child = start(tool, args);
 	let stopping = false;
 	let timer = setTimeout(stop, QUERY_MS);
 	function stop() {
@@ -66,23 +71,23 @@ function query(args: string[], signal: AbortSignal) {
 		timer = setTimeout(() => {
 			child.unref();
 			signal.removeEventListener('abort', stop);
-			result.reject(new Error('Observer closure unconfirmed.'));
+			result.reject(new ObserverClosureError('Observer closure unconfirmed.'));
 		}, CLOSE_MS);
 		child.kill('SIGKILL');
 	}
-	const output = collect(child, stop);
+	const output = collect(child, stop, TOOLS[tool].bytes);
 	child.once('close', (code, exitSignal) => {
 		clearTimeout(timer);
 		signal.removeEventListener('abort', stop);
 		if (stopping || code !== 0 || exitSignal || performance.now() >= deadline) {
-			result.reject(new Error('Worker observation failed.'));
+			result.reject(new Error('Process observation failed.'));
 		} else result.resolve(output());
 	});
 	signal.addEventListener('abort', stop, { once: true });
 	return result.promise;
 }
 
-function livePid(host: Host, signal: AbortSignal) {
+export function livePid(host: Host, signal: AbortSignal) {
 	signal.throwIfAborted();
 	const pid = host.pid;
 	assert(pid && Number.isSafeInteger(pid) && pid > 1 && pid !== process.pid);
@@ -92,11 +97,11 @@ function livePid(host: Host, signal: AbortSignal) {
 
 /** Only for a trusted host that starts exactly one detached worker and never replaces it. */
 export async function observeWorker(host: Host, signal: AbortSignal) {
-	const uid = observerUid();
+	const uid = observerUid('worker');
 	assert(uid);
 	const parent = livePid(host, signal);
 	const children = ['-P', String(parent)];
-	const first = await query(children, signal);
+	const first = await query('worker', children, signal);
 	const text = first.toString('latin1');
 	assert(/^[1-9]\d{0,8}\n$/.test(text));
 	const pid = Number(text);
@@ -104,10 +109,11 @@ export async function observeWorker(host: Host, signal: AbortSignal) {
 
 	// Require the same direct child to lead its own group under the supervisor's account.
 	assert(livePid(host, signal) === parent);
-	const leader = await query([...children, '-g', String(pid), '-U', uid, '-u', uid], signal);
+	const filter = [...children, '-g', String(pid), '-U', uid, '-u', uid];
+	const leader = await query('worker', filter, signal);
 	assert(first.equals(leader));
 	assert(livePid(host, signal) === parent);
-	assert(first.equals(await query(children, signal)));
+	assert(first.equals(await query('worker', children, signal)));
 	assert(livePid(host, signal) === parent);
 	return pid;
 }

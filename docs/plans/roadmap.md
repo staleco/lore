@@ -52,10 +52,11 @@ daily clients. Apply these steps within that sequence:
   [rerun](../reference/client-compatibility.md#mvp-3b3b-shutdown-diagnostics) passed after
   independent worker identification. Investigation of the
   [first shutdown failure](../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
-  is deferred. Next, verify
-  [listener ownership](opencode-isolation.md#what-the-client-can-establish) before authentication.
-  Recovery from a [crash before identification](opencode-isolation.md#stop-before-live-execution)
-  remains required.
+  is deferred. Recovery from a
+  [crash before identification](opencode-isolation.md#stop-before-live-execution) remains required.
+- **6I preparation (MVP 3B.3c) — native result pending.** Verify
+  [listener ownership](../reference/client-compatibility.md#mvp-3b3c-listener-ownership) and the
+  accepted connection before sending the disposable challenge.
 - **6I — Live verification (MVP 3B.4) — blocked.** Qualify the
   [OpenCode candidate](../reference/client-compatibility.md#mvp-3b-live-verification) and meet the
   [live isolation requirements](client-verification.md#disposable-harness-requirements) on the

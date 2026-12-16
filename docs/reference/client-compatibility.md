@@ -146,6 +146,15 @@ Reopen the investigation if closure fails again or independent evidence becomes 
 first run. On recurrence, record only the sanitized phase, recovery, controls and cleanup outcomes.
 Keep the original fixtures until ownership and process closure are independently confirmed.
 
+### MVP 3B.3c: listener ownership
+
+**Native result pending.** The
+[synthetic tests](../../tests/verification/opencode/listenerObserver.test.ts) simulate macOS socket
+records. They check that the supervisor withholds the challenge on mismatched ownership, listener
+replacement, an ambiguous connection, cancellation or timeout. The
+[listener trial](../guides/verify-opencode.md#verify-listener-ownership) requires separate
+authorization. The earlier native passes did not exercise these checks.
+
 ### MVP 3B: live verification
 
 **MVP 3B.4 remains blocked at level 4.** All native Node experiments reported `live: blocked`.

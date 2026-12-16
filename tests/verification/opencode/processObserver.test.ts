@@ -1,6 +1,5 @@
-import { EventEmitter } from 'node:events';
-import { PassThrough } from 'node:stream';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
+import { helper } from './observerHost.ts';
 import { observerAvailable, observeWorker } from './processObserver.ts';
 
 // Synthetic process snapshots only. Never inspect the running workstation's processes.
@@ -20,23 +19,10 @@ beforeEach(() => {
 	os.spawn.mockReset();
 });
 
-function helper() {
-	return Object.assign(new EventEmitter(), {
-		stdout: new PassThrough(),
-		stderr: new PassThrough(),
-		kill: vi.fn(() => true),
-		unref: vi.fn(),
-	});
-}
-
 function snapshot(output: string, code = 0) {
 	os.spawn.mockImplementationOnce(() => {
 		const child = helper();
-		queueMicrotask(() => {
-			child.stdout.write(output.slice(0, 1));
-			child.stdout.write(output.slice(1));
-			child.emit('close', code, null);
-		});
+		queueMicrotask(() => child.complete(output, code));
 		return child;
 	});
 }
@@ -136,7 +122,7 @@ it.each(INTERRUPTS)('stops only the owned helper on %s', async (reason) => {
 	if (reason === 'overflow') child.stdout.write('9'.repeat(33));
 	expect(child.kill).toHaveBeenCalledExactlyOnceWith('SIGKILL');
 	child.emit('close', 0, null);
-	await expect(pending).rejects.toThrow('Worker observation failed.');
+	await expect(pending).rejects.toThrow('Process observation failed.');
 	expect(os.spawn).toHaveBeenCalledTimes(1);
 });
 

@@ -6,15 +6,19 @@ import { onTestFinished, vi } from 'vitest';
 import type * as Location from '../../../src/registry/location.ts';
 import { boundary } from './boundary.ts';
 import { PrivateTree } from './environment.ts';
+import type * as Observer from './processObserver.ts';
 
 // No sandbox, sockets, process signals or client executable in these tests.
 const os = vi.hoisted(() => ({
-	spawn: vi.fn(),
+	spawn: vi.fn<(file: string, args: string[], options: unknown) => unknown>(),
 	createServer: vi.fn(),
-	createConnection: vi.fn(),
+	createConnection: vi.fn<(options: { host: string; port: number }) => Duplex>(),
 	eligible: vi.fn(() => true),
 	available: vi.fn(() => true),
 	observe: vi.fn(),
+	uid: vi.fn<() => string | undefined>(() => '501'),
+	lsof: vi.fn<(args: string[], options: unknown) => unknown>(),
+	send: vi.fn(),
 }));
 export { os };
 vi.mock('node:child_process', () => ({ spawn: os.spawn }));
@@ -23,9 +27,11 @@ vi.mock('node:net', () => ({
 	createConnection: os.createConnection,
 }));
 vi.mock('./native.ts', () => ({ eligible: os.eligible, SANDBOX: '/usr/bin/sandbox-exec' }));
-vi.mock('./processObserver.ts', () => ({
+vi.mock('./processObserver.ts', async (original) => ({
+	...(await original<typeof Observer>()),
 	observerAvailable: os.available,
 	observeWorker: os.observe,
+	observerUid: os.uid,
 }));
 vi.mock('../../../src/registry/location.ts', async (original) => {
 	const api = await original<typeof Location>();
@@ -41,6 +47,8 @@ vi.mock('../../../src/registry/location.ts', async (original) => {
 
 export const FLAGS = ['--native-boundary', '--private-server-experiment'];
 export const PID = 9876543;
+export const HOST_PID = process.pid + 101;
+export const LOCAL_PORT = 41122;
 type Scenario =
 	| 'ok'
 	| 'endpoint'
@@ -83,7 +91,8 @@ function listener(accept: () => void) {
 
 function fakeHost(loss: boolean) {
 	const child = Object.assign(new EventEmitter(), {
-		pid: 12345,
+		pid: HOST_PID,
+		killed: false,
 		stdin: new PassThrough(),
 		stdout: new PassThrough(),
 		stderr: new PassThrough(),
@@ -103,15 +112,27 @@ function fakeHost(loss: boolean) {
 	return child;
 }
 
-function peer(tokens: Buffer, scenario: Scenario) {
-	return new Duplex({
+function peer(tokens: Buffer, scenario: Scenario, port: number) {
+	const socket = new Duplex({
 		read() {},
 		write(chunk: Buffer, _encoding, done) {
+			os.send();
 			const valid = chunk.equals(tokens.subarray(0, 16)) && scenario !== 'wrong-proof';
 			this.push(valid ? tokens.subarray(16) : Buffer.from('private'));
 			this.push(null);
 			done();
 		},
+	});
+	queueMicrotask(() => socket.emit('connect'));
+	return Object.assign(socket, {
+		readyState: 'open',
+		localAddress: '127.0.0.1',
+		localPort: LOCAL_PORT,
+		remoteAddress: '127.0.0.1',
+		remotePort: port,
+		remoteFamily: 'IPv4',
+		bytesRead: 0,
+		bytesWritten: 0,
 	});
 }
 
@@ -150,7 +171,7 @@ function dispatch(scenario: Scenario, state: { cancel: AbortController; group: b
 			const copy = Buffer.from(tokens);
 			if (scenario === 'unknown-child') return state.cancel.abort();
 			state.group = true;
-			os.createConnection.mockImplementationOnce(() => peer(copy, scenario));
+			os.createConnection.mockImplementationOnce(() => peer(copy, scenario, port));
 			if (args.at(-3) === 'early-host' && scenario !== 'reported') {
 				queueMicrotask(() => child.stdout.write('spawned\n'));
 			} else queueMicrotask(() => reply(child, scenario, state.cancel, root));
@@ -174,7 +195,11 @@ export function setup(scenario: Scenario = 'ok') {
 	os.createServer.mockReset().mockImplementation(listener);
 	os.createConnection.mockReset();
 	os.observe.mockReset().mockResolvedValue(PID);
-	os.spawn.mockReset().mockImplementation((_file: string, args: string[]) => {
+	os.send.mockReset();
+	os.lsof.mockReset();
+	os.uid.mockReset();
+	os.spawn.mockReset().mockImplementation((file: string, args: string[], options: unknown) => {
+		if (file === '/usr/sbin/lsof') return os.lsof(args, options);
 		const tree = checks.mock.contexts.at(-1);
 		if (!(tree instanceof PrivateTree)) throw new Error('Missing disposable home.');
 		root = tree.root;

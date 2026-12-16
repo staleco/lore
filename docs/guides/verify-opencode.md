@@ -296,6 +296,35 @@ Neither result permits cleanup. Preserve the private tree until ownership and cl
 independently established. Do not widen permissions or repeat a trial without review and separate
 authorization. A new run cannot confirm closure for a previous run.
 
+## Verify listener ownership
+
+**MVP 3B.3c · Separate authorization required.** Use the
+[private Node service prerequisites](#test-a-private-node-service) and a regular account with
+matching real and effective user IDs. Review the
+[connection checks](../plans/opencode-isolation.md#verify-the-private-connection). Authorize this
+exact command and its temporary effects before running it in a clean external terminal:
+
+```sh
+node tests/verification/opencode/boundary.ts --native-boundary --listener-ownership-experiment
+```
+
+This runs one normal shutdown trial with the disposable fixtures, TCP and Unix controls, sandboxed
+Node host and detached worker described above. It uses the same sandbox and service deadlines. The
+supervisor also runs the system-owned `/usr/sbin/lsof` outside the sandbox up to twice. Both queries
+select the host PID and the chosen IPv4 loopback TCP port. Each allows 750 ms, 512 bytes of field
+output, no stderr and up to 500 ms more for forced closure. The report omits process IDs, ports and
+helper output.
+
+1. `ownership: "listener-failed"` means the supervisor could not verify one matching listener and
+   stopped before connecting.
+2. Connect once. Require the host's accepted socket to match both ends of this connection before
+   sending the disposable challenge. On `ownership: "connection-failed"` the supervisor stops
+   without sending the challenge. `ownership: "helper-unconfirmed"` means a helper did not confirm
+   closure. Preserve the private tree for [manual recovery](#run-the-synthetic-check).
+3. Share only the JSON result. Require `trial: "ownership"`, `phase: "shutdown"`, passing
+   `ownership`, `closure`, `controls` and `cleanup`, and `outcome: "pass"`. A successful ownership
+   check alone does not prove the exchange or shutdown succeeded. `live` remains `"blocked"`.
+
 ## Plan a live run
 
 **MVP 3B.4 · Blocked.** The
@@ -311,11 +340,12 @@ existing account. A live exercise requires separate authorization.
   entrypoint experiment does not cover those reads or the
   [actual MCP launch](../../src/clients/opencode/launch.ts). Verify both without exposing ancestor
   settings or allowing writes to the checkout.
-- **Private service.** In `packages/cli/src/services/standalone.ts`, `--standalone` starts an HTTP
-  server on a dynamically assigned loopback port. Closing stdin requests server shutdown. Prove that
-  only the intended participants can use the private endpoint and that neither the host nor its
-  children can reach unrelated listeners, Unix sockets or macOS services. A blanket loopback
-  exception would defeat the [native denial check](#check-the-native-boundary).
+- **Private service.** [Verify listener ownership](#verify-listener-ownership) before sending
+  credentials. In `packages/cli/src/services/standalone.ts`, `--standalone` starts an HTTP server on
+  a dynamically assigned loopback port. Closing stdin requests server shutdown. Prove that only the
+  intended participants can use the private endpoint and that neither the host nor its children can
+  reach unrelated listeners, Unix sockets or macOS services. A blanket loopback exception would
+  defeat the [native denial check](#check-the-native-boundary).
 - **Process recovery.** The [synthetic supervisor](../../tests/verification/opencode/supervisor.ts)
   tracks direct children that cannot spawn. OpenCode's `packages/core/src/mcp/stdio.ts` uses
   `packages/util/src/cross-spawn-spawner.ts`, which can create separate process groups on macOS.

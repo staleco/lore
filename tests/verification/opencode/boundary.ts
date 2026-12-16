@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { inspect, owned, sameFile } from '../../../src/registry/location.ts';
 import { PrivateTree } from './environment.ts';
 import { fixtures, type Fixtures } from './fixtures.ts';
+import { listenerAvailable } from './listenerObserver.ts';
 import { eligible, SANDBOX } from './native.ts';
 import { probeSource, serviceProfile } from './nativeLaunch.ts';
 import { observerAvailable } from './processObserver.ts';
@@ -30,6 +31,7 @@ function authorizedTrials(args: string[], env: NodeJS.ProcessEnv): Trial[] | und
 		return;
 	if (args[1] === '--private-server-experiment') return ['normal', 'loss'];
 	if (args[1] === '--early-crash-experiment' && observerAvailable()) return ['early-loss'];
+	if (args[1] === '--listener-ownership-experiment' && listenerAvailable()) return ['ownership'];
 }
 
 function decoyServer(failure: AbortController) {
