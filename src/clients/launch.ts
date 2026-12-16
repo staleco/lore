@@ -19,10 +19,14 @@ export function launchArguments(value: unknown): value is string[] {
 	);
 }
 
-/** Compare literal launch selectors only. A configured workspace is never opened here. */
-function sameArguments(a: ProjectSelector, b: ProjectSelector) {
-	if ('workspace' in a) return 'workspace' in b && a.workspace === b.workspace;
-	return 'policyPath' in b && a.policyPath === b.policyPath && a.docsRoot === b.docsRoot;
+/** Compare literal selectors only. Inspection cannot verify a binding assertion without I/O. */
+function compareArguments(a: ReturnType<typeof parseBinding>, b?: ProjectSelector) {
+	if (!b || a.expected !== undefined) return 'unknown';
+	const same =
+		'workspace' in a
+			? 'workspace' in b && a.workspace === b.workspace
+			: 'policyPath' in b && a.policyPath === b.policyPath && a.docsRoot === b.docsRoot;
+	return same ? 'same arguments' : 'different arguments';
 }
 
 /** Inspect a direct Node launch without resolving the executable or interpreting its environment. */
@@ -37,11 +41,10 @@ export function inspectLaunch(
 		return unrecognized('unknown');
 	try {
 		const parsed = parseBinding(args);
-		const same = binding && sameArguments(parsed, binding);
 		return {
 			registration: enabled ? 'configured' : 'disabled',
 			mode: parsed.readOnly ? 'read-only' : 'read-write',
-			binding: !binding ? 'unknown' : same ? 'same arguments' : 'different arguments',
+			binding: compareArguments(parsed, binding),
 		};
 	} catch {
 		return unrecognized('invalid');

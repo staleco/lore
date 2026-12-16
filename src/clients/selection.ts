@@ -20,14 +20,14 @@ export function candidateLaunch(command: unknown, script: unknown) {
 export function selectRegistration(
 	servers: unknown,
 	selected: string | undefined,
-	candidate: (server: unknown) => boolean,
+	candidate: (server: unknown, name: string) => boolean,
 	inspect: (server: unknown) => RegistrationEvidence,
 ): Match {
 	if (!isRecord(servers)) return unrecognized('invalid');
 	let name = selected;
 	if (selected === undefined) {
 		for (const key of Object.keys(servers)) {
-			if (key !== SERVER_INFO.name && !candidate(servers[key])) continue;
+			if (key !== SERVER_INFO.name && !candidate(servers[key], key)) continue;
 			if (name !== undefined) return unrecognized('ambiguous');
 			name = key;
 		}

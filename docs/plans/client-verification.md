@@ -8,9 +8,9 @@ for each client.
 
 ## Decide what the evidence supports
 
-Review OpenCode V2, Codex CLI and Antigravity individually, in that order. Defer Claude Code, Cursor
-and VS Code until after the personal MVP. A blocked client stays at its last demonstrated level.
-Record the missing proof before moving on. Apply
+Verify the first OpenCode workflow before returning to Codex CLI and Antigravity. Defer Claude Code,
+Cursor and VS Code until after the personal MVP. A blocked candidate stays at its last demonstrated
+level. Record the missing proof before moving on. Apply
 [proposed ADR 0010](../decisions/0010-client-integrations.md) to each candidate: identify the
 trusted binding, who owns the registration and how to undo only Lore's changes.
 
@@ -55,7 +55,8 @@ children. Prove isolation and recovery again with those permissions. A private s
 isolate storage or prevent access to other services.
 
 For OpenCode, apply the [private server isolation plan](opencode-isolation.md) before a live
-exercise. Keep synthetic, native Node and actual client evidence separate.
+exercise. Keep synthetic, native Node and actual client evidence separate. The existing harness and
+installer exercise only the [global plugin preview](opencode-isolation.md#global-plugin-preview).
 
 - Keep the live entrypoint out of ordinary tests, CI and the public CLI. Require explicit opt-in for
   the authorized client build. Refuse arbitrary target homes, registries and service endpoints.
@@ -63,8 +64,8 @@ exercise. Keep synthetic, native Node and actual client evidence separate.
   Validate canonical paths, ownership and separation before each change. Start with an allowlisted
   environment. Prove that client discovery, storage and child processes stay isolated, including
   configuration inherited from ancestors. Stop if the host cannot enforce this.
-- Use the existing [installer](../../src/clients/opencode/installation.ts) only against that
-  generated registry. Require a successful preview and consent covering both publication and
+- For the global preview, use the [installer](../../src/clients/opencode/installation.ts) only
+  against that generated registry. Require a successful preview and consent covering publication and
   cleanup. Keep the public gate closed. Never hand-write a loader or receipt, substitute the SDK
   during a live run or change the support constant for testing.
 - Set finite startup, scenario, shutdown and overall deadlines, child counts and output byte limits
@@ -73,6 +74,67 @@ exercise. Keep synthetic, native Node and actual client evidence separate.
 - Before live use, test refusal of missing opt-in, unsafe paths, inherited service connections and
   ownership changes. Simulate child failures, excess output, timeouts and interruption. Verify
   repeatable cleanup and the public installation refusal using synthetic fixtures.
+
+## First OpenCode read
+
+**Proposed, blocked after the [MVP 3H review](opencode-isolation.md#session-isolation).** The
+smallest useful observation is a real OpenCode session finding and reading one synthetic document
+while an unlinked session has no Lore access. This is the first part of the
+[live runbook](../guides/verify-opencode.md#plan-a-live-run), not a separate way to approve
+installation. Require the [disposable harness](#disposable-harness-requirements), the
+[private server prerequisites](opencode-isolation.md#live-readiness-review) and separate approval of
+the exact run, temporary publication and restoration. No live entrypoint exists.
+
+1. Establish the [baseline](../guides/verify-opencode.md#establish-the-baseline) with a fresh
+   database, isolated settings and the existing
+   [fixtures](../../tests/verification/opencode/fixtures.ts). Preview and publish the owned loader
+   only in that disposable configuration. Confirm real SDK loading and the effective launch. Stop on
+   any unexpected registration or service connection.
+2. Open fresh sessions on the same private host in Atlas and its unlinked nested checkout. Require
+   no Lore registration, instructions, schemas or results in the nested checkout. In Atlas, verify
+   the negotiated protocol, read-only instructions and five direct tools. Confirm the activation
+   observed the local session's creation before its first request. Observe the session call
+   `search_docs` and `read_doc` for `common.md` and receive only Atlas's sentinel. Record only
+   outcomes. A direct server probe or a connection label cannot establish routing.
+3. On success or failure, follow
+   [restoration and closure](../guides/verify-opencode.md#restore-and-check-closure). Verify unload,
+   process exits, unchanged documents and settings, removal of the owned pair and preservation of
+   the unrelated registration. Preserve uncertain state and mark recovery failed if ownership or
+   exit cannot be confirmed.
+
+Keep the result at level 4 pending the
+[remaining scenarios](../guides/verify-opencode.md#exercise-routing-and-access). Include a
+warm-cache case: close Atlas, relink its checkout to Meridian and reopen the **same path** with the
+same disposable client database. Check the first prompt before a delayed or failed connection, then
+after reconnection. No Atlas schema, instruction, history or late reply may appear. Repeat with the
+link removed. Verify concurrent projects, movement, denial and rollback separately. Mark
+unobservable steps blocked. Ordinary shared-service startup requires its own isolated exercise.
+
+## Supervised OpenCode session
+
+**Proposed, blocked before live execution.** Apply the same isolation, authorization, ownership and
+recovery requirements to [ADR 0011](../decisions/0011-supervised-opencode.md). The existing
+[loader](../../src/clients/opencode/artifact.ts) registers an MCP server, not native tools. Require
+a separately reviewed disposable loader, preview and ownership-checked restoration before any
+publication. Never substitute a hand-written plugin or enable the public installer for a test.
+
+Record both sides of each operation:
+
+- **Launcher to Lore.** Reuse the [protocol checks](../../tests/verification/opencode/evidence.ts)
+  on the exact stdio connection used for reads. Verify instructions, negotiated version, catalog and
+  direct denial of both mutations. No probe on another connection counts.
+- **OpenCode to launcher.** Observe the real SDK loading, effective tool names, a session invoking
+  search and read, the corresponding requests reaching the bound server and the right results
+  returning to that session. Calling a captured callback directly cannot establish host routing.
+  Verify denied locations get no tools or project data. Run two independent pairs concurrently.
+- **Lifetime.** Demonstrate that a second session or move cannot inherit access or history. Test
+  cancellation during a read, unload, host loss, stale calls and a fresh restart after relinking.
+  Confirm no old result crosses the restart and the other pair continues. Verify closure of both
+  processes and exact restoration on success and failure.
+
+These checks qualify only the tested private surface. A scripted response in a real host would
+exercise tool dispatch but would not demonstrate daily interactive use, a live model connection,
+OpenCode's own MCP negotiation or write support.
 
 ## Verification record
 

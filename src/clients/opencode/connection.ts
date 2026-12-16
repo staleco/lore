@@ -1,6 +1,7 @@
 import { isAbsolute } from 'node:path';
 import type { ConnectionState } from '../../diagnostics/types.ts';
 import { isRecord } from '../../mcp/arguments.ts';
+import { isActivationName, reservedName } from './launch.ts';
 
 function only(record: Record<string, unknown>, keys: string[]) {
 	return Object.keys(record).every((key) => keys.includes(key));
@@ -48,6 +49,9 @@ export function connection(value: unknown, name: string | undefined): Connection
 		names.add(entry.name);
 		const observed = state(entry.status);
 		if (entry.name === name) result = observed;
+	}
+	if (name && isActivationName(name)) {
+		for (const key of names) if (key !== name && reservedName(key)) return 'unknown';
 	}
 	return result;
 }

@@ -1,23 +1,50 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { isActivationName } from '../../../src/clients/opencode/launch.ts';
 import { MCP_ENTRYPOINT } from '../../../src/diagnostics/installation.ts';
 import { INITIALIZE, ProbeProtocol } from '../../../src/diagnostics/probeProtocol.ts';
 import { isRecord } from '../../../src/mcp/arguments.ts';
 import { JSON_RPC } from '../../../src/mcp/types.ts';
+import {
+	bindingAssertion,
+	matchesBinding,
+	validAssertion,
+} from '../../../src/projects/bindingAssertion.ts';
+import { resolveProject } from '../../../src/projects/resolveProject.ts';
 import type { Fixtures, Target } from './fixtures.ts';
 import type { Channel, Supervisor } from './supervisor.ts';
 
 const HOST = join(import.meta.dirname, '../../helpers/adapterHost.ts');
 const PATH = 'common.md';
 
-function expectedLaunch(target: Target, config: string) {
-	return {
+function serverArgs(target: Target, expected: string) {
+	return [
+		MCP_ENTRYPOINT,
+		'--workspace',
+		target.workspace,
+		'--read-only',
+		'--expect-binding',
+		expected,
+	];
+}
+
+function expectedLaunch(data: Fixtures, target: Target, registration: unknown) {
+	assert(isRecord(registration));
+	const { name, launch } = registration;
+	assert(typeof name === 'string' && isActivationName(name));
+	assert(isRecord(launch) && Array.isArray(launch.command));
+	const expected: unknown = launch.command.at(-1);
+	assert(validAssertion(expected));
+	assert(matchesBinding(resolveProject(data.directory, target.workspace).bind(), expected));
+	const config = {
 		type: 'local',
-		command: [process.execPath, MCP_ENTRYPOINT, '--workspace', target.workspace, '--read-only'],
-		environment: { XDG_CONFIG_HOME: config },
+		command: [process.execPath, ...serverArgs(target, expected)],
+		environment: { XDG_CONFIG_HOME: data.env.XDG_CONFIG_HOME },
 		protocol: 'legacy',
 		pool: false,
+		codemode: false,
 	};
+	return { name, launch: config };
 }
 
 /** One substitute host holds both transforms. Never execute a command from the response. */
@@ -27,10 +54,10 @@ export async function checkHost(data: Fixtures, plugin: string, supervisor: Supe
 	const host = supervisor.start([HOST, plugin, ...locations, ...data.denied]);
 	const result: unknown = JSON.parse(await host.request());
 	await host.finish();
-	assert.deepEqual(result, [
-		...targets.map((target) => expectedLaunch(target, data.env.XDG_CONFIG_HOME)),
-		...data.denied.map(() => null),
-	]);
+	assert(Array.isArray(result));
+	const entries = targets.map((target, index) => expectedLaunch(data, target, result[index]));
+	assert.equal(new Set(entries.map(({ name }) => name)).size, targets.length);
+	assert.deepEqual(result, [...entries, ...data.denied.map(() => null)]);
 }
 
 function response(line: string, id: number) {
@@ -122,7 +149,8 @@ export async function checkPair(
 }
 
 export function checkSessions(data: Fixtures, supervisor: Supervisor) {
-	return checkPair(data, (target) =>
-		supervisor.start([MCP_ENTRYPOINT, '--workspace', target.workspace, '--read-only']),
-	);
+	return checkPair(data, (target) => {
+		const verified = resolveProject(data.directory, target.workspace).bind();
+		return supervisor.start(serverArgs(target, bindingAssertion(verified)));
+	});
 }

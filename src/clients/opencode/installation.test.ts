@@ -58,6 +58,7 @@ it.each([
 	'{"mcp":{"servers":{},"servers":{}}}',
 	'{"mcp":{"lore":{"type":"local"}}}',
 	'{"mcp":{"servers":{"lore":{"disabled":true}}}}',
+	`{"mcp":{"servers":{"lore_${'a'.repeat(32)}":{"disabled":true}}}}`,
 	'{"mcp":{"servers":{"other":{"command":["node","/old/src/mcp/server.ts"]}}}}',
 ])('refuses malformed or conflicting global settings: %s', (contents) => {
 	const { directory, settings, plugins } = syntheticAdapter();

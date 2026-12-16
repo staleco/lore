@@ -6,12 +6,17 @@ or successful MCP probe cannot establish how a running client routes sessions.
 ## Current evidence
 
 OpenCode V2 reached **level 4: synthetic verification passed**. Installation remains preview-only.
-The other five clients reached **level 2: inspection implemented**. Their active workspace is
-unknown and installation and restoration are deferred.
+This result applies to the global plugin preview. The
+[reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. The
+[session review](#mvp-3h-session-isolation) rules out daily use on OpenCode 2.5.1 because moves can
+carry prior messages. The [supervised session](#mvp-3c-supervised-session) remains at level 1 after
+a [synthetic guard check](#mvp-3c1-session-revocation). The [embedded SDK](#mvp-3d-embedded-sdk)
+stopped at level 1. The other five clients reached **level 2: inspection implemented**. Their active
+workspace is unknown and installation and restoration are deferred.
 
 | Client      | Inspection scope                                                       | Next evidence needed                             |
 | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Child ownership, permissions and MCP responses   |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Routing, cache, child isolation and MCP replies  |
 | Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes          |
 | Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
 | Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches |
@@ -259,8 +264,8 @@ change registrations and request a reload. Neither operation supplies a child ha
 negotiated exchange. The
 [MCP App route](../plans/opencode-isolation.md#what-the-client-can-establish) also rejects missing
 tools before Lore sees the call. The reviewed interfaces do not resolve the three
-[conditions for resuming](../plans/opencode-isolation.md). The earlier shutdown investigation
-remains [deferred](#deferred-investigation-unconfirmed-shutdown).
+[conditions for resuming](../plans/opencode-isolation.md#global-plugin-preview). The earlier
+shutdown investigation remains [deferred](#deferred-investigation-unconfirmed-shutdown).
 
 ### MVP 3B: live verification
 
@@ -294,6 +299,199 @@ Only reviewed evidence can change the
 [installation gate](../../src/clients/opencode/installation.ts). Restrict support to verified client
 versions and platforms. Acceptance for an adopter follows the separate
 [pilot sequence](../plans/roadmap.md#adoption-and-rollback).
+
+### MVP 3C: supervised session
+
+**2026-12-16 · Level 1: evaluated.** Reviewed Lore `8039663` and the
+[OpenCode 2.5.1 candidate](#mvp-3b-live-verification) for Intel macOS 12.7.6. This was a source
+review only. Paths below are relative to `packages/` at OpenCode revision
+`d98c6c183c72d0f9aa66108721b2a27c04936df2`.
+
+- **Native tools.** `plugin/src/promise/adapter.ts` exposes `ctx.tool.transform` and wraps the
+  plugin's executor. `core/src/plugin/host.ts` supplies the plugin location and `ctx.session.get`.
+  The call context in `schema/src/tool.ts` supplies a session ID but no directory. The plugin
+  location alone cannot identify the calling session.
+- **Session lifetime.** `server/src/handlers/session.ts` falls back to the process directory on root
+  session creation without a location. `core/src/session.ts` can return an existing session for a
+  supplied ID. `core/src/session/move.ts` can move an idle session immediately or queue a move for
+  an active one. `core/src/session/execution.ts` continues execution under the same ID. The hooks in
+  `plugin/src/promise/session.ts` provide no pre-move veto. An unrestricted interactive session
+  cannot meet the proposed fixed-workspace requirement on this evidence.
+- **Revocation.** `core/src/tool.ts` captures executors in a per-request map. Removing a transform
+  does not revoke an earlier snapshot. The executor must check a revocable binding, including after
+  waiting for a response.
+- **Private host.** `cli/src/server-process.ts` reports a URL on stdout and waits for stdin closure
+  in stdio mode. Those streams do not implement a plugin channel.
+  `core/src/session/model-request.ts` accepts a response from the `http.request` hook before calling
+  the HTTP handler. A scripted HTTP response could exercise tool dispatch without a provider
+  connection. It does not cover WebSocket traffic or enforce network isolation.
+
+The [proposed launcher](../decisions/0011-supervised-opencode.md) would own both children, assign
+separate grants and observe MCP directly. Enforcing one session, carrying a private channel through
+the packaged runtime and starting the host within the sandbox remain unverified.
+
+### MVP 3C.1: session revocation
+
+**Eight focused tests passed · supervised session remains at level 1.** The
+[guard tests](../../tests/verification/opencode/sessionGuard.test.ts) used the real registry
+resolver and document engine with disposable Atlas and Meridian workspaces. An in-memory channel
+held back the result of reading `common.md`. Disposing Atlas released its caller without content
+before delivery and prevented a captured executor from sending another request. Meridian still
+returned its own content.
+
+The tests also covered cancellation and reopening, caller and location changes, overlapping reads,
+selector overrides, mutations, unlinked and invalid workspaces, remote and inherited sessions and
+channel errors. Neither OpenCode nor a separate MCP process ran. The
+[stopping condition](../plans/opencode-isolation.md#synthetic-revocation-check) applies: rejecting
+an observed change does not demonstrate that the host prevents moves or isolates the channel.
+
+### MVP 3D: embedded SDK
+
+**2026-12-16 · Level 1: evaluated.** Reviewed `@opencode/sdk` at the
+[same 2.5.1 revision as MVP 3C](#mvp-3c-supervised-session). No SDK installation or runtime trial
+took place. Paths below are relative to OpenCode's `packages/` unless noted.
+
+- **Terminal connection.** The [SDK](https://opencode.ai/docs/build/sdk/) runs the router in memory.
+  `sdk/src/internal/promise.ts` passes `host.fetch` to the client. Its base URL has no listener.
+  Both `default.ts` and `mini.ts` in `cli/src/commands/handlers/` resolve a server endpoint through
+  `cli/src/services/server-connection.ts`. `--server` needs a reachable endpoint and `--standalone`
+  starts a separate server. Neither accepts the embedded client.
+- **Workspace and history.** `sdk/README.md` and `sdk/test/instances.test.ts` describe plugin
+  instances cached by application key and current location. Selection does not restrict session APIs
+  or isolate plugin storage. A move updates the existing session in `core/src/session/projector.ts`
+  without clearing its messages. Even if the new location gets no Lore tools, earlier replies can
+  remain in the conversation.
+- **Lifetime.** The default in-memory database avoids recovery from a previous host. A persistent
+  database can restore sessions and reconstruct plugins. `sdk/src/internal/fetch.ts` aborts tracked
+  requests, waits for them to settle and disposes the runtime on close. That does not enforce a
+  shutdown deadline or confirm that a separate Lore process exited.
+- **Runtime.** `core/package.json` selects a Node SQLite implementation.
+  `sdk/script/verify-package.ts` checks Node imports, and the repository's
+  `.github/workflows/check-test.yml` runs that package check on Linux with Node 24. This does not
+  establish SDK startup on Intel macOS 12.7.6.
+  [Node 24.20.0's platform table](https://github.com/nodejs/node/blob/v24.20.0/BUILDING.md#platform-list)
+  lists macOS 13.5 or later for x64. The earlier [local Node trials](#mvp-3a-node-preflight)
+  establish only the operations exercised there.
+
+An external host could own the SDK dependency. Adding it to Lore, even as an optional dependency,
+would conflict with the [package boundary](../../tests/boundaries/repository.test.ts) and require
+[runtime review](../decisions/0003-runtime.md). The
+[isolation plan](../plans/opencode-isolation.md#embedded-sdk) records why an external host still
+falls short and what would justify reconsideration.
+
+### MVP 3E: ordinary startup
+
+**2026-12-16 · Global plugin remains at level 4.** Reviewed Lore `8039663` and the
+[OpenCode 2.5.1 source](#mvp-3c-supervised-session). No client ran. OpenCode paths below are
+relative to `packages/`.
+
+- **Registration.** The [CLI](https://opencode.ai/docs/cli/) normally uses a shared background
+  server. `cli/src/services/server-connection.ts` also supports a standalone server. The
+  [plugin location](https://opencode.ai/docs/build/plugins/server/#context) identifies where the
+  plugin loaded, not every session it can access. Lore's
+  [adapter](../../src/clients/opencode/plugin.ts) verifies the local directory at setup, skips an
+  existing `lore` entry and captures that directory for transform replay. The
+  [launch](../../src/clients/opencode/launch.ts) includes the directory as `--workspace`, forces
+  `--read-only` and uses `protocol: "legacy"` and `pool: false`.
+  [Separate connections](https://opencode.ai/docs/mcp-servers/#shared-connections) are per
+  directory, not per conversation. The child resolves the mapping again before initialization.
+- **Saved metadata.** `core/src/mcp/index.ts` loads saved tools before connecting and can use
+  retained instructions. `core/src/mcp/resilience.ts` keys local listings by workspace ID, command,
+  environment and working directory. OpenCode also looks up a key without the working directory.
+  Neither key includes the contents of Lore's registry or policy. The upstream
+  `core/test/mcp/resilience-cache.test.ts` exercises reuse before connection with `legacy`.
+- **Same path, new link.** Different directory arguments distinguish Atlas from Meridian. But if a
+  checkout moves from Atlas to Meridian in the registry, the command and environment can stay
+  identical. A new session could receive Atlas's category choices or instructions while Meridian
+  connects. This is a source-level risk, not an observed disclosure. A failed connection or a later
+  correct result cannot rule it out.
+- **Conversation lifetime.** The [move behavior](#mvp-3c-supervised-session) and
+  [retained history](#mvp-3d-embedded-sdk) also apply to ordinary startup. A session ID in
+  [call metadata](https://opencode.ai/docs/mcp-servers/#context) cannot authorize a workspace or
+  protect metadata sent before the first call.
+
+The [personal-use review](../plans/opencode-isolation.md#personal-use) sets the next evidence
+needed. The [live readiness gaps](../plans/opencode-isolation.md#live-readiness-review) still block
+the proposed private trial. Installation remains preview-only.
+
+### MVP 3F: cache identity
+
+**2026-12-16 · Source review only, level 4 unchanged.** Reviewed Lore `8039663` and the
+[pinned OpenCode 2.5.1 source](#mvp-3c-supervised-session). Changing the configured environment
+separates saved listings. It does not revoke an active registration. Paths below are relative to
+OpenCode's `packages/core/`.
+
+- **Startup.** `src/mcp/index.ts` uses `savedKeys` for both reads and writes. The local keys with
+  and without `cwd` both include the configured `environment` through `src/mcp/resilience.ts`.
+  Changing only an inherited shell variable cannot reliably change those keys. In the upstream
+  `test/mcp/resilience-cache.test.ts`, changing a configured environment value leaves the tool list
+  empty until the new connection succeeds. The test uses a fake server and was not run in Lore.
+- **Reload and replacement.** `src/state.ts` replays registered transforms on reload.
+  [Lore's setup](../../src/clients/opencode/plugin.ts) captures the verified directory once.
+  Replaying that callback does not read the registry again. `reconcile` in `src/mcp/index.ts` keeps
+  an equal configuration with unchanged identity. A changed environment causes replacement: OpenCode
+  stops the old connection, loads any matching saved listing and starts the new connection. Removing
+  an entry does not erase its saved listings.
+- **Reconnect.** `restart` retains a snapshot on the same entry. A dropped connection or failed
+  retry can retain tools and instructions in memory (`src/mcp/lifecycle.ts`). No new plugin setup is
+  required. If the checkout was relinked, [Lore startup](../../src/mcp/startup.ts) can resolve
+  Meridian under the registration that previously served Atlas. If unlinked, startup fails before
+  initialization, but that cannot withdraw metadata OpenCode already holds.
+- **Dispatch.** `src/tool/mcp.ts` passes a server name and tool name to `MCP.callTool`. For a
+  configured server, `src/mcp/index.ts` looks up the connection by name at call time. A previously
+  captured `lore` tool has no cache identity to compare with a replacement. Changing the saved key
+  alone cannot prove an old request will miss the new server.
+
+These are possible failure paths, not observed disclosures. The
+[cache isolation decision](../plans/opencode-isolation.md#cache-identity) distinguishes a fresh
+setup from a reconnect and defines the evidence needed before implementation.
+
+### MVP 3G.1: reconnect protection
+
+**2026-12-16 · Synthetic host and disposable Node processes, level 4 unchanged.** The
+[plugin tests](../../src/clients/opencode/plugin.test.ts) verify that transform replay keeps the
+original assertion. In [process tests](../../tests/isolation/adapterIsolation.test.ts), relinking
+Atlas to Meridian blocked both a delayed first launch and a retry before any protocol output. Fresh
+setup reached Meridian. The earlier cache review describes the launch before this check. No live
+client or native sandbox ran for this change. OpenCode can still retain old metadata or route a
+captured call by name to a replacement registration when both use the same name.
+
+### MVP 3H: session isolation
+
+**2026-12-16 · Global plugin preview, level 4.** Reviewed the
+[pinned 2.5.1 source](#mvp-3c-supervised-session) under `packages/` and exercised a substitute host
+with disposable Lore servers. No real OpenCode process or native sandbox ran for this change.
+
+- **Registration and dispatch.** `core/src/tool/mcp.ts` captures the server name.
+  `core/src/mcp/index.ts` looks it up at invocation. A removed name misses the new registration. An
+  attached client can shadow the same name. The editor sees configured entries, not every possible
+  attachment or later transform. `core/src/tool/runtime.ts` normalizes punctuation. The
+  [plugin tests](../../src/clients/opencode/plugin.test.ts) cover fresh names, replay, collisions
+  and disposal. The salt in the command, not the server name, separates saved listings.
+- **Tool checks.** `plugin/src/promise/adapter.ts` bridges `tool.transform` executor updates,
+  cancellation and permission evaluation. `core/src/state.ts` replays transforms in registration
+  order. `core/src/tool.ts` can reuse captured executors and skip `execute.before` on resumed Code
+  Mode calls. The preview requests direct tools and uses the
+  [permission and execution checks](../architecture/client-integrations.md#opencode-session-checks)
+  together. `core/src/permission.ts` can map a nested request to its parent's call ID. A mismatched
+  ID fails the guard. Live transform order, permissions, prompts and effective tool IDs are
+  unverified.
+- **Session observations.** `core/src/session.ts` publishes creation with a location.
+  `protocol/src/groups/session.ts` exposes the directory but omits the workspace ID from the public
+  lookup. The adapter also checks the setup location and creation event. `core/src/session/move.ts`
+  accepts idle and queued moves. `core/src/session/projector.ts` updates location without clearing
+  messages and copies settled history on fork. `plugin/src/promise/session.ts` offers no pre-move
+  veto. Seeing an event or checking a directory twice cannot prove continuous location ownership.
+- **Disclosure before and after execution.** `core/src/mcp/instructions.ts` builds shared guidance
+  from the tool snapshot. Removing direct definitions from a request cannot retract that guidance,
+  retained reconnect metadata, prior messages or a result already returned to the host. The
+  [session tests](../../src/clients/opencode/session.test.ts) exercise observed retirement, denial
+  and cancellation. The [process test](../../tests/isolation/adapterIsolation.test.ts) holds an
+  Atlas reply, retires the registration and verifies independent Meridian access after relinking. It
+  models the callback boundary, not host delivery.
+
+**Decision:** the [personal-use requirements](../plans/opencode-isolation.md#session-isolation)
+remain unmet. A successful read on a private server would not resolve the history transfer.
 
 ## Codex installation prerequisites
 

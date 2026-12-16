@@ -68,18 +68,46 @@ Lore does not install packages into the client.
    substitutes a session ID, project root, configured command or process directory.
 2. The [workspace check](../../src/clients/opencode/workspace.ts) rejects substitution syntax and
    applies [the same resolution contract](configuration.md#resolution-contract) as the CLI. An
-   invalid location gets no transform. Setup does not discover documents.
-3. A synchronous transform adds `lore` only when the name is free, including on replay. The
-   [launch](../../src/clients/opencode/launch.ts) uses `--workspace` and `--read-only` with
-   `pool: false`. `protocol: "legacy"` requests the classic MCP handshake. The child inherits the
-   client's environment with the installation's `XDG_CONFIG_HOME` explicitly selected.
-4. The server resolves the workspace again at startup. A missing or invalid mapping fails before
-   initialization. The session is immutable; a later start uses the then-current mapping. Unloading
-   the plugin disposes its transform. No background watcher tracks registry changes.
+   invalid location gets no transform. Setup captures a salted
+   [binding assertion](../../src/projects/bindingAssertion.ts) without discovering documents.
+3. Each setup draws an independent 128-bit random value. The server name is `lore_` followed by its
+   32 lowercase hexadecimal digits. A synchronous transform reuses this name on replay. A
+   pre-existing `lore` or activation name, even disabled or normalized from punctuation, stops
+   registration and revokes the activation. The [launch](../../src/clients/opencode/launch.ts)
+   repeats the same `--workspace`, `--read-only` and `--expect-binding` arguments with `pool: false`
+   and `codemode: false` for direct tools. `protocol: "legacy"` requests the classic MCP handshake.
+   The child inherits the client's environment with the installation's `XDG_CONFIG_HOME` explicitly
+   selected.
+4. The server resolves the workspace again at startup. A missing, invalid or changed binding fails
+   before initialization. A running session stays fixed. Unloading revokes access before disposing
+   transforms and hooks. No background watcher tracks registry changes.
+
+[Static inspection](../../src/clients/launch.ts) reports an asserted binding as `unknown` even if
+the workspace argument matches. Only the server checks the assertion against the current binding.
 
 The checkout and client host are trusted executable code. Moving the checkout or Node executable can
 break loading and automatic restoration. Restore first. A host that reuses one plugin instance
 across unrelated locations cannot satisfy this contract.
+
+### OpenCode session checks
+
+The [event observer](../../src/clients/opencode/conversations.ts) tracks up to 64 local top-level
+sessions per activation. Only `session.created` for the exact directory can admit one. Missing the
+event, reaching capacity or resuming a session from before setup leaves it ineligible. Move, archive
+and deletion events retire the session. Loss of the feed revokes the activation.
+
+The [tool guard](../../src/clients/opencode/session.ts) removes this activation's five direct read
+definitions from ineligible context, generation and compaction requests. Wrapped calls check
+`session.get` before and after the original `lore_<tool>` permission check and after execution. A
+failed lookup, changed location, parent, fork or archive retires the session. The host's MCP
+executor still checks the generated action. The evaluation hook can only deny: it requires a
+matching session, agent, message, call ID and action while the wrapper is executing. Results without
+that check are withheld. Both permission checks can prompt.
+
+At most eight calls may be outstanding per activation. Cancellation, retirement or the 30-second
+deadline stops waiting. Work that ignores cancellation occupies a slot until it settles. These
+checks cannot retract metadata or history or guarantee atomic delivery inside OpenCode. See
+[session isolation](../plans/opencode-isolation.md#session-isolation).
 
 ## Publication and restoration
 

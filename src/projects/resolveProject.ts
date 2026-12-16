@@ -13,7 +13,7 @@ export function resolveProject(directory: string, workspace: string) {
 	function bind(readOnly = true) {
 		const result = bindRegisteredProject(directory, project, readOnly);
 		selected.recheck();
-		return result;
+		return { ...result, project, workspace: selected.canonical };
 	}
 	return { project, bind, verify: () => bind().target };
 }

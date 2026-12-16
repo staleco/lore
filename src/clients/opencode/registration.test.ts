@@ -5,6 +5,21 @@ import { registration } from './registration.ts';
 const binding = { policyPath: '/atlas/policy.json' };
 const notes = localServer(binding.policyPath);
 
+it('reports an asserted binding as unknown without disclosing or trusting the expectation', () => {
+	const workspace = '/synthetic/absent';
+	function inspect(value: string) {
+		const lore = workspaceServer(workspace, '--read-only', '--expect-binding', value);
+		return registration({ mcp: { servers: { lore } } }, undefined, { workspace });
+	}
+	expect(inspect(`v1.${'a'.repeat(32)}.${'b'.repeat(64)}`)).toEqual({
+		name: 'lore',
+		registration: 'configured',
+		mode: 'read-only',
+		binding: 'unknown',
+	});
+	expect(inspect('private')).toEqual({ registration: 'invalid', binding: 'unknown' });
+});
+
 it('compares workspace launch arguments literally without using them for selection', () => {
 	const workspace = '/synthetic/absent';
 	const config = { mcp: { servers: { notes: workspaceServer(workspace, '--read-write') } } };

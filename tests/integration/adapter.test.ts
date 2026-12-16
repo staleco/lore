@@ -27,12 +27,13 @@ it('separates disk, static, probe and snapshot evidence and restores only after 
 		['status', '--platform', 'opencode', '--workspace', nested, '--client-status-stdin'],
 		JSON.stringify(snapshot('lore')),
 	);
-	expect(report).toMatchObject({ code: 0, stderr: '' });
+	expect(report.code).toBe(0);
+	expect(report.stderr).toContain('WARN: Client snapshot (registration name only): unknown');
 	expect(report.stdout).toContain('OpenCode adapter (disk): installed');
 	expect(report.stdout).toContain('Adapter restoration: eligible');
 	expect(report.stdout).toContain('OpenCode registration (global only): missing');
 	expect(report.stdout).toContain('Location registration (plugin): unknown');
-	expect(report.stdout).toContain('Client connection (snapshot by name only): connected');
+	expect(report.stdout).toContain('Client connection (snapshot by name only): unknown');
 	expect(report.stdout).toContain('Probe mode: read-only');
 	expect(report.stdout).not.toContain(home);
 	const restore = ['restore', 'opencode'];
@@ -42,6 +43,20 @@ it('separates disk, static, probe and snapshot evidence and restores only after 
 	expect(existsSync(plugins)).toBe(false);
 	expect(readFileSync(settings.file, 'utf8')).toBe(settings.contents);
 }, 20_000);
+
+it('requires an explicit generated name for dynamic snapshot evidence and keeps it private', async () => {
+	const { directory, home } = syntheticAdapter();
+	changeAdapter(directory, 'install', true);
+	const name = `lore_${'a'.repeat(32)}`;
+	const args = ['status', '--platform', 'opencode', '--client-status-stdin'];
+	const status = JSON.stringify(snapshot(name));
+	const unknown = await cliProcess(home, args, status);
+	const exact = await cliProcess(home, [...args, '--server', name], status);
+	expect(unknown.stdout).toContain('Client connection (snapshot by name only): unknown');
+	expect(exact.stdout).toContain('Client connection (snapshot by name only): connected');
+	expect(exact.stdout).toContain('Location registration (plugin): unknown');
+	expect(JSON.stringify([unknown, exact])).not.toContain(name);
+}, 15_000);
 
 it('keeps modified plugin bytes private and refuses automatic restoration', async () => {
 	const { directory, home, plugin } = syntheticAdapter();

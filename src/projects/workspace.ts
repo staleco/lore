@@ -96,5 +96,5 @@ export function selectWorkspace(workspace: string, repositories: readonly Reposi
 			throw new RegistryError('redirected');
 		checkAliases();
 	}
-	return { id, recheck };
+	return { id, canonical, recheck };
 }

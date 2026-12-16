@@ -11,6 +11,13 @@ export interface McpContext {
 }
 
 export const JSON_RPC = '2.0';
+export const READ_TOOLS = Object.freeze([
+	'describe_docs',
+	'list_docs',
+	'search_docs',
+	'read_doc',
+	'next_adr_number',
+]);
 export type RequestId = string | number | null;
 
 /** Exactly one of result and error appears in a JSON-RPC response. */

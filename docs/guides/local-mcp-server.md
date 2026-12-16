@@ -31,6 +31,12 @@ Choose exactly one of `--config` and `--workspace`, and at most one access flag.
 duplicate options and conflicting roots fail startup. For
 [workspace launches](workspace-selection.md), `--read-write` also requires a writable registration.
 
+The OpenCode preview adds
+[`--expect-binding VALUE`](../reference/mcp-compatibility.md#session-and-transport) to an explicit
+read-only workspace launch. Leave it out for manual startup. If a retry fails after relinking, check
+`lore status --workspace PATH` and retire the old registration before fresh setup. Never remove the
+check from an adapter command to force a retry.
+
 ## Exchange messages
 
 Send one JSON object per line on stdin, waiting for the initialization result before continuing:

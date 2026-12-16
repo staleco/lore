@@ -96,18 +96,34 @@ export function checkProtection(home: string) {
 }
 
 async function linked(adapter: Adapter, paths: LaunchPaths, directory: string) {
-	const { context, servers } = adapter.location(directory);
+	const { context, servers, tools } = adapter.location(directory);
 	const dispose = await adapter.plugin.setup(context);
-	assert(dispose && servers.size === 1);
-	assert.deepEqual(servers.get('lore'), {
+	assert(dispose && servers.size === 1 && tools());
+	const name = servers.keys().next().value;
+	assert(name && /^lore_[0-9a-f]{32}$/.test(name));
+	const launch = servers.get(name);
+	const expected = launch?.command.at(-1);
+	assert(expected && /^v1\.[0-9a-f]{32}\.[0-9a-f]{64}$/.test(expected));
+	assert.deepEqual(launch, {
 		type: 'local',
-		command: [paths.node, paths.server, '--workspace', directory, '--read-only'],
+		command: [
+			paths.node,
+			paths.server,
+			'--workspace',
+			directory,
+			'--read-only',
+			'--expect-binding',
+			expected,
+		],
 		environment: { XDG_CONFIG_HOME: paths.config },
 		protocol: 'legacy',
 		pool: false,
+		codemode: false,
 	});
 	await dispose();
 	assert.equal(servers.size, 0);
+	assert.equal(tools(), undefined);
+	return name;
 }
 
 export async function checkLocations(
@@ -118,8 +134,8 @@ export async function checkLocations(
 ) {
 	enter('linked');
 	const atlas = join(root, 'atlas/src');
-	await linked(adapter, paths, atlas);
-	await linked(adapter, paths, join(root, 'meridian/src'));
+	const first = await linked(adapter, paths, atlas);
+	assert.notEqual(await linked(adapter, paths, join(root, 'meridian/src')), first);
 	enter('inactive');
 	const denied = [
 		{ directory: join(atlas, 'nested') },

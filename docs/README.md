@@ -34,6 +34,7 @@ direction. Implementation and adoption have separate milestones.
 | How do I demonstrate correctness?     | [Testing](engineering/testing.md)                                                             |
 | Which methods and tools can I call?   | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
 | What is the personal MVP?             | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                            |
+| What skills could Lore offer?         | [Onboarding, learning and code review proposal](plans/developer-enablement.md)                |
 | What comes next?                      | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                  |
 
 ## Maintaining these docs

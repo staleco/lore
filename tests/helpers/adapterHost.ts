@@ -1,7 +1,7 @@
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { isRecord } from '../../src/mcp/arguments.ts';
-import { openCodeContext } from './openCodeContext.ts';
+import { onlyServer, openCodeContext } from './openCodeContext.ts';
 
 function callable(value: unknown): value is (...args: unknown[]) => unknown {
 	return typeof value === 'function';
@@ -25,14 +25,15 @@ if (!isRecord(adapter) || !isRecord(adapter.default) || !callable(adapter.defaul
 const setup = adapter.default.setup;
 const instances = await Promise.all(
 	locations.map(async (directory) => {
-		const { context, servers } = openCodeContext(directory);
+		const { context, servers, tools } = openCodeContext(directory);
 		const dispose: unknown = await setup(context);
-		return { servers, dispose };
+		if (Boolean(servers.size) !== Boolean(tools())) throw new Error('Missing tool protection.');
+		return { servers, dispose, tools };
 	}),
 );
-const launches = instances.map(({ servers }) => servers.get('lore') ?? null);
-for (const { servers, dispose } of instances) {
+const launches = instances.map(({ servers }) => (servers.size ? onlyServer(servers) : null));
+for (const { servers, dispose, tools } of instances) {
 	if (callable(dispose)) await dispose();
-	if (servers.size) throw new Error('Plugin did not dispose its registration.');
+	if (servers.size || tools()) throw new Error('Plugin did not dispose its registration.');
 }
 process.stdout.write(`${JSON.stringify(locations.length === 1 ? launches[0] : launches)}\n`);

@@ -1,9 +1,8 @@
 # Personal MVP
 
-**Goal:** install Lore once on an existing macOS account, register each project and its checkouts
-once, then open any linked repository in a supported assistant. Each session should get the right
-documentation without a manual project switch. The [roadmap](roadmap.md) tracks the longer release
-and adoption sequence.
+**First goal:** install Lore once, link each checkout once and open it in OpenCode on the existing
+Mac. A fresh session should find the right documentation without a manual project switch. Verify
+this workflow before returning to Codex and Antigravity.
 
 ## What works today
 
@@ -35,29 +34,49 @@ assistant.
 These are targets. Each slice needs its own review. Check
 [client evidence](../reference/client-compatibility.md) before proposing an adapter.
 
-3. **OpenCode · paused at level 4.** Resume when new evidence addresses the
-   [isolation and observation gaps](opencode-isolation.md#live-readiness-review). The MVP 3A
-   [restricted Node preflight](../reference/client-compatibility.md#mvp-3a-node-preflight) passed
-   with both experimental options. For MVP 3B, establish
-   [isolation and recovery](../guides/verify-opencode.md#plan-a-live-run) for the exact client,
-   private server and MCP children before a separately authorized trial of the
-   [preview adapter](../guides/opencode-adapter.md). Verify SDK loading, per-location selection,
-   denial, reconnection and unloading under the [verification plan](client-verification.md).
-4. **Codex CLI · paused at level 2.** The
-   [synthetic preview](../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview)
-   paired one explicit directory with the right project. Resume when the
-   [effective launch and workspace](../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
-   can be verified before tools appear, including after a directory change. Verify editors
-   separately.
-5. **Antigravity · paused at level 2.** The
-   [host check](../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
-   Intel CLI package. Resume when a local host can enforce one checkout and one verified launch per
-   session, including after folder changes. Confirm runtime compatibility and independent cleanup.
-6. **Verify daily use.** In authorized trials, open two projects concurrently and link a second
-   checkout to one of them. Confirm every supported session sees only its own content and tools,
-   including after reconnect. An unlinked checkout containing `docs/` must stay inactive. Verify
-   restricted access and exercise writes only on synthetic documents. Rehearse rollback before
-   considering a separately authorized [adopter pilot](roadmap.md#adoption-and-rollback).
+**OpenCode first · MVP 3H, synthetic verification only.** The
+[global plugin preview](../guides/opencode-adapter.md) pins each registration to the project,
+policy, documentation root and access mode verified at setup. An Atlas registration cannot reconnect
+to Meridian. The [session guard](opencode-isolation.md#session-isolation) can reject stale reads but
+cannot stop OpenCode 2.5.1 from moving prior replies into another project. Concurrent terminal use
+remains blocked. For now, use the [read-only CLI](../reference/cli.md#document-commands) from each
+checkout.
+
+To change a mapping, first end the affected conversations and retire their registration and server.
+Verify the new link, then start with fresh plugin setup, a new connection and an empty conversation.
+Opening a new chat alone does not reset the registration. Until the host can demonstrate this
+[handoff](opencode-isolation.md#fixed-workspace-bindings), keep the integration in preview. Defer
+[live project switching](roadmap.md#live-project-switching) and automatic registry refresh.
+
+The [first read-only check](client-verification.md#first-opencode-read) remains blocked. The
+[post-upgrade backlog](roadmap.md#after-a-mac-upgrade) covers additional platform testing. A new Mac
+is not a prerequisite for project selection or a substitute for verified client routing.
+
+**MVP 6 · Verify daily use in OpenCode before adding clients.** In separately authorized trials:
+
+- Open two projects concurrently and link another checkout to one. Search and read the same relative
+  path with different content. Verify isolation again after a fresh start. An unlinked checkout
+  containing `docs/` and an unlinked nested checkout must stay inactive.
+- Confirm restricted sessions cannot create or edit documents. In a separately reviewed writable
+  session, require both a writable registration and explicit launch consent. Create and edit only
+  synthetic Markdown and verify the resulting files in the owning checkout.
+- Verify that closing a session cuts off its pending calls while unrelated sessions continue.
+  Confirm Lore exits when the host releases its location. Closing one terminal may leave the shared
+  service running. Demonstrate reversible setup and restoration before considering a separately
+  authorized [adopter pilot](roadmap.md#adoption-and-rollback).
+
+### After the OpenCode workflow
+
+- **MVP 4 · Codex CLI, paused at level 2.** The
+  [synthetic preview](../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview)
+  paired one explicit directory with the right project. Resume when the
+  [effective launch and workspace](../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
+  can be verified before tools appear, including after a directory change. Verify editors
+  separately.
+- **MVP 5 · Antigravity, paused at level 2.** The
+  [host check](../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
+  Intel CLI package. Resume when a local host can enforce one checkout and one verified launch per
+  session, including after folder changes. Confirm runtime compatibility and independent cleanup.
 
 ## Scope and stopping conditions
 

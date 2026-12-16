@@ -1,10 +1,9 @@
 import { isRecord } from '../mcp/arguments.ts';
 import { PROTOCOL_VERSIONS } from '../mcp/initialize.ts';
-import { JSON_RPC } from '../mcp/types.ts';
+import { JSON_RPC, READ_TOOLS } from '../mcp/types.ts';
 import { SERVER_INFO } from '../version.ts';
 import type { ProbeEvidence, ProbeIssue } from './types.ts';
 
-const READ_TOOLS = ['describe_docs', 'list_docs', 'search_docs', 'read_doc', 'next_adr_number'];
 const PROTOCOL = PROTOCOL_VERSIONS[0];
 const VERSION = /^\d+\.\d+\.\d+$/;
 

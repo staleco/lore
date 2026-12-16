@@ -19,6 +19,7 @@ const BINDING_FILES = [
 	'src/filesystem/paths.ts',
 	'src/policy/loadPolicy.ts',
 	'src/policy/validation.ts',
+	'src/projects/bindingAssertion.ts',
 	'src/projects/projectSession.ts',
 	'src/projects/resolveProject.ts',
 	'src/projects/verifyBinding.ts',
@@ -37,9 +38,12 @@ const BINDING_FILES = [
 export const CHECKOUT_FILES = [
 	...BINDING_FILES,
 	'tests/helpers/openCodeContext.ts',
+	'src/clients/opencode/conversations.ts',
 	'src/clients/opencode/launch.ts',
 	'src/clients/opencode/plugin.ts',
+	'src/clients/opencode/session.ts',
 	'src/clients/opencode/workspace.ts',
+	'src/mcp/types.ts',
 ] as const;
 
 // Read-only servers still import the full engine. Source access grants no document writes.

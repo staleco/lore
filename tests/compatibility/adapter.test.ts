@@ -26,12 +26,24 @@ it('loads the published entrypoint with a synthetic V2 host from an unrelated di
 		expect(stderr).toBe('');
 		return JSON.parse(stdout) as unknown;
 	}
-	expect(await load(nested)).toEqual({
+	const launch = {
 		type: 'local',
-		command: [process.execPath, MCP_ENTRYPOINT, '--workspace', nested, '--read-only'],
+		command: [
+			process.execPath,
+			MCP_ENTRYPOINT,
+			'--workspace',
+			nested,
+			'--read-only',
+			'--expect-binding',
+			expect.stringMatching(/^v1\.[a-f0-9]{32}\.[a-f0-9]{64}$/),
+		],
 		protocol: 'legacy',
 		pool: false,
+		codemode: false,
 		environment: { XDG_CONFIG_HOME: config },
-	});
+	};
+	const active = await load(nested);
+	expect(active).toHaveProperty('name', expect.stringMatching(/^lore_[a-f0-9]{32}$/));
+	expect(active).toHaveProperty('launch', launch);
 	expect(await load(home)).toBeNull();
 }, 25_000);

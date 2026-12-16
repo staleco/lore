@@ -11,7 +11,7 @@ import { inspectLaunch, launchArguments, unrecognized } from '../launch.ts';
 import { candidateLaunch, selectRegistration, type Match } from '../selection.ts';
 import { configuration } from './configuration.ts';
 import { connection } from './connection.ts';
-import { SERVER_NAME } from './launch.ts';
+import { isActivationName, reservedName, SERVER_NAME } from './launch.ts';
 import { adapterEvidence } from './ownership.ts';
 
 function inspect(server: unknown, binding?: ProjectSelector): RegistrationEvidence {
@@ -28,7 +28,8 @@ function inspect(server: unknown, binding?: ProjectSelector): RegistrationEviden
 	return inspectLaunch(node, argv, !server.disabled, binding);
 }
 
-function candidate(server: unknown) {
+function candidate(server: unknown, name: string) {
+	if (reservedName(name)) return true;
 	if (!isRecord(server) || !launchArguments(server.command)) return false;
 	return candidateLaunch(server.command[0], server.command[1]);
 }
@@ -60,12 +61,15 @@ export async function inspectOpenCode(
 			: unrecognized(config.state);
 	const { name, ...facts } = match;
 	const adapter = target.file ? undefined : adapterEvidence();
+	const activation = target.server && isActivationName(target.server) ? target.server : undefined;
 	const dynamic =
 		adapter?.state === 'installed' &&
 		match.registration === 'missing' &&
-		(target.server === undefined || target.server === SERVER_NAME);
+		(target.server === undefined || target.server === SERVER_NAME || activation !== undefined) &&
+		(config.state !== 'found' || registration(config.value).registration === 'missing');
+	// An on-disk loader cannot identify a live instance. Never guess from a prefix or old label.
 	const status = await readSnapshot(target.stdin ? input : undefined, signal, (value) =>
-		connection(value, dynamic ? SERVER_NAME : name),
+		connection(value, dynamic ? activation : name),
 	);
 	return {
 		platform: 'opencode',

@@ -14,6 +14,15 @@ failure exits `1` with a fixed stderr diagnostic and empty stdout. Requests cann
 selection. [Compatibility tests](../../tests/compatibility/workspace.test.ts) compare both launch
 paths in each mode.
 
+An adapter can add `--expect-binding VALUE` once with `--workspace PATH --read-only`. The value is
+`v1.` followed by 32 lowercase hexadecimal characters, a period and 64 lowercase hexadecimal
+characters. Reject missing, malformed, duplicate or unsupported values and combinations with
+`--config`, `--root` or `--read-write`. The server verifies the
+[expected binding](../plans/opencode-isolation.md#fixed-workspace-bindings) against the
+independently resolved session before discovery. A mismatch fails startup without echoing the value.
+The assertion cannot select a project or grant access. Direct launches without it still resolve the
+current mapping on each start.
+
 Send one UTF-8 JSON-RPC 2.0 object per line over stdio. Use a string or safe integer request ID.
 Blank lines are ignored. The input cap is 8 MiB per frame before LF, including JSON escaping and
 envelope overhead. This applies independently of the document byte cap. A clean EOF processes any

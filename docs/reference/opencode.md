@@ -56,20 +56,28 @@ checkout's** [server](../../src/mcp/server.ts) and valid
 reported registration mode. `disabled: true` yields `disabled`. The comparison with `--config` and
 `--root` uses literal path arguments. Different spellings may refer to the same directory. Lore
 never opens a policy just because it occurs in client settings. A `--workspace` command is compared
-literally with a supplied `status --workspace` selector. Inspection never resolves the configured
-workspace or treats the snapshot directory as a selector. A configured `--read-write` argument does
-not establish that the registry permits writes.
+literally with a supplied `status --workspace` selector. With `--expect-binding`, the comparison
+returns `unknown` even for the same path. Inspection never resolves the configured workspace or
+treats the snapshot directory as a selector. A configured `--read-write` argument does not establish
+that the registry permits writes.
 
-Without `--server`, Lore considers a `lore` label, a `lore` command or an absolute script ending in
-`/src/mcp/server.ts` as a candidate. Multiple candidates are `ambiguous`. A familiar label alone
-cannot establish a match. Wrappers, other entrypoints and unresolved command substitutions can yield
-`unknown`. Malformed registration data yields `invalid`. Missing, ambiguous, invalid or unverifiable
-requested registrations fail the check. A disabled registration is a warning. When an owned adapter
-is present and the static entry is missing, the default or `--server lore` check reports the
-plugin's location registration as `unknown` and can match `lore` in a supplied snapshot. The missing
-static entry alone is then expected.
+Without `--server`, Lore considers a `lore` label, an activation name (including punctuation that
+normalizes to the separator), a `lore` command or an absolute script ending in `/src/mcp/server.ts`
+as a candidate. Multiple candidates are `ambiguous`. A familiar label alone cannot establish a
+match. Wrappers, other entrypoints and unresolved command substitutions can yield `unknown`.
+Malformed registration data yields `invalid`. Missing, ambiguous, invalid or unverifiable requested
+registrations fail the check. A disabled registration is a warning. When an owned adapter is present
+and there is no static candidate, the default, `--server lore` and exact activation checks report
+the plugin's location registration as `unknown`. A missing static entry is then expected.
 
 ## Connection evidence
+
+For the [plugin preview](../architecture/client-integrations.md#opencode-session-checks), supply
+`--server` with the exact current activation name (`lore_` and 32 lowercase hexadecimal digits)
+alongside the snapshot. The default and `--server lore` cannot match a dynamic connection. A
+different activation or a competing reserved name in the snapshot leaves it `unknown`. Names are
+omitted from reports. Even an exact match could describe an old snapshot. It cannot establish which
+plugin supplied the registration or which conversation can use it.
 
 Use `--client-status-stdin` with a current OpenCode V2 `GET /api/mcp` response from the intended
 location. Supply one UTF-8 JSON object without comments and close stdin within five seconds. For

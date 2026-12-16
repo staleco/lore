@@ -4,6 +4,13 @@
 
 ### Added
 
+- The OpenCode preview gives each activation a fresh server name and
+  [guards direct reads](docs/plans/opencode-isolation.md#session-isolation) against stale sessions.
+  [Plugin snapshot checks](docs/reference/opencode.md#connection-evidence) require the exact
+  generated name. Live installation remains blocked.
+- The OpenCode plugin preview now
+  [checks the original workspace binding](docs/plans/opencode-isolation.md#fixed-workspace-bindings)
+  on every server start. A retry after relinking fails before Lore sends any project information.
 - [Search and read Markdown](docs/reference/cli.md#document-commands) from a linked checkout with
   `lore search QUERY --workspace PATH` and `lore read DOCUMENT --workspace PATH`. Both commands
   respect the project's policy and always run read-only.

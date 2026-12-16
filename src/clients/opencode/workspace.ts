@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { bindingAssertion } from '../../projects/bindingAssertion.ts';
 import { resolveProject } from '../../projects/resolveProject.ts';
 import { validWorkspace } from '../../projects/workspace.ts';
 
@@ -13,8 +14,8 @@ export function verifiedWorkspace(location: LocalLocation, config: string) {
 	const { directory } = location;
 	if (!validWorkspace(directory) || /\{(?:file|env):/.test(directory)) return;
 	try {
-		resolveProject(join(config, 'lore'), directory).verify();
-		return directory;
+		const verified = resolveProject(join(config, 'lore'), directory).bind(true);
+		return { directory, expected: bindingAssertion(verified) };
 	} catch {
 		// Unlinked and invalid locations must be indistinguishable to other projects.
 		return;

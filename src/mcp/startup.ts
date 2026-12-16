@@ -2,6 +2,7 @@ import { isAbsolute } from 'node:path';
 import { parseArgs } from 'node:util';
 import { createDocumentEngine } from '../core/documentEngine.ts';
 import { discoverCategories } from '../core/documents/describe.ts';
+import { matchesBinding, validAssertion } from '../projects/bindingAssertion.ts';
 import { createProjectSession } from '../projects/projectSession.ts';
 import { resolveProject, type ProjectSelector } from '../projects/resolveProject.ts';
 import { validWorkspace } from '../projects/workspace.ts';
@@ -11,6 +12,7 @@ import type { McpContext } from './types.ts';
 const OPTIONS = {
 	config: { type: 'string' },
 	workspace: { type: 'string' },
+	'expect-binding': { type: 'string' },
 	root: { type: 'string' },
 	'read-only': { type: 'boolean' },
 	'read-write': { type: 'boolean' },
@@ -19,7 +21,7 @@ const OPTIONS = {
 /** Only fixed messages from this boundary may be sent to startup stderr. */
 export class StartupError extends Error {}
 
-type LaunchBinding = ProjectSelector & { readonly readOnly: boolean };
+type LaunchBinding = ProjectSelector & { readonly readOnly: boolean; readonly expected?: string };
 
 /** Parse launch arguments without opening the policy or granting a session. */
 export function parseBinding(argv: readonly string[]): LaunchBinding {
@@ -29,6 +31,12 @@ export function parseBinding(argv: readonly string[]): LaunchBinding {
 	if (values['read-only'] && values['read-write'])
 		throw new StartupError('Conflicting access modes.');
 	const readOnly = !values['read-write'];
+	const expected = values['expect-binding'];
+	if (
+		expected !== undefined &&
+		(!values.workspace || !values['read-only'] || !validAssertion(expected))
+	)
+		throw new StartupError('Use a valid --expect-binding with --workspace and --read-only.');
 	if (values.workspace !== undefined) {
 		if (
 			values.config !== undefined ||
@@ -36,7 +44,7 @@ export function parseBinding(argv: readonly string[]): LaunchBinding {
 			!validWorkspace(values.workspace)
 		)
 			throw new StartupError('Use an absolute --workspace without --config or --root.');
-		return { workspace: values.workspace, readOnly };
+		return { workspace: values.workspace, readOnly, ...(expected && { expected }) };
 	}
 	if (!values.config || !isAbsolute(values.config)) {
 		throw new StartupError('Provide --config or --workspace with an absolute path.');
@@ -51,6 +59,14 @@ export function parseBinding(argv: readonly string[]): LaunchBinding {
 	};
 }
 
+function launchSession(binding: LaunchBinding) {
+	if (!('workspace' in binding)) return createProjectSession(binding);
+	const verified = resolveProject(registryDirectory(), binding.workspace).bind(binding.readOnly);
+	if (binding.expected !== undefined && !matchesBinding(verified, binding.expected))
+		throw new Error('Workspace binding changed.');
+	return verified.session;
+}
+
 /** Establish authority before reading any protocol frame. There is no implicit root or mode override. */
 export function bindServer(argv: readonly string[]): McpContext {
 	let binding;
@@ -63,10 +79,7 @@ export function bindServer(argv: readonly string[]): McpContext {
 		});
 	}
 	try {
-		const session =
-			'workspace' in binding
-				? resolveProject(registryDirectory(), binding.workspace).bind(binding.readOnly).session
-				: createProjectSession(binding);
+		const session = launchSession(binding);
 		return Object.freeze({
 			engine: createDocumentEngine(session),
 			categories: () => discoverCategories(session),

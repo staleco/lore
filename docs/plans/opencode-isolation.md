@@ -1,12 +1,248 @@
 # OpenCode isolation on Intel macOS
 
-**MVP 3B.3j · 2026-12-16 · Paused at level 4.** Move to the
-[Codex CLI review](../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility). The
+## Personal use
+
+**MVP 3H · Keep the global plugin in preview.** The
+[two-server trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) already
+demonstrated concurrent, confined Lore reads on Intel macOS 12.7.6. OpenCode 2.5.1 can carry history
+across locations. The [session checks](#session-isolation) cannot prevent that transfer.
+
+Assume one developer, a trusted Lore checkout, a reviewed client build and trusted local code.
+Mistakes still matter: opening an unlinked nested checkout, resuming an old conversation or
+reassigning a checkout must not disclose another project's data. Treat document text and tool
+arguments as untrusted. Keep [filesystem confinement](../architecture/security-and-isolation.md),
+read-only enforcement and a fixed binding for every Lore process.
+
+For the [global plugin](../decisions/0010-client-integrations.md), require two checks in addition to
+verifying the launch:
+
+1. **Before tools appear:** establish that saved instructions and schemas cannot outlive the
+   verified binding. In particular, an automatic retry can retain the old
+   [OpenCode listing](../reference/client-compatibility.md#mvp-3f-cache-identity). A successful read
+   after reconnection cannot establish what the first prompt saw.
+2. **When a conversation changes location:** require the host to prevent reuse across bindings or
+   start with fresh history, tools and requests before the destination can see them. A new server
+   alone cannot withdraw an earlier reply. Asking the developer to avoid moves is insufficient.
+
+The [first read](client-verification.md#first-opencode-read) is a limited observation on an isolated
+host. Keep the [live prerequisites](#live-readiness-review) for the private server design. The
+[post-upgrade work](roadmap.md#after-a-mac-upgrade) can wait where the selected trial already meets
+those requirements. No trial may use the developer's running service as a shortcut.
+
+### Session isolation
+
+**Decision: no-go for personal use on the reviewed build.** The
+[source review and synthetic checks](../reference/client-compatibility.md#mvp-3h-session-isolation)
+establish three different boundaries:
+
+- **Registration.** A new setup has a new server name. A captured Atlas tool that looks up its old
+  name cannot select the new Meridian registration, even at the same path. The name does not
+  authenticate the connection or change the saved listing keys. The separate
+  [startup check](#startup-check) handles retries under the old name.
+- **Call.** The preview admits only newly observed local conversations. It can reject a wrapped call
+  and withhold its result until the last session check. Unloading, a lost event feed or an observed
+  move can interrupt that wait. The host can still be processing a permission prompt or call. A
+  result already handed back to OpenCode is outside the wrapper's control.
+- **Conversation.** OpenCode can include instructions before dispatch, copy settled history on a
+  fork and move an idle or active session without consulting Lore first. A move notification comes
+  too late to prevent history transfer. Filtering direct tools does not filter messages, shared
+  instruction blocks or every cached inventory. Even an unlinked destination without a plugin can
+  inherit messages.
+
+Reconsider ordinary startup when the host can keep history in its original binding or enforce an
+empty destination before any prompt, retire old snapshots and exclude late replies at delivery. Then
+verify the [same-path and move cases](client-verification.md#first-opencode-read) on the actual
+host. More synthetic callbacks or a different Mac cannot establish those host guarantees.
+
+### Fixed workspace bindings
+
+**MVP 3G.1 · Implemented in the plugin preview and MCP server.** After relinking a checkout from
+Atlas to Meridian, a running Atlas process stays on Atlas. A new
+[direct launch](../../tests/isolation/workspaceIsolation.test.ts) resolves Meridian. An automatic
+retry of the **old plugin registration** fails before initialization.
+
+#### Startup check
+
+1. At setup the [adapter](../../src/clients/opencode/workspace.ts) calls
+   [the resolver](../../src/projects/resolveProject.ts) once. The
+   [assertion](../../src/projects/bindingAssertion.ts) covers the canonical workspace, project ID,
+   registered mode, canonical policy path, validated policy, effective mode and the
+   [session's](../../src/projects/projectSession.ts) canonical root, device and inode. Unrelated
+   links and Markdown edits do not affect it. Setup never scans documents.
+2. Each setup generates a random 16-byte salt and a versioned SHA-256 digest. The encoding sorts
+   object keys, preserves array order and represents filesystem integers as decimal strings. The
+   [launch](../../src/clients/opencode/launch.ts) adds `--expect-binding` to the explicit read-only
+   workspace command. Replay and reconnect reuse the value. Keep it out of diagnostics. It detects
+   mismatches under a trusted launcher and provides no authentication.
+3. On every launch [startup](../../src/mcp/startup.ts) validates the
+   [option](../reference/mcp-compatibility.md#session-and-transport), resolves `--workspace`
+   independently and checks the exact verified session that will back the engine. Failure means a
+   fixed diagnostic, exit `1` and empty stdout. Never retry without the assertion. Verify the
+   effective adapter command includes it: a direct launch cannot detect a stripped option.
+
+The assertion compares two snapshots. It cannot detect a change away and back to identical values,
+revoke a running process or erase data already in OpenCode. A changed command affects the
+[saved listing keys](#cache-identity) but cannot prove what the first prompt saw.
+
+#### What must restart
+
+A new conversation can share a location's existing registration. An MCP reconnect can reuse it too.
+At the [reviewed 2.5.1 revision](../reference/client-compatibility.md#mvp-3c-supervised-session),
+`packages/server/src/handlers/location.ts` delegates location reload to the service map.
+`packages/core/src/location-service-map.ts` describes rebuilding **all** cached instances. That is
+not a targeted reset. A service restart can reopen the same database and saved tool listings.
+
+Require evidence that the affected registration unloaded, its child exited, old calls and replies
+cannot reach the replacement, and the new setup starts with fresh tools and history. Do not resume,
+fork or move the old conversation into the new binding. A full service restart is unnecessary if the
+host proves this for one location. Restarting alone is insufficient. No such handoff is verified on
+the shared service. Keep unrelated sessions running and stop if isolation is uncertain.
+
+#### Acceptance evidence
+
+- [Process tests](../../tests/isolation/adapterIsolation.test.ts) exercise retries, relinking before
+  first spawn, unlinking, policy or mode changes and root replacement at the same path. They also
+  check independent projects, fresh setup and successful retries after Markdown edits.
+- [Startup tests](../../src/mcp/startup.test.ts) cover malformed and conflicting options.
+  [Plugin tests](../../src/clients/opencode/plugin.test.ts) cover replay and
+  [launch inspection](../../src/clients/opencode/registration.test.ts) leaves asserted bindings
+  unknown. [Direct launch compatibility](../../tests/compatibility/workspace.test.ts) still applies.
+- Require separate [client evidence](client-verification.md#first-opencode-read) for saved metadata,
+  pending replies and history. The server check does not qualify live installation.
+
+### Cache identity
+
+**MVP 3F · A fresh identifier works for saved listings only.** The
+[source review](../reference/client-compatibility.md#mvp-3f-cache-identity) rules out a cache-only
+fix for relinking. Consider this sequence: OpenCode loads Atlas, the checkout is relinked to
+Meridian, then the connection drops. OpenCode can retry the original launch without running plugin
+setup. The [startup check](#startup-check) now rejects that retry, but the conversation may still
+have Atlas's instructions.
+
+If the host can first enforce a fresh setup for every change of binding, prefer one random UUID per
+verified plugin activation. Generate it once after
+[workspace verification](../../src/clients/opencode/workspace.ts) and capture it alongside the
+directory. Set it in the [local launch environment](../../src/clients/opencode/launch.ts) alongside
+`XDG_CONFIG_HOME`. Keep it stable during transform replay to avoid restarting the server on
+unrelated changes. A new setup gets a new value even at the same path. Treat it only as a cache key
+input, never as a credential, workspace selector or reason to skip server verification.
+
+This avoids encoding paths, project names or policy contents in the identifier. Keep it out of
+diagnostics. The cost is a cold tool list on each setup and more saved entries until OpenCode prunes
+them. Do not edit the client's database. A deterministic fingerprint could reuse listings, but would
+need to track the project, canonical root and its filesystem identity, effective policy and mode. It
+could still miss category changes or a return to an earlier binding. Neither approach detects a
+change while the same registration remains active.
+
+**Hold MVP 3F.1.** Fresh setup already changes the command through the random salt. Before adding a
+separate identifier, establish whether it adds protection and how the host can retire the old
+registration, retained metadata, outstanding calls and conversation before a different binding
+becomes visible. Include changes between plugin setup and child startup. A watcher notification
+after a change or a child refusing startup is too late to protect the first prompt.
+
+Required acceptance cases for a future change:
+
+- **Adapter tests:** concurrent setups get distinct values, replay stays stable and a fresh setup
+  gets a new value. Invalid, ambiguous and unlinked locations add nothing. Preserve name collisions,
+  the read-only command and the existing environment. Check the exact launch in the
+  [host evidence](../../tests/verification/opencode/evidence.ts) and
+  [checkout probe](../../tests/verification/opencode/checkoutProbe.ts).
+- **Authorized client checks:** extend the
+  [same-path case](client-verification.md#first-opencode-read) to policy changes, root replacement,
+  unlinking and relinking back to Atlas. Exercise both fresh setup and automatic reconnect with a
+  delayed or failed start. Require no stale schemas or instructions before the first response. An
+  old tool must not reach the replacement, and a late reply must not enter the new conversation.
+  Verify the other project's session keeps working.
+
+## Embedded SDK
+
+**MVP 3D · Do not build an embedded launcher for OpenCode 2.5.1.** The
+[SDK review](../reference/client-compatibility.md#mvp-3d-embedded-sdk) found no supported way to
+attach the existing terminal to the in-process host or keep a session's history in one workspace.
+Building a new terminal or maintaining an API bridge would defeat the purpose of embedding.
+
+Embedding OpenCode in the launcher would also put host code in the process that owns the MCP pipes.
+Moving the SDK into a separately restricted child would preserve that separation but bring back the
+[private channel requirement](#what-can-invalidate-the-design).
+
+Reconsider embedding only if the stock terminal can use a host that enforces a fixed session and
+isolates the launcher's MCP connection. Require evidence for the target Mac and sandbox before a
+trial. The first useful implementation would connect one native read tool to the supervised
+read-only server. In a separately authorized exercise, trace a real terminal request for `common.md`
+through that connection and back to the same session. Verify that a move is refused before history
+can cross workspaces, then confirm shutdown and cleanup. That first read would be only one part of
+the [client verification plan](client-verification.md#supervised-opencode-session).
+
+## Supervised session
+
+**MVP 3C.1 · Synthetic revocation check passed.** The
+[guard tests](../reference/client-compatibility.md#mvp-3c1-session-revocation) show how to cut off a
+captured tool once the launcher revokes access. The
+[source review](../reference/client-compatibility.md#mvp-3c-supervised-session) found no way for the
+plugin to prevent a session move. **No-go for a live driver or interactive use.**
+
+### How a read would work
+
+1. A launcher [resolves and verifies](../../src/projects/resolveProject.ts) the developer's explicit
+   workspace. It starts two direct children with separate sandbox profiles. Only the existing Lore
+   server gets its [project read grants](#isolate-two-mcp-sessions). It independently binds the same
+   workspace read-only. Stop on any change to the selected mapping, policy or root during startup.
+2. The launcher keeps the MCP pipes. Before enabling the plugin, verify the handshake, five-tool
+   catalog and project-specific controls on that connection. Start a fresh private OpenCode host
+   with no other plugins from disk, inherited settings, document access, outbound connections or
+   permission to spawn. Keep [listener verification](#verify-the-private-connection) and
+   [storage limits](#minimize-private-storage) in force.
+3. The launcher alone controls the authenticated API. Create one new top-level session with the
+   explicit local directory. Require the same canonical directory in the launcher, plugin location
+   and stored session, with no remote workspace ID. Enable the two generic tools only after that
+   check. Refuse name collisions. No project-specific metadata belongs in the tool definitions.
+4. A native tool sends only a validated search query or relative Markdown path over a dedicated
+   channel. The launcher constructs the corresponding `search_docs` or `read_doc` request on the
+   already bound connection. Check the active session and channel before forwarding and before
+   returning the result. Discard late replies. Never pass through arbitrary JSON-RPC.
+
+### What can invalidate the design
+
+- **Session moves.** For the first exercise, the launcher must issue only fixed operations against
+  its own fresh session. Keep the server credential private. Exclude arbitrary API access, imports,
+  forks, subagents, background jobs, other session creators and tools that can move a session. Prove
+  those restrictions hold inside the host too. A session ID, two matching location snapshots or a
+  move notification cannot exclude a move away and back or remove prior results from history. If
+  prevention requires an unrestricted TUI to cooperate, stop. A new location needs a new pair.
+- **Channel ownership.** Evaluate an extra inherited descriptor for each direction. Node 24.20.0's
+  `child_process.spawn` supports extra `stdio` pipes. Bun documents `fd` options for `node:fs`
+  streams. Neither establishes that the packaged client preserves those descriptors or supports
+  bounded, cancellable I/O through them. Keep stdin for the host lifetime and stdout for readiness.
+  The descriptors belong to the process, not a particular plugin. Require a reviewed, exclusive host
+  and verify endpoints before exchanging data. Reject descriptor reuse, competing readers,
+  unexpected code or a need for broader grants. Never fall back to a shared socket or file.
+- **Shutdown.** Revoke access before disposal. On cancellation, reload, host loss, channel failure
+  or uncertain identity, reject further calls and pending results. Close both children under one
+  deadline, confirm both exits independently and recheck state before cleanup. Preserve uncertain
+  fixtures. A reconnect starts from scratch.
+
+### Synthetic revocation check
+
+The [session guard](../../tests/verification/opencode/sessionGuard.ts) binds a linked workspace
+read-only and accepts only a `read_doc` request for `common.md`. It checks the caller and both
+locations before forwarding and again before returning content. A second request cannot queue behind
+a pending read. Cancellation or disposal releases the waiting caller without content and permanently
+disables the captured executor. The underlying read may still finish.
+
+**Stop here.** The guard can detect an observed mismatch, but a move away and back between checks
+could go unnoticed. Resume only with evidence that the host can enforce one fixed session and a way
+to verify exclusive access to the inherited channel under the combined sandbox. Follow the
+[candidate-specific checks](client-verification.md#supervised-opencode-session) for any later trial.
+
+## Global plugin preview
+
+**MVP 3B.3j · 2026-12-16 · Paused at level 4.** The review moved to
+[Codex CLI](../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility). The
 [two-server trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) tested
 servers launched directly by the supervisor. Repeating it cannot show what happens when OpenCode
 owns both launches.
 
-Reopen the design when a client or macOS change, or new evidence on the existing account, addresses
+Reopen this design when a client or macOS change, or new evidence on the existing account, addresses
 a [readiness gap](#live-readiness-review). Before resuming native trials, identify a way to track
 every child from spawn through exit, enforce separate permissions and observe negotiation and both
 mutation denials on the client-launched connection. Then test the combined restrictions before
@@ -112,7 +348,7 @@ The [checkout profile](../../tests/verification/opencode/checkoutProfile.ts) der
 the trusted checkout and [disposable fixtures](../../tests/verification/opencode/fixtures.ts):
 
 - **Code.** Allow reads of the staged probe, the in-memory
-  [location helper](../../tests/helpers/openCodeContext.ts), Lore's package manifest and the 21
+  [location helper](../../tests/helpers/openCodeContext.ts), Lore's package manifest and the 22
   TypeScript files in the adapter's runtime graph. Pass canonical files as literal sandbox
   parameters. Never grant the checkout subtree. OpenCode's `packages/plugin/src/source.bun.ts` also
   scans local imports for changes. Watching those files remains a live-host question.
@@ -166,12 +402,13 @@ or any real client workspace can be read safely.
 **MVP 3B.3h · Node experiment.** The [MCP entrypoint](../../src/mcp/server.ts) reads
 [package metadata](../../src/version.ts) and discovers documents during initialization. The
 [supervisor](../../tests/verification/opencode/mcpTrial.ts) constructs both commands from trusted
-paths before starting either server. Use `--workspace` and `--read-only` exactly as proposed by the
-adapter. Never execute an adapter reply, stage a replacement main or add `--preserve-symlinks-main`.
+paths before starting either server. This trial uses `--workspace` and `--read-only` without the
+plugin assertion. Never execute an adapter reply, stage a replacement main or add
+`--preserve-symlinks-main`.
 
 Both processes start in the same empty `home/cwd` and read the same synthetic registry. The registry
 reveals both mappings. Each [profile](../../tests/verification/opencode/checkoutProfile.ts) grants
-access to the package manifest and 42 reviewed TypeScript files under the same
+access to the package manifest and 43 reviewed TypeScript files under the same
 [source limits](#evidence-and-limits) as the adapter trial. The server imports mutation code even in
 read-only mode. No profile grants writes to documents, policies, registry or source files.
 

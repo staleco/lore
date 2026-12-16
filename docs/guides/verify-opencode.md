@@ -16,9 +16,11 @@ node tests/verification/opencode/run.ts --synthetic --publish-and-restore
 The harness creates private home, XDG and temporary directories, a registry and two projects. It
 previews the loader, publishes it and verifies a second installation changes nothing. A simulated
 SDK checks launches for Atlas and Meridian and rejects an unlinked directory, a nested checkout and
-a mapping with a missing policy. Both read-only servers must return the expected project data,
-advertise five tools and reject both mutations. The harness checks closure, restores the adapter and
-compares the original files before removing the tree.
+a mapping with a missing policy. The harness checks distinct activation names, tool transform
+registration and disposal, and each `--expect-binding` against its fixture, then constructs
+independent asserted commands from trusted paths. Both read-only servers must return the expected
+project data, advertise five tools and reject both mutations. The harness checks closure, restores
+the adapter and compares the original files before removing the tree.
 
 Expect one JSON result with fixed step outcomes and `live: "blocked"`. Exit `0` means every
 synthetic step passed. Exit `2` refuses missing consent, other arguments or inherited OpenCode
@@ -375,9 +377,10 @@ to the checkout or fixtures.
 1. Import Lore's adapter and a simulated location editor. Check workspace metadata and require
    permission denials for reads of ancestor settings, client settings and both control documents.
    Require denial of write opens on the staged probe, registry and both policies.
-2. Check the proposed read-only commands for Atlas and Meridian and dispose of both registrations.
-   Require no registration for a nested checkout, an unlinked directory, a missing policy or a
-   remote workspace. The probe never runs the commands or loads the OpenCode SDK.
+2. Check the read-only commands for Atlas and Meridian, including the format of `--expect-binding`,
+   and dispose of both registrations. Require no registration for a nested checkout, an unlinked
+   directory, a missing policy or a remote workspace. The probe never runs the commands or loads the
+   OpenCode SDK.
 3. Allow eight seconds, 64 bytes of stdout, no stderr and up to two seconds for forced closure. The
    overall limit is 20 seconds. After closure, recheck the checkout files and private tree before
    cleanup.
@@ -451,9 +454,10 @@ node tests/verification/opencode/boundary.ts --native-boundary --mcp-sessions-ex
 
 The supervisor creates a disposable home, XDG directories, registry, settings and synthetic
 projects. It starts two Node processes in `home/cwd` with the real Lore MCP entrypoint and separate
-`--workspace` values. Both use `--read-only` without extra Node flags. The literal `/` read
-exception can expose top-level names. Neither server can fork, use the network or write to the
-fixtures. The trial uses stdio throughout and does not start OpenCode.
+`--workspace` values. Both use `--read-only` without extra Node flags. This direct launch does not
+exercise the plugin's binding assertion. The literal `/` read exception can expose top-level names.
+Neither server can fork, use the network or write to the fixtures. The trial uses stdio throughout
+and does not start OpenCode.
 
 1. Initialize both sessions. Check the five read-only tools, project categories and ADR settings.
 2. Read `common.md` in each session and require the matching project content. Call `write_doc` and
@@ -533,13 +537,14 @@ deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
    and its private receipt `lore/opencode-plugin.json` under the disposable configuration base.
    Repeat publication and verify the same file identities and bytes, with no duplicate server.
 3. Observe actual global plugin discovery, host resolution of `@opencode/plugin`, import of the
-   trusted checkout and registration of `ctx.mcp.transform`. Verify discovery both on reload and on
-   a fresh private server start. A [synthetic host](../../tests/helpers/adapterHost.ts) cannot
-   supply this evidence.
+   trusted checkout, session event subscription, permission and session hooks, and both MCP and tool
+   transforms. Verify discovery on reload and on a fresh private server start. A
+   [synthetic host](../../tests/helpers/adapterHost.ts) cannot supply this evidence.
 4. Open the Atlas subdirectory. Check `GET /api/mcp` for that directory on the verified private
    server. Confirm the actual launch uses that local `ctx.location.directory`, pinned Node and
-   server paths, the disposable `XDG_CONFIG_HOME`, `--read-only`, `pool: false` and
-   `protocol: "legacy"`. Observe a classic `initialize` exchange and acceptance of a
+   server paths, the disposable `XDG_CONFIG_HOME`, `--read-only`, `--expect-binding`, `pool: false`,
+   `codemode: false` and `protocol: "legacy"`. Verify the assertion matches the fixture and survives
+   retries without recording its value. Observe a classic `initialize` exchange and acceptance of a
    [supported revision](../reference/mcp-compatibility.md#session-and-transport). A
    [snapshot by name](../reference/opencode.md#connection-evidence) alone is insufficient.
 
@@ -561,10 +566,16 @@ that server, record the gap. Do not switch to a workstation service.
 - **Denied locations:** on fresh setup, the unrelated directory, unlinked nested checkout, ambiguous
   mapping and stale policy must get no Lore registration or metadata. A location with `workspaceID`
   is ineligible.
-- **Name collision:** a synthetic location-level `lore` entry, including a disabled one, must
-  survive transform replay. Verify its identity; a matching name does not prove Lore supplied it.
-- **Location change:** move between linked and unlinked locations. Check tools, instructions and
-  sentinel reads again. No cached catalog or session may carry authority into another location.
+- **Name collision:** preserve `lore`, activation-shaped and normalized aliases, including disabled
+  entries. Check for attached clients shadowing the configured name. Require distinct names across
+  setups and stable names across replay. Record only the comparison outcomes.
+- **Direct reads:** observe a new local session, five wrapped direct tools and permission checks for
+  the old and generated actions. Deny each action separately. Confirm an unwrapped executor cannot
+  dispatch. Hold a call during cancellation and another through unload and replacement. Check the
+  destination's stored messages as well as the callback result.
+- **Location change:** exercise idle and queued moves, forks, archives and resumes between linked
+  and unlinked locations. Check the first prompt, instructions, history and sentinel reads. Any
+  inherited data fails the [session requirement](../plans/opencode-isolation.md#session-isolation).
 - **Reconnection:** disconnect and reconnect one location, then reload the plugin. Check both
   locations for correct bindings, no duplicate processes and no cross-project results.
 

@@ -15,6 +15,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0008   | [Developer-owned project registry](0008-project-registry.md)      | Proposed |
 | 0009   | [Workspace selection](0009-workspace-selection.md)                | Proposed |
 | 0010   | [Client integrations](0010-client-integrations.md)                | Proposed |
+| 0011   | [Supervised OpenCode session](0011-supervised-opencode.md)        | Proposed |
 
 ## Recording a decision
 

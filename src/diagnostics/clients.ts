@@ -87,7 +87,9 @@ function connectionCheck(client: ClientEvidence): Finding {
 		label,
 		advice: claude
 			? 'Check /mcp in the intended Claude Code session. Initialization can precede connection.'
-			: 'Check /mcps in the intended OpenCode location or supply a current snapshot with --client-status-stdin.',
+			: client.dynamic
+				? 'Check /mcps in the intended location. Use --server with the exact current name and --client-status-stdin.'
+				: 'Check /mcps in the intended OpenCode location or supply a current snapshot with --client-status-stdin.',
 	};
 }
 

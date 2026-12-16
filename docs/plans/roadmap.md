@@ -3,9 +3,9 @@
 **Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (unreleased).** The
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
 update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
-checkouts. Automatic integration is paused for all three daily clients. This sequence builds on
-Phase 6H. The version targets below describe the longer release plan. No milestone automatically
-switches a client.
+checkouts. The next priority is [ordinary OpenCode startup](#opencode-first) in linked checkouts.
+Automatic integration is paused for all three daily clients. The version targets below describe the
+longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -40,8 +40,43 @@ VS Code in that order. Phase 6G records
 [readiness levels](../reference/client-compatibility.md#readiness-levels), remaining evidence and a
 verification procedure. Phase 6H adds a
 [disposable harness](../guides/verify-opencode.md#run-the-synthetic-check) with synthetic checks for
-isolation, failure handling and cleanup. The [personal MVP](personal-mvp.md) prioritizes the three
-daily clients. Apply these steps within that sequence:
+isolation, failure handling and cleanup.
+
+### OpenCode first
+
+**MVP 3H · Session isolation assessed. Global plugin remains at level 4.** The
+[startup assertion](opencode-isolation.md#fixed-workspace-bindings) protects reconnects. Fresh names
+and [call guards](../reference/client-compatibility.md#mvp-3h-session-isolation) limit stale calls
+and pending replies in the preview. OpenCode 2.5.1 can still move history between projects. Pause
+ordinary installation until the host can enforce the
+[conversation boundary](opencode-isolation.md#session-isolation) before disclosure.
+
+The [ordinary startup review](../reference/client-compatibility.md#mvp-3e-ordinary-startup)
+identified stale metadata after relinking as a risk. The
+[cache review](../reference/client-compatibility.md#mvp-3f-cache-identity) found a way to separate
+saved listings on fresh setup, but OpenCode can reconnect without repeating setup.
+
+Hold [MVP 3F.1](opencode-isolation.md#cache-identity) until there is a way to end the old
+registration and prevent its tools, history and pending replies from crossing a binding change.
+Changing a cache key alone cannot provide that guarantee.
+
+The [first read-only check](client-verification.md#first-opencode-read) requires an isolated host,
+verified process ownership and separate authorization. The
+[personal-use limits](opencode-isolation.md#personal-use) apply even to that check. A private host
+cannot qualify the ordinary shared service.
+
+The [MVP 3C.1 guard tests](../reference/client-compatibility.md#mvp-3c1-session-revocation) blocked
+stale calls and withheld pending replies. Pause the
+[supervised session](opencode-isolation.md#supervised-session) until there is evidence that OpenCode
+can prevent session moves and a way to verify an exclusive private channel under the sandbox. The
+[MVP 3D SDK review](opencode-isolation.md#embedded-sdk) ruled out embedding OpenCode 2.5.1.
+
+Prioritize a verified OpenCode workflow through
+[MVP 6](personal-mvp.md#remaining-work-and-acceptance-criteria) before resuming Codex or
+Antigravity. A read-only trial is an intermediate step. Daily use also requires separately
+authorized synthetic writes and demonstrated rollback.
+
+### Investigation history and outstanding gates
 
 - **6I preparation (MVP 3A) — complete.** The
   [restricted Node preflight](../reference/client-compatibility.md#mvp-3a-node-preflight) passed on
@@ -76,7 +111,7 @@ daily clients. Apply these steps within that sequence:
 - **6I preparation (MVP 3B.3i–3B.3j) — paused at level 4.** The
   [feasibility decision](../reference/client-compatibility.md#mvp-3b3j-pause-live-verification)
   records why the Node trials cannot resolve the remaining
-  [client requirements](opencode-isolation.md#live-readiness-review). Move to Codex.
+  [client requirements](opencode-isolation.md#live-readiness-review). The review moved to Codex.
 - **6I — Live verification (MVP 3B.4) — blocked.** Qualify the
   [OpenCode candidate](../reference/client-compatibility.md#mvp-3b-live-verification) and meet the
   [live isolation requirements](client-verification.md#disposable-harness-requirements) on the
@@ -107,6 +142,31 @@ daily clients. Apply these steps within that sequence:
   explicit workspace per invocation. MVP 6 still requires a verified client. Defer Claude Code,
   Cursor and VS Code integrations until after MVP 6.
 
+## Live project switching
+
+**Post-MVP.** Defer switching projects within a running conversation, applying a relink to an active
+registration and automatically refreshing it when the registry changes. Revisit only when the host
+can retire the previous access, cached metadata, history and pending work before exposing the next
+binding. This does not delay using separate sessions for concurrent projects.
+
+## After a Mac upgrade
+
+Revisit these additional checks on the new OS and processor. Record the exact client and runtime
+builds first. An upgrade alone does not resolve OpenCode's session or catalog behavior.
+
+- Recheck packaged runtime support and native dependencies beyond the one build under review.
+- Evaluate stronger OS restrictions for the host and each MCP child, including narrower inherited
+  permissions and storage limits.
+- Evaluate native tracking of detached children across host loss and replacement. Extend crash and
+  interruption tests across startup, reconnect and shutdown. Keep the
+  [unexplained shutdown failure](../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
+  separate from the passing rerun.
+- Reassess private listener ownership checks on the new platform if the trial uses a TCP service.
+
+These are follow-up investigations. Any chosen trial must already isolate workstation state, account
+for its processes, verify endpoints it uses and support bounded recovery. If a deferred mechanism is
+the only way to meet one of those requirements, that trial stays blocked.
+
 ## Assisted discovery
 
 **Post-MVP, opt-in.** The MVP uses explicit repository links. Lore already stores the optional
@@ -114,6 +174,12 @@ daily clients. Apply these steps within that sequence:
 `"discovery": "assisted"` could offer to register a project or link an existing one when a trusted,
 unlinked checkout contains `docs/`. Require developer confirmation before changing the registry and
 a verified binding before reading documents. Declining must leave the checkout inactive.
+
+## Developer enablement
+
+The [developer enablement proposal](developer-enablement.md) covers guided orientation (`/onboard`),
+project-specific lessons (`/learn`) and advisory code review against project decisions (`/review`).
+Priority, delivery order and release targets are undecided.
 
 ## Adoption and rollback
 
