@@ -241,6 +241,22 @@ The [developer enablement proposal](developer-enablement.md) covers guided orien
 project-specific lessons (`/learn`) and advisory code review against project decisions (`/review`).
 Priority, delivery order and release targets are undecided.
 
+## Optional Charm TUI package
+
+**Proposed ([ADR 0014](../decisions/0014-charm-tui-package.md)).** Distribute an optional Go Charm
+TUI companion (`Bubble Tea`, `Bubbles`, `Lip Gloss`, `Glamour`, `Huh`) via a `pnpm` workspace
+launcher package with platform `optionalDependencies`, talking to Lore's stdio MCP server so core
+confinement and policy enforcement remain in Node.js 24 TypeScript.
+
+- Keep MVP 6 OpenCode verification independent of TUI work; non-interactive CLI commands and the
+  core `@staleco/lore` package must remain zero-dependency and fully functional without the TUI
+  binary.
+- Start with a read-only interactive documentation browser over the five read-only MCP tools before
+  evaluating interactive `Huh` onboarding/linking flows or opt-in write workflows.
+- Acceptance requires explicit binding, fail-closed workspace denial, clean child MCP process
+  teardown on exit or signal and cross-compiled CI smoke builds (`darwin/amd64`, `darwin/arm64`,
+  `linux/amd64`, `linux/arm64`).
+
 ## Adoption and rollback
 
 StaleHub is the first planned adopter. Keep its existing server operational as the rollback target

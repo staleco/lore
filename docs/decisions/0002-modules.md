@@ -23,3 +23,7 @@ session into operations. Keep transport payloads and process output at the edges
 Tests can exercise document behavior without launching a client. Internal boundaries require review
 because a package manager will not enforce them. Reconsider a workspace when a component has a
 demonstrable independent consumer or release lifecycle.
+
+[ADR 0014](0014-charm-tui-package.md) (proposed) evaluates introducing a `pnpm` workspace for an
+optional Go Charm TUI companion package while keeping core module boundaries unchanged. This
+decision remains in effect unless ADR 0014 is accepted.

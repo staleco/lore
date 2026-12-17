@@ -24,3 +24,6 @@ Record user-facing changes in the [changelog](../../CHANGELOG.md). Before a rele
 frozen install, run `pnpm check`, confirm the reported versions agree and document any configuration
 migration and recovery steps. A version alone does not authorize client changes. Public distribution
 requires a separate decision.
+
+[ADR 0014](0014-charm-tui-package.md) (proposed) adds optional multi-platform TUI binary packages
+whose public publication remains gated on a separate release decision under this policy.

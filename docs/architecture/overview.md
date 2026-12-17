@@ -67,4 +67,9 @@ invocation. It calls the same engine directly for search and path-based reads. I
 only after the operation succeeds, so a failed scan cannot print partial matches. The
 [CLI tests](../../src/cli/documents.test.ts) use separate projects with identical document paths.
 
+**Proposed target:** [ADR 0014](../decisions/0014-charm-tui-package.md) proposes an optional Go
+Charm TUI companion packaged through a `pnpm` workspace. It would operate strictly as an external
+stdio MCP client against Lore's server, keeping confinement, policy validation and document I/O
+inside Lore's Node.js 24 core.
+
 See [isolation rules](security-and-isolation.md) and [ADR 0002](../decisions/0002-modules.md).

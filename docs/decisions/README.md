@@ -3,21 +3,22 @@
 Lore maintains its own decision history. Acceptance establishes a design constraint; it does not
 mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.md).
 
-| Number | Decision                                                            | Status   |
-| ------ | ------------------------------------------------------------------- | -------- |
-| 0001   | [Independent, local-first platform](0001-local-first.md)            | Accepted |
-| 0002   | [Single package and module boundaries](0002-modules.md)             | Accepted |
-| 0003   | [Node.js, native TypeScript and dependencies](0003-runtime.md)      | Accepted |
-| 0004   | [Project and developer ownership](0004-ownership.md)                | Accepted |
-| 0005   | [Session isolation and filesystem confinement](0005-isolation.md)   | Accepted |
-| 0006   | [MCP transport and compatibility](0006-mcp.md)                      | Accepted |
-| 0007   | [Independent versioning and local distribution](0007-releases.md)   | Accepted |
-| 0008   | [Developer-owned project registry](0008-project-registry.md)        | Proposed |
-| 0009   | [Workspace selection](0009-workspace-selection.md)                  | Proposed |
-| 0010   | [Client integrations](0010-client-integrations.md)                  | Proposed |
-| 0011   | [Supervised OpenCode session](0011-supervised-opencode.md)          | Proposed |
-| 0012   | [Open-core licensing under Apache-2.0](0012-open-core-licensing.md) | Accepted |
-| 0013   | [Container distribution via GHCR](0013-container-distribution.md)   | Proposed |
+| Number | Decision                                                                     | Status   |
+| ------ | ---------------------------------------------------------------------------- | -------- |
+| 0001   | [Independent, local-first platform](0001-local-first.md)                     | Accepted |
+| 0002   | [Single package and module boundaries](0002-modules.md)                      | Accepted |
+| 0003   | [Node.js, native TypeScript and dependencies](0003-runtime.md)               | Accepted |
+| 0004   | [Project and developer ownership](0004-ownership.md)                         | Accepted |
+| 0005   | [Session isolation and filesystem confinement](0005-isolation.md)            | Accepted |
+| 0006   | [MCP transport and compatibility](0006-mcp.md)                               | Accepted |
+| 0007   | [Independent versioning and local distribution](0007-releases.md)            | Accepted |
+| 0008   | [Developer-owned project registry](0008-project-registry.md)                 | Proposed |
+| 0009   | [Workspace selection](0009-workspace-selection.md)                           | Proposed |
+| 0010   | [Client integrations](0010-client-integrations.md)                           | Proposed |
+| 0011   | [Supervised OpenCode session](0011-supervised-opencode.md)                   | Proposed |
+| 0012   | [Open-core licensing under Apache-2.0](0012-open-core-licensing.md)          | Accepted |
+| 0013   | [Container distribution via GHCR](0013-container-distribution.md)            | Proposed |
+| 0014   | [Optional Charm TUI companion via pnpm workspace](0014-charm-tui-package.md) | Proposed |
 
 ## Recording a decision
 

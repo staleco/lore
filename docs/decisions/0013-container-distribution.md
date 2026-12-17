@@ -72,3 +72,5 @@ Publish multi-architecture (`linux/amd64`, `linux/arm64`) OCI images to GitHub C
 - Acceptance requires verifying a clean container build and smoke run (`version`, `doctor` and
   fail-closed MCP startup under `--read-only`) in CI and a dry-run dispatch of `docker-publish.yml`
   before enabling public package visibility.
+- The core OCI image stays Node-only and independent of the optional Go Charm TUI package proposed
+  in [ADR 0014](0014-charm-tui-package.md).
