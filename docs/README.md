@@ -34,6 +34,7 @@ direction. Implementation and adoption have separate milestones.
 | When must access be denied?           | [Security and isolation](architecture/security-and-isolation.md)                              |
 | Why did we choose this design?        | [Architecture decision records](decisions/README.md)                                          |
 | How do I change the code?             | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
+| How do I publish the docs site?       | [Publish with GitHub Pages](guides/github-pages.md)                                           |
 | How do I demonstrate correctness?     | [Testing](engineering/testing.md)                                                             |
 | Which methods and tools can I call?   | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
 | What is the personal MVP?             | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                            |
@@ -51,10 +52,9 @@ fonts when online. Keep its examples aligned with the [CLI reference](reference/
 [stylesheet](../site/styles.css) and [client script](../site/site.js) as public content. Only those
 explicitly allowlisted files are selected by the [Pages workflow](../.github/workflows/pages.yml).
 
-Publication requires separate approval. Confirm the repository supports Pages and check the site's
-visibility, even for a private repository. Select **GitHub Actions** under **Settings → Pages**.
-Once the workflow is on the default branch, run **Actions → Publish Lore docs → Run workflow** on
-`main`. The deployment job reports the site URL.
+Publication requires separate approval. Follow the
+[GitHub Pages publishing guide](guides/github-pages.md) for repository setup, manual workflow
+dispatch, allowlist updates and troubleshooting.
 
 Use relative Markdown links and examples invented for Lore. Keep architecture descriptions aligned
 with implementation, labeling designs that are still targets. Record rationale in decisions, planned
