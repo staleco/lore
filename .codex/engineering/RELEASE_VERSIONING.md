@@ -12,9 +12,11 @@ owns Lore's version. The initial `0.0.0` means unreleased. The
 2. Keep one authoritative version. Compare installed CLI and MCP identities when those interfaces
    exist. A registration name, protocol revision or GitHub owner is not a package version.
 3. Keep the [changelog](../../CHANGELOG.md) Commitizen-managed ([`.cz.toml`](../../.cz.toml)) rather
-   than adding hand-written notes during feature work. Review the generated changelog, affected
-   references, upgrade path and recovery steps during release preparation. Distinguish a tested
-   local checkout from public distribution.
+   than adding hand-written notes during feature work. Cut releases manually via
+   [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (`workflow_dispatch` only,
+   `dry_run: true` by default) or local `cz bump` after review. Review the generated changelog,
+   affected references, upgrade path and recovery steps during release preparation. Distinguish a
+   tested local checkout from public distribution.
 4. Confirm evidence for a clean frozen install and the complete CI gate. The developer owns full
    verification unless explicitly requested under [AGENTS.md](../../AGENTS.md).
 5. Report unresolved failures and missing platform evidence. Distinguish release readiness from a

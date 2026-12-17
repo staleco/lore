@@ -49,6 +49,8 @@ for any client.
 
 The CI workflow checks pull requests and pushes to `main` on Linux and macOS. Use Conventional
 Commits (supported by Python Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is
-generated from commit history on developer-run version bumps rather than hand-written during
-ordinary work. Release preparation is separate from merging a change. See
+generated from commit history on version bumps rather than hand-written during ordinary work.
+Releases are triggered manually via **Actions → Release → Run workflow**
+([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`)
+and never run automatically on push or merge. See
 [versioning and distribution](docs/decisions/0007-releases.md).
