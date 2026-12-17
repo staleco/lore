@@ -9,14 +9,14 @@ the terminal, and the phased milestones for interactive terminal polish.
 
 ### Embedded in `@staleco/lore-tui` (Go companion package)
 
-| Product                                    | Status                   | Role in Lore                                                                                                                                                                                          |
-| ------------------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Bubble Tea** (`charm.land/bubbletea/v2`) | Implemented (unreleased) | Core TUI state machine and event loop behind `lore tui`.                                                                                                                                              |
-| **Lip Gloss** (`charm.land/lipgloss/v2`)   | Implemented (unreleased) | Adaptive dark/light layout, borders, status pills and typography hierarchy.                                                                                                                           |
-| **Bubbles** (`charm.land/bubbles/v2`)      | Implemented (unreleased) | Interactive widgets (`viewport`, `textinput`, `spinner`, `help`, `key`; `table` planned for ADR/project views).                                                                                       |
-| **Glamour** (`charm.land/glamour/v2`)      | Implemented (unreleased) | Lore-themed Markdown rendering and syntax-highlighted code blocks in `lore tui`.                                                                                                                      |
-| **Log** (`charm.land/log/v2`)              | Planned (T1)             | Optional sanitized stderr debug logging (`--debug`); never logs document text or writes to stdout.                                                                                                    |
-| **Huh** (`charm.land/huh/v2`)              | Planned (T3)             | Interactive forms, pickers and confirmation wizards for project onboarding/linking, post-MVP [assisted discovery](roadmap.md#assisted-discovery) and [developer enablement](developer-enablement.md). |
+| Product                                    | Status                   | Role in Lore                                                                                                                                                                                                                                       |
+| ------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bubble Tea** (`charm.land/bubbletea/v2`) | Implemented (unreleased) | Core TUI state machine and event loop behind `lore tui`.                                                                                                                                                                                           |
+| **Lip Gloss** (`charm.land/lipgloss/v2`)   | Implemented (unreleased) | Adaptive dark/light layout, borders, status pills and typography hierarchy.                                                                                                                                                                        |
+| **Bubbles** (`charm.land/bubbles/v2`)      | Implemented (unreleased) | Interactive widgets (`viewport`, `textinput`, `spinner`, `help`, `key`; `table` planned for ADR/project views).                                                                                                                                    |
+| **Glamour** (`charm.land/glamour/v2`)      | Implemented (unreleased) | Lore-themed Markdown rendering and syntax-highlighted code blocks in `lore tui`.                                                                                                                                                                   |
+| **Log** (`charm.land/log/v2`)              | Implemented (unreleased) | Optional sanitized stderr debug logging (`--debug`); never logs document text or writes to stdout.                                                                                                                                                 |
+| **Huh** (`charm.land/huh/v2`)              | Implemented (unreleased) | Interactive project onboarding and checkout-linking wizard (`lore tui onboard`), delegating atomic writes to Lore's CLI; post-MVP [assisted discovery](roadmap.md#assisted-discovery) and [developer enablement](developer-enablement.md) planned. |
 
 ### External ecosystem tooling (not embedded in Lore's runtime)
 
@@ -83,12 +83,13 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 - Style `status`, `doctor` (`PASS`/`WARN`/`FAIL`), `search`, `list`, `adr` and `project list` while
   keeping piped/test output 100% plain text.
 
-### T3 — Interactive `Huh` workflows
+### T3 — Interactive `Huh` workflows _(onboarding/linking implemented, unreleased)_
 
-- Add `charm.land/huh/v2` forms for guided project onboarding/linking and post-MVP
-  [assisted discovery](roadmap.md#assisted-discovery) prompts, preserving atomic registry locking
-  and explicit confirmation.
-- Add interactive client preview/consent flows once a client reaches verified installation status.
+- **Implemented:** `lore tui onboard` (`charm.land/huh/v2`) provides a Lore-themed guided wizard for
+  registering a project or linking checkouts with live validation, command preview and explicit
+  confirmation, delegating writes exclusively to Lore's atomic registry CLI.
+- **Planned:** Post-MVP [assisted discovery](roadmap.md#assisted-discovery) prompts and interactive
+  client preview/consent flows once a client reaches verified installation status.
 
 ### T4 — Synthetic `VHS` / `Freeze` demos and `Crush` evaluation
 

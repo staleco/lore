@@ -46,14 +46,15 @@ afterEach(() => {
 });
 
 describe('tuiArguments', () => {
-	it('accepts exactly one selector and optional --root with --config', () => {
+	it('accepts browse selectors, onboard subcommand and optional --debug flag', () => {
 		expect(parseCommand(['tui', '--workspace', '/example/atlas'])).toEqual({
 			name: 'tui',
-			command: { workspace: '/example/atlas' },
+			command: { mode: 'browse', debug: false, workspace: '/example/atlas' },
 		});
-		expect(tuiArguments(['--project', 'atlas'])).toEqual({ project: 'atlas' });
-		expect(tuiArguments(['--config', '/example/atlas/lore.config.json'])).toEqual({
-			config: '/example/atlas/lore.config.json',
+		expect(tuiArguments(['--project', 'atlas', '--debug'])).toEqual({
+			mode: 'browse',
+			debug: true,
+			project: 'atlas',
 		});
 		expect(
 			tuiArguments([
@@ -63,18 +64,23 @@ describe('tuiArguments', () => {
 				'/example/atlas/docs',
 			]),
 		).toEqual({
+			mode: 'browse',
+			debug: false,
 			config: '/example/atlas/lore.config.json',
 			root: '/example/atlas/docs',
 		});
+		expect(tuiArguments(['onboard'])).toEqual({ mode: 'onboard', debug: false });
+		expect(tuiArguments(['onboard', '--debug'])).toEqual({ mode: 'onboard', debug: true });
 	});
 
-	it('rejects missing, conflicting or relative options', () => {
+	it('rejects missing, conflicting, relative or invalid onboard options', () => {
 		expect(() => tuiArguments([])).toThrow(UsageError);
 		expect(() => tuiArguments(['--workspace', '/example/atlas', '--project', 'atlas'])).toThrow(
 			UsageError,
 		);
 		expect(() => tuiArguments(['--root', '/example/atlas/docs'])).toThrow(UsageError);
 		expect(() => tuiArguments(['--config', 'relative/lore.config.json'])).toThrow(UsageError);
+		expect(() => tuiArguments(['onboard', '--project', 'atlas'])).toThrow(UsageError);
 		expect(() => tuiArguments(['extra', '--project', 'atlas'])).toThrow(UsageError);
 	});
 });
@@ -82,7 +88,10 @@ describe('tuiArguments', () => {
 describe('runTui', () => {
 	it('refuses to run without an interactive terminal', () => {
 		const { policyPath } = syntheticPolicy();
-		const output = runTui({ config: policyPath }, { interactive: false });
+		const output = runTui(
+			{ mode: 'browse', debug: false, config: policyPath },
+			{ interactive: false },
+		);
 		expect(output.code).toBe(1);
 		expect(output.stdout).toBe('');
 		expect(output.stderr).toContain('Interactive terminal required');
@@ -91,7 +100,7 @@ describe('runTui', () => {
 	it('fails closed before launching when binding is invalid or unlinked', () => {
 		let launched = false;
 		const output = runTui(
-			{ config: '/nonexistent/lore.config.json' },
+			{ mode: 'browse', debug: false, config: '/nonexistent/lore.config.json' },
 			{
 				interactive: true,
 				resolveBinary: () => ({ path: '/example/lore-tui', source: 'local-build' }),
@@ -107,21 +116,20 @@ describe('runTui', () => {
 	});
 
 	it('reports build instructions when the optional TUI binary is unavailable', () => {
-		const { policyPath } = syntheticPolicy();
 		const output = runTui(
-			{ config: policyPath },
+			{ mode: 'onboard', debug: false },
 			{ interactive: true, resolveBinary: () => undefined },
 		);
 		expect(output.code).toBe(1);
 		expect(output.stderr).toContain('pnpm run build:tui');
 	});
 
-	it('launches the resolved binary with explicit node, server script and binding args', () => {
+	it('launches browse mode with explicit node, server script, binding and optional --debug', () => {
 		const { policyPath, docsRoot } = syntheticPolicy();
 		let receivedBinary = '';
 		let receivedArgs: readonly string[] = [];
 		const output = runTui(
-			{ config: policyPath, root: docsRoot },
+			{ mode: 'browse', debug: true, config: policyPath, root: docsRoot },
 			{
 				interactive: true,
 				nodeBin: '/example/node',
@@ -137,6 +145,8 @@ describe('runTui', () => {
 		expect(output).toEqual({ code: 0, stdout: '', stderr: '' });
 		expect(receivedBinary).toBe('/example/lore-tui');
 		expect(receivedArgs).toEqual([
+			'--mode',
+			'browse',
 			'--node-bin',
 			'/example/node',
 			'--server-script',
@@ -145,7 +155,35 @@ describe('runTui', () => {
 			policyPath,
 			'--root',
 			docsRoot,
+			'--debug',
 		]);
 		expect(receivedArgs).not.toContain('--read-write');
+	});
+
+	it('launches onboard mode with explicit node and cli script', () => {
+		let receivedArgs: readonly string[] = [];
+		const output = runTui(
+			{ mode: 'onboard', debug: true },
+			{
+				interactive: true,
+				nodeBin: '/example/node',
+				cliScript: '/example/src/cli/main.ts',
+				resolveBinary: () => ({ path: '/example/lore-tui', source: 'local-build' }),
+				runner: (_binaryPath, args) => {
+					receivedArgs = args;
+					return 0;
+				},
+			},
+		);
+		expect(output).toEqual({ code: 0, stdout: '', stderr: '' });
+		expect(receivedArgs).toEqual([
+			'--mode',
+			'onboard',
+			'--node-bin',
+			'/example/node',
+			'--cli-script',
+			'/example/src/cli/main.ts',
+			'--debug',
+		]);
 	});
 });

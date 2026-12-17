@@ -14,6 +14,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/staleco/lore/packages/lore-tui/internal/debuglog"
 )
 
 const (
@@ -30,6 +32,7 @@ type LaunchOptions struct {
 	Workspace    string
 	Config       string
 	Root         string
+	Logger       *debuglog.Logger
 }
 
 type rpcRequest struct {
@@ -91,6 +94,7 @@ type Client struct {
 	stdin   io.WriteCloser
 	scanner *bufio.Scanner
 	stderr  *boundedBuffer
+	log     *debuglog.Logger
 	nextID  int
 	closed  bool
 	done    chan error
@@ -167,12 +171,16 @@ func Start(ctx context.Context, opts LaunchOptions) (*Client, error) {
 		stdin:   stdin,
 		scanner: scanner,
 		stderr:  stderr,
+		log:     opts.Logger,
 		done:    done,
 	}
+	client.log.Debug("mcp process started", "mode", "read-only")
 	if err := client.initialize(); err != nil {
+		client.log.Error("mcp initialize failed")
 		_ = client.Close()
 		return nil, err
 	}
+	client.log.Info("mcp session ready", "protocol", protocolVersion)
 	return client, nil
 }
 
@@ -256,6 +264,7 @@ func (c *Client) call(method string, params any) (json.RawMessage, error) {
 }
 
 func (c *Client) callTool(name string, args map[string]any, out any) error {
+	start := time.Now()
 	if args == nil {
 		args = map[string]any{}
 	}
@@ -264,6 +273,7 @@ func (c *Client) callTool(name string, args map[string]any, out any) error {
 		"arguments": args,
 	})
 	if err != nil {
+		c.log.Error("mcp tool failed", "tool", name, "ms", time.Since(start).Milliseconds())
 		return err
 	}
 	var result toolCallResult
@@ -275,11 +285,13 @@ func (c *Client) callTool(name string, args map[string]any, out any) error {
 	}
 	text := result.Content[0].Text
 	if result.IsError {
+		c.log.Error("mcp tool denied", "tool", name, "ms", time.Since(start).Milliseconds())
 		return errors.New(text)
 	}
 	if err := json.Unmarshal([]byte(text), out); err != nil {
 		return fmt.Errorf("decode %s payload: %w", name, err)
 	}
+	c.log.Debug("mcp tool ok", "tool", name, "ms", time.Since(start).Milliseconds())
 	return nil
 }
 
@@ -346,6 +358,7 @@ func (c *Client) Close() error {
 		return nil
 	}
 	c.closed = true
+	c.log.Debug("mcp closing")
 	_ = c.stdin.Close()
 	c.mu.Unlock()
 

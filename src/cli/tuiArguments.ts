@@ -3,32 +3,50 @@ import { workspacePath } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import { projectId } from './registryArguments.ts';
 
-const TUI_OPTIONS = {
+const BROWSE_OPTIONS = {
 	workspace: { type: 'string' },
 	project: { type: 'string' },
 	config: { type: 'string' },
 	root: { type: 'string' },
+	debug: { type: 'boolean' },
 } as const;
 
-export type TuiCommand =
+const ONBOARD_OPTIONS = {
+	debug: { type: 'boolean' },
+} as const;
+
+export type TuiBrowseCommand =
 	| {
+			readonly mode: 'browse';
+			readonly debug: boolean;
 			readonly workspace: string;
 			readonly project?: never;
 			readonly config?: never;
 			readonly root?: never;
 	  }
 	| {
+			readonly mode: 'browse';
+			readonly debug: boolean;
 			readonly project: string;
 			readonly workspace?: never;
 			readonly config?: never;
 			readonly root?: never;
 	  }
 	| {
+			readonly mode: 'browse';
+			readonly debug: boolean;
 			readonly config: string;
 			readonly root?: string;
 			readonly workspace?: never;
 			readonly project?: never;
 	  };
+
+export interface TuiOnboardCommand {
+	readonly mode: 'onboard';
+	readonly debug: boolean;
+}
+
+export type TuiCommand = TuiBrowseCommand | TuiOnboardCommand;
 
 function absoluteOption(value: string, name: '--config' | '--root'): string {
 	if (!isAbsolute(value) || value.includes('\0')) {
@@ -37,14 +55,19 @@ function absoluteOption(value: string, name: '--config' | '--root'): string {
 	return value;
 }
 
-/** Validate `lore tui` selector options before any registry lookup or binary launch. */
+/** Validate `lore tui` options before any registry lookup or binary launch. */
 export function tuiArguments(args: string[]): TuiCommand {
-	const values = flags(args, TUI_OPTIONS);
+	if (args[0] === 'onboard') {
+		const values = flags(args.slice(1), ONBOARD_OPTIONS);
+		return { mode: 'onboard', debug: Boolean(values.debug) };
+	}
+	const values = flags(args, BROWSE_OPTIONS);
+	const debug = Boolean(values.debug);
 	const count = [values.workspace, values.project, values.config].filter(
 		(value) => value !== undefined,
 	).length;
 	if (count === 0) {
-		throw new UsageError('Supply --workspace PATH, --project ID or --config PATH.');
+		throw new UsageError('Supply onboard, or --workspace PATH, --project ID or --config PATH.');
 	}
 	if (count > 1) {
 		throw new UsageError('Choose only one of --workspace, --project and --config.');
@@ -52,9 +75,13 @@ export function tuiArguments(args: string[]): TuiCommand {
 	if (values.root !== undefined && values.config === undefined) {
 		throw new UsageError('--root requires --config.');
 	}
-	if (values.workspace !== undefined) return { workspace: workspacePath(values.workspace) };
-	if (values.project !== undefined) return { project: projectId(values.project) };
+	if (values.workspace !== undefined) {
+		return { mode: 'browse', debug, workspace: workspacePath(values.workspace) };
+	}
+	if (values.project !== undefined) {
+		return { mode: 'browse', debug, project: projectId(values.project) };
+	}
 	const config = absoluteOption(values.config ?? '', '--config');
 	const root = values.root !== undefined ? absoluteOption(values.root, '--root') : undefined;
-	return { config, ...(root !== undefined && { root }) };
+	return { mode: 'browse', debug, config, ...(root !== undefined && { root }) };
 }

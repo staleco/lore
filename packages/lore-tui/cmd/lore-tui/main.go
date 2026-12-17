@@ -9,17 +9,27 @@ import (
 	"syscall"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/staleco/lore/packages/lore-tui/internal/debuglog"
 	"github.com/staleco/lore/packages/lore-tui/internal/mcp"
 	"github.com/staleco/lore/packages/lore-tui/internal/ui"
+	"github.com/staleco/lore/packages/lore-tui/internal/wizard"
 )
 
 func main() {
-	var opts mcp.LaunchOptions
+	var (
+		mode      string
+		cliScript string
+		debug     bool
+		opts      mcp.LaunchOptions
+	)
+	flag.StringVar(&mode, "mode", "browse", "TUI mode: browse or onboard")
 	flag.StringVar(&opts.NodeBin, "node-bin", "node", "Path to Node.js executable")
 	flag.StringVar(&opts.ServerScript, "server-script", "", "Absolute path to Lore MCP server.ts")
+	flag.StringVar(&cliScript, "cli-script", "", "Absolute path to Lore CLI main.ts (onboard mode)")
 	flag.StringVar(&opts.Workspace, "workspace", "", "Absolute linked workspace path")
 	flag.StringVar(&opts.Config, "config", "", "Absolute path to lore.config.json")
 	flag.StringVar(&opts.Root, "root", "", "Optional absolute docs root (requires --config)")
+	flag.BoolVar(&debug, "debug", false, "Emit sanitized Charm debug logs to stderr")
 	flag.Parse()
 
 	if flag.NArg() > 0 {
@@ -29,19 +39,37 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	logger := debuglog.New(debug)
 
-	client, err := mcp.Start(ctx, opts)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
-		os.Exit(1)
-	}
-	defer func() {
-		_ = client.Close()
-	}()
+	switch mode {
+	case "onboard":
+		err := wizard.RunOnboard(ctx, wizard.RunOptions{
+			NodeBin:   opts.NodeBin,
+			CLIScript: cliScript,
+			Logger:    logger,
+		})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
+			os.Exit(1)
+		}
+	case "browse":
+		opts.Logger = logger
+		client, err := mcp.Start(ctx, opts)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
+			os.Exit(1)
+		}
+		defer func() {
+			_ = client.Close()
+		}()
 
-	program := tea.NewProgram(ui.NewModel(client), tea.WithContext(ctx))
-	if _, err := program.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
-		os.Exit(1)
+		program := tea.NewProgram(ui.NewModel(client), tea.WithContext(ctx))
+		if _, err := program.Run(); err != nil {
+			fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
+			os.Exit(1)
+		}
+	default:
+		fmt.Fprintf(os.Stderr, "Unsupported --mode %q. Use browse or onboard.\n", mode)
+		os.Exit(2)
 	}
 }

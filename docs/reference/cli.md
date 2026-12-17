@@ -105,23 +105,28 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 
 ## Interactive TUI command
 
-Browse a bound project's documentation interactively in the terminal using the optional Go
-[Charm TUI companion](../decisions/0014-charm-tui-package.md) (`Bubble Tea`, `Bubbles`, `Lip Gloss`
-and `Glamour`). Supply **exactly one** selector: `--workspace PATH`, `--project ID` or
-`--config PATH [--root PATH]`.
+Browse a bound project's documentation or onboard/link projects interactively in the terminal using
+the optional Go [Charm TUI companion](../decisions/0014-charm-tui-package.md) (`Bubble Tea`,
+`Bubbles`, `Lip Gloss`, `Glamour`, `Huh` and `Log`). Pass `--debug` for sanitized stderr lifecycle
+logging.
 
 ```sh
 pnpm run build:tui
 lore tui --workspace /example/dashboard
 lore tui --project atlas
 lore tui --config /example/atlas/lore.config.json
+lore tui onboard
 ```
 
-`lore tui` requires an interactive TTY and always launches Lore's stdio MCP server in read-only
-mode. It verifies the requested binding before starting the TUI binary, so an unlinked or ambiguous
-workspace, unknown project or invalid policy exits `1` without launching. If the optional binary is
-not built or installed yet, `lore tui` exits `1` with build instructions while all other CLI
-commands continue to work unchanged.
+- **Browse mode** requires **exactly one** selector (`--workspace PATH`, `--project ID` or
+  `--config PATH [--root PATH]`), verifies the binding before launch and always runs Lore's stdio
+  MCP server read-only.
+- **`onboard` mode** runs a `Huh` form to register a project or link checkouts with live validation,
+  command preview and explicit confirmation, delegating atomic registry writes to Lore's own CLI.
+
+Both modes require an interactive TTY. If the optional binary is not built or installed yet,
+`lore tui` exits `1` with build instructions while all other CLI commands continue to work
+unchanged.
 
 ## Client commands
 

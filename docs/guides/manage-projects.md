@@ -10,6 +10,10 @@ edit `projects.json` directly.
 
 ## Register once
 
+If the [optional Charm TUI](../reference/cli.md#interactive-tui-command) is built, you can run
+`lore tui onboard` for a guided interactive wizard that previews the exact command and delegates
+writes to Lore's atomic CLI. Or run the non-interactive commands directly:
+
 ```sh
 lore init
 lore project add atlas --config /example/atlas/lore.config.json \

@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import {
 	resolveTuiBinary,
 	type ResolvedTuiBinary,
@@ -9,10 +10,11 @@ import { resolveProject } from '../projects/resolveProject.ts';
 import { resolveRegisteredBinding } from '../registry/bindings.ts';
 import { registryDirectory } from '../registry/location.ts';
 import type { Output } from './output.ts';
-import type { TuiCommand } from './tuiArguments.ts';
+import type { TuiBrowseCommand, TuiCommand } from './tuiArguments.ts';
 
+const CLI_ENTRYPOINT = resolve(import.meta.dirname, 'main.ts');
 const INTERACTIVE_REQUIRED =
-	'Interactive terminal required. Run lore tui in a TTY or use lore search, read, list or adr commands.';
+	'Interactive terminal required. Run lore tui in a TTY or use lore search, read, list, adr or project commands.';
 const MISSING_BINARY =
 	'Optional Lore TUI binary is not installed. Run pnpm run build:tui from the Lore checkout to build it locally.';
 const BINDING_FAILED =
@@ -27,10 +29,11 @@ export interface TuiRunOptions {
 	readonly resolveBinary?: () => ResolvedTuiBinary | undefined;
 	readonly nodeBin?: string;
 	readonly serverScript?: string;
+	readonly cliScript?: string;
 	readonly runner?: TuiRunner;
 }
 
-function bindingArgs(command: TuiCommand, directory: string): readonly string[] {
+function bindingArgs(command: TuiBrowseCommand, directory: string): readonly string[] {
 	if (command.workspace !== undefined) {
 		resolveProject(directory, command.workspace).bind(true);
 		return ['--workspace', command.workspace];
@@ -58,15 +61,46 @@ function spawnTui(binaryPath: string, args: readonly string[]): number {
 	return result.status ?? 1;
 }
 
-/** Launch the optional Charm TUI binary after verifying an explicit read-only binding. */
+function buildLaunchArgs(
+	command: TuiCommand,
+	options: TuiRunOptions,
+	directory: string,
+): readonly string[] {
+	const nodeBin = options.nodeBin ?? process.execPath;
+	const debugFlag = command.debug ? ['--debug'] : [];
+	if (command.mode === 'onboard') {
+		return [
+			'--mode',
+			'onboard',
+			'--node-bin',
+			nodeBin,
+			'--cli-script',
+			options.cliScript ?? CLI_ENTRYPOINT,
+			...debugFlag,
+		];
+	}
+	const mcpBinding = bindingArgs(command, directory);
+	return [
+		'--mode',
+		'browse',
+		'--node-bin',
+		nodeBin,
+		'--server-script',
+		options.serverScript ?? MCP_ENTRYPOINT,
+		...mcpBinding,
+		...debugFlag,
+	];
+}
+
+/** Launch the optional Charm TUI binary for read-only browsing or interactive project onboarding. */
 export function runTui(command: TuiCommand, options: TuiRunOptions = {}): Output {
 	const interactive = options.interactive ?? Boolean(process.stdin.isTTY && process.stdout.isTTY);
 	if (!interactive) return { code: 1, stdout: '', stderr: `${INTERACTIVE_REQUIRED}\n` };
 
 	const directory = options.directory ?? registryDirectory();
-	let mcpBinding: readonly string[];
+	let args: readonly string[];
 	try {
-		mcpBinding = bindingArgs(command, directory);
+		args = buildLaunchArgs(command, options, directory);
 	} catch {
 		return { code: 1, stdout: '', stderr: `${BINDING_FAILED}\n` };
 	}
@@ -74,13 +108,6 @@ export function runTui(command: TuiCommand, options: TuiRunOptions = {}): Output
 	const binary = (options.resolveBinary ?? resolveTuiBinary)();
 	if (!binary) return { code: 1, stdout: '', stderr: `${MISSING_BINARY}\n` };
 
-	const args = [
-		'--node-bin',
-		options.nodeBin ?? process.execPath,
-		'--server-script',
-		options.serverScript ?? MCP_ENTRYPOINT,
-		...mcpBinding,
-	];
 	const code = (options.runner ?? spawnTui)(binary.path, args);
 	if (code < 0) return { code: 1, stdout: '', stderr: `${LAUNCH_FAILED}\n` };
 	const normalized: 0 | 1 | 2 = code === 0 ? 0 : code === 2 ? 2 : 1;
