@@ -98,13 +98,19 @@ it('reads the same JSONC bytes once and never opens the referenced environment f
 });
 
 it.each([
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ mcpServers: { notes: { ...notes, env: { TOKEN: '${PRIVATE:-fallback}' } } } },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ mcpServers: { notes: { ...notes, tools: ['${PRIVATE}'] } } },
 	{ servers: { notes: { ...notes, command: 'wrapper' } } },
 	{ servers: { notes: { ...notes, type: 'local' } } },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ servers: { notes: { ...notes, cwd: '${workspaceFolder}' } } },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ servers: { notes: stdioServer('--workspace', '${input:private}') } },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ servers: { notes: { ...notes, dev: { watch: '${env:PRIVATE}' } } } },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ servers: { notes }, sandbox: { filesystem: { denyRead: ['${workspaceFolder}'] } } },
 ])('withholds evidence for indirect or substituted launches %#', (value) => {
 	const result = inspect(value);

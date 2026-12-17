@@ -74,7 +74,8 @@ function controls(tree: PrivateTree, failure: AbortController) {
 	function check() {
 		assert(tcp.listening && unix.listening);
 		const stats = inspect(path);
-		assert(stats && stats.isSocket() && owned(stats) && stats.nlink === 1n);
+		assert(stats);
+		assert(stats.isSocket() && owned(stats) && stats.nlink === 1n);
 		assert(original && sameFile(original, stats) && original.birthtimeNs === stats.birthtimeNs);
 		tree.check([path]);
 	}

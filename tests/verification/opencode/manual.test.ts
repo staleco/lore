@@ -22,7 +22,8 @@ function start() {
 	const controller = new AbortController();
 	const prepare = vi.spyOn(fixtures, 'manualFixtures');
 	const outcome = manual(['--synthetic'], io, controller.signal);
-	const tree = prepare.mock.calls[0]![0];
+	const tree = prepare.mock.calls[0]?.[0];
+	if (!tree) throw new Error('Expected manualFixtures call');
 	onTestFinished(() => {
 		controller.abort();
 		vi.unstubAllEnvs();

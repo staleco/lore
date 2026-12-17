@@ -743,10 +743,6 @@ code {
 	justify-content: flex-start;
 }
 
-.steps-grid .terminal-card {
-	margin-top: auto;
-}
-
 /* TerminalCard */
 .terminal-card {
 	background: var(--lore-terminal);
@@ -754,6 +750,10 @@ code {
 	border-radius: 8px;
 	overflow: hidden;
 	color: var(--lore-terminal-ink);
+}
+
+.steps-grid .terminal-card {
+	margin-top: auto;
 }
 
 .terminal-bar {
@@ -893,6 +893,7 @@ code {
 	margin-top: 0.25rem;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: unrelated component selector */
 .side-nav a {
 	display: flex;
 	align-items: center;
@@ -1005,6 +1006,7 @@ code {
 	flex-wrap: wrap;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: unrelated component selector */
 .doc-section-heading h2 {
 	margin: 0;
 	font: 600 clamp(1.5rem, 2.6vw, 2.25rem) / 1.15 var(--font-sans);
@@ -1083,6 +1085,8 @@ code {
 
 /* Readiness Ladder */
 .ladder {
+	list-style: none;
+	margin: 0;
 	background: var(--lore-twilight);
 	border: 1px solid var(--lore-line);
 	border-radius: 8px;
@@ -1177,6 +1181,7 @@ code {
 	gap: 0.6rem;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: unrelated component selector */
 .toc-list a {
 	font-size: 0.8125rem;
 	color: var(--lore-body);
@@ -1244,6 +1249,7 @@ code {
 	gap: 0.625rem;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: unrelated component selector */
 .footer-col a {
 	font-size: 0.8125rem;
 	color: var(--lore-ink);

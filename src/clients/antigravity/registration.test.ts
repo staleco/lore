@@ -52,10 +52,14 @@ it.each([
 	remote,
 	{ url: remote.serverUrl },
 	{ ...notes, command: 'wrapper' },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, command: '${NODE}' },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, cwd: '${PLUGIN_ROOT}' },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, env: { TOKEN: '${SECRET}' } },
 	{ ...notes, variables: [{ name: 'SECRET' }] },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	stdioServer('--config', '/example/${PROJECT}/policy.json'),
 ])('withholds launch evidence for remote or unverifiable entries %#', (lore) => {
 	expect(registration({ mcpServers: { lore } })).toEqual({

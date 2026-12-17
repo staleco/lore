@@ -113,7 +113,7 @@ const INVALID = [
 	['wrong protocol', (row: string) => row.replace('PTCP', 'PUDP')],
 	['duplicate', (row: string) => row + row],
 	['truncation', (row: string) => row.slice(0, -1)],
-	['extra output', (row: string) => row + 'private'],
+	['extra output', (row: string) => `${row}private`],
 ] as const;
 
 it.each(INVALID)('rejects %s before connecting', async (_, change) => {

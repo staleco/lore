@@ -62,9 +62,13 @@ it('opens only the selected JSON file even when envFile names a readable file', 
 
 it.each([
 	{ ...notes, command: 'wrapper' },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, command: '${userHome}/node' },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	stdioServer('--workspace', '${workspaceFolder}'),
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, env: { TOKEN: '${env:SECRET}' } },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, envFile: '${workspaceFolder}/vars' },
 	{ type: 'sse', url: remote.url, headers: { Authorization: 'private' } },
 ])('withholds mode and binding for an unverifiable launch %#', (lore) => {

@@ -69,7 +69,7 @@ function launchSession(binding: LaunchBinding) {
 
 /** Establish authority before reading any protocol frame. There is no implicit root or mode override. */
 export function bindServer(argv: readonly string[]): McpContext {
-	let binding;
+	let binding: LaunchBinding;
 	try {
 		binding = parseBinding(argv);
 	} catch (cause) {

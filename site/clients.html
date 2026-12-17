@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta
 			name="description"
 			content="Lore client compatibility: seven-level readiness ladder, six-client inspection matrix, OpenCode V2 MVP 3N and 6A evidence, and reversible plugin setup."
-		/>
+		>
 		<title>Client Compatibility — Lore documentation</title>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
-		/>
-		<link rel="stylesheet" href="./styles.css" />
+		>
+		<link rel="stylesheet" href="./styles.css">
 	</head>
 	<body id="top">
 		<a class="skip" href="#main">Skip to content</a>
@@ -96,7 +96,7 @@
 
 			<main id="main" class="doc-article">
 				<header class="article-header">
-					<div class="coord-strip" style="margin-bottom: 0">
+					<div class="coord-strip" style="margin-bottom: 0;">
 						<span class="mono-label text-cobalt">05 // Reference / Client Compatibility</span>
 						<span class="mono-label text-muted">Unreleased · No client at level 5+</span>
 					</div>
@@ -113,7 +113,7 @@
 						or passing MCP probe cannot prove how a running client routes sessions or unloads tools.
 					</p>
 
-					<div class="margin-note" style="margin-left: 0">
+					<div class="margin-note" style="margin-left: 0;">
 						<span class="mono-label text-rose" aria-hidden="true">←</span>
 						<span class="note-hand">
 							a blocked client stays at its demonstrated level until proven
@@ -131,36 +131,36 @@
 						synthetic checks, live client verification, and demonstrated rollback.
 					</p>
 
-					<div class="ladder" role="list" aria-label="Seven readiness levels">
-						<div class="ladder-step" role="listitem">
+					<ol class="ladder" aria-label="Seven readiness levels">
+						<li class="ladder-step">
 							<span class="mono-label text-muted">L1</span>
-							<span class="text-ink" style="font-size: 0.8125rem">Evaluated</span>
-						</div>
-						<div class="ladder-step ladder-step--iris" role="listitem">
+							<span class="text-ink" style="font-size: 0.8125rem;">Evaluated</span>
+						</li>
+						<li class="ladder-step ladder-step--iris">
 							<span class="mono-label text-iris">L2</span>
-							<span class="text-ink" style="font-size: 0.8125rem">Inspection</span>
-						</div>
-						<div class="ladder-step" role="listitem">
+							<span class="text-ink" style="font-size: 0.8125rem;">Inspection</span>
+						</li>
+						<li class="ladder-step">
 							<span class="mono-label text-muted">L3</span>
-							<span class="text-ink" style="font-size: 0.8125rem">Preview</span>
-						</div>
-						<div class="ladder-step ladder-step--active" role="listitem">
+							<span class="text-ink" style="font-size: 0.8125rem;">Preview</span>
+						</li>
+						<li class="ladder-step ladder-step--active">
 							<span class="mono-label">L4</span>
-							<span style="font-size: 0.8125rem; font-weight: 500">Synthetic</span>
-						</div>
-						<div class="ladder-step" role="listitem">
+							<span style="font-size: 0.8125rem; font-weight: 500;">Synthetic</span>
+						</li>
+						<li class="ladder-step">
 							<span class="mono-label text-muted">L5</span>
-							<span class="text-ink" style="font-size: 0.8125rem">Live pass</span>
-						</div>
-						<div class="ladder-step" role="listitem">
+							<span class="text-ink" style="font-size: 0.8125rem;">Live pass</span>
+						</li>
+						<li class="ladder-step">
 							<span class="mono-label text-muted">L6</span>
-							<span class="text-ink" style="font-size: 0.8125rem">Approved</span>
-						</div>
-						<div class="ladder-step" role="listitem">
+							<span class="text-ink" style="font-size: 0.8125rem;">Approved</span>
+						</li>
+						<li class="ladder-step">
 							<span class="mono-label text-muted">L7</span>
-							<span class="text-ink" style="font-size: 0.8125rem">Adopted</span>
-						</div>
-					</div>
+							<span class="text-ink" style="font-size: 0.8125rem;">Adopted</span>
+						</li>
+					</ol>
 				</section>
 
 				<section class="doc-section" id="matrix">
@@ -180,7 +180,7 @@
 								<span class="bp-sub">Static JSONC, owned loader &amp; snapshot</span>
 							</div>
 							<span class="badge badge--cobalt mono-label">Level 4 · Preview</span>
-							<span class="text-cobalt" style="font-size: 0.8125rem">
+							<span class="text-cobalt" style="font-size: 0.8125rem;">
 								Extra checkout, restart, writes
 							</span>
 						</div>
@@ -241,11 +241,11 @@
 						24.20.0). Support stays at level 4 pending the remaining MVP 6 checks.
 					</p>
 
-					<div class="dual-grid" style="margin-top: 0">
+					<div class="dual-grid" style="margin-top: 0;">
 						<article class="surface-card">
 							<span class="badge badge--verified mono-label">Passed · After /reload</span>
 							<h3 class="card-heading">MVP 3N · First global read</h3>
-							<p style="margin: 0; font-size: 0.8125rem">
+							<p style="margin: 0; font-size: 0.8125rem;">
 								Single linked Lore checkout. Initial <code>/mcps</code> omitted Lore; after
 								<code>/reload</code>, <code>describe_docs</code>, <code>search_docs</code>, and
 								<code>read_doc</code> returned ADR 0004 via one generated server.
@@ -255,7 +255,7 @@
 						<article class="surface-card surface-card--iris">
 							<span class="badge badge--iris mono-label">Passed · No reload</span>
 							<h3 class="card-heading">MVP 6A · Concurrent reads</h3>
-							<p style="margin: 0; font-size: 0.8125rem">
+							<p style="margin: 0; font-size: 0.8125rem;">
 								Two ordinary <code>opencode v2.5.1</code> terminals in Lore and synthetic Atlas
 								discovered distinct <code>lore_</code> servers immediately, read their own
 								<code>decisions/0004-ownership.md</code>, and held bindings on repeat read.
@@ -325,7 +325,7 @@ lore restore opencode --apply                # Reversible ownership-checked remo
 				<div class="rail-card rail-card--twilight">
 					<span class="mono-label text-iris">Next · MVP 6B</span>
 					<h3 class="card-heading">Multi-checkout &amp; restart</h3>
-					<p style="margin: 0; font-size: 0.8125rem">
+					<p style="margin: 0; font-size: 0.8125rem;">
 						Link a second synthetic checkout to Atlas and confirm automatic selection holds after a
 						fresh OpenCode restart.
 					</p>
@@ -338,7 +338,7 @@ lore restore opencode --apply                # Reversible ownership-checked remo
 				<div class="footer-grid">
 					<div class="footer-col">
 						<span class="mono-label text-cobalt">Stale Co. · Local-first platform</span>
-						<p style="margin: 0; font-size: 0.8125rem; max-width: 42ch">
+						<p style="margin: 0; font-size: 0.8125rem; max-width: 42ch;">
 							Lore keeps Markdown documentation inside the repository that owns it while serving
 							isolated, policy-bound context across every checkout.
 						</p>

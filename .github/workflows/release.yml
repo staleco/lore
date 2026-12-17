@@ -88,7 +88,7 @@ jobs:
             exit 1
           fi
 
-          pnpm exec prettier --write package.json CHANGELOG.md
+          pnpm exec biome format --write package.json CHANGELOG.md
           pnpm format:check
 
           node --input-type=module -e '

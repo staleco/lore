@@ -17,7 +17,8 @@ const BUILD = {
 export function fingerprint(path: string) {
 	assert(storedPath(path) && realpathSync.native(path) === path);
 	const original = inspect(path);
-	assert(original && original.isFile() && original.nlink === 1n && owned(original));
+	assert(original);
+	assert(original.isFile() && original.nlink === 1n && owned(original));
 	assert((original.mode & 0o6122n) === 0o100n && original.size <= BigInt(BUILD.bytes));
 	const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
 	try {
@@ -25,7 +26,7 @@ export function fingerprint(path: string) {
 		const hash = createHash('sha256');
 		const block = Buffer.alloc(64 * 1024);
 		const bytes = Number(original.size);
-		for (let offset = 0; offset < bytes;) {
+		for (let offset = 0; offset < bytes; ) {
 			const count = readSync(fd, block, 0, Math.min(block.length, bytes - offset), offset);
 			assert(count > 0);
 			hash.update(block.subarray(0, count));

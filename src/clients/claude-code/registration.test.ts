@@ -44,9 +44,13 @@ it('requires explicit selection for competing registrations even when one is nam
 });
 
 it.each([
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, command: '${NODE:-node}' },
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	stdioServer('--workspace', '${CLAUDE_PROJECT_DIR}'),
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	stdioServer('--config', '/example/${PROJECT:-atlas}/policy.json'),
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic client placeholder syntax
 	{ ...notes, env: { TOKEN: '${SECRET}' } },
 	{ ...notes, command: 'wrapper' },
 	{ ...notes, args: ['/other/src/mcp/server.ts', '--config', policy.policyPath] },

@@ -199,7 +199,7 @@ it('reports no observed stage for an unknown diagnostic before the first marker'
 });
 
 it.each([
-	[0, PASS + 'x', 'invalid'],
+	[0, `${PASS}x`, 'invalid'],
 	[0, 'pass\n', 'invalid'],
 	[0, '123457pass\n', 'invalid'],
 	[0, '12334567pass\n', 'invalid'],

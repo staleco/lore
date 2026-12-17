@@ -17,9 +17,9 @@
 		"install:cli": "node scripts/install.ts",
 		"uninstall:cli": "node scripts/uninstall.ts",
 		"check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-		"format": "prettier --write .",
-		"format:check": "prettier --check .",
-		"lint": "eslint . --max-warnings 0",
+		"format": "biome format --write .",
+		"format:check": "biome format .",
+		"lint": "biome lint --error-on-warnings .",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run",
 		"test:boundaries": "vitest run tests/boundaries",
@@ -33,12 +33,9 @@
 		"test:isolation": "vitest run tests/isolation/ --no-file-parallelism"
 	},
 	"devDependencies": {
-		"@eslint/js": "10.0.1",
+		"@biomejs/biome": "2.6.11",
 		"@types/node": "24.19.5",
-		"eslint": "10.17.0",
-		"prettier": "3.10.2",
 		"typescript": "6.0.3",
-		"typescript-eslint": "8.75.0",
 		"vitest": "5.1.2"
 	}
 }

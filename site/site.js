@@ -1,5 +1,3 @@
-/* global document, window, localStorage, navigator, matchMedia, setTimeout, IntersectionObserver */
-
 (() => {
 	const root = document.documentElement;
 	const themeButton = document.querySelector('#theme-toggle');

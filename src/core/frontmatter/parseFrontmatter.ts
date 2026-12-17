@@ -42,8 +42,8 @@ export function parseFrontmatter(markdown: string): Frontmatter {
 			permissions.push(unquote(item[1] ?? ''));
 			continue;
 		}
-		const nested = block === 'navigation' && /^\s+([\w-]+):\s*(.*)$/.exec(line);
-		if (nested && nested[1]) {
+		const nested = block === 'navigation' ? /^\s+([\w-]+):\s*(.*)$/.exec(line) : null;
+		if (nested?.[1]) {
 			navigation.set(nested[1], unquote(nested[2] ?? ''));
 			continue;
 		}

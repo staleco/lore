@@ -18,9 +18,10 @@
 
 ## Tooling and dependencies
 
-Use the pinned toolchain and [verification commands](../../CONTRIBUTING.md). Prettier owns
-formatting; ESLint enforces correctness and type-aware rules. Keep suppressions local and explain
-their necessity. Do not relax a repository-wide check to accommodate one call site.
+Use the pinned toolchain and [verification commands](../../CONTRIBUTING.md). Biome owns formatting
+and linting (including type-aware rules); `tsc --noEmit` owns strict type checking. Keep
+suppressions local and explain their necessity. Do not relax a repository-wide check to accommodate
+one call site.
 
 Use exact development dependency versions and update the lockfile with pnpm. Review direct and
 transitive changes, lifecycle scripts, runtime support and CI impact. Do not add a local path

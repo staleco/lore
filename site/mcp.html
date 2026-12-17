@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta
 			name="description"
 			content="Lore MCP protocol contract: explicit startup binding, 5 read-only tools, 2 dual-consent write tools, confinement invariants, and JSON-RPC 2.0 examples."
-		/>
+		>
 		<title>MCP Contract — Lore documentation</title>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
-		/>
-		<link rel="stylesheet" href="./styles.css" />
+		>
+		<link rel="stylesheet" href="./styles.css">
 	</head>
 	<body id="top">
 		<a class="skip" href="#main">Skip to content</a>
@@ -96,7 +96,7 @@
 
 			<main id="main" class="doc-article">
 				<header class="article-header">
-					<div class="coord-strip" style="margin-bottom: 0">
+					<div class="coord-strip" style="margin-bottom: 0;">
 						<span class="mono-label text-cobalt">04 // Reference / MCP Contract</span>
 						<span class="mono-label text-muted">Local stdio · 5 read / 2 write tools</span>
 					</div>
@@ -114,7 +114,7 @@
 						frames only.
 					</p>
 
-					<div class="margin-note" style="margin-left: 0">
+					<div class="margin-note" style="margin-left: 0;">
 						<span class="mono-label text-rose" aria-hidden="true">←</span>
 						<span class="note-hand">
 							tool arguments can never switch projects or escape docsRoot
@@ -133,11 +133,11 @@
 						fail before initialization.
 					</p>
 
-					<div class="dual-grid" style="margin-top: 0">
+					<div class="dual-grid" style="margin-top: 0;">
 						<article class="surface-card">
 							<span class="badge badge--verified mono-label">5 tools · Restricted</span>
 							<h3 class="card-heading">Read-only (Default)</h3>
-							<ul style="margin: 0; padding-left: 1.15rem; font-size: 0.8125rem">
+							<ul style="margin: 0; padding-left: 1.15rem; font-size: 0.8125rem;">
 								<li>Default for every launch and the OpenCode plugin.</li>
 								<li>
 									Hides <code>edit_doc</code> and <code>write_doc</code> from
@@ -150,7 +150,7 @@
 						<article class="surface-card surface-card--rose">
 							<span class="badge badge--rose mono-label">7 tools · Opt-in</span>
 							<h3 class="card-heading">Read-write (Dual Consent)</h3>
-							<ul style="margin: 0; padding-left: 1.15rem; font-size: 0.8125rem">
+							<ul style="margin: 0; padding-left: 1.15rem; font-size: 0.8125rem;">
 								<li>Requires <code>readOnly: false</code> in <code>projects.json</code>.</li>
 								<li>Also requires explicit <code>--read-write</code> flag at start.</li>
 								<li>Writes directly to source tree; never invokes Git.</li>
@@ -279,7 +279,8 @@ node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write</co
 							<span class="mono-label">JSON-RPC 2.0 · Read-only handshake</span>
 							<button type="button" class="copy-btn">Copy</button>
 						</div>
-						<pre><code>{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
+						<pre
+						><code>{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"hello.md","endLine":1}}}</code></pre>
@@ -313,7 +314,7 @@ node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write</co
 				<div class="rail-card rail-card--twilight">
 					<span class="mono-label text-cobalt">--expect-binding</span>
 					<h3 class="card-heading">Reconnect protection</h3>
-					<p style="margin: 0; font-size: 0.8125rem">
+					<p style="margin: 0; font-size: 0.8125rem;">
 						The OpenCode preview passes a salted binding assertion so relinking blocks stale retries
 						before initialization.
 					</p>
@@ -326,7 +327,7 @@ node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write</co
 				<div class="footer-grid">
 					<div class="footer-col">
 						<span class="mono-label text-cobalt">Stale Co. · Local-first platform</span>
-						<p style="margin: 0; font-size: 0.8125rem; max-width: 42ch">
+						<p style="margin: 0; font-size: 0.8125rem; max-width: 42ch;">
 							Lore keeps Markdown documentation inside the repository that owns it while serving
 							isolated, policy-bound context across every checkout.
 						</p>

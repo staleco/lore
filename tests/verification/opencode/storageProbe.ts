@@ -21,7 +21,7 @@ export function storageReceipt(files: BigIntStats[]) {
 	const hash = createHash('sha256');
 	for (const file of files) {
 		const { dev, ino, birthtimeNs, ctimeNs, mtimeNs, size, uid, mode, nlink } = file;
-		hash.update([dev, ino, birthtimeNs, ctimeNs, mtimeNs, size, uid, mode, nlink].join(':') + '\n');
+		hash.update(`${[dev, ino, birthtimeNs, ctimeNs, mtimeNs, size, uid, mode, nlink].join(':')}\n`);
 	}
 	return hash.digest('hex');
 }

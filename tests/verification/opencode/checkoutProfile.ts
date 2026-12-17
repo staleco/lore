@@ -78,7 +78,8 @@ export const MCP_FILES = [
 function source(path: string) {
 	assert(storedPath(path) && realpathSync.native(path) === path);
 	const file = inspect(path);
-	assert(file && file.isFile() && owned(file) && file.nlink === 1n);
+	assert(file);
+	assert(file.isFile() && owned(file) && file.nlink === 1n);
 	assert((file.mode & 0o6022n) === 0n && file.size > 0n && file.size <= MAX_MODULE_BYTES);
 	return file;
 }

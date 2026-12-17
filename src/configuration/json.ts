@@ -39,7 +39,7 @@ export function parseConfiguration(bytes: Buffer, limit: number, jsonc = false):
 	const stack: (Set<string> | null)[] = [];
 	let clean = '';
 	let previous = '';
-	for (let i = skip(text, 0, jsonc); i < text.length;) {
+	for (let i = skip(text, 0, jsonc); i < text.length; ) {
 		const start = i;
 		const char = text.charAt(start);
 		const end = char === '"' ? stringEnd(text, start) : start + 1;

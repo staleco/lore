@@ -4,8 +4,6 @@
 .DS_Store
 .editorconfig
 .gitignore
-.prettierignore
-.prettierrc.json
 .cz.toml
 .env*
 .dev.vars
@@ -16,10 +14,10 @@ CHANGELOG.md
 CONTRIBUTING.md
 README.md
 SECURITY.md
+biome.json
 coverage
 dist
 docs
-eslint.config.js
 examples
 lore.config.json
 node_modules

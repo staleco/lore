@@ -194,7 +194,7 @@ aggregate cannot justify omitting a needed focused check or rerunning unrelated 
 When applicable, agents may run:
 
 - `pnpm typecheck`, `pnpm lint` and `pnpm format:check`.
-- `pnpm exec prettier --check <files>` for scoped formatting checks.
+- `pnpm exec biome format <files>` for scoped formatting checks.
 - `pnpm exec vitest run <test-file>` for focused unit behavior and `pnpm test:boundaries` for
   relevant repository boundary changes.
 - Read-only inspection, including `git diff --check` where Git is available.

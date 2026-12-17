@@ -16,6 +16,7 @@ import { syntheticProject } from '../helpers/syntheticProject.ts';
 it('keeps a successful probe visible without resolving VS Code inputs', async () => {
 	const { base, policyPath } = syntheticProject();
 	const { file } = vscodeConfig(base, {
+		// biome-ignore lint/suspicious/noTemplateCurlyInString: synthetic VS Code input placeholder syntax
 		notes: { ...stdioServer('--config', policyPath), env: { TOKEN: '${input:private-input}' } },
 	});
 	const result = await cliProcess(base, [
