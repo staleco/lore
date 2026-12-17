@@ -2,7 +2,7 @@
 number: '0014'
 title: Optional Charm TUI companion packaged via pnpm workspace
 date: '2026-12-17'
-status: proposed
+status: accepted
 ---
 
 # Optional Charm TUI companion packaged via pnpm workspace
@@ -25,7 +25,7 @@ libraries are written in Go rather than TypeScript. Rewriting Lore's core in Go 
 existing Node.js 24 runtime, tests and confinement layer, while reimplementing Charm's full feature
 set in TypeScript would require maintaining a bespoke TUI stack.
 
-## Proposal
+## Decision
 
 Keep Lore's Node.js 24 TypeScript core unchanged and introduce an **optional Go Charm TUI
 companion** packaged in this repository through a `pnpm` workspace:

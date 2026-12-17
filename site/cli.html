@@ -130,13 +130,35 @@
 					<div class="ref-table">
 						<div class="ref-row">
 							<span class="mono-code text-ink">lore search QUERY --workspace PATH</span>
-							<span>Case-insensitive literal search respecting policy limits.</span>
+							<span
+								>Case-insensitive literal search respecting policy limits (also accepts
+								<code>--project ID</code>).</span
+							>
 							<span class="mono-label text-cobalt">Read-only</span>
 						</div>
 						<div class="ref-row">
 							<span class="mono-code text-ink">lore read DOC --workspace PATH</span>
-							<span>Print root-relative Markdown with frontmatter intact.</span>
+							<span
+								>Print root-relative Markdown with frontmatter intact (also accepts
+								<code>--project ID</code>).</span
+							>
 							<span class="mono-label text-cobalt">Read-only</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore list [--category] [--status]</span>
+							<span
+								>List visible documents with status and title via <code>--workspace</code> or
+								<code>--project</code>.</span
+							>
+							<span class="mono-label text-cobalt">Read-only</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore adr list / read N / next</span>
+							<span
+								>Browse decisions, read one ADR by number, or preview the next number &amp;
+								prefix.</span
+							>
+							<span class="mono-label text-cobalt">ADRs</span>
 						</div>
 						<div class="ref-row">
 							<span class="mono-code text-ink">lore status --workspace PATH</span>

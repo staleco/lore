@@ -54,19 +54,24 @@ exclude a hostile process racing each operation.
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.
 - `help`, `--help` or no arguments prints usage.
 
-Commands run without prompts, except `edit`, which requires an interactive terminal and opens
-`VISUAL` or `EDITOR`. Registry commands manage local mappings. Client changes require explicit
-consent.
+Commands run without prompts, except `edit` (which opens `VISUAL` or `EDITOR`) and `tui` (which
+launches the optional interactive Charm TUI browser). Registry commands manage local mappings.
+Client changes require explicit consent.
 
 ## Document commands
 
-Search or read a [linked project's documentation](../guides/workspace-selection.md) directly from
-the terminal. Supply one query or document path first, followed by `--workspace PATH` or
-`--workspace=PATH`. The workspace must be an absolute directory in a linked checkout.
+Search, list or read a [linked project's documentation](../guides/workspace-selection.md) or ADRs
+directly from the terminal. Every document command requires **exactly one** selector:
+`--workspace PATH` (an absolute directory in a linked checkout) or `--project ID` (a registered
+project ID).
 
 ```sh
 lore search "authentication" --workspace /example/dashboard
 lore read architecture/overview.md --workspace /example/dashboard
+lore list --category decisions --status accepted --project atlas
+lore adr list --status accepted --workspace /example/dashboard
+lore adr read 4 --project atlas
+lore adr next --project atlas
 ```
 
 - **`search QUERY`** matches a case-insensitive literal substring in relative paths and lines,
@@ -74,17 +79,49 @@ lore read architecture/overview.md --workspace /example/dashboard
   by one-based line numbers and snippets. A path-only match has no snippets. The project's defaults
   limit the files and lines shown, and long snippets end in `...`. If more files matched, Lore
   reports how many it showed out of the total. `No matches.` is a successful result.
-- **`read DOCUMENT`** prints the Markdown including frontmatter. Use a path from search, relative to
-  the documentation root, not the workspace. Omit the root directory itself. For example, if the
-  root is `/example/atlas/docs`, the example reads `/example/atlas/docs/architecture/overview.md`.
-  CRLF becomes LF. Lore preserves tabs and line breaks in Markdown and replaces terminal control
-  characters in displayed text.
+- **`read DOCUMENT`** prints the Markdown including frontmatter. Use a path from search or list,
+  relative to the documentation root, not the workspace. Omit the root directory itself. For
+  example, if the root is `/example/atlas/docs`, the example reads
+  `/example/atlas/docs/architecture/overview.md`. CRLF becomes LF. Lore preserves tabs and line
+  breaks in Markdown and replaces terminal control characters in displayed text.
+- **`list [--category NAME] [--status VALUE] [--limit N]`** lists visible Markdown documents with
+  optional case-insensitive category and frontmatter status filters. Each line prints the relative
+  path along with `[status]` and title when present, bounded by the project's list limits.
+  `No documents.` is a successful result.
+- **`adr list [--status VALUE] [--limit N]`** lists decisions under the project's configured
+  `adr.directory` without requiring you to remember its folder name.
+- **`adr read NUMBER`** resolves one ADR by its numeric prefix (short or zero-padded, for example
+  `4` or `0004`) and prints its Markdown. Missing, over-width or ambiguous numbers exit `1`.
+- **`adr next`** prints the highest existing ADR number (`none` if empty), next padded number,
+  bucket directory (omitted for flat `"bucketSize": null` policies) and suggested filename prefix.
 
-Both commands open a fresh read-only session even for writable registrations. They do not read
-stdin. Missing, blank or option-like operands, unsafe path segments and extra or repeated options
-exit `2`. An unlinked or ambiguous workspace, a denied or missing document, or a file over the
-policy byte limit exits `1` with empty stdout. Check `lore status --workspace PATH` and use a
-visible Markdown path permitted by the project's policy. See [exit codes](#results-and-exit-status).
+All document commands open a fresh read-only session even for writable registrations. They do not
+read stdin. Missing, blank or option-like operands, conflicting `--workspace` and `--project`
+selectors, invalid `--limit` or ADR numbers, unsafe path segments and extra or repeated options exit
+`2`. An unlinked or ambiguous workspace, unknown project, denied or missing document, ambiguous ADR,
+exhausted ADR sequence or file over the policy byte limit exits `1` with empty stdout. Check
+`lore status --workspace PATH` or `lore status --project ID`. See
+[exit codes](#results-and-exit-status).
+
+## Interactive TUI command
+
+Browse a bound project's documentation interactively in the terminal using the optional Go
+[Charm TUI companion](../decisions/0014-charm-tui-package.md) (`Bubble Tea`, `Bubbles`, `Lip Gloss`
+and `Glamour`). Supply **exactly one** selector: `--workspace PATH`, `--project ID` or
+`--config PATH [--root PATH]`.
+
+```sh
+pnpm run build:tui
+lore tui --workspace /example/dashboard
+lore tui --project atlas
+lore tui --config /example/atlas/lore.config.json
+```
+
+`lore tui` requires an interactive TTY and always launches Lore's stdio MCP server in read-only
+mode. It verifies the requested binding before starting the TUI binary, so an unlinked or ambiguous
+workspace, unknown project or invalid policy exits `1` without launching. If the optional binary is
+not built or installed yet, `lore tui` exits `1` with build instructions while all other CLI
+commands continue to work unchanged.
 
 ## Client commands
 

@@ -2,22 +2,98 @@ import { expect, it } from 'vitest';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 
+it('parses document list, adr commands and --project selectors', () => {
+	expect(parseCommand(['search', 'cache', '--project', 'atlas'])).toEqual({
+		name: 'document',
+		command: { action: 'search', project: 'atlas', query: 'cache' },
+	});
+	expect(parseCommand(['read', 'decisions/0001-start.md', '--project=atlas'])).toEqual({
+		name: 'document',
+		command: {
+			action: 'read',
+			project: 'atlas',
+			path: 'decisions/0001-start.md',
+		},
+	});
+	expect(
+		parseCommand([
+			'list',
+			'--category=decisions',
+			'--status',
+			'accepted',
+			'--limit=5',
+			'--workspace=/app',
+		]),
+	).toEqual({
+		name: 'document',
+		command: {
+			action: 'list',
+			workspace: '/app',
+			category: 'decisions',
+			status: 'accepted',
+			limit: 5,
+		},
+	});
+	expect(
+		parseCommand(['adr', 'list', '--status=proposed', '--limit', '3', '--project=atlas']),
+	).toEqual({
+		name: 'document',
+		command: {
+			action: 'adr-list',
+			project: 'atlas',
+			status: 'proposed',
+			limit: 3,
+		},
+	});
+	expect(parseCommand(['adr', 'read', '0004', '--workspace=/app'])).toEqual({
+		name: 'document',
+		command: { action: 'adr-read', workspace: '/app', adrNumber: '0004' },
+	});
+	expect(parseCommand(['adr', 'next', '--project', 'meridian'])).toEqual({
+		name: 'document',
+		command: { action: 'adr-next', project: 'meridian' },
+	});
+});
+
 it.each([
 	['search', '--workspace=/app'],
 	['search', ' \t', '--workspace=/app'],
+	['search', 'topic'],
 	['search', 'topic', 'extra', '--workspace=/app'],
 	['search', 'topic', '--workspace=/app', '--workspace=/other'],
 	['search', 'topic', '--workspace=/app', '--project=atlas'],
+	['search', 'topic', '--project=Bad_ID'],
 	['search', 'topic', '--workspace=/app', '--read-write'],
 	['read', 'guide.md'],
 	['read', 'guide.md', '--workspace', 'relative'],
 	['read', 'guide.md', '--workspace=/app/.git'],
+	['read', 'guide.md', '--workspace=/app', '--project=atlas'],
 	['read', 'guide.md', '--workspace=/app', '--config=/policy'],
 	['read', '--unknown', '--workspace=/app'],
 	['read', '/guide.md', '--workspace=/app'],
 	['read', 'notes/../guide.md', '--workspace=/app'],
 	['read', 'notes\\guide.md', '--workspace=/app'],
 	['read', '.hidden/guide.md', '--workspace=/app'],
+	['list'],
+	['list', '--workspace=/app', '--project=atlas'],
+	['list', '--category= ', '--workspace=/app'],
+	['list', '--status=', '--workspace=/app'],
+	['list', '--limit=0', '--workspace=/app'],
+	['list', '--limit=-2', '--workspace=/app'],
+	['list', '--limit=1.5', '--workspace=/app'],
+	['list', '--workspace=/app', '--read-write'],
+	['adr'],
+	['adr', 'delete', '--workspace=/app'],
+	['adr', 'list'],
+	['adr', 'list', '--category=decisions', '--workspace=/app'],
+	['adr', 'list', '--limit=0', '--project=atlas'],
+	['adr', 'read', '--workspace=/app'],
+	['adr', 'read', '0004-ownership', '--workspace=/app'],
+	['adr', 'read', '4'],
+	['adr', 'read', '4', '--workspace=/app', '--project=atlas'],
+	['adr', 'next'],
+	['adr', 'next', 'extra', '--project=atlas'],
+	['adr', 'next', '--workspace=/app', '--project=atlas'],
 ])('rejects invalid document arguments before binding: %s %s', (...argv) => {
 	expect(() => parseCommand(argv)).toThrow(UsageError);
 });

@@ -7,8 +7,13 @@ export const HELP = `Usage: lore version | --version
        lore project remove ID [--unlink]
        lore link ID --repo PATH [--repo PATH]...
        lore unlink --repo PATH
-       lore search QUERY --workspace PATH
-       lore read DOCUMENT --workspace PATH
+       lore search QUERY (--workspace PATH | --project ID)
+       lore read DOCUMENT (--workspace PATH | --project ID)
+       lore list [--category NAME] [--status VALUE] [--limit N] (--workspace PATH | --project ID)
+       lore adr list [--status VALUE] [--limit N] (--workspace PATH | --project ID)
+       lore adr read NUMBER (--workspace PATH | --project ID)
+       lore adr next (--workspace PATH | --project ID)
+       lore tui (--workspace PATH | --project ID | --config PATH [--root PATH])
        lore install opencode [--experimental] [--apply]
        lore restore opencode [--apply]
        lore status [options]
@@ -33,7 +38,7 @@ Diagnostic options:
   --client-registration-stdin
                             Read codex mcp get NAME --json through EOF (Codex only)
 
-Search paths and text, or read Markdown, in one linked workspace (read-only).
+Search, list or read Markdown and ADRs in one linked workspace or registered project (read-only).
 DOCUMENT is relative to the documentation root. All other paths must be absolute.
 Client options require the corresponding --platform.
 Choose at most one of --workspace, --project and --config. Probes are always read-only.

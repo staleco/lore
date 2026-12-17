@@ -25,5 +25,5 @@ frozen install, run `pnpm check`, confirm the reported versions agree and docume
 migration and recovery steps. A version alone does not authorize client changes. Public distribution
 requires a separate decision.
 
-[ADR 0014](0014-charm-tui-package.md) (proposed) adds optional multi-platform TUI binary packages
-whose public publication remains gated on a separate release decision under this policy.
+[ADR 0014](0014-charm-tui-package.md) introduces optional multi-platform TUI binary packages whose
+public publication remains gated on a separate release decision under this policy.

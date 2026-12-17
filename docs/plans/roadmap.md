@@ -243,19 +243,18 @@ Priority, delivery order and release targets are undecided.
 
 ## Optional Charm TUI package
 
-**Proposed ([ADR 0014](../decisions/0014-charm-tui-package.md)).** Distribute an optional Go Charm
-TUI companion (`Bubble Tea`, `Bubbles`, `Lip Gloss`, `Glamour`, `Huh`) via a `pnpm` workspace
-launcher package with platform `optionalDependencies`, talking to Lore's stdio MCP server so core
-confinement and policy enforcement remain in Node.js 24 TypeScript.
+**Read-only browser implemented (unreleased) · [ADR 0014](../decisions/0014-charm-tui-package.md).**
+The optional Go Charm v2 companion (`packages/lore-tui`, `@staleco/lore-tui`) runs as a stdio MCP
+client behind `lore tui`, leaving core confinement, policy enforcement and zero-dependency Node.js
+24 execution inside `@staleco/lore`.
 
-- Keep MVP 6 OpenCode verification independent of TUI work; non-interactive CLI commands and the
-  core `@staleco/lore` package must remain zero-dependency and fully functional without the TUI
-  binary.
-- Start with a read-only interactive documentation browser over the five read-only MCP tools before
-  evaluating interactive `Huh` onboarding/linking flows or opt-in write workflows.
-- Acceptance requires explicit binding, fail-closed workspace denial, clean child MCP process
-  teardown on exit or signal and cross-compiled CI smoke builds (`darwin/amd64`, `darwin/arm64`,
-  `linux/amd64`, `linux/arm64`).
+- **Implemented:** `pnpm` workspace package scaffold, binary resolver, read-only stdio MCP client,
+  `Bubble Tea` / `Bubbles` / `Lip Gloss` / `Glamour` documentation browser, `lore tui` CLI wiring
+  and Go cross-compilation CI workflow (`.github/workflows/tui.yml`).
+- **Next:** Interactive `Huh` project onboarding/linking wizards, opt-in writable flows (requiring
+  both a writable registration and explicit launch consent) and published platform
+  `optionalDependencies` packages once public release distribution is decided under
+  [ADR 0007](../decisions/0007-releases.md).
 
 ## Adoption and rollback
 

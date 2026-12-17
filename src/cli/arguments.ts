@@ -1,11 +1,10 @@
 import { isAbsolute } from 'node:path';
 import type { ClientTarget, DiagnosticTarget } from '../diagnostics/types.ts';
-import { isVisibleName } from '../filesystem/paths.ts';
-import { validWorkspace } from '../projects/workspace.ts';
 import { clientArguments, type ClientCommand } from './client.ts';
-import type { DocumentCommand } from './documents.ts';
+import { documentArguments, workspacePath, type DocumentCommand } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
+import { tuiArguments, type TuiCommand } from './tuiArguments.ts';
 
 const OPTIONS = {
 	config: { type: 'string' },
@@ -25,27 +24,11 @@ export type Command =
 	| { name: 'client'; command: ClientCommand }
 	| { name: 'document'; command: DocumentCommand }
 	| { name: 'registry'; command: RegistryCommand }
+	| { name: 'tui'; command: TuiCommand }
 	| { name: 'status' | 'doctor'; target: DiagnosticTarget };
 
 function diagnosticFlags(args: string[]) {
 	return flags(args, OPTIONS);
-}
-
-function workspacePath(path?: string) {
-	if (!path || !validWorkspace(path))
-		throw new UsageError('Supply an absolute --workspace directory without .. or .git components.');
-	return path;
-}
-
-function documentArguments(action: 'search' | 'read', args: string[]): DocumentCommand {
-	const [value, ...options] = args;
-	if (!value?.trim() || value.startsWith('-'))
-		throw new UsageError('Supply a search query or document path before --workspace.');
-	const workspace = workspacePath(flags(options, { workspace: OPTIONS.workspace }).workspace);
-	if (action === 'search') return { action, workspace, query: value };
-	if (!value.split('/').every(isVisibleName))
-		throw new UsageError('Use a document path relative to the documentation root.');
-	return { action, workspace, path: value };
 }
 
 function selection(
@@ -118,10 +101,11 @@ function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
 export function parseCommand(argv: readonly string[]): Command {
 	const [name, ...args] = argv;
 	if (name === 'status' || name === 'doctor') return { name, target: target(name, args) };
-	if (name === 'search' || name === 'read')
+	if (name === 'search' || name === 'read' || name === 'list' || name === 'adr')
 		return { name: 'document', command: documentArguments(name, args) };
 	if (name === 'install' || name === 'restore')
 		return { name: 'client', command: clientArguments(name, args) };
+	if (name === 'tui') return { name: 'tui', command: tuiArguments(args) };
 	if (
 		name === 'init' ||
 		name === 'edit' ||

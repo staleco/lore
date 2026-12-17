@@ -18,7 +18,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0011   | [Supervised OpenCode session](0011-supervised-opencode.md)                   | Proposed |
 | 0012   | [Open-core licensing under Apache-2.0](0012-open-core-licensing.md)          | Accepted |
 | 0013   | [Container distribution via GHCR](0013-container-distribution.md)            | Proposed |
-| 0014   | [Optional Charm TUI companion via pnpm workspace](0014-charm-tui-package.md) | Proposed |
+| 0014   | [Optional Charm TUI companion via pnpm workspace](0014-charm-tui-package.md) | Accepted |
 
 ## Recording a decision
 

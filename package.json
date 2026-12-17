@@ -16,6 +16,7 @@
 		"lore": "node src/cli/main.ts",
 		"install:cli": "node scripts/install.ts",
 		"uninstall:cli": "node scripts/uninstall.ts",
+		"build:tui": "pnpm --filter @staleco/lore-tui run build:go",
 		"check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
 		"format": "biome format --write .",
 		"format:check": "biome format .",

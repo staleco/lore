@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, symlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { expect, it, onTestFinished, vi } from 'vitest';
@@ -110,4 +110,112 @@ it('keeps control sequences out of displayed Markdown, paths and snippets', asyn
 	expect((await cli('search', 'book', '--workspace', app)).stdout).toBe(
 		'line�break.md\n  1: book�[2J\n',
 	);
+});
+
+it('lists documents with filters, bounds and sanitized metadata via --workspace or --project', async () => {
+	const { app, atlas, meridian } = workspace();
+	atlas.seed(
+		'decisions/0001-auth.md',
+		'---\ntitle: Auth\u001b[31m Flow\nstatus: accepted\n---\nBody',
+	);
+	atlas.seed('decisions/0002-cache.md', '---\ntitle: Cache\nstatus: proposed\n---\nBody');
+	atlas.seed('guides/intro.md', '# Intro');
+	meridian.seed('records/001-api.md', '---\ntitle: API\nstatus: accepted\n---\nBody');
+
+	expect(await cli('list', '--workspace', app)).toEqual({
+		code: 0,
+		stdout:
+			'decisions/0001-auth.md [accepted] — Auth\uFFFD[31m Flow\ndecisions/0002-cache.md [proposed] — Cache\nShowing 2 of 3 matching documents.\n',
+		stderr: '',
+	});
+	expect(
+		await cli('list', '--category', 'decisions', '--status', 'ACCEPTED', '--project', 'atlas'),
+	).toEqual({
+		code: 0,
+		stdout: 'decisions/0001-auth.md [accepted] — Auth\uFFFD[31m Flow\n',
+		stderr: '',
+	});
+	expect(await cli('list', '--status', 'deprecated', '--project', 'atlas')).toEqual({
+		code: 0,
+		stdout: 'No documents.\n',
+		stderr: '',
+	});
+	expect(await cli('list', '--limit', '10', '--project', 'meridian')).toEqual({
+		code: 0,
+		stdout: 'records/001-api.md [accepted] — API\n',
+		stderr: '',
+	});
+});
+
+it('lists, reads and previews ADRs using each project’s own directory and numbering rules', async () => {
+	const { app, tree, atlas, meridian } = workspace();
+	atlas.seed(
+		'decisions/000-025/0004-ownership.md',
+		'---\ntitle: Ownership\nstatus: accepted\n---\nAtlas ADR 4\n',
+	);
+	atlas.seed('guides/setup.md', '# Setup');
+	meridian.seed(
+		'records/001-010/002-storage.md',
+		'---\ntitle: Storage\nstatus: proposed\n---\nMeridian ADR 2\n',
+	);
+
+	expect(await cli('adr', 'list', '--workspace', app)).toEqual({
+		code: 0,
+		stdout: 'decisions/000-025/0004-ownership.md [accepted] — Ownership\n',
+		stderr: '',
+	});
+	expect(await cli('adr', 'list', '--workspace', tree)).toEqual({
+		code: 0,
+		stdout: 'records/001-010/002-storage.md [proposed] — Storage\n',
+		stderr: '',
+	});
+	expect((await cli('adr', 'read', '4', '--project', 'atlas')).stdout).toContain('Atlas ADR 4');
+	expect((await cli('adr', 'read', '002', '--workspace', tree)).stdout).toContain('Meridian ADR 2');
+	expect(await cli('adr', 'next', '--project', 'atlas')).toEqual({
+		code: 0,
+		stdout:
+			'Highest: 0004\nNext: 0005\nBucket: decisions/000-025\nPrefix: decisions/000-025/0005-\n',
+		stderr: '',
+	});
+
+	writeFileSync(
+		atlas.policyPath,
+		JSON.stringify({
+			...atlas.policy,
+			adr: { directory: 'decisions', digits: 4, bucketSize: null },
+		}),
+	);
+	expect(await cli('adr', 'next', '--project', 'atlas')).toEqual({
+		code: 0,
+		stdout: 'Highest: 0004\nNext: 0005\nPrefix: decisions/0005-\n',
+		stderr: '',
+	});
+});
+
+it('rejects unknown projects, missing ADRs and duplicate ADR numbers without leaking paths', async () => {
+	const { atlas, meridian } = workspace();
+	atlas.seed('decisions/0001-first.md', 'one');
+	atlas.seed('decisions/0001-second.md', 'two');
+	meridian.seed('records/999-last.md', 'last');
+
+	const unknown = await cli('adr', 'list', '--project', 'missing');
+	expect(unknown).toMatchObject({ code: 1, stdout: '' });
+	expect(unknown.stderr).toContain('Unknown project');
+
+	const notFound = await cli('adr', 'read', '99', '--project', 'atlas');
+	expect(notFound).toMatchObject({ code: 1, stdout: '' });
+	expect(notFound.stderr).toContain('ADR not found');
+	expect(notFound.stderr).not.toContain(atlas.docsRoot);
+
+	const duplicate = await cli('adr', 'read', '1', '--project', 'atlas');
+	expect(duplicate).toMatchObject({ code: 1, stdout: '' });
+	expect(duplicate.stderr).toContain('Multiple files');
+
+	const invalidDigits = await cli('adr', 'read', '12345', '--project', 'atlas');
+	expect(invalidDigits).toMatchObject({ code: 1, stdout: '' });
+	expect(invalidDigits.stderr).toContain('Invalid ADR number');
+
+	const exhausted = await cli('adr', 'next', '--project', 'meridian');
+	expect(exhausted).toMatchObject({ code: 1, stdout: '' });
+	expect(exhausted.stderr).toContain('exhausted');
 });

@@ -12,23 +12,24 @@ from a stable checkout. Use `pnpm run uninstall:cli` to preview removal. Both re
 write. For development, `pnpm lore` runs directly from the checkout. Test setup with
 `pnpm exec vitest run tests/installation/ --no-file-parallelism` using disposable homes.
 
-| Command                   | Purpose                                                  |
-| ------------------------- | -------------------------------------------------------- |
-| `pnpm check`              | Run the full CI verification sequence locally.           |
-| `pnpm format`             | Apply Biome formatting to the checkout; review the diff. |
-| `pnpm format:check`       | Check formatting without writing files.                  |
-| `pnpm lint`               | Run Biome linting with warnings treated as errors.       |
-| `pnpm typecheck`          | Check TypeScript without emitting JavaScript.            |
-| `pnpm test`               | Run all available Vitest suites once.                    |
-| `pnpm test:boundaries`    | Check package, import and fixture boundaries.            |
-| `pnpm test:mcp`           | Check startup, protocol, schemas, dispatch and framing.  |
-| `pnpm test:cli`           | Check CLI parsing, output streams and exit statuses.     |
-| `pnpm test:diagnostics`   | Check binding, probe lifecycle and findings.             |
-| `pnpm test:clients`       | Check client inspection and OpenCode plugin recovery.    |
-| `pnpm test:registry`      | Check registration, linking and safe persistence.        |
-| `pnpm test:integration`   | Exercise the CLI and MCP entrypoints in Node.            |
-| `pnpm test:compatibility` | Verify tool contracts and diagnostic evidence.           |
-| `pnpm test:isolation`     | Exercise independent sessions, servers and probes.       |
+| Command                   | Purpose                                                       |
+| ------------------------- | ------------------------------------------------------------- |
+| `pnpm check`              | Run the full CI verification sequence locally.                |
+| `pnpm format`             | Apply Biome formatting to the checkout; review the diff.      |
+| `pnpm format:check`       | Check formatting without writing files.                       |
+| `pnpm lint`               | Run Biome linting with warnings treated as errors.            |
+| `pnpm typecheck`          | Check TypeScript without emitting JavaScript.                 |
+| `pnpm test`               | Run all available Vitest suites once.                         |
+| `pnpm run build:tui`      | Build the optional Go Charm TUI binary locally (requires Go). |
+| `pnpm test:boundaries`    | Check package, import and fixture boundaries.                 |
+| `pnpm test:mcp`           | Check startup, protocol, schemas, dispatch and framing.       |
+| `pnpm test:cli`           | Check CLI parsing, output streams and exit statuses.          |
+| `pnpm test:diagnostics`   | Check binding, probe lifecycle and findings.                  |
+| `pnpm test:clients`       | Check client inspection and OpenCode plugin recovery.         |
+| `pnpm test:registry`      | Check registration, linking and safe persistence.             |
+| `pnpm test:integration`   | Exercise the CLI and MCP entrypoints in Node.                 |
+| `pnpm test:compatibility` | Verify tool contracts and diagnostic evidence.                |
+| `pnpm test:isolation`     | Exercise independent sessions, servers and probes.            |
 
 ## Propose a change
 

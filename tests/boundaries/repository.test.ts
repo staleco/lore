@@ -6,10 +6,14 @@ import { expect, it } from 'vitest';
 import manifest from '../../package.json' with { type: 'json' };
 
 const root = resolve(import.meta.dirname, '../..');
-const entries = globSync(['src/**', 'scripts/**', 'tests/**', 'examples/**', 'docs/**'], {
-	cwd: root,
-	withFileTypes: true,
-});
+const entries = globSync(
+	['src/**', 'packages/**', 'scripts/**', 'tests/**', 'examples/**', 'docs/**'],
+	{
+		cwd: root,
+		withFileTypes: true,
+		exclude: (entry) => entry.name === 'bin' || entry.name === 'node_modules',
+	},
+);
 const files = entries
 	.filter((entry) => entry.isFile())
 	.map((entry) => relative(root, resolve(entry.parentPath, entry.name)));
@@ -22,6 +26,18 @@ it('keeps Lore private and independently installable with only pinned developmen
 	for (const [name, version] of Object.entries(manifest.devDependencies)) {
 		expect(name).not.toMatch(/^@stalehub\//);
 		expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+	}
+	const tuiManifest = JSON.parse(
+		readFileSync(resolve(root, 'packages/lore-tui/package.json'), 'utf8'),
+	) as Record<string, unknown>;
+	expect(tuiManifest.private).toBe(true);
+	for (const field of ['dependencies', 'peerDependencies']) {
+		expect(tuiManifest).not.toHaveProperty(field);
+	}
+	if (tuiManifest.optionalDependencies !== undefined) {
+		for (const name of Object.keys(tuiManifest.optionalDependencies as Record<string, unknown>)) {
+			expect(name).toMatch(/^@staleco\/lore-tui-[a-z0-9-]+$/);
+		}
 	}
 });
 
@@ -53,7 +69,7 @@ it('allows only local imports and Node built-ins at runtime, plus declared tooli
 it('keeps adopter-specific packages and workstation paths out of the engine and sample data', () => {
 	const violations: string[] = [];
 	for (const path of files) {
-		if (!/^(src|scripts|examples|tests\/fixtures)\//.test(path)) continue;
+		if (!/^(src|packages|scripts|examples|tests\/fixtures)\//.test(path)) continue;
 		const file = resolve(root, path);
 		if (
 			/@stalehub\/|stalehub_docs_mcp_|\/Users\/[^/]+\/|\/home\/[^/]+\//i.test(

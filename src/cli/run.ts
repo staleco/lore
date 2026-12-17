@@ -8,6 +8,7 @@ import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
 import { render, type Output } from './output.ts';
 import { runRegistry } from './registry.ts';
+import { runTui } from './tui.ts';
 
 /** Keep version and help independent of project, platform and stdin availability. */
 export async function run(
@@ -25,6 +26,7 @@ export async function run(
 		if (command.name === 'registry') return runRegistry(command.command);
 		if (command.name === 'client') return runClient(command.command);
 		if (command.name === 'document') return runDocument(command.command);
+		if (command.name === 'tui') return runTui(command.command);
 		const report = await collectStatus(command.target, stdin, signal);
 		return render(command.name, report);
 	} catch (error) {

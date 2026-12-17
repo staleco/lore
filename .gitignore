@@ -8,3 +8,4 @@ dist/
 .env
 .env.*
 .lore/
+packages/lore-tui/bin/
