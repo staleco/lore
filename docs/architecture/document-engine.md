@@ -39,7 +39,7 @@ changes. Document changes are visible on the next call.
 | `list(filters?)`  | Filter by `category` and `status` case-insensitively. Return `totalMatched`, `returned` and a bounded `docs` array.                                                                      |
 | `search(options)` | Match a trimmed literal `query` against paths and lines, including metadata. Return `totalMatchedFiles` and bounded `results`. Path-only matches can have empty `matches`.               |
 | `read(options)`   | Require one relative `path` or `adrNumber`. Read the document's frontmatter and return the requested one-based inclusive range, normalized to LF. Clamp `endLine` to the file length.    |
-| `nextAdrNumber()` | Return the highest number, padded successor, range directory and suggested filename prefix. This neither creates a file nor reserves an ID.                                              |
+| `nextAdrNumber()` | Return the highest number, padded successor, range directory (or `null` when flat) and suggested filename prefix. This neither creates a file nor reserves an ID.                        |
 | `edit(options)`   | Replace an exact nonempty `target` in `path` with literal `replacement` text, including the empty string. Require `replaceAll: true` for multiple matches. Return the replacement count. |
 | `write(options)`  | Create `path` and missing parent directories for UTF-8 `content`. Require `overwrite: true` to replace an existing file. Return `path`, `created` and `bytesWritten`.                    |
 
@@ -61,8 +61,10 @@ blocks yield empty metadata. It does not implement full YAML or interpret metada
 
 Decision lookup uses the numeric filename prefix under the configured directory, not a frontmatter
 claim. Short numeric requests are accepted. Missing and duplicate numbers fail. Numbering starts at
-one and uses the largest visible prefix, leaving gaps intact. The range labels use at least three
-digits independently of the filename width. An exhausted sequence rejects a next-number request,
-including the preview in `describe()`, rather than suggesting an unusable identifier.
+one and uses the largest visible prefix, leaving gaps intact. When `bucketSize` is a positive
+integer, range labels use at least three digits independently of the filename width; when
+`bucketSize` is `null`, `bucketDirectory` is `null` and `suggestedPathPrefix` targets the decision
+directory directly (`<directory>/<nextNumber>-`). An exhausted sequence rejects a next-number
+request, including the preview in `describe()`, rather than suggesting an unusable identifier.
 
 Review [filesystem guarantees and limits](security-and-isolation.md) before enabling writes.

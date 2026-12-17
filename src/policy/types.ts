@@ -11,12 +11,18 @@ export interface Limits {
 }
 
 /** Numbering convention for the project's top-level decision directory. */
-export interface AdrPolicy {
-	readonly directory: string;
-	readonly digits: number;
-	readonly bucketSize: number;
-	readonly firstBucketStartsAtZero: boolean;
-}
+export type AdrPolicy =
+	| {
+			readonly directory: string;
+			readonly digits: number;
+			readonly bucketSize: number;
+			readonly firstBucketStartsAtZero: boolean;
+	  }
+	| {
+			readonly directory: string;
+			readonly digits: number;
+			readonly bucketSize: null;
+	  };
 
 /** Project-owned settings, independent of process options and client identity. */
 export interface Policy {

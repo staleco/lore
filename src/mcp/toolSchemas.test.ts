@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { bindServer } from './startup.ts';
@@ -35,4 +36,18 @@ it('only advertises mutation consent flags for a writable server', () => {
 		{ name: 'edit_doc', inputSchema: { properties: { replaceAll: { type: 'boolean' } } } },
 		{ name: 'write_doc', inputSchema: { properties: { overwrite: { type: 'boolean' } } } },
 	]);
+});
+
+it('describes flat ADR numbering directly under the decision directory when bucketSize is null', () => {
+	const { policy, policyPath } = syntheticProject();
+	writeFileSync(
+		policyPath,
+		JSON.stringify({ ...policy, adr: { directory: 'decisions', digits: 4, bucketSize: null } }),
+	);
+	const preview = listTools(bindServer(['--config', policyPath])).find(
+		({ name }) => name === 'next_adr_number',
+	);
+	expect(preview?.description).toBe(
+		'Preview the next 4-digit ADR number directly under decisions/.',
+	);
 });

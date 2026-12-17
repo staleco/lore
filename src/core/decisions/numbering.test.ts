@@ -20,3 +20,20 @@ it('respects other digit widths and refuses unrepresentable identifiers', () => 
 	expect(nextDecision(10, adr).suggestedPathPrefix).toBe('records/011-020/011-');
 	expect(() => nextDecision(999, adr)).toThrow('exhausted');
 });
+
+it('suggests flat paths directly under the decision directory when bucketSize is null', () => {
+	const adr = { directory: 'decisions', digits: 4, bucketSize: null } as const;
+	expect(nextDecision(undefined, adr)).toEqual({
+		highestNumber: null,
+		nextNumber: '0001',
+		bucketDirectory: null,
+		suggestedPathPrefix: 'decisions/0001-',
+	});
+	expect(nextDecision(13, adr)).toEqual({
+		highestNumber: '0013',
+		nextNumber: '0014',
+		bucketDirectory: null,
+		suggestedPathPrefix: 'decisions/0014-',
+	});
+	expect(() => nextDecision(9999, adr)).toThrow('exhausted');
+});

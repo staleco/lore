@@ -48,7 +48,7 @@ read-only mode. Both mutations also reject direct calls in that mode.
 | `list_docs`       | `category?`, `status?`, `limit?`                                | Return paths, categories and parsed metadata; distinguish total matched from returned count.                                                          |
 | `search_docs`     | `query`, `category?`, `status?`, `limit?`, `maxMatchesPerFile?` | Match paths, frontmatter and text case-insensitively. Return total matched files and bounded results with line numbers and snippets.                  |
 | `read_doc`        | Exactly one of `path` or `adrNumber`; `startLine?`, `endLine?`  | Return metadata, total lines and the inclusive, one-based slice. Reject missing or ambiguous decisions.                                               |
-| `next_adr_number` | None                                                            | Report the highest existing number, padded next number, policy-specific range directory and path prefix.                                              |
+| `next_adr_number` | None                                                            | Report the highest existing number, padded next number, range directory (or `null` when flat) and path prefix.                                        |
 | `edit_doc`        | `path`, `target`, `replacement`, `replaceAll?`                  | Require a nonempty exact target. Reject zero matches; multiple matches need explicit `replaceAll`. Return replacement count.                          |
 | `write_doc`       | `path`, `content`, `overwrite?`                                 | Create an allowed file and any necessary parents. Replacing an existing file requires explicit `overwrite`. Return creation status and bytes written. |
 
@@ -68,14 +68,15 @@ false. Empty replacement text deletes the target; empty document content is allo
 
 - `describe_docs`: `serverName` and `serverVersion` match `initialize.serverInfo`. Also returns
   `readOnly`, `allowedExtensions`, `excludedPaths`, `limits`, `conventions`, `totalDocs`,
-  `categories` (`name`, `docCount`, `description`) and `adr` (`directory`, `digits`, `bucketSize`,
-  `next`).
+  `categories` (`name`, `docCount`, `description`) and `adr` (`directory`, `digits`, `bucketSize` as
+  a positive integer or `null` for flat directories, `next`).
 - `list_docs`: `totalMatched`, `returned` and `docs` with `path`, `category` and `frontmatter`.
 - `search_docs`: `query`, `totalMatchedFiles` and `results` with those same document fields plus
   `matches` (`lineNumber`, `line`). A path-only match can have an empty `matches` array.
 - `read_doc`: the document fields plus `totalLines`, `startLine`, `endLine` and `content`.
 - `next_adr_number` and `adr.next`: `highestNumber` (null for no decisions), `nextNumber`,
-  `bucketDirectory` and `suggestedPathPrefix`. Exhaustion fails both preview-bearing tools.
+  `bucketDirectory` (range directory string, or `null` when `bucketSize` is `null`) and
+  `suggestedPathPrefix`. Exhaustion fails both preview-bearing tools.
 - `edit_doc`: `path`, `replacements`. `write_doc`: `path`, `created`, `bytesWritten`.
 
 For example, in an authorized writable session with no `notes/hello.md`, send:

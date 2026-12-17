@@ -24,6 +24,14 @@ it('does not echo malformed policy contents into the public error message', () =
 	expect(() => loadPolicy(policyPath)).toThrow(/^Invalid policy JSON\.$/);
 });
 
+it('accepts a flat ADR policy with null bucketSize and omitted firstBucketStartsAtZero', () => {
+	const validated = validatePolicy({
+		...syntheticPolicy(),
+		adr: { directory: 'decisions', digits: 4, bucketSize: null },
+	});
+	expect(validated.policy.adr).toEqual({ directory: 'decisions', digits: 4, bucketSize: null });
+});
+
 it.each([
 	{ allowedExtensions: ['.md', '.json'] },
 	{ excludedPaths: ['../other'] },
@@ -31,6 +39,10 @@ it.each([
 	{ limits: { ...syntheticPolicy().limits, maxDocBytes: -1 } },
 	{ adr: { ...syntheticPolicy().adr, digits: 1.5 } },
 	{ adr: { ...syntheticPolicy().adr, directory: '../notes' } },
+	{ adr: { directory: 'decisions', digits: 4, bucketSize: null, firstBucketStartsAtZero: true } },
+	{ adr: { directory: 'decisions', digits: 4, bucketSize: null, firstBucketStartsAtZero: false } },
+	{ adr: { directory: 'decisions', digits: 4 } },
+	{ adr: { directory: 'decisions', digits: 4, bucketSize: 0, firstBucketStartsAtZero: false } },
 	{ categories: { notes: null } },
 ])('rejects malformed policy data: %j', (override) => {
 	expect(() => validatePolicy({ ...syntheticPolicy(), ...override })).toThrow('Invalid policy');

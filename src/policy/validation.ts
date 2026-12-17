@@ -56,11 +56,16 @@ function parseAdr(value: unknown): AdrPolicy {
 	const raw = record(value, 'adr');
 	const directory = text(raw.directory, 'adr.directory');
 	if (directory.startsWith('.') || /[/\\:]/.test(directory)) invalid('adr.directory');
+	const digits = integer(raw.digits, 'adr.digits', MAX_ADR_DIGITS);
+	if (raw.bucketSize === null) {
+		if (raw.firstBucketStartsAtZero !== undefined) invalid('adr.firstBucketStartsAtZero');
+		return Object.freeze({ directory, digits, bucketSize: null });
+	}
 	if (typeof raw.firstBucketStartsAtZero !== 'boolean') invalid('adr.firstBucketStartsAtZero');
 	return Object.freeze({
 		directory,
+		digits,
 		firstBucketStartsAtZero: raw.firstBucketStartsAtZero,
-		digits: integer(raw.digits, 'adr.digits', MAX_ADR_DIGITS),
 		bucketSize: integer(raw.bucketSize, 'adr.bucketSize', 10 ** MAX_ADR_DIGITS),
 	});
 }

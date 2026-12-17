@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
+import { createProjectSession } from '../projects/projectSession.ts';
 import { createDocumentEngine } from './documentEngine.ts';
 
 it('discovers new decisions and subsequent edits within the same bound engine', () => {
@@ -23,4 +24,27 @@ it('denies both mutations even if a caller invokes them directly on a restricted
 	expect(() => engine.edit({ path, target: 'original', replacement: 'x' })).toThrow('read-only');
 	expect(() => engine.write({ path, content: 'changed', overwrite: true })).toThrow('read-only');
 	expect(readFileSync(file, 'utf8')).toBe('original');
+});
+
+it('describes and suggests flat decision paths when bucketSize is null', () => {
+	const { policy, policyPath, seed } = syntheticProject();
+	writeFileSync(
+		policyPath,
+		JSON.stringify({ ...policy, adr: { directory: 'decisions', digits: 4, bucketSize: null } }),
+	);
+	seed('decisions/0004-ownership.md', '# Ownership\n');
+	const engine = createDocumentEngine(createProjectSession({ policyPath, readOnly: true }));
+	const expected = {
+		highestNumber: '0004',
+		nextNumber: '0005',
+		bucketDirectory: null,
+		suggestedPathPrefix: 'decisions/0005-',
+	};
+	expect(engine.nextAdrNumber()).toEqual(expected);
+	expect(engine.describe().adr).toEqual({
+		directory: 'decisions',
+		digits: 4,
+		bucketSize: null,
+		next: expected,
+	});
 });

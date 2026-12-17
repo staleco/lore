@@ -68,6 +68,6 @@ their workflows are available. Link new pages from this index or the relevant se
 with the CLI. The [policy](../lore.config.json) resolves `./docs` from the repository root. For
 example, `README.md` refers to this index. Automated tests still use isolated synthetic projects.
 
-Lore keeps [four-digit decisions](decisions/README.md#recording-a-decision) directly in
-`decisions/`. The `next_adr_number` tool always suggests a numbered subdirectory. Use `nextNumber`
-and ignore `suggestedPathPrefix` for this project. Revisit flat-directory suggestions after MVP 6.
+Lore keeps [four-digit decisions](decisions/README.md#recording-a-decision) directly in `decisions/`
+using `"bucketSize": null`, so `next_adr_number` suggests `decisions/<number>-` with
+`bucketDirectory: null`.

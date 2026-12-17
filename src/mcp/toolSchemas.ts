@@ -82,7 +82,9 @@ export function toolSchemas(policy: Policy, categories: string[] = []) {
 			endLine: { type: 'integer', minimum: 1, description: 'Last line, one-based and inclusive.' },
 		}),
 		next_adr_number: definition(
-			`Preview the next ${adr.digits}-digit ADR number under ${adr.directory}/ and its ${adr.bucketSize}-record bucket.`,
+			adr.bucketSize === null
+				? `Preview the next ${adr.digits}-digit ADR number directly under ${adr.directory}/.`
+				: `Preview the next ${adr.digits}-digit ADR number under ${adr.directory}/ and its ${adr.bucketSize}-record bucket.`,
 		),
 		...mutationSchemas(path),
 	};

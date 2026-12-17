@@ -16,7 +16,7 @@ export function highestDecision(highest: number | undefined, path: string, adr: 
 	return highest === undefined ? number : Math.max(highest, number);
 }
 
-function bucket(number: number, adr: AdrPolicy) {
+function bucket(number: number, adr: Extract<AdrPolicy, { bucketSize: number }>) {
 	const size = adr.bucketSize;
 	const start =
 		adr.firstBucketStartsAtZero && number <= size ? 0 : Math.floor((number - 1) / size) * size + 1;
@@ -31,11 +31,11 @@ export function nextDecision(highest: number | undefined, adr: AdrPolicy) {
 	const next = (highest ?? 0) + 1;
 	if (next >= 10 ** adr.digits) throw new Error('Decision number space exhausted.');
 	const nextNumber = format(next);
-	const bucketDirectory = bucket(next, adr);
+	const bucketDirectory = adr.bucketSize === null ? null : bucket(next, adr);
 	return {
 		highestNumber: highest === undefined ? null : format(highest),
 		nextNumber,
 		bucketDirectory,
-		suggestedPathPrefix: `${bucketDirectory}/${nextNumber}-`,
+		suggestedPathPrefix: `${bucketDirectory ?? adr.directory}/${nextNumber}-`,
 	};
 }
