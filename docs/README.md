@@ -6,6 +6,7 @@ direction. Implementation and adoption have separate milestones.
 
 | Question                              | Read                                                                                          |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| What features exist or are planned?   | [Features map](reference/features.md)                                                         |
 | What belongs in each module?          | [Architecture overview](architecture/overview.md)                                             |
 | How do I install or remove the CLI?   | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
 | How do I check my installation?       | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
