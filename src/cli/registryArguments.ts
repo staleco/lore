@@ -6,8 +6,9 @@ const REPO_OPTION = { type: 'string', multiple: true } as const;
 const REPO_USAGE = 'Supply --repo with an absolute repository path.';
 
 export type RegistryCommand =
-	| { action: 'init' | 'list' }
+	| { action: 'init' | 'list' | 'edit' }
 	| { action: 'show'; id: string }
+	| { action: 'remove'; id: string; unlink: boolean }
 	| {
 			action: 'add';
 			id: string;
@@ -36,8 +37,13 @@ function project(args: string[]): RegistryCommand {
 	const [action, name, ...rest] = args;
 	if (action === 'list' && args.length === 1) return { action };
 	if (action === 'show' && !rest.length) return { action, id: projectId(name) };
+	if (action === 'remove') {
+		const id = projectId(name);
+		const { unlink = false } = flags(rest, { unlink: { type: 'boolean' } });
+		return { action, id, unlink };
+	}
 	if (action !== 'add')
-		throw new UsageError('Expected project add, list or show. Check the arguments.');
+		throw new UsageError('Expected project add, list, show or remove. Check the arguments.');
 	const id = projectId(name);
 	const options = flags(rest, {
 		config: { type: 'string' },
@@ -62,6 +68,7 @@ function project(args: string[]): RegistryCommand {
 /** No implicit repository, project or write consent. */
 export function registryArguments(name: string, args: string[]): RegistryCommand {
 	if (name === 'init' && !args.length) return { action: 'init' };
+	if (name === 'edit' && !args.length) return { action: 'edit' };
 	if (name === 'project') return project(args);
 	if (name === 'link') {
 		const id = projectId(args[0]);

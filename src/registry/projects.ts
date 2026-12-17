@@ -59,3 +59,20 @@ export function showProject(directory: string, id: string) {
 		.map((entry) => entry.path);
 	return { project, repositories };
 }
+
+/** Remove one project without touching its files; linked repositories require explicit --unlink. */
+export function removeProject(directory: string, id: string, unlink = false) {
+	if (!validId(id)) throw new RegistryError('invalid');
+	return updateRegistry(directory, (registry) => {
+		if (!registry.projects.some((entry) => entry.id === id)) return registry;
+		const hasLinks = registry.repositories.some((entry) => entry.projectId === id);
+		if (hasLinks && !unlink) throw new RegistryError('linked');
+		return {
+			...registry,
+			projects: registry.projects.filter((entry) => entry.id !== id),
+			repositories: hasLinks
+				? registry.repositories.filter((entry) => entry.projectId !== id)
+				: registry.repositories,
+		};
+	});
+}

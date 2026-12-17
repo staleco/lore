@@ -8,13 +8,17 @@ Lore stores your machine-local project bindings and repository links in one priv
 
 When `XDG_CONFIG_HOME` is set to an absolute path, Lore uses `$XDG_CONFIG_HOME/lore/projects.json`
 instead. See the [registry reference](../reference/registry.md) for the full contract and
-[manage projects](manage-projects.md) for the CLI commands (`lore project add`, `lore link`,
-`lore unlink`).
+[manage projects](manage-projects.md) for the CLI commands (`lore project add`,
+`lore project remove`, `lore link`, `lore unlink`, `lore edit`).
 
 ## Edit the file directly
 
-You can edit `projects.json` in an editor instead of memorizing CLI commands. A version 1 registry
-looks like this:
+Run `lore edit` to edit `projects.json` in your configured `VISUAL` or `EDITOR` (including quoted
+paths and flags like `code --wait`). Lore stages a private `0600` copy in a `0700` temporary
+directory without holding `projects.lock`, validates the schema and uniqueness on exit `0`, rejects
+concurrent updates, skips rewriting on no-op and publishes atomically with mode `0600`.
+
+You can also edit `projects.json` directly in an editor. A version 1 registry looks like this:
 
 ```json
 {
@@ -144,15 +148,15 @@ under multiple projects:
   launching one isolated read-only MCP server per linked project with distinct server prefixes,
   rather than merging two roots inside one server.
 
-## Editing ergonomics trade-offs (post-MVP)
+## Editing ergonomics trade-offs
 
 The current schema prioritizes lookup speed, uniqueness guarantees and fail-closed validation over
-hand-editing convenience. Two future improvements could make management easier without memorizing
-CLI flags once [MVP 6](../plans/personal-mvp.md) is complete:
+hand-editing convenience:
 
-- **Keep schema version 1 and add `lore edit` (proposed idea):** open the registry (or a structured
-  view of it) in `$EDITOR`, validate changes before publishing, report exact errors on failure and
-  write atomically while preserving mode `0600`.
-- **Introduce a grouped schema (`schemaVersion: 2`, proposed idea):** group repository paths under
-  each project for easier manual reading, which would require a new ADR plus migration, downgrade
-  and cross-project uniqueness rules.
+- **`lore edit` on schema version 1 (implemented):** opens a staged copy of `projects.json` in
+  `VISUAL` or `EDITOR`, validates the schema, uniqueness and storage separation before publishing
+  atomically with mode `0600`, and detects concurrent edits. Newly typed paths are verified on disk
+  when probed or bound so offline checkouts do not block saving.
+- **Introduce a grouped schema (`schemaVersion: 2`, post-MVP proposed idea):** group repository
+  paths under each project for easier manual reading, which would require a new ADR plus migration,
+  downgrade and cross-project uniqueness rules.

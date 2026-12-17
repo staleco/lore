@@ -1,10 +1,10 @@
-import { readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { resolveProject } from '../projects/resolveProject.ts';
-import { addProject, listProjects, showProject } from './projects.ts';
+import { addProject, listProjects, removeProject, showProject } from './projects.ts';
 import { initializeRegistry, readRegistry, updateRegistry } from './storage.ts';
 
 it('registers unique checkouts together and adds only missing links on a later request', () => {
@@ -98,4 +98,68 @@ it('lists and manages other projects while one policy is missing', () => {
 		{ id: 'meridian', count: 0, readOnly: false },
 	]);
 	expect(showProject(directory, 'meridian').project.policyPath).toBe(other.policyPath);
+});
+
+it('removes an unlinked project idempotently without touching project files', () => {
+	const { directory, file } = syntheticRegistry();
+	const atlas = syntheticProject();
+	const meridian = syntheticProject('Meridian');
+	initializeRegistry(directory);
+	addProject(directory, { id: 'atlas', policyPath: atlas.policyPath });
+	addProject(directory, {
+		id: 'meridian',
+		policyPath: meridian.policyPath,
+		repositories: [meridian.base],
+	});
+	expect(removeProject(directory, 'atlas')).toBe(true);
+	expect(listProjects(directory)).toEqual([{ id: 'meridian', count: 1, readOnly: true }]);
+	expect(existsSync(atlas.policyPath)).toBe(true);
+	expect(existsSync(atlas.docsRoot)).toBe(true);
+	const before = statSync(file).ino;
+	expect(removeProject(directory, 'atlas')).toBe(false);
+	expect(statSync(file).ino).toBe(before);
+});
+
+it('refuses removing a linked project unless --unlink is supplied, then removes both atomically', () => {
+	const { directory, file } = syntheticRegistry();
+	const atlas = syntheticProject();
+	const dashboard = syntheticProject('Meridian');
+	const meridian = syntheticProject('Meridian');
+	initializeRegistry(directory);
+	addProject(directory, {
+		id: 'atlas',
+		policyPath: atlas.policyPath,
+		repositories: [atlas.base, dashboard.base],
+	});
+	addProject(directory, {
+		id: 'meridian',
+		policyPath: meridian.policyPath,
+		repositories: [meridian.base],
+	});
+	const before = readFileSync(file);
+	const original = statSync(file).ino;
+	expect(() => removeProject(directory, 'atlas')).toThrow('--unlink');
+	expect(statSync(file).ino).toBe(original);
+	expect(readFileSync(file)).toEqual(before);
+	expect(removeProject(directory, 'atlas', true)).toBe(true);
+	expect(listProjects(directory)).toEqual([{ id: 'meridian', count: 1, readOnly: true }]);
+	expect(readRegistry(directory).repositories).toEqual([
+		{ path: meridian.base, projectId: 'meridian' },
+	]);
+	expect(existsSync(atlas.policyPath)).toBe(true);
+	expect(existsSync(dashboard.base)).toBe(true);
+});
+
+it('removes a project even after its policy and linked checkouts are deleted', () => {
+	const { directory } = syntheticRegistry();
+	const atlas = syntheticProject();
+	initializeRegistry(directory);
+	addProject(directory, {
+		id: 'atlas',
+		policyPath: atlas.policyPath,
+		repositories: [atlas.base],
+	});
+	rmSync(atlas.base, { recursive: true, force: true });
+	expect(removeProject(directory, 'atlas', true)).toBe(true);
+	expect(listProjects(directory)).toEqual([]);
 });

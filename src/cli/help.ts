@@ -1,8 +1,10 @@
 export const HELP = `Usage: lore version | --version
        lore init
+       lore edit
        lore project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]
        lore project list
        lore project show ID
+       lore project remove ID [--unlink]
        lore link ID --repo PATH [--repo PATH]...
        lore unlink --repo PATH
        lore search QUERY --workspace PATH
@@ -36,6 +38,8 @@ DOCUMENT is relative to the documentation root. All other paths must be absolute
 Client options require the corresponding --platform.
 Choose at most one of --workspace, --project and --config. Probes are always read-only.
 Projects default to read-only. Unlink removes only the repository mapping.
+Remove a project with project remove (pass --unlink to drop its repository links too).
+Edit opens projects.json in VISUAL or EDITOR and validates before saving atomically.
 Repeat --repo on project add or link to save all requested mappings together.
 OpenCode installation and restoration preview by default.
 Install the unverified global read-only plugin with --experimental --apply.

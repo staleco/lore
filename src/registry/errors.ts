@@ -24,6 +24,7 @@ const ADVICE = {
 	restricted: 'This project is registered read-only. Restart without --read-write.',
 	mapped:
 		'Repository already linked to another project. Check lore status --workspace PATH and lore project show ID before unlinking.',
+	linked: 'Project still has linked repositories. Unlink them first or rerun with --unlink.',
 	capacity: 'Too many repositories. Check lore project list and review the registry limits.',
 	redirected: 'A stored path now resolves elsewhere. Review the project registration.',
 	'missing policy': 'Missing policy. Check the registered file and its permissions.',

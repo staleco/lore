@@ -40,7 +40,10 @@ If a stored path now resolves to another directory, Lore rejects both `link` and
 path. Check the affected mappings before proceeding. Once the original path is missing or again
 names the original checkout, retry `unlink` with the exact stored path.
 
-For a moved policy, changed root or incorrect stored preference, restore the intended paths or
-rebuild the registry from verified bindings. This release has no project edit, rename or removal
-command. A direct `status --config` probe can check a trusted policy independently; it never repairs
-or overrides a named registration.
+For a moved policy, changed root or incorrect stored preference, use
+`lore project remove ID --unlink` to drop the stale entry (even if its policy or checkouts are
+already gone) and register it again from a verified binding, or update a valid registry with
+`lore edit` (which validates the schema and publishes atomically without requiring offline checkouts
+to exist on disk). A damaged or unsafe file still must be restored or rebuilt before `lore edit`
+will open it. A direct `status --config` probe can check a trusted policy independently; it never
+repairs or overrides a named registration.

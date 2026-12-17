@@ -1,13 +1,14 @@
 import { registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
-import { addProject, listProjects, showProject } from '../registry/projects.ts';
+import { addProject, listProjects, removeProject, showProject } from '../registry/projects.ts';
 import { linkRepository, unlinkRepository } from '../registry/repositories.ts';
 import { initializeRegistry } from '../registry/storage.ts';
+import { runEdit } from './edit.ts';
 import type { Output } from './output.ts';
 import { projectDetails, projectList } from './projects.ts';
 import type { RegistryCommand } from './registryArguments.ts';
 
-function execute(directory: string, command: RegistryCommand) {
+function execute(directory: string, command: Exclude<RegistryCommand, { action: 'edit' }>) {
 	switch (command.action) {
 		case 'init':
 			return initializeRegistry(directory)
@@ -17,6 +18,13 @@ function execute(directory: string, command: RegistryCommand) {
 			return projectList(listProjects(directory));
 		case 'show':
 			return projectDetails(showProject(directory, command.id));
+		case 'remove': {
+			const changed = removeProject(directory, command.id, command.unlink);
+			if (!changed) return 'Project already removed.';
+			return command.unlink
+				? `Removed project ${command.id} and any linked repositories.`
+				: `Removed project: ${command.id}`;
+		}
 		case 'add': {
 			const changed = addProject(directory, command);
 			if (command.repositories.length)
@@ -42,6 +50,9 @@ function execute(directory: string, command: RegistryCommand) {
 
 /** Resolve storage only after parsing a management command. */
 export function runRegistry(command: RegistryCommand, directory?: string): Output {
+	if (command.action === 'edit') {
+		return runEdit(directory !== undefined ? { directory } : {});
+	}
 	try {
 		const message = execute(directory ?? registryDirectory(), command);
 		return { code: 0, stdout: `${message}\n`, stderr: '' };

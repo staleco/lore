@@ -53,9 +53,10 @@ These are targets. Each slice needs its own review. Check
 
 ### MVP 6B: second checkout and fresh restart
 
-**Next · Separate authorization required.** Keep the global plugin installed and both Lore and
-synthetic Atlas linked read-only. Link a second independent synthetic checkout directory to Atlas
-with `lore link atlas --repo PATH` (without changing Atlas's policy or Lore's link).
+**Deferred — finish later · Separate authorization required.** Keep the global plugin installed and
+both Lore and synthetic Atlas linked read-only. Link a second independent synthetic checkout
+directory to Atlas with `lore link atlas --repo PATH` (without changing Atlas's policy or Lore's
+link).
 
 1. Verify all three bindings with `lore status --workspace PATH`. Confirm the second checkout
    resolves to `atlas` read-only with five tools.

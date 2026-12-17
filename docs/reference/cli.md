@@ -54,8 +54,9 @@ exclude a hostile process racing each operation.
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.
 - `help`, `--help` or no arguments prints usage.
 
-Commands run without prompts. Registry commands manage local mappings. Client changes require
-explicit consent.
+Commands run without prompts, except `edit`, which requires an interactive terminal and opens
+`VISUAL` or `EDITOR`. Registry commands manage local mappings. Client changes require explicit
+consent.
 
 ## Document commands
 
@@ -103,14 +104,16 @@ and [support status](client-compatibility.md).
 
 ## Registry commands
 
-| Command                                                                      | Behavior                                                                            |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `init`                                                                       | Create private storage and an empty registry if missing. Validate an existing file. |
-| `project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]` | Register a verified policy and optionally link checkouts in the same update.        |
-| `project list`                                                               | List IDs, registered modes and repository counts, including offline projects.       |
-| `project show ID`                                                            | Display only that project's stored settings and local paths.                        |
-| `link ID --repo PATH [--repo PATH]...`                                       | Associate one or more existing directories with a verified project.                 |
-| `unlink --repo PATH`                                                         | Remove only one mapping, including a missing directory by its exact stored path.    |
+| Command                                                                      | Behavior                                                                                  |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `init`                                                                       | Create private storage and an empty registry if missing. Validate an existing file.       |
+| `edit`                                                                       | Open a staged copy of `projects.json` in `VISUAL` or `EDITOR`, validate and save safely.  |
+| `project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]` | Register a verified policy and optionally link checkouts in the same update.              |
+| `project list`                                                               | List IDs, registered modes and repository counts, including offline projects.             |
+| `project show ID`                                                            | Display only that project's stored settings and local paths.                              |
+| `project remove ID [--unlink]`                                               | Remove a project without touching its files. Pass `--unlink` to drop linked repositories. |
+| `link ID --repo PATH [--repo PATH]...`                                       | Associate one or more existing directories with a verified project.                       |
+| `unlink --repo PATH`                                                         | Remove only one mapping, including a missing directory by its exact stored path.          |
 
 Use absolute paths and a 1–64 character ID with lowercase ASCII letters, digits and internal
 hyphens. Only `init` creates a missing registry. `project add` defaults to read-only; `--read-write`
@@ -132,9 +135,22 @@ one directory count once. Repeating `project add` with matching settings can add
 paths stay linked. A missing directory, conflicting mapping or registry limit failure exits `1`
 without saving any part of the request. Correct the request and retry the whole batch.
 
-Repeating an identical operation or unlinking an absent mapping succeeds without rewriting the
-registry. Reusing an ID with changed settings, registering the same policy twice under different IDs
-or linking a directory to a different project fails with exit `1`. Inspect the stored state before
+Repeating an identical operation, removing an absent project or unlinking an absent mapping succeeds
+without rewriting the registry. `project remove ID` refuses to remove a project that still has
+linked repositories unless `--unlink` is supplied; with `--unlink`, Lore removes the project and its
+mappings in one atomic update without touching any checkout files. Removal also works when a
+project's policy or checkouts have already moved or been deleted.
+
+`edit` requires an interactive TTY and parses `VISUAL` (falling back to `EDITOR`) into an executable
+and arguments without a shell, supporting quoted paths and flags such as `code --wait`. It stages a
+private `0600` copy inside a `0700` temporary directory without holding `projects.lock`, validates
+the full schema, uniqueness and storage separation on exit `0`, rejects concurrent changes to the
+live file, skips rewriting on no-op and publishes atomically with mode `0600`. Newly hand-typed
+paths are verified on disk when probed or bound. Non-interactive runs, missing editor configuration,
+non-zero editor exits and validation errors exit `1` without modifying `projects.json`.
+
+Reusing an ID with changed settings, registering the same policy twice under different IDs or
+linking a directory to a different project fails with exit `1`. Inspect the stored state before
 retrying. See [project management](../guides/manage-projects.md) and the
 [registry reference](registry.md).
 

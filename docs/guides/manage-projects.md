@@ -58,3 +58,27 @@ Only the dashboard link is removed. The project, both checkouts and their docume
 available. To transfer a mapping, check its current owner, unlink it, then link the directory to the
 intended project. These are two separate updates. For a missing or moved directory, follow
 [registry recovery](registry-recovery.md).
+
+## Remove a project
+
+```sh
+lore project remove atlas
+lore project remove atlas --unlink
+```
+
+`project remove` refuses to remove a project that still has linked repositories so you cannot
+accidentally orphan workspace links. Unlink its repositories first, or pass `--unlink` to remove the
+project and all of its repository mappings in one atomic update. Removal succeeds if the project ID
+is already absent, works even if the policy or checkouts moved or were deleted, and never touches
+files inside your repositories.
+
+## Edit the registry in your editor
+
+```sh
+VISUAL="code --wait" lore edit
+```
+
+`lore edit` opens a private temporary copy of `projects.json` in `VISUAL` or `EDITOR` without
+holding `projects.lock`. On exit `0`, Lore validates the full schema, rejects concurrent edits,
+skips rewriting if nothing changed and publishes atomically with mode `0600`. See
+[understand and edit the registry](registry-design.md) for the schema rules.

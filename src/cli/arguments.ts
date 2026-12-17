@@ -122,7 +122,13 @@ export function parseCommand(argv: readonly string[]): Command {
 		return { name: 'document', command: documentArguments(name, args) };
 	if (name === 'install' || name === 'restore')
 		return { name: 'client', command: clientArguments(name, args) };
-	if (name === 'init' || name === 'project' || name === 'link' || name === 'unlink') {
+	if (
+		name === 'init' ||
+		name === 'edit' ||
+		name === 'project' ||
+		name === 'link' ||
+		name === 'unlink'
+	) {
 		return { name: 'registry', command: registryArguments(name, args) };
 	}
 	if (!args.length && (name === 'version' || name === '--version')) return { name: 'version' };

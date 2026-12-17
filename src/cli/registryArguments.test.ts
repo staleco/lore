@@ -32,8 +32,25 @@ it('bounds the number of supplied paths before resolving aliases', () => {
 	expect(() => parseCommand(['link', 'atlas', ...paths])).toThrow(UsageError);
 });
 
+it('parses project remove and edit commands', () => {
+	expect(parseCommand(['project', 'remove', 'atlas'])).toEqual({
+		name: 'registry',
+		command: { action: 'remove', id: 'atlas', unlink: false },
+	});
+	expect(parseCommand(['project', 'remove', 'atlas', '--unlink'])).toEqual({
+		name: 'registry',
+		command: { action: 'remove', id: 'atlas', unlink: true },
+	});
+	expect(parseCommand(['edit'])).toEqual({
+		name: 'registry',
+		command: { action: 'edit' },
+	});
+});
+
 it.each([
 	['init', '--force'],
+	['edit', '--force'],
+	['edit', 'atlas'],
 	['project', 'add', 'atlas'],
 	['project', 'add', 'atlas', '--config', 'relative'],
 	['project', 'add', 'atlas', '--config=/one', '--config=/two'],
@@ -41,6 +58,11 @@ it.each([
 	['project', 'add', 'atlas', '--config=/one', '--repo=/web', '--repo'],
 	['project', 'show', 'atlas', 'other'],
 	['project', 'list', '--read-write'],
+	['project', 'remove'],
+	['project', 'remove', 'bad ID'],
+	['project', 'remove', 'atlas', '--unlink', '--unlink'],
+	['project', 'remove', 'atlas', '--force'],
+	['project', 'remove', 'atlas', 'extra'],
 	['project', 'delete', 'atlas'],
 	['link', 'atlas'],
 	['link', 'atlas', '--repo', './app'],

@@ -94,7 +94,7 @@
 				<header class="article-header">
 					<div class="coord-strip" style="margin-bottom: 0;">
 						<span class="mono-label text-cobalt">03 // Reference / CLI &amp; Registry</span>
-						<span class="mono-label text-muted">Non-interactive · Explicit paths</span>
+						<span class="mono-label text-muted">Explicit paths · Validated edits</span>
 					</div>
 
 					<div>
@@ -105,14 +105,14 @@
 					</div>
 
 					<p class="lead">
-						Every Lore command runs without prompts, resolves workspaces explicitly from absolute
-						paths, and validates your private developer registry fresh on each invocation.
+						Lore resolves workspaces explicitly from absolute paths, validates your private
+						developer registry fresh on each invocation, and publishes changes atomically.
 					</p>
 
 					<div class="margin-note" style="margin-left: 0;">
 						<span class="mono-label text-rose" aria-hidden="true">←</span>
 						<span class="note-hand">
-							use CLI commands or edit ~/.config/lore/projects.json directly
+							use CLI commands or run lore edit for validated $EDITOR saves
 						</span>
 					</div>
 				</header>
@@ -175,6 +175,14 @@
 							<span class="mono-label text-iris">Safe</span>
 						</div>
 						<div class="ref-row">
+							<span class="mono-code text-ink">lore edit</span>
+							<span
+								>Stage a private copy in <code>VISUAL</code> / <code>EDITOR</code>, validate on
+								exit, and save atomically.</span
+							>
+							<span class="mono-label text-iris">Validated</span>
+						</div>
+						<div class="ref-row">
 							<span class="mono-code text-ink">lore project add ID --config PATH</span>
 							<span
 								>Pin policyPath, docsRoot, access mode &amp; optional
@@ -186,6 +194,14 @@
 							<span class="mono-code text-ink">lore project list / show ID</span>
 							<span>List project IDs and counts or inspect stored local paths.</span>
 							<span class="mono-label text-iris">Inspect</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore project remove ID [--unlink]</span>
+							<span
+								>Remove a project without touching files; pass <code>--unlink</code> to drop its
+								links too.</span
+							>
+							<span class="mono-label text-iris">Atomic</span>
 						</div>
 						<div class="ref-row">
 							<span class="mono-code text-ink">lore link ID --repo PATH...</span>
@@ -206,7 +222,9 @@
 						</div>
 						<pre><code>lore link atlas --repo /example/atlas-web --repo /example/atlas-api
 lore project show atlas
-lore unlink --repo /example/atlas-api   # Documents stay untouched</code></pre>
+lore unlink --repo /example/atlas-api   # Documents stay untouched
+lore project remove atlas --unlink      # Atomically removes project + links
+lore edit                               # Validated $EDITOR save (mode 0600)</code></pre>
 					</div>
 				</section>
 
@@ -271,12 +289,15 @@ lore unlink --repo /example/atlas-api   # Documents stay untouched</code></pre>
 					</div>
 
 					<div class="callout callout--rose" id="manual-editing">
-						<span class="mono-label text-rose">Manual editing rules · projects.json</span>
+						<span class="mono-label text-rose">Editing rules · lore edit &amp; projects.json</span>
 						<p>
-							Keep strict JSON (no comments, trailing commas, or unknown keys), canonical absolute
-							paths, and mode <code>0600</code> (<code>chmod 600 ~/.config/lore/projects.json</code
-							>). Validate with <code>lore project list</code>, and restart OpenCode after
-							reassigning an open repo.
+							Prefer <code>lore edit</code>: it stages a private copy in <code>VISUAL</code> or
+							<code>EDITOR</code>, validates the full schema, detects concurrent changes, and
+							publishes atomically with mode <code>0600</code>. If editing
+							<code>projects.json</code> directly, keep strict JSON (no comments, trailing commas,
+							or unknown keys), canonical absolute paths, and mode <code>0600</code> (<code
+								>chmod 600 ~/.config/lore/projects.json</code
+							>). Restart OpenCode after reassigning an open repo.
 						</p>
 					</div>
 
