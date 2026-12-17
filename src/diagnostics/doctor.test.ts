@@ -15,8 +15,14 @@ it('does not suggest an explicit policy fallback after an unknown named target',
 		binding: 'unresolved project',
 		registry: { id: 'atlas', state: 'failed', problem: 'unknown' },
 	});
-	expect(findings.find((check) => check.level === 'FAIL')?.advice).toContain('project list');
-	expect(JSON.stringify(findings)).not.toContain('--config');
+	const problems = findings.filter((check) => check.level !== 'PASS');
+	expect(problems).toHaveLength(1);
+	expect(problems[0]).toMatchObject({ level: 'FAIL', label: 'Registry binding: unknown' });
+	expect(problems[0]?.advice).toContain('lore project list');
+	expect(problems[0]?.advice).toContain('lore project add ID --config PATH');
+	expect(findings.some((check) => check.level === 'WARN')).toBe(false);
+	expect(JSON.stringify(findings)).not.toContain('Project binding:');
+	expect(JSON.stringify(findings)).not.toContain('Supply --config');
 });
 
 it('provides a useful local report without manufacturing a project or failing on an absent target', () => {
