@@ -14,7 +14,7 @@ the adopter's release process would make independent updates and rollback harder
 
 ## Decision
 
-Keep `@stale-co/lore` private and run from a local checkout initially. Use independent semantic
+Keep `@staleco/lore` private and run from a local checkout initially. Use independent semantic
 versioning. `package.json` is the version source for the future CLI and MCP identity; `0.0.0` marks
 the unreleased foundation. Do not derive the name or version from a GitHub owner or registration.
 

@@ -1,8 +1,8 @@
 # Working in Lore
 
 Lore is Stale Co.'s independent, local-first developer knowledge platform. Work in this checkout.
-The GitHub owner is `stale-co`. The private package name `@stale-co/lore` is independent of
-repository ownership. Use relative links.
+The GitHub owner is `staleco`. The private package name `@staleco/lore` is independent of repository
+ownership. Use relative links.
 
 ## Start here
 

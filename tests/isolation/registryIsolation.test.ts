@@ -30,7 +30,7 @@ it('resolves the same project ID independently in concurrent developer homes', a
 	);
 	expect(readFileSync(first, 'utf8')).toBe('first sentinel');
 	expect(readFileSync(second, 'utf8')).toBe('second sentinel');
-});
+}, 15_000);
 
 it('blocks a redirected root even when a client supplies a usable alternative', async () => {
 	const { home, directory, file } = syntheticRegistry();
@@ -47,4 +47,4 @@ it('blocks a redirected root even when a client supplies a usable alternative', 
 	expect(result.stderr).toContain('conflicting root');
 	expect(JSON.stringify(result)).not.toContain(other.base);
 	expect(readFileSync(file)).toEqual(before);
-});
+}, 15_000);

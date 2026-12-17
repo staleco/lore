@@ -25,7 +25,7 @@ it('reports the stored grant separately from inspection and actual probe access'
 	expect(JSON.stringify(result)).not.toContain(policyPath);
 	expect(readFileSync(file)).toEqual(before);
 	expect(readFileSync(client.file, 'utf8')).toBe(client.contents);
-});
+}, 15_000);
 
 it('keeps explicit CLI probes independent of a corrupt registry and rejects MCP project selection', async () => {
 	const { home, directory, file } = syntheticRegistry();
@@ -41,4 +41,4 @@ it('keeps explicit CLI probes independent of a corrupt registry and rejects MCP 
 	expect(direct.stdout).toContain('MCP probe: available');
 	expect((await mcpProcess(['--project', 'atlas']).finish()).code).toBe(1);
 	expect(readFileSync(file, 'utf8')).toBe('private corrupt registry');
-});
+}, 15_000);

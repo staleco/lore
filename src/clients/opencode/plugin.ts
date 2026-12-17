@@ -84,7 +84,7 @@ async function activate(
 
 export function openCodePlugin(paths: LaunchPaths) {
 	return {
-		id: 'stale-co.lore',
+		id: 'staleco.lore',
 		async setup(ctx: PluginContext) {
 			if (!compatible(ctx)) return;
 			const binding = verifiedWorkspace(ctx.location, paths.config);

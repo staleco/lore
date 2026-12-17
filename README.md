@@ -4,9 +4,9 @@ Lore is a local-first developer knowledge platform by Stale Co. Its goal is to l
 their coding tools consult the same project documentation from several repositories. The Markdown
 files stay with the project that owns them. Edits land in that checkout for review.
 
-The repository lives under `stale-co`. `@stale-co/lore` is the package name, independent of
-repository ownership; the manifest stays `"private": true` until public package distribution is
-decided separately.
+The repository lives under `staleco`. `@staleco/lore` is the package name, independent of repository
+ownership; the manifest stays `"private": true` until public package distribution is decided
+separately.
 
 **Status: [personal MVP 2](docs/plans/personal-mvp.md) · project onboarding (unreleased).** Register
 a project once, then search and read its documentation from any linked checkout. The
