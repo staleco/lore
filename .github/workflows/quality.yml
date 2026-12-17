@@ -1,0 +1,156 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Check workflow SHA pinning and permissions
+        run: |
+          node --input-type=module -e '
+          import { globSync, readFileSync } from "node:fs";
+          const failures = [];
+          for (const file of globSync(".github/workflows/*.{yml,yaml}").sort()) {
+            const text = readFileSync(file, "utf8");
+            if (!/^permissions:/m.test(text)) failures.push(`${file}: missing top-level permissions`);
+            for (const [index, line] of text.split("\n").entries()) {
+              const match = line.match(/^\s*(?:-\s+)?uses:\s*([^\s#]+)/);
+              if (!match) continue;
+              const ref = match[1];
+              if (ref.startsWith("./") || ref.startsWith("docker://")) continue;
+              if (!/@[0-9a-f]{40}$/.test(ref)) {
+                failures.push(`${file}:${index + 1}: unpinned action ${ref}`);
+              }
+            }
+          }
+          if (failures.length > 0) {
+            console.error(failures.join("\n"));
+            process.exit(1);
+          }
+          '
+      - name: Check Node version parity with Dockerfile
+        run: |
+          node --input-type=module -e '
+          import { readFileSync } from "node:fs";
+          const expected = readFileSync(".node-version", "utf8").trim();
+          const dockerfile = readFileSync("Dockerfile", "utf8");
+          const match = dockerfile.match(/^FROM\s+node:([0-9]+\.[0-9]+\.[0-9]+)-slim\b/m);
+          if (!match || match[1] !== expected) {
+            console.error(`Dockerfile Node version (${match?.[1] ?? "missing"}) does not match .node-version (${expected})`);
+            process.exit(1);
+          }
+          '
+      - name: Check repository-relative Markdown links
+        run: |
+          node --input-type=module -e '
+          import { existsSync, globSync, readFileSync } from "node:fs";
+          import { dirname, resolve } from "node:path";
+          const files = [
+            "README.md",
+            "CONTRIBUTING.md",
+            "AGENTS.md",
+            "SECURITY.md",
+            ...globSync("docs/**/*.md").sort(),
+          ];
+          const broken = [];
+          for (const file of files) {
+            const stripped = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
+            for (const [, raw] of stripped.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+              const target = raw.split("#")[0].trim();
+              if (!target || /^(?:https?:|mailto:|#)/.test(target)) continue;
+              if (!existsSync(resolve(dirname(file), target))) broken.push(`${file} -> ${raw}`);
+            }
+          }
+          if (broken.length > 0) {
+            console.error("Broken relative Markdown links:\n" + broken.join("\n"));
+            process.exit(1);
+          }
+          '
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Audit lockfile dependencies
+        run: pnpm audit --audit-level=high
+
+  boundaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:boundaries
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@b5ca514318868acec7f0b50308003f9b2d88a4d4 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: lore:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke-test container image
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXPECTED_VERSION="$(node --input-type=module -e 'import fs from "node:fs"; console.log(JSON.parse(fs.readFileSync("package.json", "utf8")).version)')"
+          ACTUAL_VERSION="$(docker run --rm --read-only lore:smoke version)"
+          test "$ACTUAL_VERSION" = "lore $EXPECTED_VERSION"
+
+          DOCTOR_OUT="$(docker run --rm --read-only lore:smoke doctor)"
+          grep -Fq "PASS  Node.js runtime" <<< "$DOCTOR_OUT"
+          grep -Fq "PASS  Local MCP entrypoint" <<< "$DOCTOR_OUT"
+
+          set +e
+          MCP_OUT="$(docker run --rm --read-only --entrypoint node lore:smoke /app/src/mcp/server.ts 2>/dev/null)"
+          MCP_CODE=$?
+          set -e
+          test "$MCP_CODE" -eq 1
+          test -z "$MCP_OUT"
+
+          test -z "$(docker run --rm --read-only --entrypoint sh lore:smoke -c 'find /app -name "*.test.ts" -o -name "lore.config.json"')"

@@ -47,10 +47,19 @@ for any client.
 4. Describe the change, evidence, compatibility impact and any recovery steps in the pull request.
    Include only synthetic inputs and sanitized output.
 
-The CI workflow checks pull requests and pushes to `main` on Linux and macOS. Use Conventional
-Commits (supported by Python Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is
-generated from commit history on version bumps rather than hand-written during ordinary work.
-Releases are triggered manually via **Actions → Release → Run workflow**
-([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`)
-and never run automatically on push or merge. See
-[versioning and distribution](docs/decisions/0007-releases.md).
+The CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks pull requests and
+pushes to `main` on Linux and macOS. The complementary quality workflow
+([`.github/workflows/quality.yml`](.github/workflows/quality.yml)) verifies workflow SHA pinning,
+Node/Dockerfile parity, relative documentation links, dependency audits, repository boundaries and a
+non-pushing container smoke test. Use Conventional Commits (supported by Python Commitizen in
+[`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history on version
+bumps rather than hand-written during ordinary work. Releases are triggered manually via **Actions →
+Release → Run workflow** ([`.github/workflows/release.yml`](.github/workflows/release.yml),
+defaulting to `dry_run: true`) and never run automatically on push or merge. Container images are
+built and published to GHCR via
+[`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) on published GitHub
+Releases or manual `workflow_dispatch` (defaulting to `dry_run: true`; releases cut via
+`release.yml` use `GITHUB_TOKEN` and do not auto-trigger downstream `on: release` workflows, so run
+**Publish Docker image** manually after cutting a release). See
+[versioning and distribution](docs/decisions/0007-releases.md) and
+[container distribution](docs/decisions/0013-container-distribution.md).

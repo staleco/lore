@@ -1,0 +1,147 @@
+name: Publish Docker image
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and smoke-test the image without pushing to GHCR
+        type: boolean
+        default: true
+      tag:
+        description: Optional explicit tag for manual publish (defaults to package.json version)
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: docker-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Validate publish inputs
+        id: plan
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RAW_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "release" ]; then
+            echo "should_push=true" >> "$GITHUB_OUTPUT"
+          elif [ "$DRY_RUN" = "false" ]; then
+            if [ "$REF" != "refs/heads/main" ]; then
+              echo "Manual Docker publish requires refs/heads/main (got $REF)." >&2
+              exit 1
+            fi
+            echo "should_push=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_push=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$RAW_TAG" ] && [[ ! "$RAW_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$ ]]; then
+            echo "Invalid image tag: $RAW_TAG" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Verify Node parity and resolve manual tag
+        id: manifest
+        shell: bash
+        env:
+          RAW_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          EXPECTED_NODE="$(tr -d '\r\n' < .node-version)"
+          grep -Eq "^FROM[[:space:]]+node:${EXPECTED_NODE}-slim([[:space:]]|$)" Dockerfile
+          VERSION="$(node --input-type=module -e 'import fs from "node:fs"; console.log(JSON.parse(fs.readFileSync("package.json", "utf8")).version)')"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ -n "$RAW_TAG" ]; then
+            echo "manual_tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
+          else
+            echo "manual_tag=$VERSION" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # v4.0.0
+      - uses: docker/setup-buildx-action@b5ca514318868acec7f0b50308003f9b2d88a4d4 # v4.4.1
+
+      - name: Build single-arch smoke image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: lore:smoke
+          cache-from: type=gha
+
+      - name: Smoke-test container image
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ steps.manifest.outputs.version }}
+        run: |
+          set -euo pipefail
+          ACTUAL_VERSION="$(docker run --rm --read-only lore:smoke version)"
+          test "$ACTUAL_VERSION" = "lore $EXPECTED_VERSION"
+
+          DOCTOR_OUT="$(docker run --rm --read-only lore:smoke doctor)"
+          grep -Fq "PASS  Node.js runtime" <<< "$DOCTOR_OUT"
+          grep -Fq "PASS  Local MCP entrypoint" <<< "$DOCTOR_OUT"
+
+          set +e
+          MCP_OUT="$(docker run --rm --read-only --entrypoint node lore:smoke /app/src/mcp/server.ts 2>/dev/null)"
+          MCP_CODE=$?
+          set -e
+          test "$MCP_CODE" -eq 1
+          test -z "$MCP_OUT"
+
+          test -z "$(docker run --rm --read-only --entrypoint sh lore:smoke -c 'find /app -name "*.test.ts" -o -name "lore.config.json"')"
+
+      - name: Extract GHCR metadata
+        if: steps.plan.outputs.should_push == 'true'
+        id: meta
+        uses: docker/metadata-action@dc8028041063ca52f58999818817cb2184d6323c # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}},enable=${{ github.event_name == 'release' }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ github.event_name == 'release' }}
+            type=raw,value=latest,enable=${{ github.event_name == 'release' && !github.event.release.prerelease }}
+            type=raw,value=${{ steps.manifest.outputs.manual_tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=sha,prefix=sha-
+          labels: |
+            org.opencontainers.image.licenses=Apache-2.0
+
+      - name: Log in to GitHub Container Registry
+        if: steps.plan.outputs.should_push == 'true'
+        uses: docker/login-action@97339b1390f77ddec204e3398c47f7d4642ab7f1 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push multi-arch image
+        if: steps.plan.outputs.should_push == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

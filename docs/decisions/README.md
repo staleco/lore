@@ -17,6 +17,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0010   | [Client integrations](0010-client-integrations.md)                  | Proposed |
 | 0011   | [Supervised OpenCode session](0011-supervised-opencode.md)          | Proposed |
 | 0012   | [Open-core licensing under Apache-2.0](0012-open-core-licensing.md) | Accepted |
+| 0013   | [Container distribution via GHCR](0013-container-distribution.md)   | Proposed |
 
 ## Recording a decision
 
