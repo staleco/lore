@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"image/color"
 	"strings"
 	"testing"
 
@@ -37,6 +38,7 @@ func (f *fakeService) Search(query, category, _ string, _ int) (mcp.SearchResult
 				Path:        d.Path,
 				Category:    d.Category,
 				Frontmatter: d.Frontmatter,
+				Matches:     []mcp.SearchMatch{{LineNumber: 3, Line: "Synthetic match line"}},
 			})
 		}
 	}
@@ -44,26 +46,28 @@ func (f *fakeService) Search(query, category, _ string, _ int) (mcp.SearchResult
 }
 
 func (f *fakeService) Read(path string) (mcp.ReadResult, error) {
-	return mcp.ReadResult{Path: path, Content: f.contents[path]}, nil
+	var doc mcp.DocSummary
+	for _, d := range f.docs {
+		if d.Path == path {
+			doc = d
+			break
+		}
+	}
+	return mcp.ReadResult{
+		Path:        path,
+		Category:    doc.Category,
+		Frontmatter: doc.Frontmatter,
+		TotalLines:  3,
+		Content:     f.contents[path],
+	}, nil
 }
 
 func (f *fakeService) NextAdr() (mcp.NextAdrResult, error) { return f.describe.Adr.Next, nil }
 
 func (f *fakeService) Close() error { return nil }
 
-func TestSanitizeStripsTerminalControls(t *testing.T) {
-	got := Sanitize("hello\x1b[31mworld\u202E\nline2", false)
-	if strings.Contains(got, "\x1b") || strings.Contains(got, "\u202E") || strings.Contains(got, "\n") {
-		t.Fatalf("expected controls stripped, got %q", got)
-	}
-	multi := Sanitize("a\nb\tc\x1b", true)
-	if !strings.Contains(multi, "\n") || !strings.Contains(multi, "\t") || strings.Contains(multi, "\x1b") {
-		t.Fatalf("unexpected multiline sanitization: %q", multi)
-	}
-}
-
-func TestModelLoadsCyclesCategoryAndReadsDocument(t *testing.T) {
-	svc := &fakeService{
+func sampleService() *fakeService {
+	return &fakeService{
 		describe: mcp.DescribeResult{
 			ServerName: "lore",
 			ReadOnly:   true,
@@ -78,18 +82,38 @@ func TestModelLoadsCyclesCategoryAndReadsDocument(t *testing.T) {
 			},
 		},
 		docs: []mcp.DocSummary{
-			{Path: "decisions/0001-queue.md", Category: "decisions", Frontmatter: mcp.Frontmatter{Title: "Queue"}},
-			{Path: "overview.md", Category: "root", Frontmatter: mcp.Frontmatter{Title: "Overview"}},
+			{
+				Path:        "decisions/0001-queue.md",
+				Category:    "decisions",
+				Frontmatter: mcp.Frontmatter{Title: "Queue", Status: "accepted"},
+			},
+			{
+				Path:        "overview.md",
+				Category:    "root",
+				Frontmatter: mcp.Frontmatter{Title: "Overview", Status: "proposed"},
+			},
 		},
 		contents: map[string]string{
 			"decisions/0001-queue.md": "# Queue\n\nSynthetic decision.\n",
 			"overview.md":             "# Overview\n\nSynthetic overview.\n",
 		},
 	}
+}
 
-	m := NewModel(svc)
-	msg := m.Init()()
-	updated, cmd := m.Update(msg)
+func TestSanitizeStripsTerminalControls(t *testing.T) {
+	got := Sanitize("hello\x1b[31mworld\u202E\nline2", false)
+	if strings.Contains(got, "\x1b") || strings.Contains(got, "\u202E") || strings.Contains(got, "\n") {
+		t.Fatalf("expected controls stripped, got %q", got)
+	}
+	multi := Sanitize("a\nb\tc\x1b", true)
+	if !strings.Contains(multi, "\n") || !strings.Contains(multi, "\t") || strings.Contains(multi, "\x1b") {
+		t.Fatalf("unexpected multiline sanitization: %q", multi)
+	}
+}
+
+func TestModelLoadsCyclesCategorySwitchesThemeAndTogglesHelp(t *testing.T) {
+	m := NewModelWithTheme(sampleService(), NewTheme(true, false))
+	updated, cmd := m.Update(m.loadInitial()())
 	m = updated.(Model)
 	if len(m.entries) != 2 {
 		t.Fatalf("expected 2 entries, got %d", len(m.entries))
@@ -103,8 +127,32 @@ func TestModelLoadsCyclesCategoryAndReadsDocument(t *testing.T) {
 	}
 
 	view := m.View()
-	if !view.AltScreen || !strings.Contains(view.Content, "READ-ONLY") {
-		t.Fatalf("expected altscreen READ-ONLY header, got alt=%v", view.AltScreen)
+	if !view.AltScreen || !strings.Contains(view.Content, "READ-ONLY") || !strings.Contains(view.Content, "Twilight") {
+		t.Fatalf("expected Twilight READ-ONLY view, got alt=%v", view.AltScreen)
+	}
+	if !strings.Contains(view.Content, "accepted") {
+		t.Fatal("expected frontmatter status pill in document metadata header")
+	}
+
+	// Toggle theme Twilight -> Paper
+	updated, _ = m.Update(tea.KeyPressMsg{Code: 't', Text: "t"})
+	m = updated.(Model)
+	if m.theme.Palette.Dark || m.theme.Palette.Name != "Paper" {
+		t.Fatalf("expected Paper light palette, got %+v", m.theme.Palette.Name)
+	}
+
+	// Adaptive BackgroundColorMsg back to dark
+	updated, _ = m.Update(tea.BackgroundColorMsg{Color: color.RGBA{R: 16, G: 18, B: 28, A: 255}})
+	m = updated.(Model)
+	if !m.theme.Palette.Dark || m.theme.Palette.Name != "Twilight" {
+		t.Fatalf("expected dark Twilight palette from BackgroundColorMsg, got %+v", m.theme.Palette.Name)
+	}
+
+	// Toggle full help with '?'
+	updated, _ = m.Update(tea.KeyPressMsg{Code: '?', Text: "?"})
+	m = updated.(Model)
+	if !m.help.ShowAll {
+		t.Fatal("expected full help enabled after '?'")
 	}
 
 	// Cycle category -> "decisions"
@@ -113,9 +161,25 @@ func TestModelLoadsCyclesCategoryAndReadsDocument(t *testing.T) {
 	if cmd == nil {
 		t.Fatal("expected fetch command after category cycle")
 	}
-	updated, _ = m.Update(cmd())
+	updated, _ = m.Update(m.fetchDocs("")())
 	m = updated.(Model)
 	if len(m.entries) != 1 || m.entries[0].Category != "decisions" {
 		t.Fatalf("expected decisions filter, got %+v", m.entries)
+	}
+}
+
+func TestNoColorThemeAvoidsAnsiColorCodes(t *testing.T) {
+	m := NewModelWithTheme(sampleService(), NewTheme(true, true))
+	updated, cmd := m.Update(m.loadInitial()())
+	m = updated.(Model)
+	if cmd != nil {
+		updated, _ = m.Update(cmd())
+		m = updated.(Model)
+	}
+	if !m.theme.Palette.NoColor {
+		t.Fatal("expected NoColor palette")
+	}
+	if m.theme.StatusDot("accepted") != "•" {
+		t.Fatalf("expected plain bullet under NO_COLOR, got %q", m.theme.StatusDot("accepted"))
 	}
 }

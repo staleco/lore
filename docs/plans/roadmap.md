@@ -243,18 +243,19 @@ Priority, delivery order and release targets are undecided.
 
 ## Optional Charm TUI package
 
-**Read-only browser implemented (unreleased) · [ADR 0014](../decisions/0014-charm-tui-package.md).**
-The optional Go Charm v2 companion (`packages/lore-tui`, `@staleco/lore-tui`) runs as a stdio MCP
-client behind `lore tui`, leaving core confinement, policy enforcement and zero-dependency Node.js
-24 execution inside `@staleco/lore`.
+**Read-only browser implemented (unreleased) · [ADR 0014](../decisions/0014-charm-tui-package.md) ·
+[Charm TUI plan](charm-tui.md).** The optional Go Charm v2 companion (`packages/lore-tui`,
+`@staleco/lore-tui`) runs as a stdio MCP client behind `lore tui`, leaving core confinement, policy
+enforcement and zero-dependency Node.js 24 execution inside `@staleco/lore`.
 
 - **Implemented:** `pnpm` workspace package scaffold, binary resolver, read-only stdio MCP client,
   `Bubble Tea` / `Bubbles` / `Lip Gloss` / `Glamour` documentation browser, `lore tui` CLI wiring
   and Go cross-compilation CI workflow (`.github/workflows/tui.yml`).
-- **Next:** Interactive `Huh` project onboarding/linking wizards, opt-in writable flows (requiring
-  both a writable registration and explicit launch consent) and published platform
-  `optionalDependencies` packages once public release distribution is decided under
-  [ADR 0007](../decisions/0007-releases.md).
+- **Next:** Follow the [Charm TUI and terminal design plan](charm-tui.md) — Lore-themed TUI and CLI
+  styling (_Illuminated Twilight_ / _Archival Drafting Paper_), `Log` debug output, `Huh`
+  onboarding/assisted-discovery wizards, synthetic `VHS`/`Freeze` demos, `Crush` MCP client
+  evaluation (after MVP 6) and published platform `optionalDependencies` once public distribution is
+  decided under [ADR 0007](../decisions/0007-releases.md).
 
 ## Adoption and rollback
 

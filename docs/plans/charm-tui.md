@@ -1,0 +1,98 @@
+# Charm TUI and terminal design plan
+
+**Status: read-only browser implemented (unreleased) ·
+[ADR 0014](../decisions/0014-charm-tui-package.md).** This plan defines which
+[Charm](https://charm.land/) libraries and tools Lore incorporates, how Lore's brand theme maps to
+the terminal, and the phased milestones for interactive terminal polish.
+
+## Charm product adoption list
+
+### Embedded in `@staleco/lore-tui` (Go companion package)
+
+| Product                                    | Status                   | Role in Lore                                                                                                                                                                                          |
+| ------------------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bubble Tea** (`charm.land/bubbletea/v2`) | Implemented (unreleased) | Core TUI state machine and event loop behind `lore tui`.                                                                                                                                              |
+| **Lip Gloss** (`charm.land/lipgloss/v2`)   | Implemented (unreleased) | Adaptive dark/light layout, borders, status pills and typography hierarchy.                                                                                                                           |
+| **Bubbles** (`charm.land/bubbles/v2`)      | Implemented (unreleased) | Interactive widgets (`viewport`, `textinput`, `spinner`, `help`, `key`; `table` planned for ADR/project views).                                                                                       |
+| **Glamour** (`charm.land/glamour/v2`)      | Implemented (unreleased) | Lore-themed Markdown rendering and syntax-highlighted code blocks in `lore tui`.                                                                                                                      |
+| **Log** (`charm.land/log/v2`)              | Planned (T1)             | Optional sanitized stderr debug logging (`--debug`); never logs document text or writes to stdout.                                                                                                    |
+| **Huh** (`charm.land/huh/v2`)              | Planned (T3)             | Interactive forms, pickers and confirmation wizards for project onboarding/linking, post-MVP [assisted discovery](roadmap.md#assisted-discovery) and [developer enablement](developer-enablement.md). |
+
+### External ecosystem tooling (not embedded in Lore's runtime)
+
+| Product                | Status       | Role in Lore                                                                                                                                  |
+| ---------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Crush** (`crush`)    | Planned (T4) | Evaluate as an MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.                              |
+| **VHS** and **Freeze** | Planned (T4) | Dev-only scripted terminal GIFs and screenshots for [site/](../../site/index.html) and [README.md](../../README.md) using synthetic projects. |
+
+### Explicitly excluded
+
+- **Glow:** superseded by embedding **Glamour** directly inside `lore tui` under Lore's confinement
+  and policy rules.
+- **Gum:** superseded by using **Huh** natively in Go without spawning shell scripts.
+- **Mods and Fantasy:** Lore is model-agnostic over MCP and does not manage LLM credentials or
+  inference loops.
+- **Soft Serve:** outside Lore's local-first, no-Git-invocation boundary.
+
+## Lore terminal theme
+
+Lore's terminal appearance mirrors the documentation site's **Archival Drafting Paper** (light) and
+**Illuminated Twilight** (dark) palette defined in [`site/styles.css`](../../site/styles.css).
+
+| Token   | Illuminated Twilight (dark) | Archival Drafting Paper (light) | Terminal role                                        |
+| ------- | --------------------------- | ------------------------------- | ---------------------------------------------------- |
+| Canvas  | `#10121c`                   | `#f6f3ec`                       | Primary background / dark code block ground          |
+| Surface | `#171a28`                   | `#ffffff`                       | Card/header/code block surface                       |
+| Subtle  | `#262b3d`                   | `#ece8dd`                       | Secondary bar / selected tint                        |
+| Ink     | `#f3f1ea`                   | `#141726`                       | Primary text and titles                              |
+| Body    | `#a4a29a`                   | `#5c5a54`                       | Body prose and secondary descriptions                |
+| Muted   | `#84817a`                   | `#7c7970`                       | Borders, line numbers, help hints                    |
+| Cobalt  | `#6b93ff`                   | `#2653d6`                       | Active focus border, headings, links, matching paths |
+| Iris    | `#b094e8`                   | `#7a56b8`                       | ADR/decision accents, category pills, blockquotes    |
+| Rose    | `#f08ab0`                   | `#d65c8a`                       | Inline code, errors (`FAIL`), deprecated status      |
+| Emerald | `#4cd396`                   | `#1d7a52`                       | `READ-ONLY` badge, `PASS`, verified/accepted status  |
+| Amber   | `#f2b450`                   | `#c9831a`                       | `WARN`, proposed/experimental status                 |
+
+### Terminal behavior rules
+
+- **Adaptive light/dark:** `lore tui` detects terminal background automatically via Bubble Tea v2
+  (`tea.BackgroundColorMsg`) and provides an explicit `t` key to switch between Illuminated Twilight
+  and Archival Drafting Paper.
+- **`NO_COLOR` and scriptability:** Both `lore tui` and the Node CLI honor `NO_COLOR`.
+  Non-interactive CLI commands (`status`, `doctor`, `search`, `list`, `adr`, `project list`) apply
+  subtle Lore styling only when stdout is an interactive TTY and emit plain unstyled text when piped
+  or redirected.
+- **Sanitized output:** Untrusted Markdown, frontmatter and paths always strip terminal control and
+  bidi sequences before styling or Glamour rendering.
+
+## Milestones
+
+### T1 — Lore-themed Charm TUI polish _(implemented, unreleased)_
+
+- Replace placeholder ANSI colors in `packages/lore-tui` with the exact Illuminated Twilight /
+  Archival Drafting Paper Lip Gloss v2 palette and custom Glamour v2 Markdown stylesheet.
+- Add a document metadata header strip (title, relative path, category pill, status pill, line
+  count), `bubbles/v2/spinner` loading state, `bubbles/v2/help` + `bubbles/v2/key` toggleable
+  keybinding bar (`?`), search match snippets and scroll progress indicator.
+- Add optional sanitized stderr debug logging (`--debug`).
+
+### T2 — Lore-themed TTY output for non-interactive CLI _(implemented, unreleased)_
+
+- Add a zero-dependency Node 24 TTY theme helper (`src/cli/theme.ts`) using Lore's semantic palette
+  only on interactive TTY stdout when `NO_COLOR` is unset.
+- Style `status`, `doctor` (`PASS`/`WARN`/`FAIL`), `search`, `list`, `adr` and `project list` while
+  keeping piped/test output 100% plain text.
+
+### T3 — Interactive `Huh` workflows
+
+- Add `charm.land/huh/v2` forms for guided project onboarding/linking and post-MVP
+  [assisted discovery](roadmap.md#assisted-discovery) prompts, preserving atomic registry locking
+  and explicit confirmation.
+- Add interactive client preview/consent flows once a client reaches verified installation status.
+
+### T4 — Synthetic `VHS` / `Freeze` demos and `Crush` evaluation
+
+- Add reproducible `VHS` tape scripts against synthetic projects to generate terminal GIFs and
+  `Freeze` screenshots for the static site and README.
+- Evaluate `Crush` as an MCP client candidate in
+  [client compatibility](../reference/client-compatibility.md) after MVP 6.

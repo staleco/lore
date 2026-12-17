@@ -2,8 +2,11 @@ package ui
 
 import (
 	"fmt"
+	"math"
 	"strings"
 
+	"charm.land/bubbles/v2/help"
+	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
@@ -52,6 +55,10 @@ type docReadMsg struct {
 // Model is the Bubble Tea v2 model for Lore's read-only documentation browser.
 type Model struct {
 	svc           mcp.Service
+	theme         Theme
+	keys          keyMap
+	help          help.Model
+	spinner       spinner.Model
 	width         int
 	height        int
 	focus         focusPane
@@ -71,39 +78,25 @@ type Model struct {
 	loading       bool
 }
 
-var (
-	headerStyle = lipgloss.NewStyle().
-			Bold(true).
-			Foreground(lipgloss.Color("230")).
-			Background(lipgloss.Color("62")).
-			Padding(0, 1)
-	badgeStyle = lipgloss.NewStyle().
-			Bold(true).
-			Foreground(lipgloss.Color("230")).
-			Background(lipgloss.Color("28")).
-			Padding(0, 1)
-	borderStyle = lipgloss.NewStyle().
-			Border(lipgloss.RoundedBorder()).
-			BorderForeground(lipgloss.Color("240"))
-	activeBorderStyle = lipgloss.NewStyle().
-				Border(lipgloss.RoundedBorder()).
-				BorderForeground(lipgloss.Color("63"))
-	selectedRowStyle = lipgloss.NewStyle().
-				Bold(true).
-				Foreground(lipgloss.Color("230")).
-				Background(lipgloss.Color("63"))
-	mutedStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("244"))
-	errorStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("196"))
-)
-
 // NewModel initializes a read-only Lore documentation browser backed by svc.
 func NewModel(svc mcp.Service) Model {
+	return NewModelWithTheme(svc, NewTheme(true, NoColorEnabled()))
+}
+
+// NewModelWithTheme initializes a Model with an explicit Theme (useful in tests).
+func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 	ti := textinput.New()
 	ti.Placeholder = "Search docs... (Enter to search, Esc to cancel)"
 	ti.Prompt = "/ "
+	sp := spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(theme.Spinner))
 	vp := viewport.New(viewport.WithWidth(60), viewport.WithHeight(20))
+	h := help.New()
 	return Model{
 		svc:         svc,
+		theme:       theme,
+		keys:        defaultKeys(),
+		help:        h,
+		spinner:     sp,
 		width:       100,
 		height:      30,
 		focus:       paneList,
@@ -115,7 +108,7 @@ func NewModel(svc mcp.Service) Model {
 }
 
 func (m Model) Init() tea.Cmd {
-	return m.loadInitial()
+	return tea.Batch(m.loadInitial(), m.spinner.Tick, tea.RequestBackgroundColor)
 }
 
 func (m Model) loadInitial() tea.Cmd {
@@ -196,13 +189,26 @@ func (m Model) readSelected() tea.Cmd {
 	}
 }
 
+func (m *Model) applyTheme(dark bool) {
+	m.theme = NewTheme(dark, m.theme.Palette.NoColor)
+	m.spinner.Style = m.theme.Spinner
+	if m.currentDoc != nil {
+		m.renderDocContent(*m.currentDoc)
+	}
+}
+
 func (m *Model) layout() {
 	listWidth := m.listWidth()
 	readerWidth := max(24, m.width-listWidth-6)
-	bodyHeight := max(6, m.height-6)
+	footerLines := 1
+	if m.help.ShowAll {
+		footerLines = 4
+	}
+	bodyHeight := max(6, m.height-4-footerLines)
 	m.searchInput.SetWidth(max(16, listWidth-4))
+	m.help.SetWidth(max(20, m.width-2))
 	m.viewport.SetWidth(readerWidth)
-	m.viewport.SetHeight(bodyHeight)
+	m.viewport.SetHeight(max(3, bodyHeight-3))
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
 	}
@@ -210,11 +216,11 @@ func (m *Model) layout() {
 
 func (m Model) listWidth() int {
 	w := m.width / 3
-	if w < 28 {
-		w = 28
+	if w < 30 {
+		w = 30
 	}
-	if w > 48 {
-		w = 48
+	if w > 50 {
+		w = 50
 	}
 	return w
 }
@@ -224,7 +230,7 @@ func (m *Model) renderDocContent(doc mcp.ReadResult) {
 	wrap := max(20, m.viewport.Width()-2)
 	rendered := safe
 	if r, err := glamour.NewTermRenderer(
-		glamour.WithStandardStyle("dark"),
+		glamour.WithStyles(m.theme.GlamourStyle()),
 		glamour.WithWordWrap(wrap),
 	); err == nil {
 		if out, rerr := r.Render(safe); rerr == nil {
@@ -237,11 +243,21 @@ func (m *Model) renderDocContent(doc mcp.ReadResult) {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.BackgroundColorMsg:
+		m.applyTheme(msg.IsDark())
+		return m, nil
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 		m.layout()
 		return m, nil
+	case spinner.TickMsg:
+		if !m.loading {
+			return m, nil
+		}
+		var cmd tea.Cmd
+		m.spinner, cmd = m.spinner.Update(msg)
+		return m, cmd
 	case loadedMsg:
 		m.loading = false
 		if msg.err != nil {
@@ -299,38 +315,45 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	key := msg.String()
-	if key == "ctrl+c" {
+	keyStr := msg.String()
+	if keyStr == "ctrl+c" {
 		return m, tea.Quit
 	}
 	if m.focus == paneSearch {
-		switch key {
+		switch keyStr {
 		case "esc":
 			m.searchInput.Blur()
 			m.focus = paneList
 			if m.activeQuery != "" {
 				m.searchInput.SetValue("")
 				m.loading = true
-				return m, m.fetchDocs("")
+				return m, tea.Batch(m.fetchDocs(""), m.spinner.Tick)
 			}
 			return m, nil
 		case "enter":
 			m.searchInput.Blur()
 			m.focus = paneList
 			m.loading = true
-			return m, m.fetchDocs(m.searchInput.Value())
+			return m, tea.Batch(m.fetchDocs(m.searchInput.Value()), m.spinner.Tick)
 		}
 		var cmd tea.Cmd
 		m.searchInput, cmd = m.searchInput.Update(msg)
 		return m, cmd
 	}
 
-	switch key {
+	switch keyStr {
 	case "q":
 		return m, tea.Quit
 	case "/":
 		m.focus = paneSearch
 		return m, m.searchInput.Focus()
+	case "?":
+		m.help.ShowAll = !m.help.ShowAll
+		m.layout()
+		return m, nil
+	case "t":
+		m.applyTheme(!m.theme.Palette.Dark)
+		return m, nil
 	case "tab":
 		if m.focus == paneList {
 			m.focus = paneReader
@@ -344,14 +367,14 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.categoryIndex = (m.categoryIndex + 1) % len(m.categories)
 		}
 		m.loading = true
-		return m, m.fetchDocs(m.activeQuery)
+		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
 	case "a":
 		m.adrOnly = !m.adrOnly
 		m.loading = true
-		return m, m.fetchDocs(m.activeQuery)
+		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
 	case "r":
 		m.loading = true
-		return m, m.fetchDocs(m.activeQuery)
+		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
 	}
 
 	if m.focus == paneReader {
@@ -360,7 +383,7 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	}
 
-	switch key {
+	switch keyStr {
 	case "j", "down":
 		if m.selected < len(m.entries)-1 {
 			m.selected++
@@ -379,71 +402,129 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) renderHeader() string {
+	parts := []string{
+		m.theme.Brand.Render("LORE"),
+		m.theme.ReadOnly.Render("READ-ONLY"),
+	}
 	name := "lore"
 	if m.hasDescribe && m.describe.ServerName != "" {
 		name = Sanitize(m.describe.ServerName, false)
 	}
+	parts = append(parts, m.theme.PillCobalt.Render(fmt.Sprintf("%s · %d docs", name, m.totalMatched)))
 	filter := "all"
 	if cat := m.activeCategory(); cat != "" {
 		filter = Sanitize(cat, false)
 	}
-	adrText := ""
+	parts = append(parts, m.theme.PillIris.Render("category: "+filter))
 	if m.hasDescribe && m.describe.Adr.Next.NextNumber != "" {
-		adrText = fmt.Sprintf("  next ADR: %s", Sanitize(m.describe.Adr.Next.NextNumber, false))
+		parts = append(parts, m.theme.PillMuted.Render("next ADR: "+Sanitize(m.describe.Adr.Next.NextNumber, false)))
 	}
-	info := fmt.Sprintf(" %s  docs:%d  category:%s%s", name, m.totalMatched, filter, adrText)
-	if m.activeQuery != "" {
-		info += fmt.Sprintf("  query:%q", Sanitize(m.activeQuery, false))
+	parts = append(parts, m.theme.PillMuted.Render(m.theme.Palette.Name))
+	if m.loading {
+		parts = append(parts, m.spinner.View())
 	}
-	return lipgloss.JoinHorizontal(lipgloss.Center, headerStyle.Render("LORE"), badgeStyle.Render("READ-ONLY"), info)
+	return strings.Join(parts, " ")
+}
+
+func truncate(s string, maxWidth int) string {
+	if maxWidth <= 3 || len(s) <= maxWidth {
+		return s
+	}
+	return s[:maxWidth-3] + "..."
 }
 
 func (m Model) renderListPane(width, height int) string {
 	var b strings.Builder
 	b.WriteString(m.searchInput.View())
-	b.WriteString("\n\n")
-	visibleRows := max(1, height-3)
-	start := 0
-	if m.selected >= visibleRows {
-		start = m.selected - visibleRows + 1
+	b.WriteString("\n")
+	if m.activeQuery != "" {
+		b.WriteString(m.theme.Muted.Render(fmt.Sprintf("Search: %q (%d)", Sanitize(m.activeQuery, false), m.totalMatched)))
+	} else {
+		b.WriteString(m.theme.Divider.Render(strings.Repeat("─", max(1, width-2))))
 	}
-	end := min(len(m.entries), start+visibleRows)
+	b.WriteString("\n")
+
+	innerW := max(8, width-2)
+	rowLines := 1
+	if m.activeQuery != "" {
+		rowLines = 2
+	}
+	visibleEntries := max(1, (height-3)/rowLines)
+	start := 0
+	if m.selected >= visibleEntries {
+		start = m.selected - visibleEntries + 1
+	}
+	end := min(len(m.entries), start+visibleEntries)
 	for i := start; i < end; i++ {
 		e := m.entries[i]
 		label := e.Path
 		if e.Title != "" {
 			label = fmt.Sprintf("%s — %s", e.Path, e.Title)
 		}
-		if len(label) > width-2 {
-			label = label[:max(1, width-5)] + "..."
-		}
+		line := fmt.Sprintf("%s %s", m.theme.StatusDot(e.Status), truncate(label, innerW-2))
 		if i == m.selected {
-			b.WriteString(selectedRowStyle.Width(width - 2).Render(label))
+			b.WriteString(m.theme.SelectedRow.Width(innerW).Render("▸ " + truncate(label, innerW-2)))
 		} else {
-			b.WriteString(label)
+			b.WriteString(m.theme.RowPath.Render(line))
 		}
 		b.WriteString("\n")
+		if m.activeQuery != "" {
+			sample := "path match"
+			if e.MatchSample != "" {
+				sample = fmt.Sprintf("L%d: %s", e.MatchLine, e.MatchSample)
+			}
+			b.WriteString(m.theme.Snippet.Render("  " + truncate(sample, innerW-2)))
+			b.WriteString("\n")
+		}
 	}
 	if len(m.entries) == 0 && !m.loading {
-		b.WriteString(mutedStyle.Render("No documents matched."))
+		b.WriteString(m.theme.Muted.Render("No documents matched."))
 	}
-	style := borderStyle
+	style := m.theme.Pane
 	if m.focus == paneList || m.focus == paneSearch {
-		style = activeBorderStyle
+		style = m.theme.ActivePane
 	}
 	return style.Width(width).Height(height).Render(b.String())
 }
 
-func (m Model) renderReaderPane(width, height int) string {
-	style := borderStyle
-	if m.focus == paneReader {
-		style = activeBorderStyle
+func (m Model) renderDocMeta(width int) string {
+	if m.currentDoc == nil {
+		return m.theme.Muted.Render("Select a document to read.")
 	}
-	return style.Width(width).Height(height).Render(m.viewport.View())
+	doc := m.currentDoc
+	title := Sanitize(doc.Frontmatter.Title, false)
+	if title == "" {
+		title = Sanitize(doc.Path, false)
+	}
+	pct := int(math.Round(m.viewport.ScrollPercent() * 100))
+	top := m.theme.DocTitle.Render(truncate(title, max(12, width-4)))
+	metaParts := []string{
+		m.theme.PillCobalt.Render(Sanitize(doc.Path, false)),
+		m.theme.PillIris.Render(Sanitize(doc.Category, false)),
+	}
+	if pill := m.theme.StatusPill(doc.Frontmatter.Status); pill != "" {
+		metaParts = append(metaParts, pill)
+	}
+	metaParts = append(metaParts, m.theme.Muted.Render(fmt.Sprintf("%d lines · %d%%", doc.TotalLines, pct)))
+	divider := m.theme.Divider.Render(strings.Repeat("─", max(1, width-2)))
+	return strings.Join([]string{top, strings.Join(metaParts, " "), divider}, "\n")
+}
+
+func (m Model) renderReaderPane(width, height int) string {
+	content := m.renderDocMeta(width) + "\n" + m.viewport.View()
+	style := m.theme.Pane
+	if m.focus == paneReader {
+		style = m.theme.ActivePane
+	}
+	return style.Width(width).Height(height).Render(content)
 }
 
 func (m Model) View() tea.View {
-	bodyHeight := max(6, m.height-5)
+	footerLines := 1
+	if m.help.ShowAll {
+		footerLines = 4
+	}
+	bodyHeight := max(6, m.height-3-footerLines)
 	listW := m.listWidth()
 	readerW := max(24, m.width-listW-4)
 	body := lipgloss.JoinHorizontal(
@@ -451,9 +532,9 @@ func (m Model) View() tea.View {
 		m.renderListPane(listW, bodyHeight),
 		m.renderReaderPane(readerW, bodyHeight),
 	)
-	footer := mutedStyle.Render("j/k navigate • enter open • tab pane • / search • c category • a ADRs • r refresh • q quit")
+	footer := m.help.View(m.keys)
 	if m.errMsg != "" {
-		footer = errorStyle.Render("Error: " + m.errMsg)
+		footer = m.theme.Error.Render("Error: " + m.errMsg)
 	}
 	v := tea.NewView(strings.Join([]string{m.renderHeader(), body, footer}, "\n"))
 	v.AltScreen = true
