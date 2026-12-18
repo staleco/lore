@@ -55,6 +55,14 @@ it('allows only local imports and Node built-ins at runtime, plus declared tooli
 			if (isBuiltin(fileName)) continue;
 			if (fileName.startsWith('./') || fileName.startsWith('../')) {
 				const target = relative(root, resolve(dirname(file), fileName));
+				if (
+					path.startsWith(`src${sep}`) &&
+					!path.endsWith('.test.ts') &&
+					target.startsWith(`packages${sep}`)
+				) {
+					violations.push(`${path}: ${fileName} (core src/ must not statically import packages/)`);
+					continue;
+				}
 				if (!isAbsolute(target) && target !== '..' && !target.startsWith(`..${sep}`)) continue;
 			} else if (path.startsWith(`tests${sep}`) || path.endsWith('.test.ts')) {
 				const tools = Object.keys(manifest.devDependencies);

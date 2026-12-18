@@ -45,9 +45,9 @@ Publish multi-architecture (`linux/amd64`, `linux/arm64`) OCI images to GitHub C
   automatically trigger downstream `on: release` workflows; publish container images for those
   releases via manual `workflow_dispatch` (`dry_run: false`).
 - **Continuous verification:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) enforces
-  `.node-version` ↔ `Dockerfile` parity, workflow SHA pinning, dependency audits, repository
-  boundaries and a non-pushing container build + smoke test on pull requests, `main` and a weekly
-  schedule.
+  `.node-version` ↔ `Dockerfile` parity, workflow SHA pinning, dependency audits and repository
+  boundaries automatically, with an opt-in manual non-pushing container build + smoke test
+  (`workflow_dispatch`, `container: true`; also executed before publishing in `docker-publish.yml`).
 
 ## Alternatives considered
 

@@ -26,7 +26,7 @@ export async function run(
 		if (command.name === 'registry') return runRegistry(command.command);
 		if (command.name === 'client') return runClient(command.command);
 		if (command.name === 'document') return runDocument(command.command);
-		if (command.name === 'tui') return runTui(command.command);
+		if (command.name === 'tui') return await runTui(command.command);
 		const report = await collectStatus(command.target, stdin, signal);
 		return render(command.name, report);
 	} catch (error) {

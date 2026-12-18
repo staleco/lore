@@ -60,12 +60,12 @@ for any client.
 
 The CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks pull requests,
 pushes to `main` and a weekly schedule: Linux and macOS `pnpm check`, PR Conventional Commits,
-workflow and composite-action SHA pinning, Node/Dockerfile parity, relative documentation links,
-dependency audits and a non-pushing container smoke test. Changes under `packages/lore-tui/` or
-`src/mcp/` also trigger the Charm TUI workflow
-([`.github/workflows/tui.yml`](.github/workflows/tui.yml)), which runs `go test -v ./...` and
-cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`, `linux/amd64` and `linux/arm64`.
-The static documentation site is deployed manually via
+workflow and composite-action SHA pinning, Node/Dockerfile parity, relative documentation links and
+dependency audits, plus an opt-in manual container smoke test (`workflow_dispatch` with
+`container: true`). Changes under `packages/lore-tui/` or `src/mcp/` also trigger the Charm TUI
+workflow ([`.github/workflows/tui.yml`](.github/workflows/tui.yml)), which runs `go test -v ./...`
+and cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`, `linux/amd64` and
+`linux/arm64`. The static documentation site is deployed manually via
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (see the
 [GitHub Pages guide](docs/guides/github-pages.md)). Use Conventional Commits (supported by Python
 Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history

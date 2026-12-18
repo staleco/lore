@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
-import { runTui } from './tui.ts';
+import { resolveOptionalTuiBinary, runTui } from './tui.ts';
 import { tuiArguments } from './tuiArguments.ts';
 
 const dirs: string[] = [];
@@ -86,9 +86,15 @@ describe('tuiArguments', () => {
 });
 
 describe('runTui', () => {
-	it('refuses to run without an interactive terminal', () => {
+	it('returns undefined cleanly when the optional TUI package resolver is absent', async () => {
+		await expect(
+			resolveOptionalTuiBinary('/nonexistent/resolveBinary.ts'),
+		).resolves.toBeUndefined();
+	});
+
+	it('refuses to run without an interactive terminal', async () => {
 		const { policyPath } = syntheticPolicy();
-		const output = runTui(
+		const output = await runTui(
 			{ mode: 'browse', debug: false, config: policyPath },
 			{ interactive: false },
 		);
@@ -97,9 +103,9 @@ describe('runTui', () => {
 		expect(output.stderr).toContain('Interactive terminal required');
 	});
 
-	it('fails closed before launching when binding is invalid or unlinked', () => {
+	it('fails closed before launching when binding is invalid or unlinked', async () => {
 		let launched = false;
-		const output = runTui(
+		const output = await runTui(
 			{ mode: 'browse', debug: false, config: '/nonexistent/lore.config.json' },
 			{
 				interactive: true,
@@ -115,8 +121,8 @@ describe('runTui', () => {
 		expect(output.stderr).toContain('Could not bind');
 	});
 
-	it('reports build instructions when the optional TUI binary is unavailable', () => {
-		const output = runTui(
+	it('reports build instructions when the optional TUI binary is unavailable', async () => {
+		const output = await runTui(
 			{ mode: 'onboard', debug: false },
 			{ interactive: true, resolveBinary: () => undefined },
 		);
@@ -124,11 +130,11 @@ describe('runTui', () => {
 		expect(output.stderr).toContain('pnpm run build:tui');
 	});
 
-	it('launches browse mode with explicit node, server script, binding and optional --debug', () => {
+	it('launches browse mode with explicit node, server script, binding and optional --debug', async () => {
 		const { policyPath, docsRoot } = syntheticPolicy();
 		let receivedBinary = '';
 		let receivedArgs: readonly string[] = [];
-		const output = runTui(
+		const output = await runTui(
 			{ mode: 'browse', debug: true, config: policyPath, root: docsRoot },
 			{
 				interactive: true,
@@ -160,9 +166,9 @@ describe('runTui', () => {
 		expect(receivedArgs).not.toContain('--read-write');
 	});
 
-	it('launches onboard mode with explicit node and cli script', () => {
+	it('launches onboard mode with explicit node and cli script', async () => {
 		let receivedArgs: readonly string[] = [];
-		const output = runTui(
+		const output = await runTui(
 			{ mode: 'onboard', debug: true },
 			{
 				interactive: true,
