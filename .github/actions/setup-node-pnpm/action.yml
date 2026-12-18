@@ -1,0 +1,26 @@
+name: Setup Node.js and pnpm
+description: Set up pinned Node.js (and optionally pnpm + frozen workspace dependencies)
+
+inputs:
+  pnpm:
+    description: Install pnpm via pnpm/action-setup
+    required: false
+    default: 'true'
+  install:
+    description: Enable pnpm store caching and run pnpm install --frozen-lockfile
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - if: inputs.pnpm == 'true' || inputs.install == 'true'
+      uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version-file: .node-version
+        cache: ${{ inputs.install == 'true' && 'pnpm' || '' }}
+        package-manager-cache: ${{ inputs.install == 'true' }}
+    - if: inputs.install == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile

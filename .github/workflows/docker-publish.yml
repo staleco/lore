@@ -58,6 +58,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          pnpm: 'false'
+
       - name: Verify Node parity and resolve manual tag
         id: manifest
         shell: bash
@@ -65,8 +69,7 @@ jobs:
           RAW_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          EXPECTED_NODE="$(tr -d '\r\n' < .node-version)"
-          grep -Eq "^FROM[[:space:]]+node:${EXPECTED_NODE}-slim([[:space:]]|$)" Dockerfile
+          node scripts/ci/check-hygiene.ts --only node-parity
           VERSION="$(node --input-type=module -e 'import fs from "node:fs"; console.log(JSON.parse(fs.readFileSync("package.json", "utf8")).version)')"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if [ -n "$RAW_TAG" ]; then
@@ -76,7 +79,7 @@ jobs:
           fi
 
       - uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # v4.0.0
-      - uses: docker/setup-buildx-action@b5ca514318868acec7f0b50308003f9b2d88a4d4 # v4.4.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build single-arch smoke image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -88,31 +91,14 @@ jobs:
           cache-from: type=gha
 
       - name: Smoke-test container image
-        shell: bash
         env:
           EXPECTED_VERSION: ${{ steps.manifest.outputs.version }}
-        run: |
-          set -euo pipefail
-          ACTUAL_VERSION="$(docker run --rm --read-only lore:smoke version)"
-          test "$ACTUAL_VERSION" = "lore $EXPECTED_VERSION"
-
-          DOCTOR_OUT="$(docker run --rm --read-only lore:smoke doctor)"
-          grep -Fq "PASS  Node.js runtime" <<< "$DOCTOR_OUT"
-          grep -Fq "PASS  Local MCP entrypoint" <<< "$DOCTOR_OUT"
-
-          set +e
-          MCP_OUT="$(docker run --rm --read-only --entrypoint node lore:smoke /app/src/mcp/server.ts 2>/dev/null)"
-          MCP_CODE=$?
-          set -e
-          test "$MCP_CODE" -eq 1
-          test -z "$MCP_OUT"
-
-          test -z "$(docker run --rm --read-only --entrypoint sh lore:smoke -c 'find /app -name "*.test.ts" -o -name "lore.config.json"')"
+        run: node scripts/ci/smoke-container.ts lore:smoke --version "$EXPECTED_VERSION"
 
       - name: Extract GHCR metadata
         if: steps.plan.outputs.should_push == 'true'
         id: meta
-        uses: docker/metadata-action@dc8028041063ca52f58999818817cb2184d6323c # v6.2.0
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
@@ -126,7 +112,7 @@ jobs:
 
       - name: Log in to GitHub Container Registry
         if: steps.plan.outputs.should_push == 'true'
-        uses: docker/login-action@97339b1390f77ddec204e3398c47f7d4642ab7f1 # v4.8.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

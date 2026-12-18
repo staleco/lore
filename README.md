@@ -46,18 +46,36 @@ project. [Register a project](#register-a-project) to check its documentation. S
 profiles and assistant settings alone. See [updates and removal](docs/reference/cli.md#cli-setup)
 before moving the checkout. To work without installing, use `pnpm lore` from the checkout root.
 
-## Search and read documentation
+## Search, list and read documentation
 
-From a [linked checkout](#register-a-project), search for a term, then read a path from the results:
+From a [linked checkout](#register-a-project) (using `--workspace "$PWD"`) or from anywhere by
+project ID (`--project atlas`), search, list or read Markdown and ADRs:
 
 ```sh
 lore search "authentication" --workspace "$PWD"
 lore read architecture/overview.md --workspace "$PWD"
+lore list --category decisions --status accepted --project atlas
+lore adr list --project atlas
+lore adr read 4 --project atlas
+lore adr next --project atlas
 ```
 
 Replace `architecture/overview.md` with a path relative to the project's documentation root. The
-[document commands](docs/reference/cli.md#document-commands) are read-only. Each invocation uses the
-workspace you supply, so two terminals can use different projects at the same time.
+[document commands](docs/reference/cli.md#document-commands) are strictly read-only. Each invocation
+uses the explicit workspace or project you supply, so two terminals can use different projects at
+the same time. See the [terminal browsing guide](docs/guides/browse-and-read-docs.md).
+
+For full-screen interactive browsing and a guided onboarding wizard, build the optional Go Charm TUI
+once (requires Go matching [`packages/lore-tui/go.mod`](packages/lore-tui/go.mod)):
+
+```sh
+pnpm run build:tui
+lore tui --workspace "$PWD"
+lore tui onboard
+```
+
+See the [Charm TUI guide](docs/guides/charm-tui.md) for keybindings, adaptive theming and `--debug`
+stderr tracing. Non-TUI commands work without Go.
 
 ## Check a client or start a server
 
@@ -111,7 +129,9 @@ pnpm check
 
 The checks cover formatting, linting, strict type checking, the engine, MCP, diagnostics, the
 registry and repository boundaries. Run `pnpm test:isolation` to exercise simultaneous projects and
-probes. Tests use disposable synthetic projects and require no registrations or credentials.
+probes. Tests use disposable synthetic projects and require no registrations or credentials. If you
+also work on the optional Go Charm TUI package (`packages/lore-tui`), install Go (`1.26.0` or newer)
+and run `pnpm run build:tui` and `pnpm --filter @staleco/lore-tui run test:go`.
 
 ## Register a project
 
@@ -165,8 +185,11 @@ lore status --workspace "$PWD"
 ```
 
 Your shell supplies the absolute path. Lore never picks a project from the launch directory alone.
-From the Lore checkout, `node src/mcp/server.ts --workspace /example/dashboard` serves Atlas. The
-server [binds once at startup](docs/guides/workspace-selection.md).
+You can also use `lore tui onboard` for a guided interactive wizard,
+`lore project remove ID [--unlink]` to remove a registration, or `lore edit` to edit `projects.json`
+safely in `VISUAL` or `EDITOR`. From the Lore checkout,
+`node src/mcp/server.ts --workspace /example/dashboard` serves Atlas. The server
+[binds once at startup](docs/guides/workspace-selection.md).
 
 ## Start here
 

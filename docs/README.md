@@ -10,6 +10,8 @@ direction. Implementation and adoption have separate milestones.
 | What belongs in each module?          | [Architecture overview](architecture/overview.md)                                             |
 | How do I install or remove the CLI?   | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
 | How do I check my installation?       | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
+| How do I browse and read docs in CLI? | [Browse, search and read docs](guides/browse-and-read-docs.md)                                |
+| How do I use the interactive TUI?     | [Use the interactive Charm TUI](guides/charm-tui.md)                                          |
 | Can I try two projects without setup? | [Disposable CLI walkthrough](guides/manual-opencode.md)                                       |
 | What can a probe verify?              | [Diagnostic evidence](architecture/diagnostics.md)                                            |
 | How do I inspect a registration?      | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |

@@ -5,31 +5,41 @@
 Select the Node.js version in [`.node-version`](.node-version). With Corepack available, run
 `corepack enable pnpm` once, or install the exact pnpm version specified by `packageManager` in
 [`package.json`](package.json). Then run `pnpm install --frozen-lockfile` from the repository root.
-No build, client registration or sibling checkout is required.
+The repository uses a `pnpm` workspace ([`pnpm-workspace.yaml`](pnpm-workspace.yaml)) keeping root
+`@staleco/lore` dependency-free. No build, Go toolchain, client registration or sibling checkout is
+required to work on the Node.js core, CLI, registry or MCP server.
+
+If you are working on or running the optional Go Charm TUI companion (`packages/lore-tui`,
+[ADR 0014](docs/decisions/0014-charm-tui-package.md)), also install Go matching
+[`packages/lore-tui/go.mod`](packages/lore-tui/go.mod) (`1.26.0` or newer) and run
+`pnpm run build:tui` to compile the local binary. See the
+[Charm TUI guide](docs/guides/charm-tui.md).
 
 For optional [per-user CLI setup](docs/reference/cli.md#cli-setup), preview `pnpm run install:cli`
 from a stable checkout. Use `pnpm run uninstall:cli` to preview removal. Both require `--apply` to
 write. For development, `pnpm lore` runs directly from the checkout. Test setup with
 `pnpm exec vitest run tests/installation/ --no-file-parallelism` using disposable homes.
 
-| Command                   | Purpose                                                       |
-| ------------------------- | ------------------------------------------------------------- |
-| `pnpm check`              | Run the full CI verification sequence locally.                |
-| `pnpm format`             | Apply Biome formatting to the checkout; review the diff.      |
-| `pnpm format:check`       | Check formatting without writing files.                       |
-| `pnpm lint`               | Run Biome linting with warnings treated as errors.            |
-| `pnpm typecheck`          | Check TypeScript without emitting JavaScript.                 |
-| `pnpm test`               | Run all available Vitest suites once.                         |
-| `pnpm run build:tui`      | Build the optional Go Charm TUI binary locally (requires Go). |
-| `pnpm test:boundaries`    | Check package, import and fixture boundaries.                 |
-| `pnpm test:mcp`           | Check startup, protocol, schemas, dispatch and framing.       |
-| `pnpm test:cli`           | Check CLI parsing, output streams and exit statuses.          |
-| `pnpm test:diagnostics`   | Check binding, probe lifecycle and findings.                  |
-| `pnpm test:clients`       | Check client inspection and OpenCode plugin recovery.         |
-| `pnpm test:registry`      | Check registration, linking and safe persistence.             |
-| `pnpm test:integration`   | Exercise the CLI and MCP entrypoints in Node.                 |
-| `pnpm test:compatibility` | Verify tool contracts and diagnostic evidence.                |
-| `pnpm test:isolation`     | Exercise independent sessions, servers and probes.            |
+| Command                                       | Purpose                                                                |
+| --------------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm check`                                  | Run the full CI verification sequence locally.                         |
+| `pnpm check:hygiene`                          | Check workflow SHA pins, Node/Dockerfile parity and doc links.         |
+| `pnpm format`                                 | Apply Biome formatting to the checkout; review the diff.               |
+| `pnpm format:check`                           | Check formatting without writing files.                                |
+| `pnpm lint`                                   | Run Biome linting with warnings treated as errors.                     |
+| `pnpm typecheck`                              | Check TypeScript without emitting JavaScript.                          |
+| `pnpm test`                                   | Run all available Vitest suites once.                                  |
+| `pnpm run build:tui`                          | Build the optional Go Charm TUI binary locally (requires Go).          |
+| `pnpm --filter @staleco/lore-tui run test:go` | Run Go unit, MCP integration, debuglog and wizard tests (requires Go). |
+| `pnpm test:boundaries`                        | Check package, import and fixture boundaries.                          |
+| `pnpm test:mcp`                               | Check startup, protocol, schemas, dispatch and framing.                |
+| `pnpm test:cli`                               | Check CLI parsing, output streams and exit statuses.                   |
+| `pnpm test:diagnostics`                       | Check binding, probe lifecycle and findings.                           |
+| `pnpm test:clients`                           | Check client inspection and OpenCode plugin recovery.                  |
+| `pnpm test:registry`                          | Check registration, linking and safe persistence.                      |
+| `pnpm test:integration`                       | Exercise the CLI and MCP entrypoints in Node.                          |
+| `pnpm test:compatibility`                     | Verify tool contracts and diagnostic evidence.                         |
+| `pnpm test:isolation`                         | Exercise independent sessions, servers and probes.                     |
 
 ## Propose a change
 
@@ -48,16 +58,21 @@ for any client.
 4. Describe the change, evidence, compatibility impact and any recovery steps in the pull request.
    Include only synthetic inputs and sanitized output.
 
-The CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks pull requests and
-pushes to `main` on Linux and macOS. The complementary quality workflow
-([`.github/workflows/quality.yml`](.github/workflows/quality.yml)) verifies workflow SHA pinning,
-Node/Dockerfile parity, relative documentation links, dependency audits, repository boundaries and a
-non-pushing container smoke test. Use Conventional Commits (supported by Python Commitizen in
-[`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history on version
-bumps rather than hand-written during ordinary work. Releases are triggered manually via **Actions →
-Release → Run workflow** ([`.github/workflows/release.yml`](.github/workflows/release.yml),
-defaulting to `dry_run: true`) and never run automatically on push or merge. Container images are
-built and published to GHCR via
+The CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks pull requests,
+pushes to `main` and a weekly schedule: Linux and macOS `pnpm check`, PR Conventional Commits,
+workflow and composite-action SHA pinning, Node/Dockerfile parity, relative documentation links,
+dependency audits and a non-pushing container smoke test. Changes under `packages/lore-tui/` or
+`src/mcp/` also trigger the Charm TUI workflow
+([`.github/workflows/tui.yml`](.github/workflows/tui.yml)), which runs `go test -v ./...` and
+cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`, `linux/amd64` and `linux/arm64`.
+The static documentation site is deployed manually via
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) (see the
+[GitHub Pages guide](docs/guides/github-pages.md)). Use Conventional Commits (supported by Python
+Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history
+on version bumps rather than hand-written during ordinary work. Releases are triggered manually via
+**Actions → Release → Run workflow**
+([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`)
+and never run automatically on push or merge. Container images are built and published to GHCR via
 [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) on published GitHub
 Releases or manual `workflow_dispatch` (defaulting to `dry_run: true`; releases cut via
 `release.yml` use `GITHUB_TOKEN` and do not auto-trigger downstream `on: release` workflows, so run

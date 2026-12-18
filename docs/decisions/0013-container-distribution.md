@@ -44,10 +44,10 @@ Publish multi-architecture (`linux/amd64`, `linux/arm64`) OCI images to GitHub C
   [`.github/workflows/release.yml`](../../.github/workflows/release.yml) using `GITHUB_TOKEN` do not
   automatically trigger downstream `on: release` workflows; publish container images for those
   releases via manual `workflow_dispatch` (`dry_run: false`).
-- **Continuous verification:**
-  [`.github/workflows/quality.yml`](../../.github/workflows/quality.yml) enforces `.node-version` ↔
-  `Dockerfile` parity, workflow SHA pinning, dependency audits, repository boundaries and a
-  non-pushing container build + smoke test on pull requests and `main`.
+- **Continuous verification:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) enforces
+  `.node-version` ↔ `Dockerfile` parity, workflow SHA pinning, dependency audits, repository
+  boundaries and a non-pushing container build + smoke test on pull requests, `main` and a weekly
+  schedule.
 
 ## Alternatives considered
 
@@ -68,7 +68,7 @@ Publish multi-architecture (`linux/amd64`, `linux/arm64`) OCI images to GitHub C
   explicitly bridged.
 - Every Node.js pin update in [`.node-version`](../../.node-version) must update
   [`Dockerfile`](../../Dockerfile) in lockstep, enforced by
-  [`.github/workflows/quality.yml`](../../.github/workflows/quality.yml).
+  [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 - Acceptance requires verifying a clean container build and smoke run (`version`, `doctor` and
   fail-closed MCP startup under `--read-only`) in CI and a dry-run dispatch of `docker-publish.yml`
   before enabling public package visibility.

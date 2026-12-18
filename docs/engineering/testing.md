@@ -131,6 +131,18 @@ against different policies. Keep real client execution out of tests and CI. A se
 [live exercise](../guides/verify-opencode.md#plan-a-live-run) needs its own
 [verification record](../plans/client-verification.md#verification-record).
 
+## Charm TUI checks
+
+- `pnpm exec vitest run src/cli/tui.test.ts` covers `lore tui` and `lore tui onboard` argument
+  validation, non-TTY refusal, fail-closed read-only binding before launch, missing-binary guidance
+  and `--debug` forwarding.
+- `pnpm --filter @staleco/lore-tui run test:go` (requires Go matching
+  [`packages/lore-tui/go.mod`](../../packages/lore-tui/go.mod)) runs Go unit and integration tests
+  for `internal/debuglog`, `internal/mcp` (against Lore's real Node MCP server on synthetic
+  fixtures), `internal/ui` and `internal/wizard`.
+- [`.github/workflows/tui.yml`](../../.github/workflows/tui.yml) runs `go test -v ./...` and
+  cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`, `linux/amd64` and `linux/arm64`.
+
 ## Optional reference comparison
 
 For a local comparison, supply the absolute path to a trusted previous Node server entrypoint for

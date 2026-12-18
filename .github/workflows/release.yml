@@ -38,17 +38,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: ${{ !inputs.dry_run }}
 
-      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
-
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: ./.github/actions/setup-node-pnpm
         with:
-          node-version-file: .node-version
-          cache: pnpm
+          install: 'true'
 
-      - name: Install dependencies and verify gate
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm check
+      - name: Verify release gate
+        run: pnpm check
 
       - name: Install pinned Commitizen
         shell: bash
@@ -91,15 +86,7 @@ jobs:
           pnpm exec biome format --write package.json CHANGELOG.md
           pnpm format:check
 
-          node --input-type=module -e '
-            import fs from "node:fs";
-            const [version, outPath] = process.argv.slice(1);
-            const md = fs.readFileSync("CHANGELOG.md", "utf8");
-            const escaped = version.replaceAll(".", "\\.");
-            const re = new RegExp(`^## v?${escaped}\\b[\\s\\S]*?(?=^## |$(?!\\n))`, "m");
-            const match = md.match(re);
-            fs.writeFileSync(outPath, (match ? match[0].trim() : `Release v${version}`) + "\n");
-          ' "$NEW_VERSION" "$RUNNER_TEMP/release-notes.md"
+          node scripts/ci/extract-release-notes.ts --version "$NEW_VERSION" --out "$RUNNER_TEMP/release-notes.md"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

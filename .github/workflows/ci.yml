@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +17,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.event_name != 'schedule'
     strategy:
       fail-fast: false
       matrix:
@@ -25,13 +28,23 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: ./.github/actions/setup-node-pnpm
         with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          install: 'true'
       - run: pnpm check
+
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          pnpm: 'false'
+      - name: Check workflow pins, Node parity and Markdown links
+        run: node scripts/ci/check-hygiene.ts
 
   commits:
     if: github.event_name == 'pull_request'
@@ -42,28 +55,44 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: ./.github/actions/setup-node-pnpm
         with:
-          node-version-file: .node-version
+          pnpm: 'false'
       - name: Check Conventional Commits
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          node --input-type=module -e '
-          import { execFileSync } from "node:child_process";
-          const base = process.env.BASE_SHA;
-          const head = process.env.HEAD_SHA;
-          const out = execFileSync("git", ["log", "--no-merges", "--format=%H%x1f%s", `${base}..${head}`], { encoding: "utf8" }).trim();
-          if (!out) process.exit(0);
-          const pattern = /^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([a-z0-9][a-z0-9._/-]*\))?!?: \S/;
-          const invalid = [];
-          for (const line of out.split("\n")) {
-            const [sha, subject] = line.split("\x1f");
-            if (!pattern.test(subject)) invalid.push(`${sha.slice(0, 7)} ${subject}`);
-          }
-          if (invalid.length > 0) {
-            console.error("Non-Conventional Commit subjects found:\n" + invalid.join("\n"));
-            process.exit(1);
-          }
-          '
+        run: node scripts/ci/check-commits.ts --base "$BASE_SHA" --head "$HEAD_SHA"
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Audit lockfile dependencies
+        run: pnpm audit --audit-level=high
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          pnpm: 'false'
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: lore:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke-test container image
+        run: node scripts/ci/smoke-container.ts lore:smoke
