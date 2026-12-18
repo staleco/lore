@@ -67,9 +67,10 @@ their workflows are available. Link new pages from this index or the relevant se
 
 ## Use Lore to read these docs
 
-[Register the Lore checkout](../README.md#register-lore-itself) to search and read this directory
-with the CLI. The [policy](../lore.config.json) resolves `./docs` from the repository root. For
-example, `README.md` refers to this index. Automated tests still use isolated synthetic projects.
+[Register the Lore checkout](../README.md#try-lore-on-its-own-docs) to search and read this
+directory with the CLI. The [policy](../lore.config.json) resolves `./docs` from the repository
+root. For example, `README.md` refers to this index. Automated tests still use isolated synthetic
+projects.
 
 Lore keeps [four-digit decisions](decisions/README.md#recording-a-decision) directly in `decisions/`
 using `"bucketSize": null`, so `next_adr_number` suggests `decisions/<number>-` with

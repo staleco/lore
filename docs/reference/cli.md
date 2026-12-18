@@ -18,7 +18,7 @@ From the trusted checkout root, run `pnpm run install:cli` or `pnpm run uninstal
 read-only preview. Append `--apply` once to make the change. These scripts run without prompts. They
 exit `0` on success (including an already satisfied request), `1` on conflict or operational failure
 and `2` on extra arguments, duplicate or unknown flags. See the
-[first-run example](../../README.md#install-the-cli-for-your-account).
+[first-run example](../../README.md#install-the-cli).
 
 - **Install:** create missing `.local` and `bin` directories under `HOME`, then link
   `~/.local/bin/lore` to this checkout's executable `src/cli/main.ts`. Keep a private

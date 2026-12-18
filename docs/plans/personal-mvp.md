@@ -34,8 +34,8 @@ from ordinary terminals without installing Lore. Compare Atlas and Meridian read
 two unlinked locations return no documents. The OpenCode shell example still needs a separately
 authorized exercise.
 
-**MVP 1 · Per-user CLI setup.** [Link the CLI](../../README.md#install-the-cli-for-your-account)
-from a trusted checkout and run `lore` from another directory. The
+**MVP 1 · Per-user CLI setup.** [Link the CLI](../../README.md#install-the-cli) from a trusted
+checkout and run `lore` from another directory. The
 [installation tests](../../tests/installation/cliLink.test.ts) use disposable homes and check that
 removal preserves the registry and documents.
 

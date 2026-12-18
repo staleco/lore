@@ -9,11 +9,10 @@ succeeded; remaining MVP 6 checks and live restoration are still pending.
 
 ## Preview the change
 
-Use the [per-user CLI](../../README.md#install-the-cli-for-your-account) from a trusted, stable
-checkout with the [pinned tools](../../CONTRIBUTING.md#local-setup). Use the same configuration base
-as OpenCode: `~/.config` by default, or the absolute `XDG_CONFIG_HOME` when set. The `opencode/`
-directory must already exist and belong to you. No `opencode.json` or `opencode.jsonc` file is
-required.
+Use the [per-user CLI](../../README.md#install-the-cli) from a trusted, stable checkout with the
+[pinned tools](../../CONTRIBUTING.md#local-setup). Use the same configuration base as OpenCode:
+`~/.config` by default, or the absolute `XDG_CONFIG_HOME` when set. The `opencode/` directory must
+already exist and belong to you. No `opencode.json` or `opencode.jsonc` file is required.
 
 [Initialize the registry and link a synthetic project](manage-projects.md#register-once) before the
 first check. The example below uses the dashboard checkout linked to Atlas and its
