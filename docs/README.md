@@ -38,7 +38,7 @@ direction. Implementation and adoption have separate milestones.
 | Why did we choose this design?        | [Architecture decision records](decisions/README.md)                                          |
 | How do I change the code?             | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
 | How do I publish the docs site?       | [Publish with GitHub Pages](guides/github-pages.md)                                           |
-| How do I demonstrate correctness?     | [Testing](engineering/testing.md)                                                             |
+| How do I demonstrate correctness?     | [Testing](engineering/testing.md) and [performance baselines](engineering/performance.md)     |
 | Which methods and tools can I call?   | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
 | What is the personal MVP?             | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                            |
 | What skills could Lore offer?         | [Onboarding, learning and code review proposal](plans/developer-enablement.md)                |

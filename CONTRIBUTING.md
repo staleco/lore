@@ -30,6 +30,7 @@ write. For development, `pnpm lore` runs directly from the checkout. Test setup 
 | `pnpm typecheck`                              | Check TypeScript without emitting JavaScript.                          |
 | `pnpm test`                                   | Run all available Vitest suites once.                                  |
 | `pnpm run build:tui`                          | Build the optional Go Charm TUI binary locally (requires Go).          |
+| `pnpm run bench`                              | Run synthetic engine, registry and cold MCP performance benchmarks.    |
 | `pnpm --filter @staleco/lore-tui run test:go` | Run Go unit, MCP integration, debuglog and wizard tests (requires Go). |
 | `pnpm test:boundaries`                        | Check package, import and fixture boundaries.                          |
 | `pnpm test:mcp`                               | Check startup, protocol, schemas, dispatch and framing.                |

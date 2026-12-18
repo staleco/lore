@@ -2,7 +2,7 @@
 
 **One local-first knowledge base across every repository.**
 
-[![Status: Personal MVP 2 · unreleased](https://img.shields.io/badge/status-Personal_MVP_2_%C2%B7_unreleased-4f46e5?style=flat-square)](docs/plans/personal-mvp.md)
+[![Status: unreleased](https://img.shields.io/badge/status-unreleased-4f46e5?style=flat-square)](docs/plans/personal-mvp.md)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2da44e?style=flat-square)](LICENSE)
 [![Node.js 24 · Zero Runtime Deps](https://img.shields.io/badge/node-24_%C2%B7_zero_deps-339933?style=flat-square)](package.json)
 [![MCP 2025-06-18](https://img.shields.io/badge/MCP-2025--06--18-7c3aed?style=flat-square)](docs/reference/mcp-compatibility.md)

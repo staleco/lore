@@ -13,12 +13,13 @@ function* lines(content: string) {
 }
 
 function matchingLines(content: string, needle: string, limit: number, width: number) {
+	if (needle.includes('\n') || !content.toLowerCase().includes(needle)) return null;
+	if (limit === 0) return [];
 	const matches: SearchMatch[] = [];
 	let lineNumber = 0;
 	for (const line of lines(content)) {
 		lineNumber++;
 		if (!line.toLowerCase().includes(needle)) continue;
-		if (limit === 0) return matches;
 		const trimmed = line.trim();
 		const snippet = trimmed.length > width ? `${trimmed.slice(0, width)}...` : trimmed;
 		matches.push({ lineNumber, line: snippet });
@@ -44,6 +45,10 @@ export function searchDocuments(session: ProjectSession, options: SearchOptions)
 	for (const { summary, content } of discoverDocuments(session, options)) {
 		const pathMatch = summary.path.toLowerCase().includes(needle);
 		const retain = results.length < limit;
+		if (pathMatch && !retain) {
+			totalMatchedFiles++;
+			continue;
+		}
 		const matches = matchingLines(
 			content,
 			needle,

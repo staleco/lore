@@ -17,6 +17,7 @@
 		"install:cli": "node scripts/install.ts",
 		"uninstall:cli": "node scripts/uninstall.ts",
 		"build:tui": "pnpm --filter @staleco/lore-tui run build:go",
+		"bench": "node scripts/bench/engine.ts",
 		"demos:record": "node scripts/demos/record.ts",
 		"check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
 		"check:hygiene": "node scripts/ci/check-hygiene.ts",
