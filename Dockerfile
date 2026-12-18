@@ -1,4 +1,4 @@
-FROM node:24.20.0-slim
+FROM node:26.15.0-slim
 
 LABEL org.opencontainers.image.title="Lore" \
   org.opencontainers.image.description="Local-first developer knowledge platform by Stale Co." \
