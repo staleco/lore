@@ -13,7 +13,7 @@ the terminal, and the phased milestones for interactive terminal polish.
 | ------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Bubble Tea** (`charm.land/bubbletea/v2`) | Implemented (unreleased) | Core TUI state machine and event loop behind `lore tui`.                                                                                                                                                                                           |
 | **Lip Gloss** (`charm.land/lipgloss/v2`)   | Implemented (unreleased) | Adaptive dark/light layout, borders, status pills and typography hierarchy.                                                                                                                                                                        |
-| **Bubbles** (`charm.land/bubbles/v2`)      | Implemented (unreleased) | Interactive widgets (`viewport`, `textinput`, `spinner`, `help`, `key`; `table` planned for ADR/project views).                                                                                                                                    |
+| **Bubbles** (`charm.land/bubbles/v2`)      | Implemented (unreleased) | Interactive widgets (`viewport`, `textinput`, `spinner`, `help`, `key`, `table` for ADR and project overview views).                                                                                                                               |
 | **Glamour** (`charm.land/glamour/v2`)      | Implemented (unreleased) | Lore-themed Markdown rendering and syntax-highlighted code blocks in `lore tui`.                                                                                                                                                                   |
 | **Log** (`charm.land/log/v2`)              | Implemented (unreleased) | Optional sanitized stderr debug logging (`--debug`); never logs document text or writes to stdout.                                                                                                                                                 |
 | **Huh** (`charm.land/huh/v2`)              | Implemented (unreleased) | Interactive project onboarding and checkout-linking wizard (`lore tui onboard`), delegating atomic writes to Lore's CLI; post-MVP [assisted discovery](roadmap.md#assisted-discovery) and [developer enablement](developer-enablement.md) planned. |
@@ -73,7 +73,8 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
   Archival Drafting Paper Lip Gloss v2 palette and custom Glamour v2 Markdown stylesheet.
 - Add a document metadata header strip (title, relative path, category pill, status pill, line
   count), `bubbles/v2/spinner` loading state, `bubbles/v2/help` + `bubbles/v2/key` toggleable
-  keybinding bar (`?`), search match snippets and scroll progress indicator.
+  keybinding bar (`?`), `bubbles/v2/table` ADR (`2`) and project overview (`3`) views, search match
+  snippets and scroll progress indicator.
 - Add optional sanitized stderr debug logging (`--debug`).
 
 ### T2 — Lore-themed TTY output for non-interactive CLI _(implemented, unreleased)_

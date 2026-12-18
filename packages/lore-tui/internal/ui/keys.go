@@ -7,6 +7,7 @@ type keyMap struct {
 	Down     key.Binding
 	Open     key.Binding
 	Pane     key.Binding
+	Views    key.Binding
 	Search   key.Binding
 	Category key.Binding
 	Adrs     key.Binding
@@ -20,8 +21,9 @@ func defaultKeys() keyMap {
 	return keyMap{
 		Up:       key.NewBinding(key.WithKeys("k", "up"), key.WithHelp("j/k", "navigate")),
 		Down:     key.NewBinding(key.WithKeys("j", "down"), key.WithHelp("↓", "down")),
-		Open:     key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "read")),
+		Open:     key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "open")),
 		Pane:     key.NewBinding(key.WithKeys("tab"), key.WithHelp("tab", "pane")),
+		Views:    key.NewBinding(key.WithKeys("1", "2", "3"), key.WithHelp("1/2/3", "views")),
 		Search:   key.NewBinding(key.WithKeys("/"), key.WithHelp("/", "search")),
 		Category: key.NewBinding(key.WithKeys("c"), key.WithHelp("c", "category")),
 		Adrs:     key.NewBinding(key.WithKeys("a"), key.WithHelp("a", "ADRs")),
@@ -33,12 +35,12 @@ func defaultKeys() keyMap {
 }
 
 func (k keyMap) ShortHelp() []key.Binding {
-	return []key.Binding{k.Up, k.Open, k.Search, k.Category, k.Adrs, k.Theme, k.Help, k.Quit}
+	return []key.Binding{k.Up, k.Open, k.Views, k.Search, k.Category, k.Theme, k.Help, k.Quit}
 }
 
 func (k keyMap) FullHelp() [][]key.Binding {
 	return [][]key.Binding{
-		{k.Up, k.Open, k.Pane},
+		{k.Up, k.Open, k.Pane, k.Views},
 		{k.Search, k.Category, k.Adrs},
 		{k.Theme, k.Refresh, k.Help, k.Quit},
 	}

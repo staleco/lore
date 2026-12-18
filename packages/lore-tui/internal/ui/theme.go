@@ -4,6 +4,7 @@ import (
 	"os"
 	"strings"
 
+	"charm.land/bubbles/v2/table"
 	"charm.land/glamour/v2/ansi"
 	"charm.land/glamour/v2/styles"
 	"charm.land/lipgloss/v2"
@@ -283,4 +284,35 @@ func (t Theme) GlamourStyle() ansi.StyleConfig {
 	cfg.Strong.Color = strPtr(p.Ink)
 	cfg.Strong.Bold = boolPtr(true)
 	return cfg
+}
+
+// TableStyles returns bubbles/v2/table Styles tuned to Lore's active palette.
+func (t Theme) TableStyles() table.Styles {
+	s := table.DefaultStyles()
+	if t.Palette.NoColor {
+		s.Header = lipgloss.NewStyle().
+			Bold(true).
+			BorderStyle(lipgloss.NormalBorder()).
+			BorderBottom(true).
+			Padding(0, 1)
+		s.Cell = lipgloss.NewStyle().Padding(0, 1)
+		s.Selected = lipgloss.NewStyle().Bold(true).Reverse(true)
+		return s
+	}
+	p := t.Palette
+	s.Header = lipgloss.NewStyle().
+		Bold(true).
+		Foreground(lipgloss.Color(p.Ink)).
+		BorderStyle(lipgloss.NormalBorder()).
+		BorderForeground(lipgloss.Color(p.LineStrong)).
+		BorderBottom(true).
+		Padding(0, 1)
+	s.Cell = lipgloss.NewStyle().
+		Foreground(lipgloss.Color(p.Body)).
+		Padding(0, 1)
+	s.Selected = lipgloss.NewStyle().
+		Bold(true).
+		Foreground(lipgloss.Color(p.Ink)).
+		Background(lipgloss.Color(p.CobaltTint))
+	return s
 }

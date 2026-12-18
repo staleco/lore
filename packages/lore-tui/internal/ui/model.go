@@ -7,6 +7,7 @@ import (
 
 	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/table"
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
@@ -61,12 +62,18 @@ type Model struct {
 	spinner       spinner.Model
 	width         int
 	height        int
+	mode          viewMode
 	focus         focusPane
 	describe      mcp.DescribeResult
 	hasDescribe   bool
 	categories    []string
 	categoryIndex int
 	adrOnly       bool
+	adrDocs       []mcp.DocSummary
+	adrTotal      int
+	adrLoaded     bool
+	adrTable      table.Model
+	overviewTable table.Model
 	entries       []listEntry
 	totalMatched  int
 	selected      int
@@ -92,18 +99,21 @@ func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 	vp := viewport.New(viewport.WithWidth(60), viewport.WithHeight(20))
 	h := help.New()
 	return Model{
-		svc:         svc,
-		theme:       theme,
-		keys:        defaultKeys(),
-		help:        h,
-		spinner:     sp,
-		width:       100,
-		height:      30,
-		focus:       paneList,
-		categories:  []string{""},
-		searchInput: ti,
-		viewport:    vp,
-		loading:     true,
+		svc:           svc,
+		theme:         theme,
+		keys:          defaultKeys(),
+		help:          h,
+		spinner:       sp,
+		width:         100,
+		height:        30,
+		mode:          modeBrowse,
+		focus:         paneList,
+		categories:    []string{""},
+		adrTable:      newAdrTable(theme),
+		overviewTable: newOverviewTable(theme),
+		searchInput:   ti,
+		viewport:      vp,
+		loading:       true,
 	}
 }
 
@@ -192,6 +202,8 @@ func (m Model) readSelected() tea.Cmd {
 func (m *Model) applyTheme(dark bool) {
 	m.theme = NewTheme(dark, m.theme.Palette.NoColor)
 	m.spinner.Style = m.theme.Spinner
+	m.adrTable.SetStyles(m.theme.TableStyles())
+	m.overviewTable.SetStyles(m.theme.TableStyles())
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
 	}
@@ -209,6 +221,7 @@ func (m *Model) layout() {
 	m.help.SetWidth(max(20, m.width-2))
 	m.viewport.SetWidth(readerWidth)
 	m.viewport.SetHeight(max(3, bodyHeight-3))
+	m.syncTablesLayout(max(36, m.width-4), bodyHeight)
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
 	}
@@ -274,8 +287,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.entries = docsToEntries(msg.list.Docs)
 		m.totalMatched = msg.list.TotalMatched
 		m.selected = 0
+		m.adrLoaded = false
+		m.populateOverviewTable()
 		m.layout()
 		return m, m.readSelected()
+	case adrLoadedMsg:
+		m.loading = false
+		if msg.err != nil {
+			m.errMsg = Sanitize(msg.err.Error(), false)
+			return m, nil
+		}
+		m.errMsg = ""
+		m.adrDocs = msg.docs
+		m.adrTotal = msg.total
+		m.adrLoaded = true
+		m.populateAdrTable()
+		return m, nil
 	case docsLoadedMsg:
 		m.loading = false
 		if msg.err != nil {
@@ -344,7 +371,23 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch keyStr {
 	case "q":
 		return m, tea.Quit
+	case "1":
+		m.mode = modeBrowse
+		m.focus = paneList
+		return m, nil
+	case "2":
+		m.mode = modeAdrTable
+		if !m.adrLoaded {
+			m.loading = true
+			return m, tea.Batch(m.loadAdrs(), m.spinner.Tick)
+		}
+		return m, nil
+	case "3":
+		m.mode = modeOverview
+		m.populateOverviewTable()
+		return m, nil
 	case "/":
+		m.mode = modeBrowse
 		m.focus = paneSearch
 		return m, m.searchInput.Focus()
 	case "?":
@@ -354,6 +397,22 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "t":
 		m.applyTheme(!m.theme.Palette.Dark)
 		return m, nil
+	case "r":
+		m.loading = true
+		if m.mode == modeAdrTable {
+			return m, tea.Batch(m.loadAdrs(), m.spinner.Tick)
+		}
+		if m.mode == modeOverview {
+			return m, tea.Batch(m.loadInitial(), m.spinner.Tick)
+		}
+		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
+	}
+
+	if m.mode != modeBrowse {
+		return m.handleTableKey(msg)
+	}
+
+	switch keyStr {
 	case "tab":
 		if m.focus == paneList {
 			m.focus = paneReader
@@ -370,9 +429,6 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
 	case "a":
 		m.adrOnly = !m.adrOnly
-		m.loading = true
-		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
-	case "r":
 		m.loading = true
 		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
 	}
@@ -405,6 +461,7 @@ func (m Model) renderHeader() string {
 	parts := []string{
 		m.theme.Brand.Render("LORE"),
 		m.theme.ReadOnly.Render("READ-ONLY"),
+		m.renderViewTabs(),
 	}
 	name := "lore"
 	if m.hasDescribe && m.describe.ServerName != "" {
@@ -525,13 +582,21 @@ func (m Model) View() tea.View {
 		footerLines = 4
 	}
 	bodyHeight := max(6, m.height-3-footerLines)
-	listW := m.listWidth()
-	readerW := max(24, m.width-listW-4)
-	body := lipgloss.JoinHorizontal(
-		lipgloss.Top,
-		m.renderListPane(listW, bodyHeight),
-		m.renderReaderPane(readerW, bodyHeight),
-	)
+	var body string
+	switch m.mode {
+	case modeAdrTable:
+		body = m.renderAdrTablePane(max(36, m.width-2), bodyHeight)
+	case modeOverview:
+		body = m.renderOverviewPane(max(36, m.width-2), bodyHeight)
+	default:
+		listW := m.listWidth()
+		readerW := max(24, m.width-listW-4)
+		body = lipgloss.JoinHorizontal(
+			lipgloss.Top,
+			m.renderListPane(listW, bodyHeight),
+			m.renderReaderPane(readerW, bodyHeight),
+		)
+	}
 	footer := m.help.View(m.keys)
 	if m.errMsg != "" {
 		footer = m.theme.Error.Render("Error: " + m.errMsg)
