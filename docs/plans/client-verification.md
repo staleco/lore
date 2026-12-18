@@ -8,11 +8,12 @@ for each client.
 
 ## Global terminal check
 
-**MVP 3N / 6A · Live restoration pending.** The
+**MVP 3N / 6A · Remaining live checks delayed until upgraded hardware.** The
 [personal read in Lore](../reference/client-compatibility.md#mvp-3n-experimental-global-installation)
 succeeded after a reload, and
 [concurrent reads in Lore and synthetic Atlas](../reference/client-compatibility.md#mvp-6a-concurrent-reads)
-succeeded without reload. Live restoration below remains pending. Use the
+succeeded without reload. Live restoration and remaining OpenCode checks are
+[delayed until upgraded hardware](roadmap.md#after-a-mac-upgrade). Use the
 [global plugin guide](../guides/opencode-adapter.md) on the developer's existing account. The
 personal MVP requires ordinary `opencode` startup with the shared service. Neither the CLI rehearsal
 nor the temporary plugin is a prerequisite.

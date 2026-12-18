@@ -5,7 +5,8 @@
 project-local plugin or fixed project in client settings. Both the
 [first live read](../reference/client-compatibility.md#mvp-3n-experimental-global-installation) and
 [concurrent two-project reads](../reference/client-compatibility.md#mvp-6a-concurrent-reads)
-succeeded; remaining MVP 6 checks and live restoration are still pending.
+succeeded; remaining live OpenCode checks and restoration are
+[delayed until upgraded hardware](../plans/roadmap.md#after-a-mac-upgrade).
 
 ## Preview the change
 
@@ -87,7 +88,8 @@ unexpected content or a failed call. Do not fall back to shell or file tools.
 The plugin targets **a fresh conversation in each checkout**. For example, open Atlas in one
 terminal and Meridian in another. Start a new conversation in each. Two concurrent read-only
 projects succeeded in [MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads);
-additional checkouts, fresh restarts, writes and restoration still need verification in OpenCode.
+additional checkouts, fresh restarts, writes and restoration are
+[delayed until upgraded hardware](../plans/roadmap.md#after-a-mac-upgrade).
 
 OpenCode 2.5.1 can keep earlier messages and instructions when you move a conversation or copy it
 into a fork. Even a checkout with no Lore access could then have Atlas content in its history.

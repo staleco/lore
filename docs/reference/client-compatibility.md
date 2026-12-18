@@ -643,8 +643,8 @@ Independent CLI probes verified both read-only bindings with five read-only tool
 
 The runtime SDK build was not recorded, and live MCP protocol negotiation was not observed directly.
 Support stays at level 4. Linking an additional checkout to one project, fresh restart, write
-denial, authorized synthetic writes, session closure and live restoration remain open under
-[MVP 6](../plans/personal-mvp.md#mvp-6-daily-use-in-opencode).
+denial, authorized synthetic writes, session closure and live restoration are delayed until upgraded
+hardware under [After a Mac upgrade](../plans/roadmap.md#after-a-mac-upgrade).
 
 ## Codex installation prerequisites
 

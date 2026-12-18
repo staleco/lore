@@ -4,9 +4,10 @@
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
 update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
 checkouts. The [OpenCode plugin](#opencode-first) has passed single-project and two-project
-concurrent read checks; MVP 6B (second checkout and fresh restart) is deferred to finish later. The
-version targets below describe the longer release plan. No milestone automatically switches a
-client.
+concurrent read checks; remaining live OpenCode verification (MVP 6B, write checks, closure and
+restoration) has been removed from the active MVP and
+[delayed until upgraded hardware](#after-a-mac-upgrade). The version targets below describe the
+longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -45,18 +46,17 @@ isolation, failure handling and cleanup.
 
 ### OpenCode first
 
-**Deferred — finish later · MVP 6B · Second checkout and fresh restart.** After separate
-authorization, run the
-[second-checkout and restart check](personal-mvp.md#mvp-6b-second-checkout-and-fresh-restart) in
-fresh OpenCode conversations. Confirm a second directory linked to Atlas serves Atlas docs and that
-selection holds after a fresh start. Keep OpenCode at level 4 until the remaining
-[MVP 6](personal-mvp.md#mvp-6-daily-use-in-opencode) checks pass.
+**Remaining live OpenCode testing delayed until upgraded hardware.** MVP 6B (second checkout and
+fresh restart), write denial, authorized synthetic writes, session closure and live restoration have
+been removed from the active personal MVP and moved to [After a Mac upgrade](#after-a-mac-upgrade).
+Keep OpenCode at **level 4 (experimental)** until those checks run under separate authorization on
+upgraded hardware.
 
 **MVP 6A · Concurrent reads observed.** Two ordinary `opencode` (`v2.5.1`) terminals discovered
 distinct Lore servers without `/reload`, returned distinct `decisions/0004-ownership.md` documents
 for Lore and synthetic Atlas, and preserved Lore's binding on a repeat read. See the
-[observed results](../reference/client-compatibility.md#mvp-6a-concurrent-reads). Keep support at
-level 4 until the remaining [MVP 6](personal-mvp.md#mvp-6-daily-use-in-opencode) checks pass.
+[observed results](../reference/client-compatibility.md#mvp-6a-concurrent-reads). Support remains at
+level 4 until the [upgraded-hardware live checks](#after-a-mac-upgrade) pass.
 
 **MVP 3N · First global read observed.** Lore was initially missing from `/mcps` after linking. The
 developer used `/reload`, then confirmed
@@ -85,8 +85,8 @@ that supplies that evidence. Defer a private macOS helper and further polling ex
 
 **MVP 3J · Scope the personal MVP to fresh conversations.** Verify automatic selection in
 independent local sessions, including two projects open at once. Keep the global plugin at level 4.
-Follow the [MVP decision rule](personal-mvp.md#remaining-work-and-acceptance-criteria) for new
-limitations. Defer [moving a conversation between projects](#live-project-switching).
+Follow the [MVP decision rule](personal-mvp.md#scope-and-limitations) for new limitations. Defer
+[moving a conversation between projects](#live-project-switching).
 
 **MVP 3I · Session-owned MCP evaluated, level 1.** The
 [open upstream proposal](../reference/client-compatibility.md#mvp-3i-session-owned-mcp) narrows tool
@@ -117,10 +117,10 @@ stale calls and withheld pending replies. Pause the
 can prevent session moves and a way to verify an exclusive private channel under the sandbox. The
 [MVP 3D SDK review](opencode-isolation.md#embedded-sdk) ruled out embedding OpenCode 2.5.1.
 
-Prioritize a verified OpenCode workflow through
-[MVP 6](personal-mvp.md#remaining-work-and-acceptance-criteria) before resuming Codex or
-Antigravity. A read-only trial is an intermediate step. Daily use also requires separately
-authorized synthetic writes and demonstrated rollback.
+Revisit live OpenCode verification under [After a Mac upgrade](#after-a-mac-upgrade) before
+promoting OpenCode beyond level 4 or resuming live Codex/Antigravity installation work. A read-only
+trial is an intermediate step; daily verified support still requires separately authorized synthetic
+writes and demonstrated rollback.
 
 ### Investigation history and outstanding gates
 
@@ -211,9 +211,25 @@ exposing the next binding. Until then, use [fresh setup](opencode-isolation.md#w
 
 ## After a Mac upgrade
 
-Revisit these additional checks on the new OS and processor. Record the exact client and runtime
-builds first. An upgrade alone does not resolve OpenCode's session or catalog behavior.
+**Delayed until upgraded hardware — do not propose as the next phase until upgraded hardware is
+available.** Revisit live OpenCode verification and platform isolation checks on the new OS and
+processor. Record the exact client and runtime builds first. An upgrade alone does not resolve
+OpenCode's session or catalog behavior.
 
+- **Remaining live OpenCode MVP 6 checks (separate authorization required):**
+  - **MVP 6B (second checkout and fresh restart):** link a second independent synthetic directory to
+    Atlas (`lore link atlas --repo PATH`), verify all three read-only bindings (`lore`, `atlas` #1,
+    `atlas` #2), confirm fresh `opencode` sessions return distinct `decisions/0004-ownership.md`
+    documents via Lore's MCP tools only, then close and restart both sessions to confirm automatic
+    selection persists without relinking or manual switching.
+  - **Write denial and authorized synthetic writes:** confirm restricted sessions cannot create or
+    edit documents; in a separately reviewed writable session requiring both a writable registration
+    and `--read-write`, create and edit only synthetic Markdown and verify the resulting files in
+    the owning checkout.
+  - **Session closure and live restoration:** verify closing a session cuts off pending calls while
+    unrelated sessions continue, confirm Lore exits when the host releases its location, and
+    demonstrate reversible plugin restoration before considering a separately authorized
+    [adopter pilot](#adoption-and-rollback).
 - Recheck packaged runtime support and native dependencies beyond the one build under review.
 - Evaluate stronger OS restrictions for the host and each MCP child, including narrower inherited
   permissions and storage limits.

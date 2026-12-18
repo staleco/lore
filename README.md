@@ -58,7 +58,7 @@ See the full [features map](docs/reference/features.md) for planned and proposed
 | Diagnostics & client inspectors             | Implemented (unreleased) | Independent read-only MCP probes (`status`, `doctor`) and registration inspectors for six coding assistants.                 | [Diagnostics](docs/architecture/diagnostics.md)                |
 | Optional Charm TUI & wizard                 | Implemented (unreleased) | Full-screen Go Charm v2 docs browser (`lore tui`) and interactive `Huh` onboarding wizard (`lore tui onboard`).              | [Charm TUI guide](docs/guides/charm-tui.md)                    |
 | OpenCode V2 global plugin                   | Experimental             | Account-wide read-only plugin (`--experimental --apply`); single-project and two-project concurrent live reads passed.       | [OpenCode adapter guide](docs/guides/opencode-adapter.md)      |
-| Codex, Claude, Antigravity, Cursor, VS Code | Inspection only          | Read-only registration inspection implemented (level 2); automatic adapters deferred until OpenCode MVP 6 completes.         | [Client compatibility](docs/reference/client-compatibility.md) |
+| Codex, Claude, Antigravity, Cursor, VS Code | Inspection only          | Read-only registration inspection implemented (level 2); automatic adapters paused pending live client verification.         | [Client compatibility](docs/reference/client-compatibility.md) |
 
 ## Quick start
 
@@ -180,14 +180,14 @@ writable registration when using `--workspace`) enables `edit_doc` and `write_do
 read-only MCP probes, and client-confirmed connections as separate facts—never guessing from a
 static file alone.
 
-| Client                                       | Readiness                 | What works today                                                                                           | Next gate                                            |
-| -------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [OpenCode V2](docs/reference/opencode.md)    | Level 4 · Experimental    | Global read-only plugin; `lore status --platform opencode`; single-project & concurrent live reads passed. | Second checkout, fresh restart, writes & restoration |
-| [Codex CLI](docs/reference/codex.md)         | Level 2 · Inspection only | Pipe `codex mcp get NAME --json` into `lore status --platform codex --client-registration-stdin`.          | Pre-launch isolation & directory changes             |
-| [Claude Code](docs/reference/claude-code.md) | Level 2 · Inspection only | Inspect `.mcp.json` and optional `system/init` snapshot via `--client-config` / `--client-status-stdin`.   | Worktree scope & restoration                         |
-| [Antigravity](docs/reference/antigravity.md) | Level 2 · Inspection only | Inspect `.agents/mcp_config.json` literal launch arguments via `--client-config`.                          | Session-scoped MCP & folder-set binding              |
-| [Cursor](docs/reference/cursor.md)           | Level 2 · Inspection only | Inspect `.cursor/mcp.json` via `--client-config` without expanding env files or variables.                 | Multi-root binding & unload                          |
-| [VS Code](docs/reference/vscode.md)          | Level 2 · Inspection only | Inspect portable `.mcp.json` or editor-managed `.vscode/mcp.json` via `--client-config`.                   | Forwarding & host isolation                          |
+| Client                                       | Readiness                 | What works today                                                                                           | Next gate                                |
+| -------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| [OpenCode V2](docs/reference/opencode.md)    | Level 4 · Experimental    | Global read-only plugin; `lore status --platform opencode`; single-project & concurrent live reads passed. | Delayed until upgraded hardware          |
+| [Codex CLI](docs/reference/codex.md)         | Level 2 · Inspection only | Pipe `codex mcp get NAME --json` into `lore status --platform codex --client-registration-stdin`.          | Pre-launch isolation & directory changes |
+| [Claude Code](docs/reference/claude-code.md) | Level 2 · Inspection only | Inspect `.mcp.json` and optional `system/init` snapshot via `--client-config` / `--client-status-stdin`.   | Worktree scope & restoration             |
+| [Antigravity](docs/reference/antigravity.md) | Level 2 · Inspection only | Inspect `.agents/mcp_config.json` literal launch arguments via `--client-config`.                          | Session-scoped MCP & folder-set binding  |
+| [Cursor](docs/reference/cursor.md)           | Level 2 · Inspection only | Inspect `.cursor/mcp.json` via `--client-config` without expanding env files or variables.                 | Multi-root binding & unload              |
+| [VS Code](docs/reference/vscode.md)          | Level 2 · Inspection only | Inspect portable `.mcp.json` or editor-managed `.vscode/mcp.json` via `--client-config`.                   | Forwarding & host isolation              |
 
 To try the experimental read-only OpenCode global plugin (requires an initialized registry and an
 existing OpenCode config directory):

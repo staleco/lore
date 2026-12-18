@@ -46,40 +46,21 @@ edits and creation. Sessions default to read-only. A writable workspace session 
 writable registration and an explicit `--read-write` launch. The CLI link does not configure an
 assistant.
 
-## Remaining work and acceptance criteria
+## Deferred live client testing and follow-up work
 
-These are targets. Each slice needs its own review. Check
-[client evidence](../reference/client-compatibility.md) before proposing an adapter.
-
-### MVP 6B: second checkout and fresh restart
-
-**Deferred — finish later · Separate authorization required.** Keep the global plugin installed and
-both Lore and synthetic Atlas linked read-only. Link a second independent synthetic checkout
-directory to Atlas with `lore link atlas --repo PATH` (without changing Atlas's policy or Lore's
-link).
-
-1. Verify all three bindings with `lore status --workspace PATH`. Confirm the second checkout
-   resolves to `atlas` read-only with five tools.
-2. Start ordinary `opencode` in the second checkout and in Lore. Record first discovery in `/mcps`
-   separately from any `/reload`. Start fresh `/new` conversations and confirm the second checkout
-   reads Atlas's `decisions/0004-ownership.md` ("Map ownership") via only Lore's MCP tools while
-   Lore still reads its own ADR 0004.
-3. Close the OpenCode terminals and start fresh `opencode` sessions in Lore and the second Atlas
-   checkout. Confirm automatic project selection and distinct servers hold after a fresh start,
-   without relinking or manual switching. Stop on mixed results, unexpected tools or lost access.
-   Record only sanitized outcomes.
-
-This completes the multi-checkout and restart read checks under MVP 6. Write denial, authorized
-synthetic writes, closure and restoration checks remain part of MVP 6. Defer project-local plugin
-testing until after MVP 6.
+**Live OpenCode verification testing is removed from the active personal MVP and delayed until
+upgraded hardware.** Do not propose or surface remaining live client exercises (MVP 6B second
+checkout and fresh restart, write denial, authorized synthetic writes, session closure, and live
+restoration) as the next phase until upgraded hardware is available. Those checks live in the
+[upgraded-hardware backlog](roadmap.md#after-a-mac-upgrade), and OpenCode remains at **level 4
+(experimental)** until they are run under separate authorization.
 
 ### Scope and limitations
 
-**When an issue comes up**, ask whether it breaks this workflow. Wrong-project data, access in an
-unlinked or ambiguous checkout, unauthorized writes and unsafe cleanup block progress on the
-affected step. For a limitation outside the workflow, explain the impact and workaround in the user
-guide, record when to revisit it in the [roadmap](roadmap.md) and continue. Review deferred issues
-after MVP 6.
+**When an issue comes up**, ask whether it breaks the implemented personal workflow. Wrong-project
+data, access in an unlinked or ambiguous checkout, unauthorized writes and unsafe cleanup block
+progress on the affected step. For a limitation outside the workflow, explain the impact and
+workaround in the user guide, record when to revisit it in the [roadmap](roadmap.md) and continue.
 
 For example, OpenCode 2.5.1 can carry earlier replies when a conversation moves. Start a new
 conversation in the destination instead. See the
@@ -91,29 +72,12 @@ Opening a new chat alone does not reset the registration. Until the host can dem
 [handoff](opencode-isolation.md#fixed-workspace-bindings), keep the integration in preview. Defer
 [live project switching](roadmap.md#live-project-switching) and automatic registry refresh.
 
-**MVP 3K · Automated verification remains blocked.** The
+**MVP 3K · Automated live verification remains blocked.** The
 [first read-only check](client-verification.md#first-opencode-read) requires evidence of process
-ownership, confinement and protocol negotiation. Leave broader platform testing in the
-[post-upgrade backlog](roadmap.md#after-a-mac-upgrade).
+ownership, confinement and protocol negotiation. Both automated and manual live client checks wait
+in the [upgraded-hardware backlog](roadmap.md#after-a-mac-upgrade).
 
-### MVP 6: daily use in OpenCode
-
-Before adding clients, verify the following in separately authorized trials:
-
-- Two concurrent projects passed
-  [MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads) on the same relative path
-  with different content. Still verify linking another checkout to one project and confirm selection
-  again after a fresh start. Keep existing denials and defer the
-  [broader repository checks](roadmap.md#repository-access-and-sandboxing) until after MVP 6.
-- Confirm restricted sessions cannot create or edit documents. In a separately reviewed writable
-  session, require both a writable registration and explicit launch consent. Create and edit only
-  synthetic Markdown and verify the resulting files in the owning checkout.
-- Verify that closing a session cuts off its pending calls while unrelated sessions continue.
-  Confirm Lore exits when the host releases its location. Closing one terminal may leave the shared
-  service running. Demonstrate reversible setup and restoration before considering a separately
-  authorized [adopter pilot](roadmap.md#adoption-and-rollback).
-
-### After the OpenCode workflow
+### Other clients (paused at level 2)
 
 - **MVP 4 · Codex CLI, paused at level 2.** The
   [synthetic preview](../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview)

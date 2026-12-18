@@ -10,10 +10,13 @@ The current stage is **[personal MVP 2](docs/plans/personal-mvp.md): project onb
 (unreleased)**. Test [setup](docs/reference/cli.md#cli-setup) only in disposable homes. Installing
 or removing the workstation command requires separate explicit authorization. All six clients
 support registration inspection. The [OpenCode harness](docs/guides/verify-opencode.md) is synthetic
-only. The [verification plan](docs/plans/client-verification.md) requires separate authorization for
-live exercises. MCP requires an explicit policy or trusted workspace. Verify the stage against the
-[README](README.md), [roadmap](docs/plans/roadmap.md) and actual files before starting work. A
-milestone is not permission to begin its implementation.
+only. Live client verification exercises (remaining OpenCode MVP 6 live checks) are **delayed until
+upgraded hardware** (see [after a Mac upgrade](docs/plans/roadmap.md#after-a-mac-upgrade))—do not
+propose them as the next phase until the developer brings them up after upgrading. The
+[verification plan](docs/plans/client-verification.md) still requires separate authorization for any
+future live exercises. MCP requires an explicit policy or trusted workspace. Verify the stage
+against the [README](README.md), [roadmap](docs/plans/roadmap.md) and actual files before starting
+work. A milestone is not permission to begin its implementation.
 
 1. Identify the stage, requested work and affected boundaries.
 2. Inspect `git status`, staged and unstaged diffs, and relevant untracked files. Preserve user
