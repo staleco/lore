@@ -249,13 +249,15 @@ Priority, delivery order and release targets are undecided.
 enforcement and zero-dependency Node.js 24 execution inside `@staleco/lore`.
 
 - **Implemented:** `pnpm` workspace package scaffold, binary resolver, read-only stdio MCP client,
-  `Bubble Tea` / `Bubbles` / `Lip Gloss` / `Glamour` documentation browser, `lore tui` CLI wiring
-  and Go cross-compilation CI workflow (`.github/workflows/tui.yml`).
-- **Next:** Follow the [Charm TUI and terminal design plan](charm-tui.md) — Lore-themed TUI and CLI
-  styling (_Illuminated Twilight_ / _Archival Drafting Paper_), `Log` debug output, `Huh`
-  onboarding/assisted-discovery wizards, synthetic `VHS`/`Freeze` demos, `Crush` MCP client
-  evaluation (after MVP 6) and published platform `optionalDependencies` once public distribution is
-  decided under [ADR 0007](../decisions/0007-releases.md).
+  Lore-themed `Bubble Tea` / `Bubbles` / `Lip Gloss` / `Glamour` documentation browser, TTY CLI
+  theming, sanitized `Log` `--debug` tracing, `Huh` onboarding/linking wizard (`lore tui onboard`),
+  synthetic `VHS`/`Freeze` demo harness (`scripts/demos/`), `site/cli.html` TUI documentation and Go
+  cross-compilation CI workflow (`.github/workflows/tui.yml`).
+- **Next:** Follow the [Charm TUI and terminal design plan](charm-tui.md) — render live `VHS` /
+  `Freeze` GIF and SVG assets locally when those tools are installed, evaluate `Crush` as an MCP
+  client (after MVP 6), add post-MVP assisted-discovery prompts and publish platform
+  `optionalDependencies` once public distribution is decided under
+  [ADR 0007](../decisions/0007-releases.md).
 
 ## Adoption and rollback
 

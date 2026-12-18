@@ -1,0 +1,22 @@
+{
+	"background": "#10121c",
+	"margin": [24, 24, 24, 24],
+	"padding": [20, 24, 20, 24],
+	"window": true,
+	"border": {
+		"radius": 12,
+		"width": 1,
+		"color": "#262b3d"
+	},
+	"shadow": {
+		"blur": 20,
+		"x": 0,
+		"y": 10
+	},
+	"font": {
+		"family": "IBM Plex Mono",
+		"size": 14,
+		"ligatures": false
+	},
+	"theme": "charm"
+}

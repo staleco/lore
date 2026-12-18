@@ -66,6 +66,7 @@
 					<a href="./getting-started.html">Getting started</a>
 					<a href="./cli.html#registry-management">Manage projects</a>
 					<a href="./cli.html#projects-json">Registry design</a>
+					<a href="./cli.html#tui">Interactive TUI</a>
 
 					<h2 class="mono-label">Reference</h2>
 					<a href="./cli.html" aria-current="page">CLI commands</a>
@@ -333,6 +334,54 @@ lore edit                               # Validated $EDITOR save (mode 0600)</co
 					</div>
 				</section>
 
+				<section class="doc-section" id="tui">
+					<div class="doc-section-heading">
+						<span class="mono-label text-emerald">04 /</span>
+						<h2>Interactive Charm TUI</h2>
+					</div>
+					<p>
+						Lore includes an optional Go Charm v2 companion (<code>packages/lore-tui</code>, ADR
+						0014) for full-screen Markdown browsing and guided project onboarding. Browse mode
+						launches Lore’s own stdio MCP server in <code>--read-only</code> mode and never bypasses
+						policy confinement. Non-TUI commands work without Go.
+					</p>
+
+					<div class="ref-table">
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore tui --workspace PATH</span>
+							<span>
+								Open the split-pane reader and live search for a linked checkout (also accepts
+								<code>--project ID</code> or <code>--config PATH</code>).
+							</span>
+							<span class="mono-label text-emerald">Read-only</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore tui onboard</span>
+							<span>
+								Launch the guided <code>Huh</code> wizard to register a project or link checkouts
+								via Lore’s atomic CLI.
+							</span>
+							<span class="mono-label text-iris">Wizard</span>
+						</div>
+						<div class="ref-row">
+							<span class="mono-code text-ink">lore tui ... --debug</span>
+							<span>Emit sanitized stderr diagnostics (paths, method names and timings only).</span>
+							<span class="mono-label text-cobalt">Stderr</span>
+						</div>
+					</div>
+
+					<div class="terminal-card">
+						<div class="terminal-bar">
+							<span class="mono-label">Optional Charm TUI · Build &amp; launch</span>
+							<button type="button" class="copy-btn">Copy</button>
+						</div>
+						<pre><code>pnpm run build:tui
+lore tui --project atlas     # Keys: j/k move · enter read · / search · c filter · t theme · ? help · q quit
+lore tui onboard             # Guided Huh wizard with preview and explicit confirmation
+pnpm run demos:record -- --dry-run</code></pre>
+					</div>
+				</section>
+
 				<nav class="doc-pager" aria-label="Pagination">
 					<a class="pager-card" href="./getting-started.html">
 						<span class="mono-label text-muted">← Previous</span>
@@ -356,6 +405,7 @@ lore edit                               # Validated $EDITOR save (mode 0600)</co
 						<li><a href="#projects-json">03 Inside projects.json</a></li>
 						<li><a href="#manual-editing">Manual editing rules</a></li>
 						<li><a href="#monorepo-linking">Monorepo linking</a></li>
+						<li><a href="#tui">04 Interactive Charm TUI</a></li>
 					</ul>
 				</div>
 

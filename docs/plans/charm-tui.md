@@ -20,10 +20,10 @@ the terminal, and the phased milestones for interactive terminal polish.
 
 ### External ecosystem tooling (not embedded in Lore's runtime)
 
-| Product                | Status       | Role in Lore                                                                                                                                  |
-| ---------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Crush** (`crush`)    | Planned (T4) | Evaluate as an MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.                              |
-| **VHS** and **Freeze** | Planned (T4) | Dev-only scripted terminal GIFs and screenshots for [site/](../../site/index.html) and [README.md](../../README.md) using synthetic projects. |
+| Product                | Status                   | Role in Lore                                                                                                                                                     |
+| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Crush** (`crush`)    | Planned (T4)             | Evaluate as an MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.                                                 |
+| **VHS** and **Freeze** | Scripts implemented (T4) | Dev-only scripted terminal GIFs and screenshots (`scripts/demos/`) for [site/](../../site/index.html) and [README.md](../../README.md) using synthetic projects. |
 
 ### Explicitly excluded
 
@@ -91,9 +91,12 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 - **Planned:** Post-MVP [assisted discovery](roadmap.md#assisted-discovery) prompts and interactive
   client preview/consent flows once a client reaches verified installation status.
 
-### T4 — Synthetic `VHS` / `Freeze` demos and `Crush` evaluation
+### T4 — Synthetic `VHS` / `Freeze` demos and `Crush` evaluation _(demo harness implemented, unreleased)_
 
-- Add reproducible `VHS` tape scripts against synthetic projects to generate terminal GIFs and
-  `Freeze` screenshots for the static site and README.
-- Evaluate `Crush` as an MCP client candidate in
-  [client compatibility](../reference/client-compatibility.md) after MVP 6.
+- **Implemented:** Reproducible `VHS` tapes (`scripts/demos/tapes/*.tape`), Lore Illuminated
+  Twilight `Freeze` config (`scripts/demos/freeze.json`), disposable synthetic Atlas fixture
+  (`scripts/demos/fixture.ts`), `pnpm run demos:record` runner (with `--dry-run` verification) and
+  the Interactive Charm TUI section in [`site/cli.html`](../../site/cli.html).
+- **Next:** Render and commit GIF/SVG captures once `vhs` and `freeze` are installed locally (and
+  add any published `site/` assets to `.github/workflows/pages.yml`), then evaluate `Crush` as an
+  MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.

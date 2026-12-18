@@ -105,6 +105,28 @@ lore tui onboard --debug 2>/tmp/lore-tui-debug.log
 Debug logs never write to stdout and never log raw document text, policy contents or search queries.
 Inspect the log file after exiting the TUI.
 
+## Record synthetic terminal demos (`VHS` and `Freeze`)
+
+Reproducible demo scripts live under `scripts/demos/` and run strictly against a disposable
+synthetic Atlas project with an isolated `XDG_CONFIG_HOME` (never touching real repositories or
+`~/.config/lore`). Verify the fixture, tapes and CLI output without installing `vhs` or `freeze`:
+
+```sh
+pnpm run demos:record -- --dry-run
+```
+
+With `vhs` and `freeze` installed locally (for example, `brew install vhs freeze`) and the local TUI
+binary built (`pnpm run build:tui`), render GIFs and SVG snapshots to a chosen output directory:
+
+```sh
+pnpm run demos:record -- --output "$(mktemp -d)"
+pnpm run demos:record -- --mode vhs --only tui-browse --output "$(mktemp -d)"
+```
+
+If you later copy rendered assets into `site/` for GitHub Pages, add each file to the explicit
+`allowlist` in [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) as described in
+the [GitHub Pages guide](github-pages.md#add-or-remove-site-files).
+
 ## Troubleshooting
 
 - **`Interactive terminal required` (exit `1`):** `lore tui` refuses non-TTY stdin/stdout. Use
