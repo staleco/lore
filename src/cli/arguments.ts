@@ -1,6 +1,7 @@
 import { isAbsolute } from 'node:path';
 import type { ClientTarget, DiagnosticTarget } from '../diagnostics/types.ts';
 import { clientArguments, type ClientCommand } from './client.ts';
+import { discoverArguments, type DiscoverCommand } from './discover.ts';
 import { documentArguments, workspacePath, type DocumentCommand } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
@@ -24,6 +25,7 @@ export type Command =
 	| { name: 'client'; command: ClientCommand }
 	| { name: 'document'; command: DocumentCommand }
 	| { name: 'registry'; command: RegistryCommand }
+	| { name: 'discover'; command: DiscoverCommand }
 	| { name: 'tui'; command: TuiCommand }
 	| { name: 'status' | 'doctor'; target: DiagnosticTarget };
 
@@ -106,9 +108,11 @@ export function parseCommand(argv: readonly string[]): Command {
 	if (name === 'install' || name === 'restore')
 		return { name: 'client', command: clientArguments(name, args) };
 	if (name === 'tui') return { name: 'tui', command: tuiArguments(args) };
+	if (name === 'discover') return { name: 'discover', command: discoverArguments(args) };
 	if (
 		name === 'init' ||
 		name === 'edit' ||
+		name === 'discovery' ||
 		name === 'project' ||
 		name === 'link' ||
 		name === 'unlink'

@@ -1,3 +1,4 @@
+import { getDiscoveryMode, setDiscoveryMode } from '../registry/discovery.ts';
 import { registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
 import { addProject, listProjects, removeProject, showProject } from '../registry/projects.ts';
@@ -14,6 +15,12 @@ function execute(directory: string, command: Exclude<RegistryCommand, { action: 
 			return initializeRegistry(directory)
 				? 'Registry initialized.'
 				: 'Registry already initialized.';
+		case 'discovery-get':
+			return `Discovery: ${getDiscoveryMode(directory)}`;
+		case 'discovery-set':
+			return setDiscoveryMode(directory, command.mode)
+				? `Discovery preference set to ${command.mode}.`
+				: `Discovery preference already ${command.mode}.`;
 		case 'list':
 			return projectList(listProjects(directory));
 		case 'show':

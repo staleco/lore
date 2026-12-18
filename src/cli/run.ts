@@ -3,6 +3,7 @@ import { collectStatus } from '../diagnostics/status.ts';
 import { SERVER_INFO } from '../version.ts';
 import { parseCommand } from './arguments.ts';
 import { runClient } from './client.ts';
+import { runDiscover } from './discover.ts';
 import { runDocument } from './documents.ts';
 import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
@@ -24,6 +25,7 @@ export async function run(
 		}
 		signal.throwIfAborted();
 		if (command.name === 'registry') return runRegistry(command.command);
+		if (command.name === 'discover') return await runDiscover(command.command, { stdin, signal });
 		if (command.name === 'client') return runClient(command.command);
 		if (command.name === 'document') return runDocument(command.command);
 		if (command.name === 'tui') return await runTui(command.command);

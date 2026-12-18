@@ -146,16 +146,18 @@ and [support status](client-compatibility.md).
 
 ## Registry commands
 
-| Command                                                                      | Behavior                                                                                  |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `init`                                                                       | Create private storage and an empty registry if missing. Validate an existing file.       |
-| `edit`                                                                       | Open a staged copy of `projects.json` in `VISUAL` or `EDITOR`, validate and save safely.  |
-| `project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]` | Register a verified policy and optionally link checkouts in the same update.              |
-| `project list`                                                               | List IDs, registered modes and repository counts, including offline projects.             |
-| `project show ID`                                                            | Display only that project's stored settings and local paths.                              |
-| `project remove ID [--unlink]`                                               | Remove a project without touching its files. Pass `--unlink` to drop linked repositories. |
-| `link ID --repo PATH [--repo PATH]...`                                       | Associate one or more existing directories with a verified project.                       |
-| `unlink --repo PATH`                                                         | Remove only one mapping, including a missing directory by its exact stored path.          |
+| Command                                                                      | Behavior                                                                                         |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `init`                                                                       | Create private storage and an empty registry if missing. Validate an existing file.              |
+| `edit`                                                                       | Open a staged copy of `projects.json` in `VISUAL` or `EDITOR`, validate and save safely.         |
+| `discovery [set explicit\|assisted]`                                         | Print or atomically update the opt-in assisted discovery preference (`explicit` by default).     |
+| `discover --workspace PATH [--prompt] [--id ID]`                             | When `discovery` is `assisted`, inspect an unlinked checkout read-only or prompt before linking. |
+| `project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]` | Register a verified policy and optionally link checkouts in the same update.                     |
+| `project list`                                                               | List IDs, registered modes and repository counts, including offline projects.                    |
+| `project show ID`                                                            | Display only that project's stored settings and local paths.                                     |
+| `project remove ID [--unlink]`                                               | Remove a project without touching its files. Pass `--unlink` to drop linked repositories.        |
+| `link ID --repo PATH [--repo PATH]...`                                       | Associate one or more existing directories with a verified project.                              |
+| `unlink --repo PATH`                                                         | Remove only one mapping, including a missing directory by its exact stored path.                 |
 
 Use absolute paths and a 1–64 character ID with lowercase ASCII letters, digits and internal
 hyphens. Only `init` creates a missing registry. `project add` defaults to read-only; `--read-write`
@@ -165,7 +167,13 @@ path that now resolves elsewhere. See [recovery](../guides/registry-recovery.md)
 
 Only `--repo` on `project add` and `link` can repeat. Supply up to 4,096 paths per command, one per
 flag. `link` requires at least one; `unlink` accepts exactly one. Missing values, relative paths or
-too many arguments exit `2`. For example, after `lore init`:
+too many arguments exit `2`.
+
+`discover --workspace PATH` exits `1` when `discovery` is `explicit`, when `lore.config.json` is
+invalid, or when `--prompt` is passed without an interactive TTY. Without `--prompt`, `discover`
+never writes to `projects.json`. With `--prompt`, only an explicit `y`/`yes` confirmation registers
+a read-only project or links the checkout and verifies the resulting binding; declining or
+interrupting leaves the registry untouched. For example, after `lore init`:
 
 ```sh
 lore project add atlas --config /example/atlas/lore.config.json \

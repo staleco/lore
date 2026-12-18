@@ -43,7 +43,7 @@ All fields except `discovery` are required. `lore init` creates an empty registr
 | Field           | Contract                                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `schemaVersion` | Integer `1`, independent of the software version.                                                                       |
-| `discovery`     | Optional global preference: `"explicit"` (default) or `"assisted"` (reserved for future use).                           |
+| `discovery`     | Optional global preference: `"explicit"` (default) or `"assisted"` (opt-in CLI discovery).                              |
 | `projects`      | Up to 1,024 records. IDs and canonical policy paths must each be unique.                                                |
 | `id`            | 1–64 lowercase ASCII letters, digits or internal hyphens.                                                               |
 | `policyPath`    | Canonical absolute path to a [project policy](../architecture/configuration.md#example-policy) outside its served tree. |
@@ -60,16 +60,21 @@ record limits. Project policies have a separate 1 MiB preflight limit.
 
 ## Discovery preference
 
-Lore stores `"discovery": "assisted"` for
-[future registration prompts](../plans/roadmap.md#assisted-discovery). Both settings currently
-require an [explicit repository link](../guides/manage-projects.md). An unlinked checkout stays
-inactive even if it contains `docs/`. Lore does not scan for that directory, prompt for registration
-or grant access based on this preference.
+`lore discovery` prints the active preference and `lore discovery set explicit|assisted` updates it
+atomically in `projects.json`.
+
+Both settings still require an [explicit repository link](../guides/manage-projects.md) for document
+commands and MCP sessions—an unlinked checkout never receives access, metadata or tools
+automatically. When set to `"assisted"`, `lore discover --workspace PATH` inspects the explicit
+checkout boundary (stopping at the nearest `.git` marker without following symlinks or reading
+inside `docs/`) to preview a `lore.config.json` policy or `docs/` directory. Passing `--prompt` in
+an interactive TTY asks for explicit `[y/N]` confirmation before registering read-only or linking;
+declining leaves `projects.json` unchanged and the checkout inactive.
 
 Existing registries without `discovery` use explicit selection. Initialization and later updates
-preserve the omission. Older Lore versions reject the field even when set to `"explicit"`. Before
-downgrading, stop registry writers, make a private backup and remove only the top-level `discovery`
-field, preserving ownership and permissions.
+preserve the omission until `lore discovery set` is run. Older Lore versions reject the field even
+when set to `"explicit"`. Before downgrading, stop registry writers, make a private backup and
+remove only the top-level `discovery` field, preserving ownership and permissions.
 
 ## Workspace access
 

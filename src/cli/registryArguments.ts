@@ -1,4 +1,6 @@
+import { validDiscoveryMode } from '../registry/discovery.ts';
 import { absolutePath } from '../registry/paths.ts';
+import type { DiscoveryMode } from '../registry/types.ts';
 import { MAX_REPOSITORIES, validId } from '../registry/validation.ts';
 import { flags, UsageError } from './options.ts';
 
@@ -6,7 +8,8 @@ const REPO_OPTION = { type: 'string', multiple: true } as const;
 const REPO_USAGE = 'Supply --repo with an absolute repository path.';
 
 export type RegistryCommand =
-	| { action: 'init' | 'list' | 'edit' }
+	| { action: 'init' | 'list' | 'edit' | 'discovery-get' }
+	| { action: 'discovery-set'; mode: DiscoveryMode }
 	| { action: 'show'; id: string }
 	| { action: 'remove'; id: string; unlink: boolean }
 	| {
@@ -69,6 +72,13 @@ function project(args: string[]): RegistryCommand {
 export function registryArguments(name: string, args: string[]): RegistryCommand {
 	if (name === 'init' && !args.length) return { action: 'init' };
 	if (name === 'edit' && !args.length) return { action: 'edit' };
+	if (name === 'discovery') {
+		if (!args.length) return { action: 'discovery-get' };
+		if (args.length === 2 && args[0] === 'set' && validDiscoveryMode(args[1])) {
+			return { action: 'discovery-set', mode: args[1] };
+		}
+		throw new UsageError('Use discovery or discovery set explicit|assisted.');
+	}
 	if (name === 'project') return project(args);
 	if (name === 'link') {
 		const id = projectId(args[0]);

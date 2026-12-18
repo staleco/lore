@@ -13,11 +13,13 @@ export interface Repository {
 	readonly projectId: string;
 }
 
+export type DiscoveryMode = 'explicit' | 'assisted';
+
 /** The registry contains references and developer preferences, never policy contents. */
 export interface Registry {
 	readonly schemaVersion: typeof SCHEMA_VERSION;
-	/** Stored preference only. Workspace selection always requires an explicit link. */
-	readonly discovery?: 'explicit' | 'assisted';
+	/** Opt-in CLI discovery preference. Workspace access still requires an explicit link. */
+	readonly discovery?: DiscoveryMode;
 	readonly projects: readonly Project[];
 	readonly repositories: readonly Repository[];
 }

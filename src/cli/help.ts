@@ -1,6 +1,8 @@
 export const HELP = `Usage: lore version | --version
        lore init
        lore edit
+       lore discovery [set explicit|assisted]
+       lore discover --workspace PATH [--prompt] [--id ID]
        lore project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]
        lore project list
        lore project show ID
@@ -46,6 +48,7 @@ Choose at most one of --workspace, --project and --config. Probes are always rea
 Projects default to read-only. Unlink removes only the repository mapping.
 Remove a project with project remove (pass --unlink to drop its repository links too).
 Edit opens projects.json in VISUAL or EDITOR and validates before saving atomically.
+Assisted discovery is opt-in (lore discovery set assisted); discover previews read-only unless --prompt is confirmed in a TTY.
 Repeat --repo on project add or link to save all requested mappings together.
 OpenCode installation and restoration preview by default.
 Install the unverified global read-only plugin with --experimental --apply.

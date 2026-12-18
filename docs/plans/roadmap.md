@@ -245,11 +245,13 @@ the only way to meet one of those requirements, that trial stays blocked.
 
 ## Assisted discovery
 
-**Post-MVP, opt-in.** The MVP uses explicit repository links. Lore already stores the optional
-[discovery preference](../reference/registry.md#discovery-preference). In a future release,
-`"discovery": "assisted"` could offer to register a project or link an existing one when a trusted,
-unlinked checkout contains `docs/`. Require developer confirmation before changing the registry and
-a verified binding before reading documents. Declining must leave the checkout inactive.
+**CLI implemented (unreleased), opt-in.** Workspace selection and MCP sessions still require
+explicit repository links. Opt in with `lore discovery set assisted`, then run
+`lore discover --workspace PATH` to inspect an unlinked checkout boundary for `lore.config.json` or
+`docs/` without scanning Markdown or mutating the registry. Pass `--prompt` in an interactive TTY
+for explicit `[y/N]` confirmation before registering read-only or linking; declining leaves the
+checkout inactive. Prefilling `lore tui onboard --workspace PATH` from discovery remains an optional
+follow-up. See [discovery preference](../reference/registry.md#discovery-preference).
 
 ## Developer enablement
 

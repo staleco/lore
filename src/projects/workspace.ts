@@ -4,7 +4,7 @@ import { RegistryError } from '../registry/errors.ts';
 import { absolutePath, repositoryPath } from '../registry/paths.ts';
 import type { Repository } from '../registry/types.ts';
 
-const MAX_COMPONENTS = 128;
+export const MAX_COMPONENTS = 128;
 
 /** Reject traversal before normalization can discard a checkout or symlink boundary. */
 export function validWorkspace(path: string) {
@@ -14,7 +14,7 @@ export function validWorkspace(path: string) {
 	);
 }
 
-function canonicalWorkspace(path: string) {
+export function canonicalWorkspace(path: string) {
 	if (!validWorkspace(path)) throw new RegistryError('workspace');
 	const canonical = repositoryPath(path);
 	if (!validWorkspace(canonical)) throw new RegistryError('workspace');
@@ -22,7 +22,7 @@ function canonicalWorkspace(path: string) {
 }
 
 /** A worktree file is a boundary. Never open it, follow a marker link or run Git. */
-function checkoutBoundary(directory: string) {
+export function checkoutBoundary(directory: string) {
 	try {
 		const marker = lstatSync(join(directory, '.git'), { throwIfNoEntry: false });
 		if (!marker) return false;

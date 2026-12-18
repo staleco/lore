@@ -45,12 +45,28 @@ it('parses project remove and edit commands', () => {
 		name: 'registry',
 		command: { action: 'edit' },
 	});
+	expect(parseCommand(['discovery'])).toEqual({
+		name: 'registry',
+		command: { action: 'discovery-get' },
+	});
+	expect(parseCommand(['discovery', 'set', 'assisted'])).toEqual({
+		name: 'registry',
+		command: { action: 'discovery-set', mode: 'assisted' },
+	});
+	expect(parseCommand(['discovery', 'set', 'explicit'])).toEqual({
+		name: 'registry',
+		command: { action: 'discovery-set', mode: 'explicit' },
+	});
 });
 
 it.each([
 	['init', '--force'],
 	['edit', '--force'],
 	['edit', 'atlas'],
+	['discovery', 'assisted'],
+	['discovery', 'set'],
+	['discovery', 'set', 'automatic'],
+	['discovery', 'set', 'assisted', 'extra'],
 	['project', 'add', 'atlas'],
 	['project', 'add', 'atlas', '--config', 'relative'],
 	['project', 'add', 'atlas', '--config=/one', '--config=/two'],

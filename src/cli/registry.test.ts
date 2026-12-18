@@ -15,3 +15,28 @@ it('returns actionable, redacted operational errors without implicit initializat
 	expect(unknown.stderr).toContain('lore project add ID --config PATH');
 	expect(unknown.stderr).not.toContain(directory);
 });
+
+it('reads and updates the discovery preference through registry commands', () => {
+	const { directory } = syntheticRegistry();
+	expect(runRegistry({ action: 'init' }, directory).code).toBe(0);
+	expect(runRegistry({ action: 'discovery-get' }, directory)).toEqual({
+		code: 0,
+		stdout: 'Discovery: explicit\n',
+		stderr: '',
+	});
+	expect(runRegistry({ action: 'discovery-set', mode: 'assisted' }, directory)).toEqual({
+		code: 0,
+		stdout: 'Discovery preference set to assisted.\n',
+		stderr: '',
+	});
+	expect(runRegistry({ action: 'discovery-set', mode: 'assisted' }, directory)).toEqual({
+		code: 0,
+		stdout: 'Discovery preference already assisted.\n',
+		stderr: '',
+	});
+	expect(runRegistry({ action: 'discovery-get' }, directory)).toEqual({
+		code: 0,
+		stdout: 'Discovery: assisted\n',
+		stderr: '',
+	});
+});
