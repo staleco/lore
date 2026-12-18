@@ -1,0 +1,16 @@
+---
+interface Props {
+	tone?: 'cobalt' | 'rose' | 'iris';
+	label: string;
+	id?: string;
+}
+
+const { tone = 'cobalt', label, id } = Astro.props;
+const labelColor =
+	tone === 'rose' ? 'text-rose' : tone === 'iris' ? 'text-iris' : 'text-cobalt';
+---
+
+<div class:list={['callout', `callout--${tone}`]} id={id}>
+	<span class:list={['mono-label', labelColor]}>{label}</span>
+	<p><slot /></p>
+</div>

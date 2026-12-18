@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import SiteHeader, { type NavSection } from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { withBase } from '../lib/paths.ts';
+
+interface Props {
+	title: string;
+	description: string;
+	active?: NavSection;
+}
+
+const { title, description, active } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<title>{title}</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+		/>
+		<script is:inline>
+			(() => {
+				try {
+					const saved = localStorage.getItem('lore-theme');
+					document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+				} catch {
+					document.documentElement.dataset.theme = 'light';
+				}
+			})();
+		</script>
+	</head>
+	<body id="top">
+		<a class="skip" href="#main">Skip to content</a>
+		<SiteHeader active={active} />
+		<slot />
+		<SiteFooter />
+		<script src={withBase('/site.js', base)} defer></script>
+	</body>
+</html>

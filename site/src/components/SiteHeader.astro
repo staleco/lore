@@ -1,0 +1,63 @@
+---
+import BrandMark from './BrandMark.astro';
+import StatusBadge from './StatusBadge.astro';
+import { withBase } from '../lib/paths.ts';
+
+export type NavSection = 'home' | 'getting-started' | 'cli' | 'mcp' | 'clients' | 'docs';
+
+interface Props {
+	active?: NavSection;
+}
+
+const { active } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const links: ReadonlyArray<{ id: NavSection; label: string; href: string }> = [
+	{ id: 'home', label: '01 Overview', href: '/' },
+	{ id: 'getting-started', label: '02 Quick Start', href: '/getting-started/' },
+	{ id: 'cli', label: '03 CLI', href: '/cli/' },
+	{ id: 'mcp', label: '04 MCP', href: '/mcp/' },
+	{ id: 'clients', label: '05 Clients', href: '/clients/' },
+	{ id: 'docs', label: '06 Docs', href: '/docs/' },
+];
+---
+
+<header class="site-header">
+	<div class="container header-bar">
+		<div class="brand-group">
+			<a class="brand-link" href={withBase('/', base)}>
+				<BrandMark />
+				<span>Lore</span>
+			</a>
+			<span class="brand-divider" aria-hidden="true"></span>
+			<span class="mono-label text-muted brand-doc-tag">Documentation</span>
+		</div>
+
+		<nav class="header-nav" aria-label="Primary">
+			{links.map((item) => (
+				<a
+					class="mono-label"
+					href={withBase(item.href, base)}
+					aria-current={active === item.id ? 'page' : undefined}
+				>
+					{item.label}
+				</a>
+			))}
+		</nav>
+
+		<div class="header-utils">
+			<StatusBadge tone="experimental">Unreleased · v0.0.0</StatusBadge>
+			<button
+				type="button"
+				id="theme-toggle"
+				class="theme-btn"
+				aria-label="Toggle dark mode"
+				aria-pressed="false"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z" />
+				</svg>
+			</button>
+		</div>
+	</div>
+</header>

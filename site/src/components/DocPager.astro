@@ -1,0 +1,36 @@
+---
+import { withBase } from '../lib/paths.ts';
+
+export interface PagerLink {
+	href: string;
+	title: string;
+	label?: string;
+}
+
+interface Props {
+	prev?: PagerLink | undefined;
+	next?: PagerLink | undefined;
+}
+
+const { prev, next } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+{(prev || next) && (
+	<nav class="doc-pager" aria-label="Pagination">
+		{prev ? (
+			<a class="pager-card" href={withBase(prev.href, base)}>
+				<span class="mono-label text-muted">{prev.label ?? '← Previous'}</span>
+				<span class="pager-title">{prev.title}</span>
+			</a>
+		) : (
+			<span aria-hidden="true" />
+		)}
+		{next && (
+			<a class="pager-card pager-card--next" href={withBase(next.href, base)}>
+				<span class="mono-label text-cobalt">{next.label ?? 'Next →'}</span>
+				<span class="pager-title">{next.title}</span>
+			</a>
+		)}
+	</nav>
+)}

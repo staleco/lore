@@ -1,0 +1,79 @@
+---
+---
+
+<section class="blueprint-card" aria-label="Workspace routing diagram">
+	<div class="card-topbar">
+		<span class="mono-label text-cobalt">Blueprint · Workspace routing</span>
+		<span class="mono-label text-muted">Schema v1 · Mode 0600</span>
+	</div>
+
+	<div class="twilight-stage">
+		<span class="crosshair crosshair--tl" aria-hidden="true">+</span>
+		<span class="crosshair crosshair--tr" aria-hidden="true">+</span>
+		<span class="crosshair crosshair--bl" aria-hidden="true">+</span>
+		<span class="crosshair crosshair--br" aria-hidden="true">+</span>
+
+		<div class="bp-row">
+			<div class="bp-node">
+				<span class="mono-label text-muted">Checkout 01</span>
+				<span class="mono-code text-ink">lore/</span>
+				<span class="bp-sub">Owns docs/ + lore.config.json</span>
+			</div>
+			<div class="bp-node bp-node--iris">
+				<span class="mono-label text-iris">Checkout 02 + 03</span>
+				<span class="mono-code text-ink">atlas/ + dashboard/</span>
+				<span class="bp-sub">2 repos → 1 Atlas policy</span>
+			</div>
+		</div>
+
+		<div class="bp-connector mono-label text-cobalt">
+			<svg viewBox="0 0 18 16" fill="none" aria-hidden="true">
+				<path d="M9 1v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+			<span>Explicit --workspace resolution</span>
+			<svg viewBox="0 0 18 16" fill="none" aria-hidden="true">
+				<path d="M9 1v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</div>
+
+		<div class="bp-node bp-node--registry">
+			<div class="card-topbar">
+				<span class="mono-label text-cobalt">Developer registry · Private</span>
+				<span class="mono-label text-cobalt">1 repo → 1 project</span>
+			</div>
+			<span class="mono-code text-ink">~/.config/lore/projects.json</span>
+			<span class="bp-sub">
+				Pins policyPath + canonical docsRoot; rechecked on every session start.
+			</span>
+		</div>
+
+		<div class="bp-connector mono-label text-muted">
+			<svg viewBox="0 0 18 16" fill="none" aria-hidden="true">
+				<path d="M9 1v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+			<span>Isolated stdio MCP sessions</span>
+			<svg viewBox="0 0 18 16" fill="none" aria-hidden="true">
+				<path d="M9 1v12m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</div>
+
+		<div class="bp-row">
+			<div class="bp-node bp-node--dark">
+				<span class="mono-label" style="color: var(--lore-terminal-muted);">
+					Session A · Read-only
+				</span>
+				<span class="mono-code">lore_&lt;a1f8&gt;</span>
+				<span class="bp-sub">5 tools → Lore docs</span>
+			</div>
+			<div class="bp-node bp-node--dark-iris">
+				<span class="mono-label text-rose">Session B · Read-only</span>
+				<span class="mono-code">lore_&lt;9c2e&gt;</span>
+				<span class="bp-sub">5 tools → Atlas docs</span>
+			</div>
+		</div>
+	</div>
+
+	<p class="bp-sub" style="margin: 0;">
+		Unlinked or ambiguous directories receive zero tools, metadata, or conventions.
+	</p>
+</section>

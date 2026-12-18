@@ -1,0 +1,52 @@
+---
+import BrandMark from './BrandMark.astro';
+import { withBase } from '../lib/paths.ts';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<footer class="site-footer">
+	<div class="container">
+		<div class="footer-grid">
+			<div class="footer-col">
+				<span class="mono-label text-cobalt">Stale Co. · Local-first platform</span>
+				<p style="margin: 0; font-size: 0.8125rem; max-width: 42ch;">
+					Lore keeps Markdown documentation inside the repository that owns it while serving
+					isolated, policy-bound context across every checkout.
+				</p>
+			</div>
+			<div class="footer-col">
+				<span class="mono-label text-muted">Guides</span>
+				<a href={withBase('/getting-started/', base)}>Getting started</a>
+				<a href={withBase('/docs/guides/manage-projects/', base)}>Manage projects</a>
+				<a href={withBase('/docs/guides/registry-design/', base)}>Registry design</a>
+				<a href={withBase('/docs/guides/opencode-adapter/', base)}>OpenCode adapter</a>
+			</div>
+			<div class="footer-col">
+				<span class="mono-label text-muted">Reference</span>
+				<a href={withBase('/cli/', base)}>CLI commands</a>
+				<a href={withBase('/mcp/', base)}>MCP contract</a>
+				<a href={withBase('/docs/reference/registry/', base)}>Registry format</a>
+				<a href={withBase('/clients/', base)}>Client matrix</a>
+			</div>
+			<div class="footer-col">
+				<span class="mono-label text-muted">Project</span>
+				<a href={withBase('/docs/decisions/', base)}>Architecture ADRs</a>
+				<a href={withBase('/docs/plans/personal-mvp/', base)}>Personal MVP</a>
+				<a href={withBase('/docs/plans/roadmap/', base)}>Roadmap</a>
+				<a href={withBase('/docs/', base)}>All docs</a>
+			</div>
+		</div>
+
+		<div class="footer-bottom">
+			<a class="footer-wordmark" href={withBase('/', base)}>
+				<BrandMark />
+				<span>Lore</span>
+			</a>
+			<div class="footer-meta">
+				<span>© 2026 Stale Co. · Apache-2.0 License</span>
+				<a class="mono-label text-cobalt" href="#top">Back to top ↑</a>
+			</div>
+		</div>
+	</div>
+</footer>

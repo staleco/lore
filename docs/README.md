@@ -1,8 +1,9 @@
 # Lore documentation
 
-Open the [getting started site](../site/index.html) locally in a browser to try a first project. See
-the [repository overview](../README.md) for what runs today. The design below describes the approved
-direction. Implementation and adoption have separate milestones.
+Run `pnpm run docs:dev` (see the [documentation site](../site/README.md)) to browse rendered docs
+locally, or read any Markdown file here directly. See the [repository overview](../README.md) for
+what runs today. The design below describes the approved direction. Implementation and adoption have
+separate milestones.
 
 | Question                              | Read                                                                                          |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -47,14 +48,15 @@ direction. Implementation and adoption have separate milestones.
 
 ## Maintaining these docs
 
-The [five-page documentation site](../site/index.html) (`index.html`, `getting-started.html`,
-`cli.html`, `mcp.html` and `clients.html`) works offline with system font fallbacks and loads web
-fonts when online. Keep its examples aligned with the [CLI reference](reference/cli.md),
-[MCP contract](reference/mcp-compatibility.md),
+The [Astro documentation site](../site/README.md) (`@staleco/lore-site`) renders the five flagship
+pages (`index`, `getting-started`, `cli`, `mcp` and `clients`) alongside the allowlisted Markdown
+under `docs/` using the shared [stylesheet](../site/src/styles/global.css) and
+[client script](../site/public/site.js). Keep flagship examples aligned with the
+[CLI reference](reference/cli.md), [MCP contract](reference/mcp-compatibility.md),
 [client compatibility](reference/client-compatibility.md) and
-[example policy](architecture/configuration.md#example-policy). Review the HTML,
-[stylesheet](../site/styles.css) and [client script](../site/site.js) as public content. Only those
-explicitly allowlisted files are selected by the [Pages workflow](../.github/workflows/pages.yml).
+[example policy](architecture/configuration.md#example-policy). Review site components and public
+Markdown as public content; the [Pages workflow](../.github/workflows/pages.yml) builds and stages
+`site/dist/` on manual dispatch.
 
 Publication requires separate approval. Follow the
 [GitHub Pages publishing guide](guides/github-pages.md) for repository setup, manual workflow

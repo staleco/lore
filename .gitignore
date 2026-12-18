@@ -9,3 +9,5 @@ dist/
 .env.*
 .lore/
 packages/lore-tui/bin/
+site/dist/
+site/.astro/

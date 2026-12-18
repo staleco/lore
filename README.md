@@ -221,21 +221,21 @@ MCP clients  ───┘                       │
 
 ### Repository layout
 
-| Path                 | Responsibility                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------ |
-| `src/core/`          | Discovery, frontmatter, search, ADR operations, and document mutations                     |
-| `src/filesystem/`    | Confined document I/O, canonical paths, symlink/traversal rejection, caps                  |
-| `src/policy/`        | Project `lore.config.json` validation and policy-relative path resolution                  |
-| `src/configuration/` | Bounded developer JSON parsing with duplicate-key rejection                                |
-| `src/projects/`      | Repository identity verification and immutable session creation                            |
-| `src/registry/`      | Private mode-`0600` registry storage, locking, and atomic batch updates                    |
-| `src/mcp/`           | Line-delimited JSON-RPC 2.0 framing, protocol negotiation, and tool dispatch               |
-| `src/cli/`           | Command parsing, human-readable output, and exit-code contracts (`0`/`1`/`2`)              |
-| `src/diagnostics/`   | Read-only MCP probes and sanitized availability evidence                                   |
-| `src/clients/`       | Platform-specific registration inspectors and OpenCode plugin management                   |
-| `packages/lore-tui/` | Optional Go Charm v2 interactive TUI (`Bubble Tea`, `Huh`, `Glamour`, `Log`)               |
-| `site/`              | Offline-capable five-page static documentation site ([`site/index.html`](site/index.html)) |
-| `docs/`              | Architecture specs, [14 ADRs](docs/decisions/README.md), guides, and roadmap               |
+| Path                 | Responsibility                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `src/core/`          | Discovery, frontmatter, search, ADR operations, and document mutations                             |
+| `src/filesystem/`    | Confined document I/O, canonical paths, symlink/traversal rejection, caps                          |
+| `src/policy/`        | Project `lore.config.json` validation and policy-relative path resolution                          |
+| `src/configuration/` | Bounded developer JSON parsing with duplicate-key rejection                                        |
+| `src/projects/`      | Repository identity verification and immutable session creation                                    |
+| `src/registry/`      | Private mode-`0600` registry storage, locking, and atomic batch updates                            |
+| `src/mcp/`           | Line-delimited JSON-RPC 2.0 framing, protocol negotiation, and tool dispatch                       |
+| `src/cli/`           | Command parsing, human-readable output, and exit-code contracts (`0`/`1`/`2`)                      |
+| `src/diagnostics/`   | Read-only MCP probes and sanitized availability evidence                                           |
+| `src/clients/`       | Platform-specific registration inspectors and OpenCode plugin management                           |
+| `packages/lore-tui/` | Optional Go Charm v2 interactive TUI (`Bubble Tea`, `Huh`, `Glamour`, `Log`)                       |
+| `site/`              | Astro documentation site rendering flagship pages and `docs/` ([`site/README.md`](site/README.md)) |
+| `docs/`              | Architecture specs, [14 ADRs](docs/decisions/README.md), guides, and roadmap                       |
 
 See the [architecture overview](docs/architecture/overview.md),
 [configuration and ownership](docs/architecture/configuration.md), and
@@ -261,7 +261,8 @@ pnpm --filter @staleco/lore-tui run test:go
 
 ### Explore the docs
 
-- [Getting started site](site/index.html) — open locally in any browser for a visual walkthrough.
+- [Documentation site](site/README.md) — run `pnpm run docs:dev` to browse flagship pages and
+  rendered `docs/` locally.
 - [Documentation index](docs/README.md) — full map of architecture, guides, and contracts.
 - [Architecture decision records](docs/decisions/README.md) — design rationale and trade-offs.
 - [Roadmap](docs/plans/roadmap.md) — milestones, client verification gates, and adoption criteria.

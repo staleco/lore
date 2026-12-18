@@ -20,10 +20,10 @@ the terminal, and the phased milestones for interactive terminal polish.
 
 ### External ecosystem tooling (not embedded in Lore's runtime)
 
-| Product                | Status                   | Role in Lore                                                                                                                                                     |
-| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Crush** (`crush`)    | Planned (T4)             | Evaluate as an MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.                                                 |
-| **VHS** and **Freeze** | Scripts implemented (T4) | Dev-only scripted terminal GIFs and screenshots (`scripts/demos/`) for [site/](../../site/index.html) and [README.md](../../README.md) using synthetic projects. |
+| Product                | Status                   | Role in Lore                                                                                                                                                    |
+| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Crush** (`crush`)    | Planned (T4)             | Evaluate as an MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.                                                |
+| **VHS** and **Freeze** | Scripts implemented (T4) | Dev-only scripted terminal GIFs and screenshots (`scripts/demos/`) for [site/](../../site/README.md) and [README.md](../../README.md) using synthetic projects. |
 
 ### Explicitly excluded
 
@@ -37,7 +37,8 @@ the terminal, and the phased milestones for interactive terminal polish.
 ## Lore terminal theme
 
 Lore's terminal appearance mirrors the documentation site's **Archival Drafting Paper** (light) and
-**Illuminated Twilight** (dark) palette defined in [`site/styles.css`](../../site/styles.css).
+**Illuminated Twilight** (dark) palette defined in
+[`site/src/styles/global.css`](../../site/src/styles/global.css).
 
 | Token   | Illuminated Twilight (dark) | Archival Drafting Paper (light) | Terminal role                                        |
 | ------- | --------------------------- | ------------------------------- | ---------------------------------------------------- |
@@ -97,7 +98,7 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 - **Implemented:** Reproducible `VHS` tapes (`scripts/demos/tapes/*.tape`), Lore Illuminated
   Twilight `Freeze` config (`scripts/demos/freeze.json`), disposable synthetic Atlas fixture
   (`scripts/demos/fixture.ts`), `pnpm run demos:record` runner (with `--dry-run` verification) and
-  the Interactive Charm TUI section in [`site/cli.html`](../../site/cli.html).
+  the Interactive Charm TUI section in [`site/src/pages/cli.astro`](../../site/src/pages/cli.astro).
 - **Next:** Render and commit GIF/SVG captures once `vhs` and `freeze` are installed locally (and
   add any published `site/` assets to `.github/workflows/pages.yml`), then evaluate `Crush` as an
   MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.

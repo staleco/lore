@@ -1,0 +1,247 @@
+---
+import DocsLayout from '../layouts/DocsLayout.astro';
+import TerminalCard from '../components/TerminalCard.astro';
+import DocCallout from '../components/DocCallout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { buildFlagshipNav } from '../lib/site-nav.ts';
+
+const navGroups = buildFlagshipNav('/clients/');
+const toc = [
+	{ slug: 'ladder', text: '01 Readiness ladder' },
+	{ slug: 'matrix', text: '02 Six-client matrix' },
+	{ slug: 'evidence', text: '03 OpenCode evidence' },
+	{ slug: 'plugin', text: '04 Install & restore' },
+	{ slug: 'session-limits', text: 'Session limits' },
+];
+---
+
+<DocsLayout
+	title="Client Compatibility — Lore documentation"
+	description="Observed client readiness levels, six-client inspection matrix, and OpenCode V2 live evidence for Lore."
+	active="clients"
+	navGroups={navGroups}
+	toc={toc}
+	prev={{ href: '/mcp/', title: 'MCP Contract' }}
+	next={{ href: '/docs/', title: 'Documentation Library' }}
+>
+	<div class="rail-card" slot="left-card">
+		<span class="mono-label text-cobalt">+ Current status</span>
+		<div class="kv-row">
+			<span class="text-muted">Highest level</span>
+			<span class="mono-label text-ink">Level 4</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Inspected</span>
+			<span class="mono-label text-ink">6 clients</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Verified GA</span>
+			<span class="mono-label text-ink">None yet</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Active track</span>
+			<span class="mono-label text-ink">OpenCode V2</span>
+		</div>
+	</div>
+
+	<header class="article-header">
+		<div class="coord-strip" style="margin-bottom: 0;">
+			<span class="mono-label text-cobalt">05 // Reference / Client Compatibility</span>
+			<span class="mono-label text-muted">Unreleased · No client at level 5+</span>
+		</div>
+
+		<div>
+			<h1 class="article-title">
+				Client Compatibility
+				<span class="article-subtitle">observed evidence, never assumed.</span>
+			</h1>
+		</div>
+
+		<p class="lead">
+			Every supported surface is graded strictly on observed behavior. A configuration reader or
+			passing MCP probe cannot prove how a running client routes sessions or unloads tools.
+		</p>
+
+		<div class="margin-note" style="margin-left: 0;">
+			<span class="mono-label text-rose" aria-hidden="true">←</span>
+			<span class="note-hand">a blocked client stays at its demonstrated level until proven</span>
+		</div>
+	</header>
+
+	<section class="doc-section" id="ladder">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">01 /</span>
+			<h2>Seven-level readiness ladder</h2>
+		</div>
+		<p>
+			Levels 1–2 cover read-only inspection. Levels 3–7 require an installation candidate, synthetic
+			checks, live client verification, and demonstrated rollback.
+		</p>
+
+		<ol class="ladder" aria-label="Seven readiness levels">
+			<li class="ladder-step">
+				<span class="mono-label text-muted">L1</span>
+				<span class="text-ink" style="font-size: 0.8125rem;">Evaluated</span>
+			</li>
+			<li class="ladder-step ladder-step--iris">
+				<span class="mono-label text-iris">L2</span>
+				<span class="text-ink" style="font-size: 0.8125rem;">Inspection</span>
+			</li>
+			<li class="ladder-step">
+				<span class="mono-label text-muted">L3</span>
+				<span class="text-ink" style="font-size: 0.8125rem;">Preview</span>
+			</li>
+			<li class="ladder-step ladder-step--active">
+				<span class="mono-label">L4</span>
+				<span style="font-size: 0.8125rem; font-weight: 500;">Synthetic</span>
+			</li>
+			<li class="ladder-step">
+				<span class="mono-label text-muted">L5</span>
+				<span class="text-ink" style="font-size: 0.8125rem;">Live pass</span>
+			</li>
+			<li class="ladder-step">
+				<span class="mono-label text-muted">L6</span>
+				<span class="text-ink" style="font-size: 0.8125rem;">Approved</span>
+			</li>
+			<li class="ladder-step">
+				<span class="mono-label text-muted">L7</span>
+				<span class="text-ink" style="font-size: 0.8125rem;">Adopted</span>
+			</li>
+		</ol>
+	</section>
+
+	<section class="doc-section" id="matrix">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">02 /</span>
+			<h2>Six-client inspection matrix</h2>
+		</div>
+		<p>
+			Lore inspects configuration files and snapshots read-only for six clients without executing
+			configured commands.
+		</p>
+
+		<div class="ref-table">
+			<div class="ref-row ref-row--client">
+				<div class="ref-tool">
+					<strong class="text-ink">OpenCode V2</strong>
+					<span class="bp-sub">Static JSONC, owned loader &amp; snapshot</span>
+				</div>
+				<StatusBadge tone="cobalt">Level 4 · Preview</StatusBadge>
+				<span class="text-cobalt" style="font-size: 0.8125rem;">
+					Extra checkout, restart, writes
+				</span>
+			</div>
+			<div class="ref-row ref-row--client">
+				<div class="ref-tool">
+					<strong class="text-ink">Codex CLI</strong>
+					<span class="bp-sub">One <code>codex mcp get NAME --json</code> export</span>
+				</div>
+				<StatusBadge tone="neutral">Level 2 · Inspect</StatusBadge>
+				<span class="bp-sub">Pre-launch &amp; dir isolation</span>
+			</div>
+			<div class="ref-row ref-row--client">
+				<div class="ref-tool">
+					<strong class="text-ink">Claude Code</strong>
+					<span class="bp-sub">One <code>.mcp.json</code> + optional <code>system/init</code></span>
+				</div>
+				<StatusBadge tone="neutral">Level 2 · Inspect</StatusBadge>
+				<span class="bp-sub">Worktree scope &amp; restore</span>
+			</div>
+			<div class="ref-row ref-row--client">
+				<div class="ref-tool">
+					<strong class="text-ink">Antigravity</strong>
+					<span class="bp-sub">One <code>.agents/mcp_config.json</code> file</span>
+				</div>
+				<StatusBadge tone="neutral">Level 2 · Inspect</StatusBadge>
+				<span class="bp-sub">Folder-set binding</span>
+			</div>
+			<div class="ref-row ref-row--client">
+				<div class="ref-tool">
+					<strong class="text-ink">Cursor</strong>
+					<span class="bp-sub">One <code>.cursor/mcp.json</code> literal launch</span>
+				</div>
+				<StatusBadge tone="neutral">Level 2 · Inspect</StatusBadge>
+				<span class="bp-sub">Multi-root binding &amp; unload</span>
+			</div>
+			<div class="ref-row ref-row--client">
+				<div class="ref-tool">
+					<strong class="text-ink">VS Code</strong>
+					<span class="bp-sub">Portable <code>.mcp.json</code> or <code>.vscode/mcp.json</code></span>
+				</div>
+				<StatusBadge tone="neutral">Level 2 · Inspect</StatusBadge>
+				<span class="bp-sub">Forwarding &amp; host isolation</span>
+			</div>
+		</div>
+	</section>
+
+	<section class="doc-section" id="evidence">
+		<div class="doc-section-heading">
+			<span class="mono-label text-iris">03 /</span>
+			<h2>OpenCode V2 live evidence log</h2>
+		</div>
+		<p>
+			Sanitized developer-reported results on macOS (<code>opencode v2.5.1</code> CLI, Node.js
+			24.20.0). Support stays at level 4; remaining live checks are delayed until upgraded hardware.
+		</p>
+
+		<div class="dual-grid" style="margin-top: 0;">
+			<article class="surface-card">
+				<StatusBadge tone="verified">Passed · After /reload</StatusBadge>
+				<h3 class="card-heading">MVP 3N · First global read</h3>
+				<p style="margin: 0; font-size: 0.8125rem;">
+					Single linked Lore checkout. Initial <code>/mcps</code> omitted Lore; after
+					<code>/reload</code>, <code>describe_docs</code>, <code>search_docs</code>, and
+					<code>read_doc</code> returned ADR 0004 via one generated server.
+				</p>
+			</article>
+
+			<article class="surface-card surface-card--iris">
+				<StatusBadge tone="iris">Passed · No reload</StatusBadge>
+				<h3 class="card-heading">MVP 6A · Concurrent reads</h3>
+				<p style="margin: 0; font-size: 0.8125rem;">
+					Two ordinary <code>opencode v2.5.1</code> terminals in Lore and synthetic Atlas discovered
+					distinct <code>lore_</code> servers immediately, read their own
+					<code>decisions/0004-ownership.md</code>, and held bindings on repeat read.
+				</p>
+			</article>
+		</div>
+	</section>
+
+	<section class="doc-section" id="plugin">
+		<div class="doc-section-heading">
+			<span class="mono-label text-rose">04 /</span>
+			<h2>Global plugin install &amp; restore</h2>
+		</div>
+		<p>
+			Install once for your account with explicit experimental consent. Restoration removes only
+			Lore’s unchanged loader and receipt, leaving settings and <code>projects.json</code> intact.
+		</p>
+
+		<TerminalCard
+			title="OpenCode V2 global plugin · Zsh"
+			code={`lore install opencode                        # Read-only preview
+lore install opencode --experimental --apply # Creates loader + receipt
+lore status --platform opencode --workspace "$PWD"
+lore restore opencode --apply                # Reversible ownership-checked removal`}
+		/>
+
+		<DocCallout
+			tone="rose"
+			label="Limitation · Fresh conversations only (OpenCode 2.5.1)"
+			id="session-limits"
+		>
+			Moving, forking, or resuming an existing conversation across checkouts can carry prior
+			messages and instructions. Always start a <code>/new</code> conversation in the destination
+			checkout.
+		</DocCallout>
+	</section>
+
+	<div class="rail-card rail-card--twilight" slot="right-card">
+		<span class="mono-label text-iris">Deferred · Upgraded hardware</span>
+		<h3 class="card-heading">Remaining live checks</h3>
+		<p style="margin: 0; font-size: 0.8125rem;">
+			Multi-checkout linking, fresh restart, write denial, synthetic writes, and live restoration
+			are delayed until upgraded hardware.
+		</p>
+	</div>
+</DocsLayout>

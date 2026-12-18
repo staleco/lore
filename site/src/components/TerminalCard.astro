@@ -1,0 +1,22 @@
+---
+interface Props {
+	title: string;
+	meta?: string;
+	twilight?: boolean;
+	code: string;
+	showCopy?: boolean;
+}
+
+const { title, meta, twilight = false, code, showCopy = true } = Astro.props;
+---
+
+<div class="terminal-card">
+	<div class:list={['terminal-bar', { 'terminal-bar--twilight': twilight }]}>
+		<span class="mono-label">{title}</span>
+		<div class="terminal-bar-right">
+			{meta && <span class="mono-label">{meta}</span>}
+			{showCopy && <button type="button" class="copy-btn">Copy</button>}
+		</div>
+	</div>
+	<pre><code>{code}</code></pre>
+</div>

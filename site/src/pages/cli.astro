@@ -1,0 +1,326 @@
+---
+import DocsLayout from '../layouts/DocsLayout.astro';
+import TerminalCard from '../components/TerminalCard.astro';
+import DocCallout from '../components/DocCallout.astro';
+import { buildFlagshipNav } from '../lib/site-nav.ts';
+
+const navGroups = buildFlagshipNav('/cli/');
+const toc = [
+	{ slug: 'doc-commands', text: '01 Document & diagnostics' },
+	{ slug: 'registry-management', text: '02 Registry management' },
+	{ slug: 'projects-json', text: '03 Inside projects.json' },
+	{ slug: 'manual-editing', text: 'Manual editing rules' },
+	{ slug: 'monorepo-linking', text: 'Monorepo linking' },
+	{ slug: 'tui', text: '04 Interactive Charm TUI' },
+];
+---
+
+<DocsLayout
+	title="CLI & Registry — Lore documentation"
+	description="Lore CLI commands, registry management, projects.json schema, and the optional Charm TUI."
+	active="cli"
+	navGroups={navGroups}
+	toc={toc}
+	prev={{ href: '/getting-started/', title: 'Getting started' }}
+	next={{ href: '/mcp/', title: 'MCP Contract' }}
+>
+	<div class="rail-card" slot="left-card">
+		<span class="mono-label text-cobalt">+ Exit codes</span>
+		<div class="kv-row">
+			<span class="mono-code text-emerald">0</span>
+			<span class="text-muted">Success / no-op</span>
+		</div>
+		<div class="kv-row">
+			<span class="mono-code text-rose">1</span>
+			<span class="text-muted">Binding / conflict fail</span>
+		</div>
+		<div class="kv-row">
+			<span class="mono-code text-amber">2</span>
+			<span class="text-muted">Invalid usage / flags</span>
+		</div>
+	</div>
+
+	<header class="article-header">
+		<div class="coord-strip" style="margin-bottom: 0;">
+			<span class="mono-label text-cobalt">03 // Reference / CLI &amp; Registry</span>
+			<span class="mono-label text-muted">Explicit paths · Validated edits</span>
+		</div>
+
+		<div>
+			<h1 class="article-title">
+				CLI &amp; Registry
+				<span class="article-subtitle">commands, bindings, and schema.</span>
+			</h1>
+		</div>
+
+		<p class="lead">
+			Lore resolves workspaces explicitly from absolute paths, validates your private developer
+			registry fresh on each invocation, and publishes changes atomically.
+		</p>
+
+		<div class="margin-note" style="margin-left: 0;">
+			<span class="mono-label text-rose" aria-hidden="true">←</span>
+			<span class="note-hand">
+				use CLI commands or run lore edit for validated $EDITOR saves
+			</span>
+		</div>
+	</header>
+
+	<section class="doc-section" id="doc-commands">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">01 /</span>
+			<h2>Document &amp; diagnostic commands</h2>
+		</div>
+		<p>
+			Search and read Markdown directly from any linked checkout read-only, or inspect bindings and
+			client registrations.
+		</p>
+
+		<div class="ref-table">
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore search QUERY --workspace PATH</span>
+				<span>
+					Case-insensitive literal search respecting policy limits (also accepts{' '}
+					<code>--project ID</code>).
+				</span>
+				<span class="mono-label text-cobalt">Read-only</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore read DOC --workspace PATH</span>
+				<span>
+					Print root-relative Markdown with frontmatter intact (also accepts{' '}
+					<code>--project ID</code>).
+				</span>
+				<span class="mono-label text-cobalt">Read-only</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore list [--category] [--status]</span>
+				<span>
+					List visible documents with status and title via <code>--workspace</code> or{' '}
+					<code>--project</code>.
+				</span>
+				<span class="mono-label text-cobalt">Read-only</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore adr list / read N / next</span>
+				<span>Browse decisions, read one ADR by number, or preview the next number &amp; prefix.</span>
+				<span class="mono-label text-cobalt">ADRs</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore status --workspace PATH</span>
+				<span>Verify registry binding and run independent MCP probe.</span>
+				<span class="mono-label text-cobalt">Probe</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore doctor --platform opencode</span>
+				<span>Run PASS / WARN / FAIL checks for checkout &amp; client.</span>
+				<span class="mono-label text-cobalt">6 clients</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore version</span>
+				<span>Print installed CLI and manifest version (<code>lore 0.0.0</code>).</span>
+				<span class="mono-label text-cobalt">No project</span>
+			</div>
+		</div>
+	</section>
+
+	<section class="doc-section" id="registry-management">
+		<div class="doc-section-heading">
+			<span class="mono-label text-iris">02 /</span>
+			<h2>Registry management</h2>
+		</div>
+		<p>
+			Register policies once and link multiple checkouts atomically. Repeat <code>--repo</code> to
+			add several repositories in one update.
+		</p>
+
+		<div class="ref-table">
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore init</span>
+				<span>Create mode-0600 <code>projects.json</code> if missing; validate if present.</span>
+				<span class="mono-label text-iris">Safe</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore edit</span>
+				<span>
+					Stage a private copy in <code>VISUAL</code> / <code>EDITOR</code>, validate on exit, and
+					save atomically.
+				</span>
+				<span class="mono-label text-iris">Validated</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore project add ID --config PATH</span>
+				<span>Pin policyPath, docsRoot, access mode &amp; optional <code>--repo</code> list.</span>
+				<span class="mono-label text-iris">Atomic</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore project list / show ID</span>
+				<span>List project IDs and counts or inspect stored local paths.</span>
+				<span class="mono-label text-iris">Inspect</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore project remove ID [--unlink]</span>
+				<span>
+					Remove a project without touching files; pass <code>--unlink</code> to drop its links too.
+				</span>
+				<span class="mono-label text-iris">Atomic</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore link ID --repo PATH...</span>
+				<span>Associate one or more existing directories in one batch.</span>
+				<span class="mono-label text-iris">Batch</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore unlink --repo PATH</span>
+				<span>Remove a single mapping without deleting docs or policies.</span>
+				<span class="mono-label text-iris">Reversible</span>
+			</div>
+		</div>
+
+		<TerminalCard
+			title="Multi-checkout linking · Zsh"
+			code={`lore link atlas --repo /example/atlas-web --repo /example/atlas-api
+lore project show atlas
+lore unlink --repo /example/atlas-api   # Documents stay untouched
+lore project remove atlas --unlink      # Atomically removes project + links
+lore edit                               # Validated $EDITOR save (mode 0600)`}
+		/>
+	</section>
+
+	<section class="doc-section" id="projects-json">
+		<div class="doc-section-heading">
+			<span class="mono-label text-rose">03 /</span>
+			<h2>Inside ~/.config/lore/projects.json</h2>
+		</div>
+		<p>
+			The registry is a normalized two-table JSON file stored outside your repositories so local
+			paths never leak into Git and one directory can belong to at most one project.
+		</p>
+
+		<div class="schema-blueprint">
+			<div class="card-topbar">
+				<span class="mono-label text-cobalt">Schema version 1 · Two normalized tables</span>
+				<span class="mono-label text-muted">Mode 0600 · Max 1 MiB</span>
+			</div>
+			<div class="schema-cols">
+				<div class="schema-table">
+					<span class="mono-code text-cobalt">projects[]</span>
+					<span class="mono-label text-muted">Unique: id &amp; policyPath</span>
+					<div class="schema-field">
+						<span class="mono-code text-ink">id</span>
+						<span class="bp-sub">Stable lowercase project slug (e.g. “atlas”)</span>
+					</div>
+					<div class="schema-field">
+						<span class="mono-code text-ink">policyPath</span>
+						<span class="bp-sub">Canonical absolute path outside docsRoot</span>
+					</div>
+					<div class="schema-field">
+						<span class="mono-code text-ink">docsRoot</span>
+						<span class="bp-sub">Pinned root — blocks silent branch redirection</span>
+					</div>
+					<div class="schema-field">
+						<span class="mono-code text-ink">readOnly</span>
+						<span class="bp-sub">Boolean machine preference (default true)</span>
+					</div>
+				</div>
+
+				<div class="schema-table schema-table--iris">
+					<span class="mono-code text-iris">repositories[]</span>
+					<span class="mono-label text-muted">Unique: path → projectId</span>
+					<div class="schema-field">
+						<span class="mono-code text-ink">path</span>
+						<span class="bp-sub">Canonical directory; at most 1 project per path</span>
+					</div>
+					<div class="schema-field">
+						<span class="mono-code text-ink">projectId</span>
+						<span class="bp-sub">Foreign key matching an existing projects[].id</span>
+					</div>
+					<div class="schema-field">
+						<span class="mono-code text-ink">.git boundary</span>
+						<span class="bp-sub">Nested unlinked repos never inherit outer links</span>
+					</div>
+					<div class="schema-field">
+						<span class="mono-code text-ink">offline safe</span>
+						<span class="bp-sub">Moved checkouts never break unrelated projects</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<DocCallout tone="rose" label="Editing rules · lore edit & projects.json" id="manual-editing">
+			Prefer <code>lore edit</code>: it stages a private copy in <code>VISUAL</code> or
+			<code>EDITOR</code>, validates the full schema, detects concurrent changes, and publishes
+			atomically with mode <code>0600</code>. If editing <code>projects.json</code> directly, keep
+			strict JSON (no comments, trailing commas, or unknown keys), canonical absolute paths, and
+			mode <code>0600</code> (<code>chmod 600 ~/.config/lore/projects.json</code>). Restart OpenCode
+			after reassigning an open repo.
+		</DocCallout>
+
+		<DocCallout
+			tone="iris"
+			label="Monorepos & why 1 repo maps to 1 project"
+			id="monorepo-linking"
+		>
+			Unambiguous automatic selection requires one project per workspace. In a monorepo, link app
+			subdirectories (<code>/example/monorepo/apps/atlas</code>) individually and leave the parent
+			unlinked so ancestors never conflict.
+		</DocCallout>
+	</section>
+
+	<section class="doc-section" id="tui">
+		<div class="doc-section-heading">
+			<span class="mono-label text-emerald">04 /</span>
+			<h2>Interactive Charm TUI</h2>
+		</div>
+		<p>
+			Lore includes an optional Go Charm v2 companion (<code>packages/lore-tui</code>, ADR 0014) for
+			full-screen Markdown browsing and guided project onboarding. Browse mode launches Lore’s own
+			stdio MCP server in <code>--read-only</code> mode and never bypasses policy confinement.
+			Non-TUI commands work without Go.
+		</p>
+
+		<div class="ref-table">
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore tui --workspace PATH</span>
+				<span>
+					Open the split-pane reader and live search for a linked checkout (also accepts{' '}
+					<code>--project ID</code> or <code>--config PATH</code>).
+				</span>
+				<span class="mono-label text-emerald">Read-only</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore tui onboard</span>
+				<span>
+					Launch the guided <code>Huh</code> wizard to register a project or link checkouts via
+					Lore’s atomic CLI.
+				</span>
+				<span class="mono-label text-iris">Wizard</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore tui ... --debug</span>
+				<span>Emit sanitized stderr diagnostics (paths, method names and timings only).</span>
+				<span class="mono-label text-cobalt">Stderr</span>
+			</div>
+		</div>
+
+		<TerminalCard
+			title="Optional Charm TUI · Build & launch"
+			code={`pnpm run build:tui
+lore tui --project atlas     # Keys: 1/2/3 views · j/k move · enter open · / search · c filter · t theme · ? help · q quit
+lore tui onboard             # Guided Huh wizard with preview and explicit confirmation
+pnpm run demos:record -- --dry-run`}
+		/>
+	</section>
+
+	<div class="rail-card" slot="right-card">
+		<span class="mono-label text-rose">Client plugin commands</span>
+		<div class="mono-code text-ink">
+			lore install opencode
+			<br />
+			lore restore opencode
+		</div>
+		<p style="margin: 0; font-size: 0.8125rem;">
+			Both preview by default. Append <code>--experimental --apply</code> to install.
+		</p>
+	</div>
+</DocsLayout>

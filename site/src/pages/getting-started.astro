@@ -1,0 +1,243 @@
+---
+import DocsLayout from '../layouts/DocsLayout.astro';
+import TerminalCard from '../components/TerminalCard.astro';
+import DocCallout from '../components/DocCallout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { buildFlagshipNav } from '../lib/site-nav.ts';
+import { withBase } from '../lib/paths.ts';
+
+const base = import.meta.env.BASE_URL;
+const navGroups = buildFlagshipNav('/getting-started/');
+const toc = [
+	{ slug: 'install-cli', text: '01 Install the CLI' },
+	{ slug: 'init-registry', text: '02 Initialize registry' },
+	{ slug: 'define-policy', text: '03 Define lore.config.json' },
+	{ slug: 'register-verify', text: '04 Register & verify' },
+	{ slug: 'expected-output', text: 'Expected output' },
+];
+---
+
+<DocsLayout
+	title="Getting Started — Lore documentation"
+	description="Install the Lore CLI, initialize your private local registry, define lore.config.json, and verify your first read-only project."
+	active="getting-started"
+	navGroups={navGroups}
+	toc={toc}
+	prev={{ href: '/', title: 'Overview' }}
+	next={{ href: '/cli/', title: 'CLI & Registry' }}
+>
+	<div class="rail-card" slot="left-card">
+		<span class="mono-label text-cobalt">+ Prerequisites</span>
+		<div class="kv-row">
+			<span class="text-muted">Runtime</span>
+			<span class="mono-label text-ink">Node.js 24.20.0</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Package mgr</span>
+			<span class="mono-label text-ink">pnpm 12.5.1</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Platform</span>
+			<span class="mono-label text-ink">macOS / Linux</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Access</span>
+			<span class="mono-label text-ink">Read-only</span>
+		</div>
+	</div>
+
+	<header class="article-header">
+		<div class="coord-strip" style="margin-bottom: 0;">
+			<span class="mono-label text-cobalt">02 // Guide / Getting started</span>
+			<span class="mono-label text-muted">Est. 5 min · Local checkout only</span>
+		</div>
+
+		<div>
+			<h1 class="article-title">
+				Getting started
+				<span class="article-subtitle">from checkout to verified read.</span>
+			</h1>
+		</div>
+
+		<p class="lead">
+			Set up the pinned toolchain, initialize your private local registry, and verify your first
+			read-only project in under five minutes. Everything stays inside your repositories and home
+			directory.
+		</p>
+
+		<div class="margin-note" style="margin-left: 0;">
+			<span class="mono-label text-rose" aria-hidden="true">←</span>
+			<span class="note-hand">no cloud account, no background daemon, no copied docs</span>
+		</div>
+
+		<div class="twilight-strip">
+			<div>
+				<span class="mono-label text-cobalt">01 / Install CLI</span>
+				<div class="bp-sub">~/.local/bin/lore</div>
+			</div>
+			<div>
+				<span class="mono-label text-iris">02 / Init Registry</span>
+				<div class="bp-sub">mode 0600 JSON</div>
+			</div>
+			<div>
+				<span class="mono-label text-rose">03 / Pin Policy</span>
+				<div class="bp-sub">lore.config.json</div>
+			</div>
+			<div>
+				<span class="mono-label text-emerald">04 / Verify Read</span>
+				<div class="bp-sub">5 read-only tools</div>
+			</div>
+		</div>
+	</header>
+
+	<section class="doc-section" id="install-cli">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">Step 01</span>
+			<h2>Install the CLI for your account</h2>
+		</div>
+		<p>
+			From a trusted, stable Lore checkout using Node.js 24.20.0 and pnpm 12.5.1, install
+			dependencies, preview the symlink destination, and apply it once.
+		</p>
+		<TerminalCard
+			title="Lore checkout · Zsh"
+			code={`pnpm install --frozen-lockfile
+pnpm run install:cli
+pnpm run install:cli --apply
+lore version   # Expect: lore 0.0.0`}
+		/>
+		<DocCallout tone="cobalt" label="Note · Preview by default & safe removal">
+			<code>install:cli</code> never writes without <code>--apply</code>. Setup links
+			<code>~/.local/bin/lore</code>, stores a private receipt, and leaves shell profiles and client
+			settings untouched. Before moving the checkout, run
+			<code>pnpm run uninstall:cli --apply</code>.
+		</DocCallout>
+	</section>
+
+	<section class="doc-section" id="init-registry">
+		<div class="doc-section-heading">
+			<span class="mono-label text-iris">Step 02</span>
+			<h2>Initialize your private registry</h2>
+		</div>
+		<p>
+			Create <code>~/.config/lore/projects.json</code> (mode <code>0600</code>) outside every
+			repository. Re-running <code>lore init</code> checks an existing registry without overwriting
+			your links.
+		</p>
+		<TerminalCard
+			title="Any directory · Zsh"
+			code={`lore init
+lore doctor   # Confirms CLI, Node 24.20.0, and local server entrypoint`}
+		/>
+	</section>
+
+	<section class="doc-section" id="define-policy">
+		<div class="doc-section-heading">
+			<span class="mono-label text-rose">Step 03</span>
+			<h2>Define a project policy (lore.config.json)</h2>
+		</div>
+		<p>
+			Each project owns its Markdown and policy file outside its <code>docsRoot</code>. For a
+			synthetic Atlas project, place <code>lore.config.json</code> alongside
+			<code>docs/hello.md</code> (“Hello Atlas”).
+		</p>
+		<TerminalCard
+			title="/example/atlas/lore.config.json"
+			meta="Policy outside docsRoot · JSON"
+			twilight
+			code={`{
+  "docsRoot": "./docs",
+  "allowedExtensions": [".md"],
+  "excludedPaths": ["private", "notes/scratch"],
+  "limits": {
+    "maxDocBytes": 65536,
+    "defaultListLimit": 10,
+    "maxListLimit": 25,
+    "defaultSearchLimit": 5,
+    "maxSearchLimit": 20,
+    "defaultMatchesPerFile": 2,
+    "maxMatchesPerFile": 5,
+    "maxLineSnippetChars": 120
+  },
+  "adr": {
+    "directory": "decisions",
+    "digits": 4,
+    "bucketSize": 25,
+    "firstBucketStartsAtZero": true
+  },
+  "categories": { "decisions": "Atlas design decisions" },
+  "conventions": ["Record the alternatives considered."]
+}`}
+		/>
+	</section>
+
+	<section class="doc-section" id="register-verify">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">Step 04</span>
+			<h2>Register checkouts &amp; verify a read</h2>
+		</div>
+		<p>
+			Register Atlas and link both checkouts in one atomic command. Then verify the binding from the
+			dashboard checkout and run a direct read-only query.
+		</p>
+		<TerminalCard
+			title="Register & verify · Zsh"
+			code={`lore project add atlas --config /example/atlas/lore.config.json \\
+  --repo /example/atlas --repo /example/dashboard
+lore status --workspace /example/dashboard
+lore read hello.md --workspace /example/dashboard`}
+		/>
+
+		<div class="surface-card" id="expected-output">
+			<div class="card-topbar">
+				<span class="mono-label text-muted">Expected output · lore status --workspace</span>
+				<StatusBadge tone="verified">Registry binding · Verified</StatusBadge>
+			</div>
+			<div class="output-grid">
+				<div class="stack" style="gap: 0.5rem;">
+					<div class="kv-row">
+						<span class="text-muted">Project</span>
+						<span class="mono-code text-ink">atlas</span>
+					</div>
+					<div class="kv-row">
+						<span class="text-muted">Registered mode</span>
+						<span class="mono-code text-ink">read-only</span>
+					</div>
+					<div class="kv-row">
+						<span class="text-muted">Project binding</span>
+						<span class="mono-code text-ink">verified</span>
+					</div>
+				</div>
+				<div class="stack" style="gap: 0.5rem;">
+					<div class="kv-row">
+						<span class="text-muted">Probe server</span>
+						<span class="mono-code text-ink">lore 0.0.0</span>
+					</div>
+					<div class="kv-row">
+						<span class="text-muted">Probe protocol</span>
+						<span class="mono-code text-ink">2025-06-18</span>
+					</div>
+					<div class="kv-row">
+						<span class="text-muted">Probe tools</span>
+						<span class="mono-code text-ink">5 (read-only)</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<DocCallout tone="rose" label="Invariant · Atomic batch registration">
+			If any <code>--repo</code> directory is missing or already belongs to another project, Lore
+			rejects the entire update without saving partial links. Inspect with
+			<code>lore project list</code>, fix the path, and retry.
+		</DocCallout>
+	</section>
+
+	<div class="rail-card rail-card--twilight" slot="right-card">
+		<StatusBadge tone="cobalt">Level 4 · OpenCode</StatusBadge>
+		<h3 class="card-heading">Use Lore inside OpenCode</h3>
+		<p style="margin: 0; font-size: 0.8125rem;">
+			Install the experimental global plugin once for automatic read-only project selection.
+		</p>
+		<a class="mono-label text-cobalt" href={withBase('/clients/#plugin', base)}>OpenCode guide →</a>
+	</div>
+</DocsLayout>

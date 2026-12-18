@@ -125,9 +125,8 @@ pnpm run demos:record -- --output "$(mktemp -d)"
 pnpm run demos:record -- --mode vhs --only tui-browse --output "$(mktemp -d)"
 ```
 
-If you later copy rendered assets into `site/` for GitHub Pages, add each file to the explicit
-`allowlist` in [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) as described in
-the [GitHub Pages guide](github-pages.md#add-or-remove-site-files).
+If you later add rendered assets for GitHub Pages, place regular files under `site/public/` as
+described in the [GitHub Pages guide](github-pages.md#add-or-remove-site-files).
 
 ## Troubleshooting
 

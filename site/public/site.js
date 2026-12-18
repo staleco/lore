@@ -1,7 +1,6 @@
 (() => {
 	const root = document.documentElement;
 	const themeButton = document.querySelector('#theme-toggle');
-	const systemDark = matchMedia('(prefers-color-scheme: dark)');
 
 	function readStoredTheme() {
 		try {
@@ -16,7 +15,7 @@
 		try {
 			localStorage.setItem('lore-theme', mode);
 		} catch {
-			// Ignore storage failures in restricted or offline file:// contexts.
+			// Ignore storage failures in restricted contexts.
 		}
 	}
 
@@ -27,36 +26,47 @@
 		themeButton.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 	}
 
-	const initial = readStoredTheme();
-	if (initial) {
-		root.dataset.theme = initial;
-		syncThemeButton(initial === 'dark');
-	} else {
-		syncThemeButton(systemDark.matches);
-	}
-
-	systemDark.addEventListener('change', () => {
-		if (!root.dataset.theme) {
-			syncThemeButton(systemDark.matches);
-		}
-	});
+	// Default to Figma's Light Mode (Archival Drafting Paper) unless user explicitly opted into dark.
+	const initial = readStoredTheme() ?? 'light';
+	root.dataset.theme = initial;
+	syncThemeButton(initial === 'dark');
 
 	if (themeButton) {
 		themeButton.addEventListener('click', () => {
-			const currentDark =
-				root.dataset.theme === 'dark' || (!root.dataset.theme && systemDark.matches);
-			const next = currentDark ? 'light' : 'dark';
+			const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
 			root.dataset.theme = next;
 			saveTheme(next);
 			syncThemeButton(next === 'dark');
 		});
 	}
 
+	// Enhance Markdown fenced <pre> blocks in .prose with TerminalCard chrome + Copy button.
+	for (const pre of document.querySelectorAll('.prose > pre')) {
+		if (pre instanceof HTMLElement) {
+			pre.style.backgroundColor = '';
+		}
+		const lang = pre.getAttribute('data-language') || 'code';
+		const wrapper = document.createElement('div');
+		wrapper.className = 'terminal-card';
+		const bar = document.createElement('div');
+		bar.className = 'terminal-bar';
+		const label = document.createElement('span');
+		label.className = 'mono-label';
+		label.textContent = lang;
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'copy-btn';
+		btn.textContent = 'Copy';
+		bar.append(label, btn);
+		pre.parentNode?.insertBefore(wrapper, pre);
+		wrapper.append(bar, pre);
+	}
+
 	// Copy buttons inside TerminalCard blocks
 	for (const btn of document.querySelectorAll('.copy-btn')) {
 		btn.addEventListener('click', async () => {
 			const card = btn.closest('.terminal-card');
-			const code = card?.querySelector('pre code');
+			const code = card?.querySelector('pre code') ?? card?.querySelector('pre');
 			if (!code) return;
 			const text = code.textContent ?? '';
 			try {

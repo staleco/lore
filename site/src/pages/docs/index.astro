@@ -1,0 +1,139 @@
+---
+import { getCollection } from 'astro:content';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import {
+	ALLOWED_DOC_CATEGORIES,
+	CATEGORY_META,
+	buildDocRecord,
+	sortDocRecords,
+} from '../../lib/docs.ts';
+import { buildDocsNav } from '../../lib/site-nav.ts';
+import { rewriteDocLinksInHtml } from '../../lib/rewrite-doc-links.ts';
+import { withBase } from '../../lib/paths.ts';
+
+const entries = await getCollection('docs');
+const records = sortDocRecords(
+	entries.map((entry) => buildDocRecord(entry.id, entry.body ?? '', entry.data)),
+);
+const publishedSet = new Set(entries.map((entry) => entry.id));
+const base = import.meta.env.BASE_URL;
+
+const indexEntry = entries.find((entry) => entry.id === 'README.md');
+const rawHtml = indexEntry?.rendered?.html ?? '';
+const html = rewriteDocLinksInHtml(rawHtml, 'README.md', publishedSet, base);
+
+const navGroups = buildDocsNav(records, '/docs/', 'root');
+const toc = [
+	{ slug: 'categories', text: 'Browse by category' },
+	{ slug: 'index-reference', text: 'Documentation index' },
+];
+const firstGuide = records.find((r) => r.category === 'guides');
+---
+
+<DocsLayout
+	title="Documentation Library — Lore"
+	description="Browse all Lore architecture specifications, ADRs, guides, engineering standards, reference contracts, and plans."
+	active="docs"
+	navGroups={navGroups}
+	toc={toc}
+	prev={{ href: '/clients/', title: 'Client Compatibility' }}
+	next={firstGuide ? { href: firstGuide.route, title: firstGuide.title } : undefined}
+>
+	<div class="rail-card" slot="left-card">
+		<span class="mono-label text-cobalt">+ Repository docs</span>
+		<div class="kv-row">
+			<span class="text-muted">Source</span>
+			<span class="mono-label text-ink">docs/**/*.md</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Documents</span>
+			<span class="mono-label text-ink">{records.length} pages</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Categories</span>
+			<span class="mono-label text-ink">{ALLOWED_DOC_CATEGORIES.length} allowlisted</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">ADRs</span>
+			<span class="mono-label text-ink">
+				{records.filter((r) => Boolean(r.adrNumber)).length} records
+			</span>
+		</div>
+	</div>
+
+	<header class="article-header">
+		<div class="coord-strip" style="margin-bottom: 0;">
+			<span class="mono-label text-cobalt">06 // Documentation library</span>
+			<span class="mono-label text-muted">Rendered directly from docs/**/*.md</span>
+		</div>
+
+		<div>
+			<h1 class="article-title">
+				Lore Documentation
+				<span class="article-subtitle">every architecture doc, guide, and ADR.</span>
+			</h1>
+		</div>
+
+		<p class="lead">
+			Every page below is rendered directly from Lore’s plain Markdown files in <code>docs/</code>
+			with zero copied prose—readable offline in your editor, over stdio MCP, or here on the web.
+		</p>
+
+		<div class="margin-note" style="margin-left: 0;">
+			<span class="mono-label text-rose" aria-hidden="true">←</span>
+			<span class="note-hand">single source of truth in docs/, styled with Illuminated Twilight</span>
+		</div>
+	</header>
+
+	<section class="doc-section" id="categories">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">01 /</span>
+			<h2>Browse by category</h2>
+		</div>
+		<div class="category-grid">
+			{ALLOWED_DOC_CATEGORIES.map((cat) => {
+				const meta = CATEGORY_META[cat];
+				const catDocs = records.filter((r) => r.category === cat);
+				return (
+					<article class="category-card">
+						<div class="card-topbar">
+							<span class="mono-label text-cobalt">{meta.code} / {meta.label}</span>
+							<StatusBadge tone={meta.tone}>{catDocs.length} docs</StatusBadge>
+						</div>
+						<p style="margin: 0; font-size: 0.84rem;">{meta.description}</p>
+						<ul class="category-links">
+							{catDocs.map((doc) => (
+								<li>
+									<a href={withBase(doc.route, base)}>{doc.title}</a>
+								</li>
+							))}
+						</ul>
+					</article>
+				);
+			})}
+		</div>
+	</section>
+
+	{html && (
+		<section class="doc-section" id="index-reference">
+			<div class="doc-section-heading">
+				<span class="mono-label text-iris">02 /</span>
+				<h2>Repository index (docs/README.md)</h2>
+			</div>
+			<div class="prose">
+				<Fragment set:html={html} />
+			</div>
+		</section>
+	)}
+
+	<div class="rail-card rail-card--twilight" slot="right-card">
+		<span class="mono-label text-cobalt">Local CLI &amp; MCP</span>
+		<h3 class="card-heading">Read these docs with Lore</h3>
+		<p style="margin: 0; font-size: 0.8125rem;">
+			Register the Lore checkout with <code>lore project add lore --config "$PWD/lore.config.json"</code>
+			to search and browse every file here from your terminal or coding assistant.
+		</p>
+		<a class="mono-label text-cobalt" href={withBase('/getting-started/', base)}>Quick start →</a>
+	</div>
+</DocsLayout>

@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import DocsLayout, { type TocItem } from '../../layouts/DocsLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import {
+	CATEGORY_META,
+	buildDocRecord,
+	sortDocRecords,
+	statusToBadgeTone,
+	type DocRecord,
+} from '../../lib/docs.ts';
+import { buildDocsNav } from '../../lib/site-nav.ts';
+import { REPO_WEB_BASE, rewriteDocLinksInHtml } from '../../lib/rewrite-doc-links.ts';
+
+interface StaticPathProps {
+	doc: DocRecord;
+	html: string;
+	headings: TocItem[];
+	allRecords: DocRecord[];
+	prev?: DocRecord | undefined;
+	next?: DocRecord | undefined;
+}
+
+export async function getStaticPaths() {
+	const entries = await getCollection('docs');
+	const byId = new Map(entries.map((entry) => [entry.id, entry]));
+	const publishedSet = new Set(entries.map((entry) => entry.id));
+	const base = import.meta.env.BASE_URL;
+
+	const allRecords = sortDocRecords(
+		entries.map((entry) => buildDocRecord(entry.id, entry.body ?? '', entry.data)),
+	);
+	const slugRecords = allRecords.filter((record) => record.slug.length > 0);
+
+	return slugRecords.map((doc, idx) => {
+		const entry = byId.get(doc.docPath);
+		const rawHtml = entry?.rendered?.html ?? '';
+		const html = rewriteDocLinksInHtml(rawHtml, doc.docPath, publishedSet, base);
+		const rawHeadings =
+			(entry?.rendered?.metadata?.headings as
+				| Array<{ depth: number; slug: string; text: string }>
+				| undefined) ?? [];
+		const headings: TocItem[] = rawHeadings
+			.filter((h) => h.depth >= 2 && h.depth <= 3)
+			.map((h) => ({ slug: h.slug, text: h.text, depth: h.depth }));
+
+		return {
+			params: { slug: doc.slug },
+			props: {
+				doc,
+				html,
+				headings,
+				allRecords,
+				prev: idx > 0 ? slugRecords[idx - 1] : undefined,
+				next: idx + 1 < slugRecords.length ? slugRecords[idx + 1] : undefined,
+			} satisfies StaticPathProps,
+		};
+	});
+}
+
+const { doc, html, headings, allRecords, prev, next } = Astro.props as StaticPathProps;
+const catMeta = CATEGORY_META[doc.category];
+const navGroups = buildDocsNav(allRecords, doc.route, doc.category);
+const sourceUrl = `${REPO_WEB_BASE}docs/${doc.docPath}`;
+---
+
+<DocsLayout
+	title={`${doc.title} — Lore docs`}
+	description={doc.summary || catMeta.description}
+	active="docs"
+	navGroups={navGroups}
+	toc={headings}
+	prev={prev ? { href: prev.route, title: prev.title } : { href: '/docs/', title: 'Documentation index' }}
+	next={next ? { href: next.route, title: next.title } : undefined}
+>
+	<div class="rail-card" slot="left-card">
+		<span class="mono-label text-cobalt">+ Document metadata</span>
+		<div class="kv-row">
+			<span class="text-muted">Category</span>
+			<span class="mono-label text-ink">{catMeta.label}</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Source</span>
+			<span class="mono-code text-ink" style="font-size: 0.72rem;">docs/{doc.docPath}</span>
+		</div>
+		{doc.adrNumber && (
+			<div class="kv-row">
+				<span class="text-muted">ADR</span>
+				<span class="mono-label text-ink">#{doc.adrNumber}</span>
+			</div>
+		)}
+		{doc.status && (
+			<div class="kv-row">
+				<span class="text-muted">Status</span>
+				<span class="mono-label text-ink">{doc.status}</span>
+			</div>
+		)}
+		{doc.date && (
+			<div class="kv-row">
+				<span class="text-muted">Date</span>
+				<span class="mono-label text-ink">{doc.date}</span>
+			</div>
+		)}
+	</div>
+
+	<header class="article-header">
+		<div class="coord-strip" style="margin-bottom: 0;">
+			<span class="mono-label text-cobalt">
+				{catMeta.code} // {catMeta.label} / {doc.docPath}
+			</span>
+			{doc.status ? (
+				<StatusBadge tone={statusToBadgeTone(doc.status)}>
+					{doc.adrNumber ? `ADR ${doc.adrNumber} · ${doc.status}` : doc.status}
+				</StatusBadge>
+			) : (
+				<span class="mono-label text-muted">Source: docs/{doc.docPath}</span>
+			)}
+		</div>
+
+		<div>
+			<h1 class="article-title">
+				{doc.title}
+			</h1>
+		</div>
+
+		{doc.date && (
+			<div class="margin-note" style="margin-left: 0;">
+				<span class="mono-label text-rose" aria-hidden="true">←</span>
+				<span class="note-hand">recorded {doc.date} · plain Markdown in docs/{doc.docPath}</span>
+			</div>
+		)}
+	</header>
+
+	<article class="prose">
+		<Fragment set:html={html} />
+	</article>
+
+	<div class="rail-card rail-card--twilight" slot="right-card">
+		<span class="mono-label text-cobalt">Plain Markdown source</span>
+		<p style="margin: 0; font-size: 0.8125rem;">
+			This page is rendered directly from <code>docs/{doc.docPath}</code>.
+		</p>
+		<a class="mono-label text-cobalt" href={sourceUrl} rel="noreferrer">View on GitHub →</a>
+	</div>
+</DocsLayout>

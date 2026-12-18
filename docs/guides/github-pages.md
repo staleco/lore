@@ -1,26 +1,24 @@
 # Publish the docs site with GitHub Pages
 
-Lore's static documentation site lives in [`site/`](../../site/index.html) and is published manually
-through [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). Publication never runs
+Lore's documentation site lives in [`site/`](../../site/README.md) (`@staleco/lore-site`, built with
+Astro under [ADR 0015](../decisions/0015-astro-docs-site.md)) and is published manually through
+[`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). Publication never runs
 automatically on push or merge, and requires separate approval before exposing the site.
 
 ## What gets published
 
-The Pages workflow stages a clean artifact containing `.nojekyll` and an explicit allowlist of seven
-files from `site/`:
+The Pages workflow builds `site/dist/` from:
 
-- [`site/index.html`](../../site/index.html)
-- [`site/getting-started.html`](../../site/getting-started.html)
-- [`site/cli.html`](../../site/cli.html)
-- [`site/mcp.html`](../../site/mcp.html)
-- [`site/clients.html`](../../site/clients.html)
-- [`site/styles.css`](../../site/styles.css)
-- [`site/site.js`](../../site/site.js)
+- Five flagship Astro pages (`index`, `getting-started`, `cli`, `mcp`, `clients`) matching Lore's
+  Illuminated Twilight Figma design system.
+- An explicit allowlist of Markdown content loaded from `docs/` via
+  [`site/src/content.config.ts`](../../site/src/content.config.ts) (`README.md` plus
+  `architecture/`, `decisions/`, `engineering/`, `guides/`, `plans/` and `reference/`).
+- Static assets under `site/public/` (such as [`site/public/site.js`](../../site/public/site.js)).
 
-The workflow checks that `site/` and each allowlisted entry are regular files (never symlinks) and
-fails if any unlisted file exists under `site/`. That boundary guarantees only reviewed public
-assets are published and prevents accidental exposure of `docs/`, local configuration or untracked
-files. Adding `.nojekyll` tells GitHub Pages to serve the files as-is without Jekyll processing.
+Before uploading the artifact, the workflow checks that `site/dist/` exists, is not a symlink, and
+contains zero symlinks, then writes `.nojekyll` so GitHub Pages serves Astro's output as-is without
+Jekyll processing.
 
 ## Prerequisites and repository setup
 
@@ -36,8 +34,20 @@ Complete these one-time checks in GitHub before the first publish:
 
 ## Preview and check locally
 
-Every page in `site/` works offline by opening [`site/index.html`](../../site/index.html) directly
-in a browser (system font fallbacks are built in; web fonts load when online).
+Run the Astro dev server or preview a production static build from the repository root:
+
+```sh
+pnpm run docs:dev
+pnpm run docs:build
+pnpm run docs:preview
+```
+
+To test a GitHub Project Pages subpath locally, pass `ASTRO_BASE`:
+
+```sh
+ASTRO_BASE=/lore pnpm run docs:build
+ASTRO_BASE=/lore pnpm run docs:preview
+```
 
 Before merging site edits to `main`:
 
@@ -45,17 +55,15 @@ Before merging site edits to `main`:
    [MCP contract](../reference/mcp-compatibility.md),
    [client compatibility](../reference/client-compatibility.md) and
    [example policy](../architecture/configuration.md#example-policy).
-2. Review all HTML, CSS and JavaScript as public content—never include private paths, internal
-   excerpts or developer registrations.
-3. Run the local Biome checks from the repository root:
+2. Review all site templates, CSS, scripts and allowlisted `docs/` Markdown as public content—never
+   include private paths, internal excerpts or developer registrations.
+3. Run the local Biome checks and boundary tests from the repository root:
 
 ```sh
 pnpm format:check
 pnpm lint
+pnpm test:boundaries
 ```
-
-Biome formats and lints `site/*.html`, `site/styles.css` and `site/site.js` alongside the rest of
-the repository.
 
 ## Publish from GitHub Actions
 
@@ -63,10 +71,12 @@ Once the updated site and [`.github/workflows/pages.yml`](../../.github/workflow
 `main`:
 
 1. Open **Actions → Publish Lore docs** in GitHub.
-2. Select **Run workflow**, ensure **Use workflow from** is set to `main`, and start the run.
+2. Select **Run workflow**, ensure **Use workflow from** is set to `main`, confirm the `base` input
+   (`/lore` for GitHub Project Pages, or `/` for a custom domain), and start the run.
 3. Wait for both jobs to succeed:
-   - `package` checks out `main`, verifies the allowlist and symlink rules, writes `.nojekyll`, and
-     uploads the Pages artifact with read-only repository permissions.
+   - `package` checks out `main`, installs pinned workspace dependencies, builds `site/dist/`,
+     verifies no symlinks exist, writes `.nojekyll`, and uploads the Pages artifact with read-only
+     repository permissions.
    - `deploy` publishes that artifact to the `github-pages` environment (`pages: write` and
      `id-token: write`) and reports the live URL in the job summary.
 
@@ -75,24 +85,21 @@ deployment.
 
 ## Add or remove site files
 
-Because the workflow rejects unlisted entries and missing allowlist targets, update both `site/` and
-the `allowlist` array in [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) in the
-same change:
-
-- **Adding a file or asset:** Place it under `site/`, add its exact relative path (for example,
-  `site/architecture.html`) to `allowlist` in `pages.yml`, and update the page summary in
-  [docs/README.md](../README.md#maintaining-these-docs) if the page count changes.
-- **Removing a file:** Delete it from `site/` and remove its entry from `allowlist`.
-- **Custom domain:** Configure the custom domain in **Settings → Pages**. Do not commit a
-  `site/CNAME` file unless you also add `site/CNAME` to `allowlist` in `pages.yml`—with **Source:
-  GitHub Actions**, GitHub manages the custom domain setting without requiring a checked-in `CNAME`
-  file.
+- **Adding a Markdown doc:** Place it in an allowlisted `docs/` category (`architecture/`,
+  `decisions/`, `engineering/`, `guides/`, `plans/` or `reference/`). Astro picks it up
+  automatically on build and adds it to `/docs/`.
+- **Adding a new `docs/` category:** Update the explicit `pattern` allowlist in
+  [`site/src/content.config.ts`](../../site/src/content.config.ts) and `ALLOWED_DOC_CATEGORIES` in
+  [`site/src/lib/docs.ts`](../../site/src/lib/docs.ts).
+- **Adding static assets:** Place reviewed public files under `site/public/` (never symlinks).
+- **Custom domain:** Configure the custom domain in **Settings → Pages** and pass `base: /` when
+  dispatching **Publish Lore docs**.
 
 ## Troubleshooting
 
-| Symptom                                                  | Cause                                                                  | Fix                                                                                         |
-| -------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `package` job is skipped                                 | Workflow was dispatched from a branch other than `main`.               | Re-run **Publish Lore docs** with branch set to `main`.                                     |
-| `Unlisted entry in site/: ...`                           | A file under `site/` (such as a new asset or `.DS_Store`) is unlisted. | Remove the stray file or add the intended file to `allowlist` in `pages.yml`.               |
-| `Select the public files` fails on `test -f`/`test ! -L` | An allowlisted file is missing, or `site/` contains a symlink.         | Restore the file or replace the symlink with a regular file committed under `site/`.        |
-| `deploy` job fails with Pages or environment error       | Pages source is not **GitHub Actions**, or `github-pages` rejects ref. | Set **Settings → Pages → Source** to **GitHub Actions** and allow `main` in `github-pages`. |
+| Symptom                                     | Cause                                                                  | Fix                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `package` job is skipped                    | Workflow was dispatched from a branch other than `main`.               | Re-run **Publish Lore docs** with branch set to `main`.                          |
+| Links 404 on GitHub Project Pages           | Site was built with `base: /` instead of `/lore`.                      | Re-run **Publish Lore docs** with `base` set to `/lore`.                         |
+| `Unexpected symlink found inside site/dist` | A symlink was added under `site/public/` or `site/src/`.               | Replace the symlink with a regular file committed under `site/`.                 |
+| `deploy` job fails with Pages/env error     | Pages source is not **GitHub Actions**, or `github-pages` rejects ref. | Set **Settings → Pages → Source** to **GitHub Actions** and allow `main` in env. |

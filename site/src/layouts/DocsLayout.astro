@@ -1,0 +1,56 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import NavigationMenu, { type NavGroup } from '../components/NavigationMenu.astro';
+import DocPager, { type PagerLink } from '../components/DocPager.astro';
+import type { NavSection } from '../components/SiteHeader.astro';
+
+export interface TocItem {
+	slug: string;
+	text: string;
+	depth?: number;
+}
+
+interface Props {
+	title: string;
+	description: string;
+	active: NavSection;
+	navGroups: ReadonlyArray<NavGroup>;
+	toc?: ReadonlyArray<TocItem>;
+	prev?: PagerLink | undefined;
+	next?: PagerLink | undefined;
+}
+
+const { title, description, active, navGroups, toc = [], prev, next } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} active={active}>
+	<div class="container docs-shell">
+		<aside class="left-rail" aria-label="Documentation navigation">
+			<NavigationMenu groups={navGroups} />
+			<slot name="left-card" />
+		</aside>
+
+		<main id="main" class="doc-article">
+			<slot />
+			<DocPager prev={prev} next={next} />
+		</main>
+
+		<aside class="right-rail" aria-label="On this page">
+			{toc.length > 0 && (
+				<div class="toc">
+					<span class="mono-label text-muted">On this page</span>
+					<ul class="toc-list">
+						{toc.map((item, idx) => (
+							<li class={item.depth && item.depth >= 3 ? 'toc-sub' : undefined}>
+								<a href={`#${item.slug}`} aria-current={idx === 0 ? 'location' : undefined}>
+									{item.text}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
+			<slot name="right-card" />
+		</aside>
+	</div>
+</BaseLayout>

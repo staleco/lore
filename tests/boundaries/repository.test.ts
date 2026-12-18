@@ -39,6 +39,19 @@ it('keeps Lore private and independently installable with only pinned developmen
 			expect(name).toMatch(/^@staleco\/lore-tui-[a-z0-9-]+$/);
 		}
 	}
+	const siteManifest = JSON.parse(
+		readFileSync(resolve(root, 'site/package.json'), 'utf8'),
+	) as Record<string, unknown>;
+	expect(siteManifest.private).toBe(true);
+	for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+		expect(siteManifest).not.toHaveProperty(field);
+	}
+	for (const [name, version] of Object.entries(
+		(siteManifest.devDependencies ?? {}) as Record<string, string>,
+	)) {
+		expect(name).not.toMatch(/^@stalehub\//);
+		expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+	}
 });
 
 it('keeps source, scripts, tests, examples and documentation in the checkout', () => {

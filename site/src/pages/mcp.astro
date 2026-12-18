@@ -1,0 +1,228 @@
+---
+import DocsLayout from '../layouts/DocsLayout.astro';
+import TerminalCard from '../components/TerminalCard.astro';
+import DocCallout from '../components/DocCallout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { buildFlagshipNav } from '../lib/site-nav.ts';
+
+const navGroups = buildFlagshipNav('/mcp/');
+const toc = [
+	{ slug: 'startup-modes', text: '01 Startup & modes' },
+	{ slug: 'read-tools', text: '02 Read-only tools (5)' },
+	{ slug: 'write-tools', text: '03 Mutation tools (2)' },
+	{ slug: 'confinement', text: 'Confinement rules' },
+	{ slug: 'json-rpc', text: '04 JSON-RPC exchange' },
+];
+---
+
+<DocsLayout
+	title="MCP Contract — Lore documentation"
+	description="Lore stdio JSON-RPC 2.0 MCP server contract: explicit startup binding, 5 read-only tools, dual-consent writes, and filesystem confinement."
+	active="mcp"
+	navGroups={navGroups}
+	toc={toc}
+	prev={{ href: '/cli/', title: 'CLI & Registry' }}
+	next={{ href: '/clients/', title: 'Client Compatibility' }}
+>
+	<div class="rail-card" slot="left-card">
+		<span class="mono-label text-cobalt">+ Transport specs</span>
+		<div class="kv-row">
+			<span class="text-muted">Transport</span>
+			<span class="mono-label text-ink">stdio JSON-RPC</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Protocol</span>
+			<span class="mono-label text-ink">2025-06-18</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Stdout</span>
+			<span class="mono-label text-ink">Frames only</span>
+		</div>
+		<div class="kv-row">
+			<span class="text-muted">Binding</span>
+			<span class="mono-label text-ink">Fixed at start</span>
+		</div>
+	</div>
+
+	<header class="article-header">
+		<div class="coord-strip" style="margin-bottom: 0;">
+			<span class="mono-label text-cobalt">04 // Reference / MCP Contract</span>
+			<span class="mono-label text-muted">Local stdio · 5 read / 2 write tools</span>
+		</div>
+
+		<div>
+			<h1 class="article-title">
+				MCP Contract
+				<span class="article-subtitle">confined tools, strict startup.</span>
+			</h1>
+		</div>
+
+		<p class="lead">
+			Every Lore MCP process binds one project, one canonical <code>docsRoot</code>, and one access
+			mode before answering <code>initialize</code>. Protocol stdout carries JSON-RPC frames only.
+		</p>
+
+		<div class="margin-note" style="margin-left: 0;">
+			<span class="mono-label text-rose" aria-hidden="true">←</span>
+			<span class="note-hand">tool arguments can never switch projects or escape docsRoot</span>
+		</div>
+	</header>
+
+	<section class="doc-section" id="startup-modes">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">01 /</span>
+			<h2>Session startup &amp; access modes</h2>
+		</div>
+		<p>
+			Select a project explicitly with either <code>--config PATH</code> or
+			<code>--workspace PATH</code>. Mixed selectors, missing roots, or unlinked workspaces fail
+			before initialization.
+		</p>
+
+		<div class="dual-grid" style="margin-top: 0;">
+			<article class="surface-card">
+				<StatusBadge tone="verified">5 tools · Restricted</StatusBadge>
+				<h3 class="card-heading">Read-only (Default)</h3>
+				<ul class="card-list">
+					<li>Default for every launch and the OpenCode plugin.</li>
+					<li>Hides <code>edit_doc</code> and <code>write_doc</code> from <code>tools/list</code>.</li>
+					<li>Directly rejects any mutation call at dispatch.</li>
+				</ul>
+			</article>
+
+			<article class="surface-card surface-card--rose">
+				<StatusBadge tone="rose">7 tools · Opt-in</StatusBadge>
+				<h3 class="card-heading">Read-write (Dual Consent)</h3>
+				<ul class="card-list">
+					<li>Requires <code>readOnly: false</code> in <code>projects.json</code>.</li>
+					<li>Also requires explicit <code>--read-write</code> flag at start.</li>
+					<li>Writes directly to source tree; never invokes Git.</li>
+				</ul>
+			</article>
+		</div>
+
+		<TerminalCard
+			title="Stdio entrypoint · Node 24"
+			code={`node src/mcp/server.ts --workspace /example/dashboard
+node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write`}
+		/>
+	</section>
+
+	<section class="doc-section" id="read-tools">
+		<div class="doc-section-heading">
+			<span class="mono-label text-iris">02 /</span>
+			<h2>Read-only tool catalog (5 tools)</h2>
+		</div>
+		<p>
+			Available in every bound session. All listings and searches clamp cleanly to the project’s
+			policy limits.
+		</p>
+
+		<div class="ref-table">
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-iris">describe_docs</span>
+					<span class="bp-sub">(no arguments)</span>
+				</div>
+				<span>Returns discovered categories, conventions, ADR rules, and policy limits.</span>
+				<span class="mono-label text-iris">Discovery</span>
+			</div>
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-iris">list_docs</span>
+					<span class="bp-sub">category?, prefix?, limit?</span>
+				</div>
+				<span>Lists visible allowed Markdown files sorted deterministically.</span>
+				<span class="mono-label text-iris">Bounded</span>
+			</div>
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-iris">search_docs</span>
+					<span class="bp-sub">query, category?, limit?</span>
+				</div>
+				<span>Case-insensitive literal search returning clamped line snippets.</span>
+				<span class="mono-label text-iris">Bounded</span>
+			</div>
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-iris">read_doc</span>
+					<span class="bp-sub">path, startLine?, endLine?</span>
+				</div>
+				<span>Reads root-relative Markdown with frontmatter and normalized LF.</span>
+				<span class="mono-label text-iris">Confined</span>
+			</div>
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-iris">next_adr_number</span>
+					<span class="bp-sub">(no arguments)</span>
+				</div>
+				<span>Computes the next unused ADR sequence number from policy rules.</span>
+				<span class="mono-label text-iris">Decisions</span>
+			</div>
+		</div>
+	</section>
+
+	<section class="doc-section" id="write-tools">
+		<div class="doc-section-heading">
+			<span class="mono-label text-rose">03 /</span>
+			<h2>Opt-in mutation tools (2 tools)</h2>
+		</div>
+		<p>
+			Advertised and accepted only in dual-consent writable sessions. Never available in restricted
+			or OpenCode preview sessions.
+		</p>
+
+		<div class="ref-table">
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-rose">edit_doc</span>
+					<span class="bp-sub">path, oldText, newText</span>
+				</div>
+				<span>Exact-match edit inside an existing allowed Markdown file.</span>
+				<span class="mono-label text-rose">Exact match</span>
+			</div>
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-rose">write_doc</span>
+					<span class="bp-sub">path, content, overwrite?</span>
+				</div>
+				<span>Creates a new Markdown file or replaces only with <code>overwrite: true</code>.</span>
+				<span class="mono-label text-rose">Consent</span>
+			</div>
+		</div>
+
+		<DocCallout tone="rose" label="Filesystem confinement invariant" id="confinement">
+			Every operation canonicalizes paths inside <code>docsRoot</code>, blocks symlinks and
+			excluded subtrees, enforces <code>maxDocBytes</code>, and rejects non-Markdown files. Errors
+			return sanitized messages with no raw stack traces.
+		</DocCallout>
+	</section>
+
+	<section class="doc-section" id="json-rpc">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">04 /</span>
+			<h2>JSON-RPC 2.0 exchange</h2>
+		</div>
+		<p>
+			Send one JSON object per line on stdin and wait for <code>initialize</code> before calling
+			tools. Close stdin (EOF) to exit cleanly with status <code>0</code>.
+		</p>
+
+		<TerminalCard
+			title="JSON-RPC 2.0 · Read-only handshake"
+			code={`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"hello.md","endLine":1}}}`}
+		/>
+	</section>
+
+	<div class="rail-card rail-card--twilight" slot="right-card">
+		<span class="mono-label text-cobalt">--expect-binding</span>
+		<h3 class="card-heading">Reconnect protection</h3>
+		<p style="margin: 0; font-size: 0.8125rem;">
+			The OpenCode preview passes a salted binding assertion so relinking blocks stale retries
+			before initialization.
+		</p>
+	</div>
+</DocsLayout>
