@@ -97,8 +97,9 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 
 - **Implemented:** Reproducible `VHS` tapes (`scripts/demos/tapes/*.tape`), Lore Illuminated
   Twilight `Freeze` config (`scripts/demos/freeze.json`), disposable synthetic Atlas fixture
-  (`scripts/demos/fixture.ts`), `pnpm run demos:record` runner (with `--dry-run` verification) and
-  the Interactive Charm TUI section in [`site/src/pages/cli.astro`](../../site/src/pages/cli.astro).
-- **Next:** Render and commit GIF/SVG captures once `vhs` and `freeze` are installed locally (and
-  add any published `site/` assets to `.github/workflows/pages.yml`), then evaluate `Crush` as an
-  MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.
+  (`scripts/demos/fixture.ts`), `pnpm run demos:record` runner (`--dry-run` verification and
+  `--site` output to `site/public/demos/`), and the Interactive Charm TUI + auto-discovering
+  `DemoShowcase` section in [`site/src/pages/cli.astro`](../../site/src/pages/cli.astro).
+- **Next:** Render and commit GIF/SVG captures with `pnpm run demos:record -- --site` once `vhs` and
+  `freeze` are installed locally, then evaluate `Crush` as an MCP client candidate in
+  [client compatibility](../reference/client-compatibility.md) after MVP 6.

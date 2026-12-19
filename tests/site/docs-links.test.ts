@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { SITE_DEMO_SPECS, discoverSiteDemos } from '../../site/src/lib/demos.ts';
 import {
 	buildDocRecord,
 	extractMarkdownSummary,
@@ -6,6 +10,7 @@ import {
 	sortDocRecords,
 	statusToBadgeTone,
 } from '../../site/src/lib/docs.ts';
+import { enhanceDocHtml, wrapMarkdownTables } from '../../site/src/lib/enhance-doc-html.ts';
 import { withBase } from '../../site/src/lib/paths.ts';
 import {
 	REPO_WEB_BASE,
@@ -14,6 +19,15 @@ import {
 	rewriteDocHref,
 	rewriteDocLinksInHtml,
 } from '../../site/src/lib/rewrite-doc-links.ts';
+
+const tempDirs: string[] = [];
+
+afterEach(() => {
+	while (tempDirs.length > 0) {
+		const dir = tempDirs.pop();
+		if (dir) rmSync(dir, { recursive: true, force: true });
+	}
+});
 
 describe('site path and link helpers', () => {
 	const published = new Set([
@@ -132,5 +146,48 @@ describe('site docs metadata helpers', () => {
 			'decisions/README.md',
 			'decisions/0002-modules.md',
 		]);
+	});
+});
+
+describe('markdown HTML enhancement and demo asset discovery', () => {
+	it('wraps rendered tables in horizontal scroll containers without touching escaped code', () => {
+		const html = [
+			'<p>Intro</p>',
+			'<table><thead><tr><th>Col</th></tr></thead><tbody><tr><td>Val</td></tr></tbody></table>',
+			'<pre><code>&lt;table&gt;literal&lt;/table&gt;</code></pre>',
+		].join('\n');
+		const wrapped = wrapMarkdownTables(html);
+		expect(wrapped).toContain('<div class="table-wrap"><table>');
+		expect(wrapped).toContain('</table></div>');
+		expect(wrapped).toContain('<pre><code>&lt;table&gt;literal&lt;/table&gt;</code></pre>');
+	});
+
+	it('rewrites doc links and wraps tables together via enhanceDocHtml', () => {
+		const published = new Set(['README.md', 'reference/cli.md']);
+		const html = '<table><tr><td><a href="reference/cli.md">CLI</a></td></tr></table>';
+		expect(enhanceDocHtml(html, 'README.md', published, '/lore')).toBe(
+			'<div class="table-wrap"><table><tr><td><a href="/lore/docs/reference/cli/">CLI</a></td></tr></table></div>',
+		);
+	});
+
+	it('discovers regular non-empty demo captures and ignores symlinks or empty files', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'lore-site-demos-'));
+		tempDirs.push(dir);
+		expect(discoverSiteDemos(dir).every((demo) => !demo.available)).toBe(true);
+
+		const realGif = join(dir, 'tui-browse.gif');
+		const emptySvg = join(dir, 'cli-list.svg');
+		const externalSvg = join(dir, 'outside.svg');
+		writeFileSync(realGif, 'GIF89a-synthetic');
+		writeFileSync(emptySvg, '');
+		writeFileSync(externalSvg, '<svg></svg>');
+		symlinkSync(externalSvg, join(dir, 'cli-search.svg'));
+
+		const found = discoverSiteDemos(dir);
+		expect(found).toHaveLength(SITE_DEMO_SPECS.length);
+		expect(found.find((d) => d.id === 'tui-browse')?.available).toBe(true);
+		expect(found.find((d) => d.id === 'tui-browse')?.publicPath).toBe('/demos/tui-browse.gif');
+		expect(found.find((d) => d.id === 'cli-list')?.available).toBe(false);
+		expect(found.find((d) => d.id === 'cli-search')?.available).toBe(false);
 	});
 });

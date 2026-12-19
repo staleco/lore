@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+	<title>Lore</title>
+	<style>
+	.mark-book {
+		fill: #2653d6;
+	}
+	.mark-spark {
+		fill: #d65c8a;
+	}
+	@media (prefers-color-scheme: dark) {
+		.mark-book {
+			fill: #6b93ff;
+		}
+		.mark-spark {
+			fill: #f08ab0;
+		}
+	}
+	</style>
+	<path class="mark-book" d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" />
+	<path class="mark-spark" d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" />
+</svg>

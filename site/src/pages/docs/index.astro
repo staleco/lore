@@ -9,7 +9,7 @@ import {
 	sortDocRecords,
 } from '../../lib/docs.ts';
 import { buildDocsNav } from '../../lib/site-nav.ts';
-import { rewriteDocLinksInHtml } from '../../lib/rewrite-doc-links.ts';
+import { enhanceDocHtml } from '../../lib/enhance-doc-html.ts';
 import { withBase } from '../../lib/paths.ts';
 
 const entries = await getCollection('docs');
@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL;
 
 const indexEntry = entries.find((entry) => entry.id === 'README.md');
 const rawHtml = indexEntry?.rendered?.html ?? '';
-const html = rewriteDocLinksInHtml(rawHtml, 'README.md', publishedSet, base);
+const html = enhanceDocHtml(rawHtml, 'README.md', publishedSet, base);
 
 const navGroups = buildDocsNav(records, '/docs/', 'root');
 const toc = [
@@ -91,23 +91,57 @@ const firstGuide = records.find((r) => r.category === 'guides');
 			<span class="mono-label text-cobalt">01 /</span>
 			<h2>Browse by category</h2>
 		</div>
+
+		<div class="docs-filter-bar" role="search" aria-label="Filter documentation">
+			<label class="sr-only" for="docs-filter">Filter documentation pages</label>
+			<input
+				id="docs-filter"
+				class="docs-filter-input"
+				type="search"
+				placeholder="Filter docs by title, path, category, or ADR number… (press /)"
+				autocomplete="off"
+				spellcheck="false"
+			/>
+			<span id="docs-filter-count" class="mono-label text-muted" aria-live="polite">
+				{records.filter((r) => r.category !== 'root').length} docs
+			</span>
+		</div>
+
+		<p id="docs-filter-empty" class="docs-filter-empty" hidden>
+			No documentation pages match your filter. Press <code>Esc</code> to clear.
+		</p>
+
 		<div class="category-grid">
 			{ALLOWED_DOC_CATEGORIES.map((cat) => {
 				const meta = CATEGORY_META[cat];
 				const catDocs = records.filter((r) => r.category === cat);
 				return (
-					<article class="category-card">
+					<article class="category-card" data-category-card>
 						<div class="card-topbar">
 							<span class="mono-label text-cobalt">{meta.code} / {meta.label}</span>
-							<StatusBadge tone={meta.tone}>{catDocs.length} docs</StatusBadge>
+							<StatusBadge tone={meta.tone === 'emerald' ? 'verified' : meta.tone}>
+								{catDocs.length} docs
+							</StatusBadge>
 						</div>
 						<p style="margin: 0; font-size: 0.84rem;">{meta.description}</p>
 						<ul class="category-links">
-							{catDocs.map((doc) => (
-								<li>
-									<a href={withBase(doc.route, base)}>{doc.title}</a>
-								</li>
-							))}
+							{catDocs.map((doc) => {
+								const searchHaystack = [
+									doc.title,
+									doc.docPath,
+									meta.label,
+									doc.adrNumber ?? '',
+									doc.status ?? '',
+									doc.summary,
+								]
+									.join(' ')
+									.toLowerCase();
+								return (
+									<li data-doc-item data-search={searchHaystack}>
+										<a href={withBase(doc.route, base)}>{doc.title}</a>
+									</li>
+								);
+							})}
 						</ul>
 					</article>
 				);

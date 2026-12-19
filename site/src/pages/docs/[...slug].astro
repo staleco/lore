@@ -10,7 +10,8 @@ import {
 	type DocRecord,
 } from '../../lib/docs.ts';
 import { buildDocsNav } from '../../lib/site-nav.ts';
-import { REPO_WEB_BASE, rewriteDocLinksInHtml } from '../../lib/rewrite-doc-links.ts';
+import { enhanceDocHtml } from '../../lib/enhance-doc-html.ts';
+import { REPO_WEB_BASE } from '../../lib/rewrite-doc-links.ts';
 
 interface StaticPathProps {
 	doc: DocRecord;
@@ -35,7 +36,7 @@ export async function getStaticPaths() {
 	return slugRecords.map((doc, idx) => {
 		const entry = byId.get(doc.docPath);
 		const rawHtml = entry?.rendered?.html ?? '';
-		const html = rewriteDocLinksInHtml(rawHtml, doc.docPath, publishedSet, base);
+		const html = enhanceDocHtml(rawHtml, doc.docPath, publishedSet, base);
 		const rawHeadings =
 			(entry?.rendered?.metadata?.headings as
 				| Array<{ depth: number; slug: string; text: string }>

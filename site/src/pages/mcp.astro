@@ -130,25 +130,25 @@ node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write`}
 			<div class="ref-row">
 				<div class="ref-tool">
 					<span class="mono-code text-iris">list_docs</span>
-					<span class="bp-sub">category?, prefix?, limit?</span>
+					<span class="bp-sub">category?, status?, limit?</span>
 				</div>
-				<span>Lists visible allowed Markdown files sorted deterministically.</span>
+				<span>Lists visible allowed Markdown files with parsed metadata, sorted deterministically.</span>
 				<span class="mono-label text-iris">Bounded</span>
 			</div>
 			<div class="ref-row">
 				<div class="ref-tool">
 					<span class="mono-code text-iris">search_docs</span>
-					<span class="bp-sub">query, category?, limit?</span>
+					<span class="bp-sub">query, category?, status?, limit?, maxMatchesPerFile?</span>
 				</div>
-				<span>Case-insensitive literal search returning clamped line snippets.</span>
+				<span>Case-insensitive literal search across paths, frontmatter, and lines with clamped snippets.</span>
 				<span class="mono-label text-iris">Bounded</span>
 			</div>
 			<div class="ref-row">
 				<div class="ref-tool">
 					<span class="mono-code text-iris">read_doc</span>
-					<span class="bp-sub">path, startLine?, endLine?</span>
+					<span class="bp-sub">path | adrNumber, startLine?, endLine?</span>
 				</div>
-				<span>Reads root-relative Markdown with frontmatter and normalized LF.</span>
+				<span>Reads one root-relative Markdown file or ADR number with frontmatter and normalized LF.</span>
 				<span class="mono-label text-iris">Confined</span>
 			</div>
 			<div class="ref-row">
@@ -176,9 +176,12 @@ node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write`}
 			<div class="ref-row">
 				<div class="ref-tool">
 					<span class="mono-code text-rose">edit_doc</span>
-					<span class="bp-sub">path, oldText, newText</span>
+					<span class="bp-sub">path, target, replacement, replaceAll?</span>
 				</div>
-				<span>Exact-match edit inside an existing allowed Markdown file.</span>
+				<span>
+					Exact-match replacement inside an existing allowed Markdown file (multiple matches require{' '}
+					<code>replaceAll: true</code>).
+				</span>
 				<span class="mono-label text-rose">Exact match</span>
 			</div>
 			<div class="ref-row">

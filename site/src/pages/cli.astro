@@ -2,6 +2,7 @@
 import DocsLayout from '../layouts/DocsLayout.astro';
 import TerminalCard from '../components/TerminalCard.astro';
 import DocCallout from '../components/DocCallout.astro';
+import DemoShowcase from '../components/DemoShowcase.astro';
 import { buildFlagshipNav } from '../lib/site-nav.ts';
 
 const navGroups = buildFlagshipNav('/cli/');
@@ -12,6 +13,7 @@ const toc = [
 	{ slug: 'manual-editing', text: 'Manual editing rules' },
 	{ slug: 'monorepo-linking', text: 'Monorepo linking' },
 	{ slug: 'tui', text: '04 Interactive Charm TUI' },
+	{ slug: 'demos', text: 'Synthetic demos' },
 ];
 ---
 
@@ -175,6 +177,22 @@ const toc = [
 				<span>Remove a single mapping without deleting docs or policies.</span>
 				<span class="mono-label text-iris">Reversible</span>
 			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore discovery [set explicit|assisted]</span>
+				<span>
+					Print or atomically toggle the opt-in assisted discovery preference (defaults to{' '}
+					<code>explicit</code>).
+				</span>
+				<span class="mono-label text-iris">Opt-in</span>
+			</div>
+			<div class="ref-row">
+				<span class="mono-code text-ink">lore discover --workspace PATH</span>
+				<span>
+					When <code>assisted</code> is enabled, inspect an unlinked checkout read-only (add{' '}
+					<code>--prompt</code> in a TTY to confirm linking).
+				</span>
+				<span class="mono-label text-iris">Preview</span>
+			</div>
 		</div>
 
 		<TerminalCard
@@ -221,6 +239,10 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 					<div class="schema-field">
 						<span class="mono-code text-ink">readOnly</span>
 						<span class="bp-sub">Boolean machine preference (default true)</span>
+					</div>
+					<div class="schema-field">
+						<span class="mono-code text-ink">discovery (top-level)</span>
+						<span class="bp-sub">Optional "explicit" (default) or "assisted" preference</span>
 					</div>
 				</div>
 
@@ -308,8 +330,11 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 			code={`pnpm run build:tui
 lore tui --project atlas     # Keys: 1/2/3 views · j/k move · enter open · / search · c filter · t theme · ? help · q quit
 lore tui onboard             # Guided Huh wizard with preview and explicit confirmation
-pnpm run demos:record -- --dry-run`}
+pnpm run demos:record -- --dry-run
+pnpm run demos:record -- --site   # Renders captures directly into site/public/demos/ (requires vhs + freeze)`}
 		/>
+
+		<DemoShowcase />
 	</section>
 
 	<div class="rail-card" slot="right-card">

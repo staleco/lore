@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createDemoFixture } from '../../scripts/demos/fixture.ts';
 import {
 	DEMO_NAMES,
+	SITE_DEMOS_DIR,
 	parseRecordArgs,
 	runDemoRecord,
 	type CommandRunner,
@@ -75,12 +76,22 @@ describe('VHS tapes and Freeze config', () => {
 		};
 		expect(freeze.background).toBe('#10121c');
 		expect(freeze.border?.color).toBe('#262b3d');
+
+		const tuiBrowse = readFileSync(join(TAPES_DIR, 'tui-browse.tape'), 'utf8');
+		expect(tuiBrowse).toContain('Type "2"');
+		expect(tuiBrowse).toContain('Type "3"');
 	});
 });
 
 describe('record.ts', () => {
 	it('validates CLI arguments cleanly', () => {
 		expect(parseRecordArgs(['--dry-run'])).toEqual({ mode: 'all', dryRun: true });
+		expect(parseRecordArgs(['--', '--dry-run'])).toEqual({ mode: 'all', dryRun: true });
+		expect(parseRecordArgs(['--site'])).toEqual({
+			mode: 'all',
+			outputDir: SITE_DEMOS_DIR,
+			dryRun: false,
+		});
 		expect(
 			parseRecordArgs(['--mode', 'vhs', '--only', 'tui-browse', '--output', '/tmp/out']),
 		).toEqual({
@@ -89,6 +100,7 @@ describe('record.ts', () => {
 			outputDir: resolve('/tmp/out'),
 			dryRun: false,
 		});
+		expect(() => parseRecordArgs(['--site', '--output', '/tmp/out'])).toThrow('Cannot combine');
 		expect(() => parseRecordArgs(['--mode', 'vhs'])).toThrow('--output');
 		expect(() => parseRecordArgs(['--mode', 'invalid', '--dry-run'])).toThrow('--mode');
 		expect(() => parseRecordArgs(['--only', 'unknown', '--dry-run'])).toThrow('--only');
@@ -144,5 +156,25 @@ describe('record.ts', () => {
 		expect(invoked.some((entry) => entry.startsWith('vhs '))).toBe(true);
 		expect(invoked.filter((entry) => entry.startsWith('freeze '))).toHaveLength(3);
 		expect(output).toContain('Recorded synthetic demos');
+	});
+
+	it('refuses symlinked output directories before running vhs or freeze', () => {
+		const parent = mkdtempSync(join(tmpdir(), 'lore-demo-symlink-'));
+		tempDirs.push(parent);
+		const target = mkdtempSync(join(tmpdir(), 'lore-demo-target-'));
+		tempDirs.push(target);
+		const linkDir = join(parent, 'linked-out');
+		symlinkSync(target, linkDir);
+
+		expect(() =>
+			runDemoRecord(
+				{ mode: 'freeze', only: 'cli-browse', outputDir: linkDir, dryRun: false },
+				{
+					hasTool: () => true,
+					hasTuiBinary: () => true,
+					runner: () => ({ status: 0, stdout: 'ok\n', stderr: '' }),
+				},
+			),
+		).toThrow('symlinked output directory');
 	});
 });

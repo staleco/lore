@@ -118,15 +118,17 @@ pnpm run demos:record -- --dry-run
 ```
 
 With `vhs` and `freeze` installed locally (for example, `brew install vhs freeze`) and the local TUI
-binary built (`pnpm run build:tui`), render GIFs and SVG snapshots to a chosen output directory:
+binary built (`pnpm run build:tui`), render GIFs and SVG snapshots to a temporary directory or
+directly into `site/public/demos/` (which `/cli/#demos` renders automatically on build):
 
 ```sh
 pnpm run demos:record -- --output "$(mktemp -d)"
 pnpm run demos:record -- --mode vhs --only tui-browse --output "$(mktemp -d)"
+pnpm run demos:record -- --site
 ```
 
-If you later add rendered assets for GitHub Pages, place regular files under `site/public/` as
-described in the [GitHub Pages guide](github-pages.md#add-or-remove-site-files).
+`--site` writes regular non-symlink files under `site/public/demos/` for the Astro documentation
+site as described in the [GitHub Pages guide](github-pages.md#add-or-remove-site-files).
 
 ## Troubleshooting
 

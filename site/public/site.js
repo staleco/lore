@@ -107,4 +107,64 @@
 		);
 		for (const target of map.keys()) observer.observe(target);
 	}
+
+	// Progressive-enhancement filter on /docs/ library index
+	const filterInput = document.querySelector('#docs-filter');
+	const filterCount = document.querySelector('#docs-filter-count');
+	const filterEmpty = document.querySelector('#docs-filter-empty');
+	if (filterInput instanceof HTMLInputElement) {
+		const cards = [...document.querySelectorAll('[data-category-card]')];
+		const items = [...document.querySelectorAll('[data-doc-item]')];
+		const total = items.length;
+
+		function applyDocsFilter() {
+			const terms = filterInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+			let matched = 0;
+
+			for (const card of cards) {
+				let cardMatches = 0;
+				for (const item of card.querySelectorAll('[data-doc-item]')) {
+					const haystack = item.getAttribute('data-search') ?? '';
+					const visible = terms.every((term) => haystack.includes(term));
+					item.hidden = !visible;
+					if (visible) {
+						cardMatches += 1;
+						matched += 1;
+					}
+				}
+				card.hidden = cardMatches === 0;
+			}
+
+			if (filterCount) {
+				filterCount.textContent =
+					terms.length === 0 ? `${total} docs` : `${matched} / ${total} docs`;
+			}
+			if (filterEmpty) {
+				filterEmpty.hidden = matched > 0;
+			}
+		}
+
+		filterInput.addEventListener('input', applyDocsFilter);
+		filterInput.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') {
+				filterInput.value = '';
+				applyDocsFilter();
+				filterInput.blur();
+			}
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+			const active = document.activeElement;
+			if (
+				active instanceof HTMLInputElement ||
+				active instanceof HTMLTextAreaElement ||
+				(active instanceof HTMLElement && active.isContentEditable)
+			) {
+				return;
+			}
+			event.preventDefault();
+			filterInput.focus();
+		});
+	}
 })();

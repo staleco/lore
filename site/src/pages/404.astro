@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { withBase } from '../lib/paths.ts';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+	title="Page Not Found — Lore documentation"
+	description="The requested Lore documentation page could not be found."
+>
+	<main id="main" class="not-found-main">
+		<div class="container">
+			<section class="not-found-card" aria-labelledby="not-found-heading">
+				<div class="coord-strip" style="margin-bottom: 0;">
+					<span class="mono-label text-rose">404 // Route not found</span>
+					<StatusBadge tone="rose">Fail-closed</StatusBadge>
+				</div>
+
+				<div>
+					<h1 id="not-found-heading" class="article-title">
+						Document not found
+						<span class="article-subtitle">nothing matches this documentation path.</span>
+					</h1>
+				</div>
+
+				<p class="lead">
+					The page you requested may have moved, or the path may be outside Lore’s allowlisted
+					documentation library. Jump back into the overview or browse the rendered Markdown index.
+				</p>
+
+				<div class="cta-row">
+					<a class="btn btn--primary" href={withBase('/', base)}>Back to overview →</a>
+					<a class="btn btn--secondary" href={withBase('/docs/', base)}>Browse all docs</a>
+					<a class="btn btn--secondary" href={withBase('/getting-started/', base)}>
+						Getting started
+					</a>
+					<a class="btn btn--secondary" href={withBase('/cli/', base)}>CLI &amp; Registry</a>
+				</div>
+			</section>
+		</div>
+	</main>
+</BaseLayout>

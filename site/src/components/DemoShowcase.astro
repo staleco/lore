@@ -1,0 +1,68 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import { discoverSiteDemos } from '../lib/demos.ts';
+import { withBase } from '../lib/paths.ts';
+
+const base = import.meta.env.BASE_URL;
+const demos = discoverSiteDemos();
+const rendered = demos.filter((demo) => demo.available);
+const pending = demos.filter((demo) => !demo.available);
+---
+
+<div class="demo-showcase" id="demos">
+	<div class="card-topbar">
+		<span class="mono-label text-cobalt">Synthetic terminal captures · VHS &amp; Freeze</span>
+		{rendered.length > 0 ? (
+			<StatusBadge tone="verified">
+				{rendered.length} / {demos.length} captures rendered
+			</StatusBadge>
+		) : (
+			<StatusBadge tone="cobalt">Harness ready · 0 captures committed</StatusBadge>
+		)}
+	</div>
+
+	{rendered.length > 0 && (
+		<div class="demo-gallery">
+			{rendered.map((demo) => (
+				<figure class="demo-card">
+					<div class="demo-card-head">
+						<span class="mono-label text-ink">{demo.title}</span>
+						<StatusBadge tone={demo.kind === 'vhs' ? 'iris' : 'verified'}>
+							{demo.kind === 'vhs' ? 'VHS GIF' : 'Freeze SVG'}
+						</StatusBadge>
+					</div>
+					<div class="demo-media">
+						<img
+							src={withBase(demo.publicPath, base)}
+							alt={demo.alt}
+							loading="lazy"
+							decoding="async"
+						/>
+					</div>
+					<figcaption class="demo-caption">
+						<code class="mono-code">{demo.command}</code>
+						<span>{demo.caption}</span>
+					</figcaption>
+				</figure>
+			))}
+		</div>
+	)}
+
+	{pending.length > 0 && (
+		<div class="demo-spec-grid">
+			{pending.map((demo) => (
+				<article class="demo-spec-card">
+					<div class="card-topbar">
+						<span class="mono-label text-ink">{demo.title}</span>
+						<span class="mono-label text-muted">
+							{demo.kind === 'vhs' ? 'VHS · GIF' : 'Freeze · SVG'}
+						</span>
+					</div>
+					<code class="mono-code demo-spec-cmd">{demo.command}</code>
+					<p class="demo-spec-desc">{demo.caption}</p>
+					<span class="mono-label text-muted">Target: site/public/demos/{demo.fileName}</span>
+				</article>
+			))}
+		</div>
+	)}
+</div>

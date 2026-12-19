@@ -36,6 +36,14 @@ Type "confinement"
 Enter
 Sleep 1.5s
 
+# Inspect ADR table (2) and Project overview (3), then return to Docs browser (1)
+Type "2"
+Sleep 1.5s
+Type "3"
+Sleep 1.5s
+Type "1"
+Sleep 800ms
+
 # Cycle category filter, toggle theme (Illuminated Twilight <-> Archival Drafting Paper) and help
 Type "c"
 Sleep 1s
