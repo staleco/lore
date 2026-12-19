@@ -5,6 +5,7 @@ import { discoverArguments, type DiscoverCommand } from './discover.ts';
 import { documentArguments, workspacePath, type DocumentCommand } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
+import { skillArguments, type SkillCommand } from './skill.ts';
 import { tuiArguments, type TuiCommand } from './tuiArguments.ts';
 
 const OPTIONS = {
@@ -26,6 +27,7 @@ export type Command =
 	| { name: 'document'; command: DocumentCommand }
 	| { name: 'registry'; command: RegistryCommand }
 	| { name: 'discover'; command: DiscoverCommand }
+	| { name: 'skill'; command: SkillCommand }
 	| { name: 'tui'; command: TuiCommand }
 	| { name: 'status' | 'doctor'; target: DiagnosticTarget };
 
@@ -108,6 +110,7 @@ export function parseCommand(argv: readonly string[]): Command {
 	if (name === 'install' || name === 'restore')
 		return { name: 'client', command: clientArguments(name, args) };
 	if (name === 'tui') return { name: 'tui', command: tuiArguments(args) };
+	if (name === 'skill') return { name: 'skill', command: skillArguments(args) };
 	if (name === 'discover') return { name: 'discover', command: discoverArguments(args) };
 	if (
 		name === 'init' ||

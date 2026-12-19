@@ -103,6 +103,28 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 `lore status --workspace PATH` or `lore status --project ID`. See
 [exit codes](#results-and-exit-status).
 
+## Skill commands
+
+Print portable, client-agnostic read-only developer enablement prompts
+([ADR 0016](../decisions/0016-developer-enablement-skills.md)) to stdout without writing client
+configuration files, mutating registries or running Git.
+
+```sh
+lore skill list
+lore skill show onboard
+lore skill show learn --project atlas
+lore skill show review --workspace /example/dashboard
+```
+
+- **`skill list`** lists available built-in skills (`onboard`, `learn`, `review`) with one-line
+  descriptions. Requires no project or registry.
+- **`skill show NAME [--workspace PATH | --project ID]`** prints the portable Markdown skill prompt.
+  Without a selector, it works without a project or registry. Passing `--workspace PATH` or
+  `--project ID` verifies the read-only binding first (exiting `1` with empty stdout if unbound,
+  unknown or ambiguous) and appends a sanitized read-only project context summary (`describe()`
+  categories, counts, ADR directory rules and conventions only—never excluded paths, file bodies or
+  workstation paths).
+
 ## Interactive TUI command
 
 Browse a bound project's documentation or onboard/link projects interactively in the terminal using

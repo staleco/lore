@@ -39,6 +39,7 @@ MCP requests ───┴── bound document operations ── confined filesy
 | `src/mcp/`           | Framing, negotiation, schemas, validation and dispatch           | Independent document or access logic         |
 | `src/cli/`           | Commands, human output and process exit codes                    | Duplicate application behavior               |
 | `src/diagnostics/`   | Collect and distinguish evidence of availability                 | Raw configuration and document output        |
+| `src/skills/`        | Portable read-only developer enablement skill prompts            | Client config writes, Git execution, I/O     |
 | `src/clients/`       | Platform-specific inspection, installation and restoration       | Project policy decisions                     |
 
 The entrypoint assembles these modules. Project resolution consumes validated policy and developer

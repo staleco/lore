@@ -260,9 +260,14 @@ from the same read-only discovery check while still requiring explicit confirmat
 
 ## Developer enablement
 
-The [developer enablement proposal](developer-enablement.md) covers guided orientation (`/onboard`),
-project-specific lessons (`/learn`) and advisory code review against project decisions (`/review`).
-Priority, delivery order and release targets are undecided.
+**Read-only skill CLI implemented (unreleased) ·
+[ADR 0016](../decisions/0016-developer-enablement-skills.md).** The
+[developer enablement proposal](developer-enablement.md) defines guided orientation (`onboard`),
+contextual learning (`learn`) and decision-aware code review (`review`). Run `lore skill list` or
+`lore skill show <onboard|learn|review>` to output portable, client-agnostic read-only prompts,
+optionally passing `--workspace PATH` or `--project ID` to append verified read-only project context
+(`describe()` metadata only). Client-specific slash-command installation and optional local progress
+storage remain deferred.
 
 ## Optional Charm TUI package
 

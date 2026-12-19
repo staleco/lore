@@ -1,0 +1,49 @@
+import type { describeDocuments } from '../core/documents/describe.ts';
+import type { SkillDefinition } from './catalog.ts';
+
+export type ProjectDescription = ReturnType<typeof describeDocuments>;
+
+function sanitizeInline(text: string): string {
+	return text.replace(/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu, '\uFFFD');
+}
+
+/** Render a concise tabular listing of Lore's built-in read-only developer enablement skills. */
+export function renderSkillList(skills: readonly SkillDefinition[]): string {
+	const width = Math.max(...skills.map((skill) => skill.name.length));
+	return `${skills.map((skill) => `${skill.name.padEnd(width)}  ${skill.summary}`).join('\n')}\n`;
+}
+
+/** Render a bounded, sanitized project-context addendum derived strictly from describe() metadata. */
+function renderProjectContext(description: ProjectDescription): string {
+	const adrLayout =
+		description.adr.bucketSize === null ? 'flat' : `buckets of ${description.adr.bucketSize}`;
+	const lines: string[] = [
+		'## Bound project context (read-only)',
+		'',
+		`- Visible documents: ${description.totalDocs}`,
+		`- ADR directory: \`${sanitizeInline(description.adr.directory)}\` (${description.adr.digits} digits, ${adrLayout})`,
+	];
+
+	if (description.categories.length > 0) {
+		lines.push('- Categories:');
+		for (const category of description.categories) {
+			const desc = category.description ? ` — ${sanitizeInline(category.description)}` : '';
+			lines.push(`  - \`${sanitizeInline(category.name)}\` (${category.docCount})${desc}`);
+		}
+	}
+
+	if (description.conventions.length > 0) {
+		lines.push('- Project conventions:');
+		for (const convention of description.conventions) {
+			lines.push(`  - ${sanitizeInline(convention)}`);
+		}
+	}
+
+	return lines.join('\n');
+}
+
+/** Render a portable read-only skill prompt, optionally followed by verified project metadata. */
+export function renderSkill(skill: SkillDefinition, context?: ProjectDescription): string {
+	if (!context) return `${skill.body}\n`;
+	return `${skill.body}\n\n${renderProjectContext(context)}\n`;
+}

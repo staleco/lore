@@ -1,9 +1,11 @@
 # Developer enablement: onboarding, learning and code review
 
-**Proposal.** A developer could use `/onboard` to find a first contribution, `/learn` to practice a
-skill or `/review` to check changes against project decisions. These are illustrative assistant
-prompts. None is available today. The [roadmap](roadmap.md#developer-enablement) sets no priority,
-delivery order or release target for these skills.
+**Partially implemented (unreleased) ·
+[ADR 0016](../decisions/0016-developer-enablement-skills.md).** Run `lore skill list` or
+`lore skill show onboard|learn|review` (optionally with `--workspace PATH` or `--project ID` for
+verified read-only project context) to retrieve portable, client-agnostic prompts for these
+workflows. Client-specific slash-command installation (`/onboard`, `/learn`, `/review`) and optional
+local learning progress remain deferred.
 
 ## Onboard: find a first contribution
 
