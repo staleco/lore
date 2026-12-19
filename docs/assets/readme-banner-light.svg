@@ -1,0 +1,121 @@
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 960 220"
+	width="960"
+	height="220"
+	role="img"
+	aria-labelledby="lore-title lore-desc"
+>
+	<title id="lore-title">Lore — Local-first developer knowledge platform</title>
+	<desc id="lore-desc">One local-first knowledge base across every repository by Stale Co.</desc>
+	<defs>
+		<linearGradient id="bg-wash" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#edf2fc" />
+			<stop offset="48%" stop-color="#f6f3ec" />
+			<stop offset="100%" stop-color="#fdf0f5" />
+		</linearGradient>
+		<linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+			<stop offset="0%" stop-color="#2653d6" />
+			<stop offset="52%" stop-color="#7a56b8" />
+			<stop offset="100%" stop-color="#d65c8a" />
+		</linearGradient>
+		<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+			<path d="M 32 0 L 0 0 0 32" fill="none" stroke="#e5e0d3" stroke-width="0.9" />
+		</pattern>
+	</defs>
+
+	<rect
+		x="1"
+		y="1"
+		width="958"
+		height="218"
+		rx="18"
+		fill="url(#bg-wash)"
+		stroke="#ddd8cc"
+		stroke-width="1.5"
+	/>
+	<rect x="2" y="2" width="956" height="216" rx="17" fill="url(#grid)" opacity="0.65" />
+	<rect x="36" y="1" width="888" height="3" rx="1.5" fill="url(#accent-line)" />
+
+	<!-- Blueprint corner crosshairs -->
+	<g
+		fill="#7c7970"
+		font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+		font-size="13"
+		opacity="0.75"
+	>
+		<text x="20" y="26">+</text>
+		<text x="930" y="26">+</text>
+		<text x="20" y="204">+</text>
+		<text x="930" y="204">+</text>
+	</g>
+
+	<!-- BrandMark tile -->
+	<g transform="translate(56, 56)">
+		<rect
+			x="0"
+			y="0"
+			width="108"
+			height="108"
+			rx="22"
+			fill="#ffffff"
+			stroke="#dce6fa"
+			stroke-width="1.5"
+		/>
+		<g transform="translate(27, 26) scale(1.5)">
+			<path d="M1 7q8 0 15 6v19Q9 27 1 27zm34 0q-8 0-15 6v19q7-5 15-5z" fill="#2653d6" />
+			<path d="M18 0q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6" fill="#d65c8a" />
+		</g>
+	</g>
+
+	<!-- Title & tagline -->
+	<text
+		x="192"
+		y="68"
+		fill="#2653d6"
+		font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+		font-size="12"
+		font-weight="600"
+		letter-spacing="1.6"
+	>
+		STALE CO. · LOCAL-FIRST DEVELOPER KNOWLEDGE PLATFORM
+	</text>
+	<text
+		x="192"
+		y="116"
+		fill="#141726"
+		font-family="Georgia, 'Times New Roman', serif"
+		font-size="48"
+		font-weight="700"
+		letter-spacing="-0.5"
+	>
+		Lore
+	</text>
+	<text
+		x="192"
+		y="148"
+		fill="#5c5a54"
+		font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+		font-size="18"
+	>
+		One local-first knowledge base across every repository — zero cloud sync, zero cross-project
+		bleed.
+	</text>
+
+	<!-- Feature pills -->
+	<g
+		transform="translate(192, 166)"
+		font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+		font-size="11.5"
+		font-weight="500"
+	>
+		<rect x="0" y="0" width="168" height="26" rx="13" fill="#edf2fc" stroke="#dce6fa" />
+		<text x="84" y="17" text-anchor="middle" fill="#2653d6">Source-Repo Owned</text>
+
+		<rect x="180" y="0" width="186" height="26" rx="13" fill="#f3eefb" stroke="#e3d8f7" />
+		<text x="273" y="17" text-anchor="middle" fill="#7a56b8">Confined Stdio MCP</text>
+
+		<rect x="378" y="0" width="194" height="26" rx="13" fill="#fdf0f5" stroke="#f7d6e4" />
+		<text x="475" y="17" text-anchor="middle" fill="#b84270">Node 24 · Zero Deps</text>
+	</g>
+</svg>

@@ -83,9 +83,11 @@ Once the updated site and [`.github/workflows/pages.yml`](../../.github/workflow
 2. Select **Run workflow**, ensure **Use workflow from** is set to `main`, confirm the `base` input
    (`/lore` for GitHub Project Pages, or `/` for a custom domain), and start the run.
 3. Wait for both jobs to succeed:
-   - `package` checks out `main`, installs pinned workspace dependencies, builds `site/dist/`,
-     verifies no symlinks exist, writes `.nojekyll`, and uploads the Pages artifact with read-only
-     repository permissions.
+   - `package` checks out `main`, installs pinned workspace dependencies, builds `site/dist/`, runs
+     [`scripts/ci/smoke-site.ts`](../../scripts/ci/smoke-site.ts) against `site/dist/` for the
+     chosen `base` path and writes its Markdown report to the job summary, verifies no symlinks
+     exist, writes `.nojekyll`, and uploads the Pages artifact with read-only repository
+     permissions.
    - `deploy` publishes that artifact to the `github-pages` environment (`pages: write` and
      `id-token: write`) and reports the live URL in the job summary.
 
@@ -110,5 +112,6 @@ deployment.
 | ------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `package` job is skipped                    | Workflow was dispatched from a branch other than `main`.               | Re-run **Publish Lore docs** with branch set to `main`.                          |
 | Links 404 on GitHub Project Pages           | Site was built with `base: /` instead of `/lore`.                      | Re-run **Publish Lore docs** with `base` set to `/lore`.                         |
+| `Smoke-test built docs site` fails          | Broken link, asset, anchor, subpath, DOM hook, symlink or leaked path. | Check the job summary and reproduce with `smoke-site.ts --dist site/dist`.       |
 | `Unexpected symlink found inside site/dist` | A symlink was added under `site/public/` or `site/src/`.               | Replace the symlink with a regular file committed under `site/`.                 |
 | `deploy` job fails with Pages/env error     | Pages source is not **GitHub Actions**, or `github-pages` rejects ref. | Set **Settings → Pages → Source** to **GitHub Actions** and allow `main` in env. |

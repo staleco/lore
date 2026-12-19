@@ -33,6 +33,23 @@ jobs:
           ASTRO_BASE: ${{ inputs.base }}
           ASTRO_TELEMETRY_DISABLED: '1'
         run: pnpm run docs:build
+      - name: Smoke-test built docs site
+        shell: bash
+        env:
+          ASTRO_BASE: ${{ inputs.base }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/ci/smoke-site.ts \
+            --dist site/dist \
+            --base "$ASTRO_BASE" \
+            --format markdown \
+            > "$RUNNER_TEMP/site-smoke.md"
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/site-smoke.md"
+          cat "$RUNNER_TEMP/site-smoke.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
       - name: Stage public Pages artifact
         shell: bash
         run: |
