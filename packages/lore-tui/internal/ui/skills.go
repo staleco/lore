@@ -7,7 +7,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/glamour/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/staleco/lore/packages/lore-tui/internal/mcp"
 )
@@ -67,18 +66,42 @@ func (m *Model) renderPromptContent(res mcp.PromptGetResult) {
 	if safe == "" {
 		safe = "No prompt text returned."
 	}
-	wrap := max(20, m.skillViewport.Width()-2)
-	rendered := safe
-	if r, err := glamour.NewTermRenderer(
-		glamour.WithStyles(m.theme.GlamourStyle()),
-		glamour.WithWordWrap(wrap),
-	); err == nil {
-		if out, rerr := r.Render(safe); rerr == nil {
-			rendered = out
-		}
-	}
-	m.skillViewport.SetContent(rendered)
+	m.skillViewport.SetContent(m.renderMarkdown(safe, m.skillViewport.Width()))
 	m.skillViewport.GotoTop()
+}
+
+func (m Model) applyPromptsListed(msg promptsListedMsg) (tea.Model, tea.Cmd) {
+	if msg.err != nil {
+		m.loading = false
+		m.errMsg = Sanitize(msg.err.Error(), false)
+		return m, nil
+	}
+	m.errMsg = ""
+	m.prompts = msg.prompts
+	m.promptsLoaded = true
+	if m.skillSelected >= len(m.prompts) {
+		m.skillSelected = 0
+	}
+	if len(m.prompts) == 0 {
+		m.loading = false
+		m.currentPrompt = nil
+		m.skillViewport.SetContent("No read-only skills advertised.")
+		return m, nil
+	}
+	return m, m.loadSelectedPrompt()
+}
+
+func (m Model) applyPromptLoaded(msg promptLoadedMsg) (tea.Model, tea.Cmd) {
+	m.loading = false
+	if msg.err != nil {
+		m.errMsg = Sanitize(msg.err.Error(), false)
+		return m, nil
+	}
+	m.errMsg = ""
+	res := msg.result
+	m.currentPrompt = &res
+	m.renderPromptContent(res)
+	return m, nil
 }
 
 func (m Model) handleSkillFocusKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
