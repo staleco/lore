@@ -125,3 +125,58 @@ it.each(['edited', 'replaced', 'shared', 'permissions', 'receipt', 'missing rece
 		expect(readFileSync(plugin)).toEqual(before);
 	},
 );
+
+it('writes reboot-safe v2 receipts and accepts legacy v1 receipts across shifted st_dev', () => {
+	const { directory, plugins, plugin, receipt } = syntheticAdapter();
+	expect(changeAdapter(directory, 'install', true)).toBe('added');
+	const v2 = JSON.parse(readFileSync(receipt, 'utf8')) as Record<string, unknown>;
+	expect(v2.version).toBe(2);
+	expect(String(v2.plugin).split(':')).toHaveLength(2);
+	expect(String(v2.directory).split(':')).toHaveLength(2);
+
+	const fileStats = statSync(plugin, { bigint: true });
+	const dirStats = statSync(plugins, { bigint: true });
+	const shiftedDev = (fileStats.dev + 7n).toString();
+	const legacyV1 = `${JSON.stringify({
+		version: 1,
+		plugin: `${shiftedDev}:${fileStats.ino}:${fileStats.birthtimeNs}`,
+		directory: `${shiftedDev}:${dirStats.ino}:${dirStats.birthtimeNs}`,
+		created: true,
+	})}\n`;
+	writeFileSync(receipt, legacyV1, { mode: 0o600 });
+	chmodSync(receipt, 0o600);
+
+	expect(changeAdapter(directory, 'install', false)).toBe('installed');
+	expect(changeAdapter(directory, 'restore', false)).toBe('restore');
+	expect(changeAdapter(directory, 'restore', true)).toBe('removed');
+	expect(existsSync(plugin)).toBe(false);
+	expect(existsSync(receipt)).toBe(false);
+});
+
+it('rejects tampered legacy v1 receipts with mismatched st_dev or extra keys', () => {
+	const { directory, plugins, plugin, receipt } = syntheticAdapter();
+	changeAdapter(directory, 'install', true);
+	const fileStats = statSync(plugin, { bigint: true });
+	const dirStats = statSync(plugins, { bigint: true });
+
+	const mismatched = `${JSON.stringify({
+		version: 1,
+		plugin: `${fileStats.dev + 1n}:${fileStats.ino}:${fileStats.birthtimeNs}`,
+		directory: `${fileStats.dev + 2n}:${dirStats.ino}:${dirStats.birthtimeNs}`,
+		created: true,
+	})}\n`;
+	writeFileSync(receipt, mismatched, { mode: 0o600 });
+	chmodSync(receipt, 0o600);
+	expect(() => changeAdapter(directory, 'restore', true)).toThrow('conflict');
+
+	const extraKey = `${JSON.stringify({
+		version: 1,
+		plugin: `${fileStats.dev + 1n}:${fileStats.ino}:${fileStats.birthtimeNs}`,
+		directory: `${fileStats.dev + 1n}:${dirStats.ino}:${dirStats.birthtimeNs}`,
+		created: true,
+		extra: 1,
+	})}\n`;
+	writeFileSync(receipt, extraKey, { mode: 0o600 });
+	chmodSync(receipt, 0o600);
+	expect(() => changeAdapter(directory, 'restore', true)).toThrow('conflict');
+});

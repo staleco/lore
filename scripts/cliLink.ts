@@ -11,7 +11,13 @@ import {
 import { dirname, join, resolve, sep } from 'node:path';
 import manifest from '../package.json' with { type: 'json' };
 import { flags, UsageError } from '../src/cli/options.ts';
-import { matches, unchanged } from '../src/clients/opencode/ownership.ts';
+import {
+	legacyIdentity,
+	matches,
+	persistentIdentity,
+	readLegacyReceiptDev,
+	unchanged,
+} from '../src/clients/opencode/ownership.ts';
 import { installation } from '../src/diagnostics/installation.ts';
 import { inspect, owned, sameFile } from '../src/registry/location.ts';
 import { withExclusiveFile } from '../src/registry/lock.ts';
@@ -99,14 +105,29 @@ type Layout = ReturnType<typeof layout>;
 
 /** Compare exact bytes rather than interpreting any path supplied by a receipt. */
 function proof(link: BigIntStats, bin: BigIntStats) {
-	const identity = (stats: BigIntStats) => `${stats.dev}:${stats.ino}:${stats.birthtimeNs}`;
 	const data = {
-		version: 1,
-		link: identity(link),
+		version: 2,
+		link: persistentIdentity(link),
 		changed: String(link.ctimeNs),
-		bin: identity(bin),
+		bin: persistentIdentity(bin),
 	};
 	return Buffer.from(`${JSON.stringify(data)}\n`);
+}
+
+function legacyProof(dev: string, link: BigIntStats, bin: BigIntStats) {
+	const data = {
+		version: 1,
+		link: legacyIdentity(dev, link),
+		changed: String(link.ctimeNs),
+		bin: legacyIdentity(dev, bin),
+	};
+	return Buffer.from(`${JSON.stringify(data)}\n`);
+}
+
+function matchesProof(path: string, receipt: BigIntStats, link: BigIntStats, bin: BigIntStats) {
+	if (matches(path, receipt, proof(link, bin))) return true;
+	const legacyDev = link.dev === bin.dev ? readLegacyReceiptDev(path, receipt, 'link') : undefined;
+	return legacyDev !== undefined && matches(path, receipt, legacyProof(legacyDev, link, bin));
 }
 
 function ownedLink(path: string) {
@@ -122,7 +143,7 @@ function installed(paths: Layout) {
 	if (!receipt && !inspect(paths.link)) return;
 	const bin = directory(paths.bin);
 	const link = ownedLink(paths.link);
-	if (!bin || !receipt || !matches(paths.receipt, receipt, proof(link, bin))) conflict();
+	if (!bin || !receipt || !matchesProof(paths.receipt, receipt, link, bin)) conflict();
 	return { link, receipt };
 }
 

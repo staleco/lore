@@ -181,3 +181,47 @@ it('rejects redirected, shared and repository-owned destinations before creating
 	expect(run('install', '--apply').code).toBe(1);
 	expect(readdirSync(local)).toEqual(['.git']);
 });
+
+it('writes reboot-safe v2 receipts and accepts legacy v1 receipts across shifted st_dev', () => {
+	const { bin, link, receipt, run } = fixture();
+	expect(run('install', '--apply').code).toBe(0);
+	const v2 = JSON.parse(readFileSync(receipt, 'utf8')) as Record<string, unknown>;
+	expect(v2.version).toBe(2);
+	expect(String(v2.link).split(':')).toHaveLength(2);
+	expect(String(v2.bin).split(':')).toHaveLength(2);
+
+	const linkStats = lstatSync(link, { bigint: true });
+	const binStats = lstatSync(bin, { bigint: true });
+	const shiftedDev = (linkStats.dev + 9n).toString();
+	const legacy = `${JSON.stringify({
+		version: 1,
+		link: `${shiftedDev}:${linkStats.ino}:${linkStats.birthtimeNs}`,
+		changed: String(linkStats.ctimeNs),
+		bin: `${shiftedDev}:${binStats.ino}:${binStats.birthtimeNs}`,
+	})}\n`;
+	writeFileSync(receipt, legacy, { mode: 0o600 });
+	chmodSync(receipt, 0o600);
+
+	expect(run('install', '--apply').code).toBe(0);
+	expect(run('uninstall', '--apply').code).toBe(0);
+	expect(existsSync(link)).toBe(false);
+	expect(existsSync(receipt)).toBe(false);
+});
+
+it('rejects tampered legacy v1 CLI link receipts with mismatched st_dev', () => {
+	const { bin, link, receipt, run } = fixture();
+	expect(run('install', '--apply').code).toBe(0);
+	const linkStats = lstatSync(link, { bigint: true });
+	const binStats = lstatSync(bin, { bigint: true });
+	const tampered = `${JSON.stringify({
+		version: 1,
+		link: `${linkStats.dev + 1n}:${linkStats.ino}:${linkStats.birthtimeNs}`,
+		changed: String(linkStats.ctimeNs),
+		bin: `${linkStats.dev + 2n}:${binStats.ino}:${binStats.birthtimeNs}`,
+	})}\n`;
+	writeFileSync(receipt, tampered, { mode: 0o600 });
+	chmodSync(receipt, 0o600);
+
+	expect(run('uninstall', '--apply').code).toBe(1);
+	expect(readlinkSync(link)).toBe(TARGET);
+});
