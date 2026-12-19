@@ -93,6 +93,46 @@ func TestValidateProjectIDAndBuildCLIArgs(t *testing.T) {
 	}
 }
 
+func TestPrefillValidationAndInitialRequest(t *testing.T) {
+	for _, valid := range []string{"", ActionAdd, ActionLink, " add "} {
+		if err := ValidatePrefillAction(valid); err != nil {
+			t.Fatalf("expected %q to be valid, got %v", valid, err)
+		}
+	}
+	for _, bad := range []string{"remove", "edit", "ADD"} {
+		if err := ValidatePrefillAction(bad); err == nil {
+			t.Fatalf("expected invalid prefill action %q to fail", bad)
+		}
+	}
+
+	def := InitialRequest(Prefill{})
+	if def.Action != ActionAdd || def.ReadWrite || def.ProjectID != "" || len(def.Repos) != 0 {
+		t.Fatalf("unexpected default initial request: %+v", def)
+	}
+
+	addReq := InitialRequest(Prefill{
+		Action:     ActionAdd,
+		ProjectID:  " atlas ",
+		ConfigPath: " /example/atlas/lore.config.json ",
+		Repos:      []string{" /example/atlas ", "", "   "},
+	})
+	if addReq.Action != ActionAdd || addReq.ProjectID != "atlas" ||
+		addReq.ConfigPath != "/example/atlas/lore.config.json" ||
+		len(addReq.Repos) != 1 || addReq.Repos[0] != "/example/atlas" || addReq.ReadWrite {
+		t.Fatalf("unexpected add initial request: %+v", addReq)
+	}
+
+	linkReq := InitialRequest(Prefill{
+		Action:    ActionLink,
+		ProjectID: "atlas",
+		Repos:     []string{"/example/dashboard"},
+	})
+	if linkReq.Action != ActionLink || linkReq.ProjectID != "atlas" ||
+		len(linkReq.Repos) != 1 || linkReq.Repos[0] != "/example/dashboard" || linkReq.ReadWrite {
+		t.Fatalf("unexpected link initial request: %+v", linkReq)
+	}
+}
+
 func TestExecuteDelegatesToLoreRegistryInDisposableXDGHome(t *testing.T) {
 	repoDir, policyPath := makeSyntheticCheckout(t)
 	xdg, err := filepath.EvalSymlinks(t.TempDir())

@@ -17,15 +17,23 @@ import (
 
 func main() {
 	var (
-		mode      string
-		cliScript string
-		debug     bool
-		opts      mcp.LaunchOptions
+		mode          string
+		cliScript     string
+		prefillAction string
+		prefillID     string
+		prefillConfig string
+		prefillRepo   string
+		debug         bool
+		opts          mcp.LaunchOptions
 	)
 	flag.StringVar(&mode, "mode", "browse", "TUI mode: browse or onboard")
 	flag.StringVar(&opts.NodeBin, "node-bin", "node", "Path to Node.js executable")
 	flag.StringVar(&opts.ServerScript, "server-script", "", "Absolute path to Lore MCP server.ts")
 	flag.StringVar(&cliScript, "cli-script", "", "Absolute path to Lore CLI main.ts (onboard mode)")
+	flag.StringVar(&prefillAction, "prefill-action", "", "Optional onboard prefill action: add or link")
+	flag.StringVar(&prefillID, "prefill-id", "", "Optional onboard prefill project ID")
+	flag.StringVar(&prefillConfig, "prefill-config", "", "Optional onboard prefill policy path")
+	flag.StringVar(&prefillRepo, "prefill-repo", "", "Optional onboard prefill checkout directory")
 	flag.StringVar(&opts.Workspace, "workspace", "", "Absolute linked workspace path")
 	flag.StringVar(&opts.Config, "config", "", "Absolute path to lore.config.json")
 	flag.StringVar(&opts.Root, "root", "", "Optional absolute docs root (requires --config)")
@@ -37,16 +45,36 @@ func main() {
 		os.Exit(2)
 	}
 
+	hasPrefill := prefillAction != "" || prefillID != "" || prefillConfig != "" || prefillRepo != ""
+	if hasPrefill && mode != "onboard" {
+		fmt.Fprintln(os.Stderr, "Prefill flags are only supported with --mode onboard.")
+		os.Exit(2)
+	}
+	if err := wizard.ValidatePrefillAction(prefillAction); err != nil {
+		fmt.Fprintf(os.Stderr, "Invalid --prefill-action: %v\n", err)
+		os.Exit(2)
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	logger := debuglog.New(debug)
 
 	switch mode {
 	case "onboard":
+		var repos []string
+		if prefillRepo != "" {
+			repos = []string{prefillRepo}
+		}
 		err := wizard.RunOnboard(ctx, wizard.RunOptions{
 			NodeBin:   opts.NodeBin,
 			CLIScript: cliScript,
 			Logger:    logger,
+			Prefill: wizard.Prefill{
+				Action:     prefillAction,
+				ProjectID:  prefillID,
+				ConfigPath: prefillConfig,
+				Repos:      repos,
+			},
 		})
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)

@@ -79,7 +79,16 @@ To register a new project or link checkouts without memorizing CLI flags, run:
 
 ```sh
 lore tui onboard
+lore tui onboard --workspace /example/dashboard
 ```
+
+When `--workspace PATH` is supplied and opt-in assisted discovery is enabled
+(`lore discovery set assisted`), Lore inspects the checkout boundary read-only without reading
+Markdown and prefills the wizard's action (`add` or `link`), suggested or existing project ID,
+policy path and checkout directory (still defaulting to read-only and requiring explicit
+confirmation). If assisted discovery is disabled (`explicit`) or `lore.config.json` is invalid, the
+command fails closed before launching the TUI; if the workspace is already linked, it prints the
+existing project ID and exits `0`.
 
 The wizard walks through three steps:
 

@@ -245,13 +245,14 @@ the only way to meet one of those requirements, that trial stays blocked.
 
 ## Assisted discovery
 
-**CLI implemented (unreleased), opt-in.** Workspace selection and MCP sessions still require
-explicit repository links. Opt in with `lore discovery set assisted`, then run
+**CLI and TUI onboarding implemented (unreleased), opt-in.** Workspace selection and MCP sessions
+still require explicit repository links. Opt in with `lore discovery set assisted`, then run
 `lore discover --workspace PATH` to inspect an unlinked checkout boundary for `lore.config.json` or
 `docs/` without scanning Markdown or mutating the registry. Pass `--prompt` in an interactive TTY
 for explicit `[y/N]` confirmation before registering read-only or linking; declining leaves the
-checkout inactive. Prefilling `lore tui onboard --workspace PATH` from discovery remains an optional
-follow-up. See [discovery preference](../reference/registry.md#discovery-preference).
+checkout inactive. Run `lore tui onboard --workspace PATH` to prefill the interactive `Huh` wizard
+from the same read-only discovery check while still requiring explicit confirmation. See
+[discovery preference](../reference/registry.md#discovery-preference).
 
 ## Developer enablement
 

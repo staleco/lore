@@ -32,6 +32,14 @@ type Request struct {
 	ReadWrite  bool
 }
 
+// Prefill carries optional read-only assisted-discovery defaults into RunOnboard.
+type Prefill struct {
+	Action     string
+	ProjectID  string
+	ConfigPath string
+	Repos      []string
+}
+
 // RunOptions configures how the onboarding wizard delegates writes to Lore's CLI.
 type RunOptions struct {
 	NodeBin   string
@@ -40,6 +48,38 @@ type RunOptions struct {
 	Stdout    io.Writer
 	Stderr    io.Writer
 	Logger    *debuglog.Logger
+	Prefill   Prefill
+}
+
+// ValidatePrefillAction accepts empty, "add", or "link" prefill actions.
+func ValidatePrefillAction(action string) error {
+	switch strings.TrimSpace(action) {
+	case "", ActionAdd, ActionLink:
+		return nil
+	default:
+		return fmt.Errorf("use %q or %q", ActionAdd, ActionLink)
+	}
+}
+
+// InitialRequest normalizes optional prefill values while preserving read-only defaults.
+func InitialRequest(prefill Prefill) Request {
+	action := ActionAdd
+	if strings.TrimSpace(prefill.Action) == ActionLink {
+		action = ActionLink
+	}
+	var repos []string
+	for _, repo := range prefill.Repos {
+		if trimmed := strings.TrimSpace(repo); trimmed != "" {
+			repos = append(repos, trimmed)
+		}
+	}
+	return Request{
+		Action:     action,
+		ProjectID:  strings.TrimSpace(prefill.ProjectID),
+		ConfigPath: strings.TrimSpace(prefill.ConfigPath),
+		Repos:      repos,
+		ReadWrite:  false,
+	}
 }
 
 // ValidateProjectID enforces Lore's 1-64 lowercase alphanumeric + internal hyphen ID rule.
@@ -208,10 +248,15 @@ func RunOnboard(ctx context.Context, opts RunOptions) error {
 	}
 	theme := LoreTheme()
 
-	action := ActionAdd
-	var projectID, configPath, reposRaw string
+	initial := InitialRequest(opts.Prefill)
+	action := initial.Action
+	projectID := initial.ProjectID
+	configPath := initial.ConfigPath
+	reposRaw := strings.Join(initial.Repos, ", ")
 	readWrite := false
 	confirm := false
+	prefilled := opts.Prefill.Action != "" || projectID != "" || configPath != "" || len(initial.Repos) > 0
+	opts.Logger.Debug("wizard initialized", "prefilled", prefilled, "action", action)
 
 	step1 := huh.NewForm(
 		huh.NewGroup(

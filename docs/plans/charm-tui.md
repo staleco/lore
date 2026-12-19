@@ -86,13 +86,15 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 - Style `status`, `doctor` (`PASS`/`WARN`/`FAIL`), `search`, `list`, `adr` and `project list` while
   keeping piped/test output 100% plain text.
 
-### T3 — Interactive `Huh` workflows _(onboarding/linking implemented, unreleased)_
+### T3 — Interactive `Huh` workflows _(onboarding, linking and discovery prefill implemented, unreleased)_
 
 - **Implemented:** `lore tui onboard` (`charm.land/huh/v2`) provides a Lore-themed guided wizard for
   registering a project or linking checkouts with live validation, command preview and explicit
-  confirmation, delegating writes exclusively to Lore's atomic registry CLI.
-- **Planned:** Post-MVP [assisted discovery](roadmap.md#assisted-discovery) prompts and interactive
-  client preview/consent flows once a client reaches verified installation status.
+  confirmation, delegating writes exclusively to Lore's atomic registry CLI. Passing
+  `--workspace PATH` with opt-in `discovery: assisted` prefills the wizard read-only from
+  `discoverWorkspace()` without reading Markdown or auto-applying changes.
+- **Planned:** Interactive client preview/consent flows once a client reaches verified installation
+  status.
 
 ### T4 — Synthetic `VHS` / `Freeze` demos and `Crush` evaluation _(demo harness implemented, unreleased)_
 

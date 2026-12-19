@@ -311,10 +311,11 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 				<span class="mono-label text-emerald">Read-only</span>
 			</div>
 			<div class="ref-row">
-				<span class="mono-code text-ink">lore tui onboard</span>
+				<span class="mono-code text-ink">lore tui onboard [--workspace PATH]</span>
 				<span>
 					Launch the guided <code>Huh</code> wizard to register a project or link checkouts via
-					Lore’s atomic CLI.
+					Lore’s atomic CLI (with opt-in <code>discovery: assisted</code> prefill when{' '}
+					<code>--workspace</code> is supplied).
 				</span>
 				<span class="mono-label text-iris">Wizard</span>
 			</div>
@@ -330,6 +331,7 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 			code={`pnpm run build:tui
 lore tui --project atlas     # Keys: 1/2/3 views · j/k move · enter open · / search · c filter · t theme · ? help · q quit
 lore tui onboard             # Guided Huh wizard with preview and explicit confirmation
+lore tui onboard --workspace /example/dashboard  # Prefill from opt-in assisted discovery
 pnpm run demos:record -- --dry-run
 pnpm run demos:record -- --site   # Renders captures directly into site/public/demos/ (requires vhs + freeze)`}
 		/>

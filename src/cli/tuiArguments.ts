@@ -13,6 +13,7 @@ const BROWSE_OPTIONS = {
 
 const ONBOARD_OPTIONS = {
 	debug: { type: 'boolean' },
+	workspace: { type: 'string' },
 } as const;
 
 export type TuiBrowseCommand =
@@ -44,6 +45,7 @@ export type TuiBrowseCommand =
 export interface TuiOnboardCommand {
 	readonly mode: 'onboard';
 	readonly debug: boolean;
+	readonly workspace?: string;
 }
 
 export type TuiCommand = TuiBrowseCommand | TuiOnboardCommand;
@@ -59,7 +61,12 @@ function absoluteOption(value: string, name: '--config' | '--root'): string {
 export function tuiArguments(args: string[]): TuiCommand {
 	if (args[0] === 'onboard') {
 		const values = flags(args.slice(1), ONBOARD_OPTIONS);
-		return { mode: 'onboard', debug: Boolean(values.debug) };
+		const workspace = values.workspace !== undefined ? workspacePath(values.workspace) : undefined;
+		return {
+			mode: 'onboard',
+			debug: Boolean(values.debug),
+			...(workspace !== undefined && { workspace }),
+		};
 	}
 	const values = flags(args, BROWSE_OPTIONS);
 	const debug = Boolean(values.debug);

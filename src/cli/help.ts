@@ -16,7 +16,7 @@ export const HELP = `Usage: lore version | --version
        lore adr read NUMBER (--workspace PATH | --project ID)
        lore adr next (--workspace PATH | --project ID)
        lore tui [--debug] (--workspace PATH | --project ID | --config PATH [--root PATH])
-       lore tui onboard [--debug]
+       lore tui onboard [--workspace PATH] [--debug]
        lore install opencode [--experimental] [--apply]
        lore restore opencode [--apply]
        lore status [options]

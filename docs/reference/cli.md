@@ -116,6 +116,7 @@ lore tui --workspace /example/dashboard
 lore tui --project atlas
 lore tui --config /example/atlas/lore.config.json
 lore tui onboard
+lore tui onboard --workspace /example/dashboard
 ```
 
 - **Browse mode** requires **exactly one** selector (`--workspace PATH`, `--project ID` or
@@ -123,6 +124,10 @@ lore tui onboard
   MCP server read-only.
 - **`onboard` mode** runs a `Huh` form to register a project or link checkouts with live validation,
   command preview and explicit confirmation, delegating atomic registry writes to Lore's own CLI.
+  Passing `--workspace PATH` requires opt-in assisted discovery (`lore discovery set assisted`),
+  prefills the form read-only from `lore.config.json` or checkout boundary detection, exits `0`
+  without launching if the checkout is already linked, and fails closed (`1`) if assisted discovery
+  is disabled or `lore.config.json` is invalid.
 
 Both modes require an interactive TTY. If the optional binary is not built or installed yet,
 `lore tui` exits `1` with build instructions while all other CLI commands continue to work

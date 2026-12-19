@@ -2,12 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { MCP_ENTRYPOINT } from '../diagnostics/installation.ts';
+import { discoverWorkspace } from '../projects/discoverWorkspace.ts';
 import { createProjectSession } from '../projects/projectSession.ts';
 import { resolveProject } from '../projects/resolveProject.ts';
 import { resolveRegisteredBinding } from '../registry/bindings.ts';
+import { registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
 import type { Output } from './output.ts';
-import type { TuiBrowseCommand, TuiCommand } from './tuiArguments.ts';
+import type { TuiBrowseCommand, TuiCommand, TuiOnboardCommand } from './tuiArguments.ts';
 
 const CLI_ENTRYPOINT = resolve(import.meta.dirname, 'main.ts');
 const TUI_RESOLVER_PATH = resolve(
@@ -20,6 +22,10 @@ const MISSING_BINARY =
 	'Optional Lore TUI binary is not installed. Run pnpm run build:tui from the Lore checkout to build it locally.';
 const BINDING_FAILED =
 	'Could not bind the requested project read-only. Check lore status and verify the policy or link.';
+const DISCOVERY_DISABLED =
+	'Assisted discovery is disabled (discovery: explicit). Enable it with lore discovery set assisted, or run lore tui onboard without --workspace.';
+const INVALID_DISCOVERY_POLICY =
+	'Invalid lore.config.json in this checkout. Fix the policy file before registering.';
 const LAUNCH_FAILED = 'Failed to launch the Lore TUI binary.';
 
 export interface ResolvedTuiBinary {
@@ -93,35 +99,116 @@ function spawnTui(binaryPath: string, args: readonly string[]): number {
 	return result.status ?? 1;
 }
 
-function buildLaunchArgs(
+type PreparedLaunch =
+	| { readonly kind: 'args'; readonly args: readonly string[] }
+	| { readonly kind: 'output'; readonly output: Output };
+
+function resolveOnboardPrefill(command: TuiOnboardCommand, directory: string): PreparedLaunch {
+	if (command.workspace === undefined) return { kind: 'args', args: [] };
+
+	let result: ReturnType<typeof discoverWorkspace>;
+	try {
+		result = discoverWorkspace(directory, command.workspace);
+	} catch (error) {
+		return {
+			kind: 'output',
+			output: { code: 1, stdout: '', stderr: `${registryFailure(error).message}\n` },
+		};
+	}
+
+	switch (result.state) {
+		case 'disabled':
+			return { kind: 'output', output: { code: 1, stdout: '', stderr: `${DISCOVERY_DISABLED}\n` } };
+		case 'linked':
+			return {
+				kind: 'output',
+				output: {
+					code: 0,
+					stdout: `Workspace already linked.\nProject: ${result.projectId}\n`,
+					stderr: '',
+				},
+			};
+		case 'invalid-policy':
+			return {
+				kind: 'output',
+				output: { code: 1, stdout: '', stderr: `${INVALID_DISCOVERY_POLICY}\n` },
+			};
+		case 'registerable-policy':
+			return {
+				kind: 'args',
+				args: [
+					'--prefill-action',
+					'add',
+					...(result.suggestedId !== undefined ? ['--prefill-id', result.suggestedId] : []),
+					'--prefill-config',
+					result.policyPath,
+					'--prefill-repo',
+					result.checkoutRoot,
+				],
+			};
+		case 'existing-project':
+			return {
+				kind: 'args',
+				args: [
+					'--prefill-action',
+					'link',
+					'--prefill-id',
+					result.projectId,
+					'--prefill-repo',
+					result.checkoutRoot,
+				],
+			};
+		case 'docs-only':
+		case 'none':
+			return {
+				kind: 'args',
+				args: ['--prefill-action', 'link', '--prefill-repo', result.checkoutRoot],
+			};
+	}
+}
+
+function prepareLaunch(
 	command: TuiCommand,
 	options: TuiRunOptions,
 	directory: string,
-): readonly string[] {
+): PreparedLaunch {
 	const nodeBin = options.nodeBin ?? process.execPath;
 	const debugFlag = command.debug ? ['--debug'] : [];
 	if (command.mode === 'onboard') {
-		return [
-			'--mode',
-			'onboard',
-			'--node-bin',
-			nodeBin,
-			'--cli-script',
-			options.cliScript ?? CLI_ENTRYPOINT,
-			...debugFlag,
-		];
+		const prefill = resolveOnboardPrefill(command, directory);
+		if (prefill.kind === 'output') return prefill;
+		return {
+			kind: 'args',
+			args: [
+				'--mode',
+				'onboard',
+				'--node-bin',
+				nodeBin,
+				'--cli-script',
+				options.cliScript ?? CLI_ENTRYPOINT,
+				...prefill.args,
+				...debugFlag,
+			],
+		};
 	}
-	const mcpBinding = bindingArgs(command, directory);
-	return [
-		'--mode',
-		'browse',
-		'--node-bin',
-		nodeBin,
-		'--server-script',
-		options.serverScript ?? MCP_ENTRYPOINT,
-		...mcpBinding,
-		...debugFlag,
-	];
+	try {
+		const mcpBinding = bindingArgs(command, directory);
+		return {
+			kind: 'args',
+			args: [
+				'--mode',
+				'browse',
+				'--node-bin',
+				nodeBin,
+				'--server-script',
+				options.serverScript ?? MCP_ENTRYPOINT,
+				...mcpBinding,
+				...debugFlag,
+			],
+		};
+	} catch {
+		return { kind: 'output', output: { code: 1, stdout: '', stderr: `${BINDING_FAILED}\n` } };
+	}
 }
 
 /** Launch the optional Charm TUI binary for read-only browsing or interactive project onboarding. */
@@ -130,17 +217,13 @@ export async function runTui(command: TuiCommand, options: TuiRunOptions = {}): 
 	if (!interactive) return { code: 1, stdout: '', stderr: `${INTERACTIVE_REQUIRED}\n` };
 
 	const directory = options.directory ?? registryDirectory();
-	let args: readonly string[];
-	try {
-		args = buildLaunchArgs(command, options, directory);
-	} catch {
-		return { code: 1, stdout: '', stderr: `${BINDING_FAILED}\n` };
-	}
+	const prepared = prepareLaunch(command, options, directory);
+	if (prepared.kind === 'output') return prepared.output;
 
 	const binary = await (options.resolveBinary ?? resolveOptionalTuiBinary)();
 	if (!binary) return { code: 1, stdout: '', stderr: `${MISSING_BINARY}\n` };
 
-	const code = (options.runner ?? spawnTui)(binary.path, args);
+	const code = (options.runner ?? spawnTui)(binary.path, prepared.args);
 	if (code < 0) return { code: 1, stdout: '', stderr: `${LAUNCH_FAILED}\n` };
 	const normalized: 0 | 1 | 2 = code === 0 ? 0 : code === 2 ? 2 : 1;
 	return { code: normalized, stdout: '', stderr: '' };

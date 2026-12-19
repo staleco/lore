@@ -1,7 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
+import { setDiscoveryMode } from '../registry/discovery.ts';
+import { addProject } from '../registry/projects.ts';
+import { initializeRegistry } from '../registry/storage.ts';
 import { parseCommand } from './arguments.ts';
 import { UsageError } from './options.ts';
 import { resolveOptionalTuiBinary, runTui } from './tui.ts';
@@ -9,12 +13,13 @@ import { tuiArguments } from './tuiArguments.ts';
 
 const dirs: string[] = [];
 
-function syntheticPolicy(): { dir: string; policyPath: string; docsRoot: string } {
-	const dir = mkdtempSync(join(tmpdir(), 'lore-cli-tui-'));
-	dirs.push(dir);
-	const docsRoot = join(dir, 'docs');
+function syntheticPolicy(baseDir?: string): { dir: string; policyPath: string; docsRoot: string } {
+	const rawDir = baseDir ?? mkdtempSync(join(tmpdir(), 'lore-cli-tui-'));
+	if (baseDir) mkdirSync(rawDir, { recursive: true });
+	else dirs.push(rawDir);
+	const docsRoot = join(rawDir, 'docs');
 	mkdirSync(join(docsRoot, 'decisions'), { recursive: true });
-	const policyPath = join(dir, 'lore.config.json');
+	const policyPath = join(rawDir, 'lore.config.json');
 	writeFileSync(
 		policyPath,
 		JSON.stringify({
@@ -38,7 +43,11 @@ function syntheticPolicy(): { dir: string; policyPath: string; docsRoot: string 
 		'utf8',
 	);
 	writeFileSync(join(docsRoot, 'overview.md'), '# Atlas\n', 'utf8');
-	return { dir, policyPath, docsRoot };
+	return {
+		dir: realpathSync.native(rawDir),
+		policyPath: realpathSync.native(policyPath),
+		docsRoot: realpathSync.native(docsRoot),
+	};
 }
 
 afterEach(() => {
@@ -71,6 +80,11 @@ describe('tuiArguments', () => {
 		});
 		expect(tuiArguments(['onboard'])).toEqual({ mode: 'onboard', debug: false });
 		expect(tuiArguments(['onboard', '--debug'])).toEqual({ mode: 'onboard', debug: true });
+		expect(tuiArguments(['onboard', '--workspace', '/example/atlas', '--debug'])).toEqual({
+			mode: 'onboard',
+			debug: true,
+			workspace: '/example/atlas',
+		});
 	});
 
 	it('rejects missing, conflicting, relative or invalid onboard options', () => {
@@ -81,6 +95,8 @@ describe('tuiArguments', () => {
 		expect(() => tuiArguments(['--root', '/example/atlas/docs'])).toThrow(UsageError);
 		expect(() => tuiArguments(['--config', 'relative/lore.config.json'])).toThrow(UsageError);
 		expect(() => tuiArguments(['onboard', '--project', 'atlas'])).toThrow(UsageError);
+		expect(() => tuiArguments(['onboard', '--workspace', 'relative/atlas'])).toThrow(UsageError);
+		expect(() => tuiArguments(['onboard', '--workspace', '/example/.git'])).toThrow(UsageError);
 		expect(() => tuiArguments(['extra', '--project', 'atlas'])).toThrow(UsageError);
 	});
 });
@@ -191,5 +207,143 @@ describe('runTui', () => {
 			'/example/src/cli/main.ts',
 			'--debug',
 		]);
+	});
+
+	it('fails closed on onboard --workspace when discovery is disabled, missing, or policy invalid', async () => {
+		const { directory, file, home } = syntheticRegistry();
+		const atlas = syntheticPolicy(join(home, 'atlas'));
+		let launched = false;
+		const common = {
+			directory,
+			interactive: true,
+			resolveBinary: () => ({ path: '/example/lore-tui', source: 'local-build' as const }),
+			runner: () => {
+				launched = true;
+				return 0;
+			},
+		};
+
+		const uninit = await runTui({ mode: 'onboard', debug: false, workspace: atlas.dir }, common);
+		expect(uninit.code).toBe(1);
+		expect(uninit.stderr).toContain('lore init');
+		expect(launched).toBe(false);
+
+		initializeRegistry(directory);
+		const inodeBefore = statSync(file).ino;
+		const disabled = await runTui({ mode: 'onboard', debug: false, workspace: atlas.dir }, common);
+		expect(disabled.code).toBe(1);
+		expect(disabled.stderr).toContain('lore discovery set assisted');
+		expect(statSync(file).ino).toBe(inodeBefore);
+		expect(launched).toBe(false);
+
+		setDiscoveryMode(directory, 'assisted');
+		const brokenDir = join(home, 'broken');
+		mkdirSync(brokenDir, { recursive: true });
+		writeFileSync(join(brokenDir, 'lore.config.json'), '{bad', 'utf8');
+		const invalid = await runTui({ mode: 'onboard', debug: false, workspace: brokenDir }, common);
+		expect(invalid.code).toBe(1);
+		expect(invalid.stderr).toContain('Invalid lore.config.json');
+		expect(launched).toBe(false);
+	});
+
+	it('prefills onboard --workspace across registerable, existing, docs-only, empty and linked states', async () => {
+		const { directory, home } = syntheticRegistry();
+		initializeRegistry(directory);
+		setDiscoveryMode(directory, 'assisted');
+		const atlas = syntheticPolicy(join(home, 'atlas'));
+		const calls: (readonly string[])[] = [];
+		const baseOptions = {
+			directory,
+			interactive: true,
+			nodeBin: '/example/node',
+			cliScript: '/example/src/cli/main.ts',
+			resolveBinary: () => ({ path: '/example/lore-tui', source: 'local-build' as const }),
+			runner: (_bin: string, args: readonly string[]) => {
+				calls.push(args);
+				return 0;
+			},
+		};
+
+		const registerable = await runTui(
+			{ mode: 'onboard', debug: false, workspace: atlas.dir },
+			baseOptions,
+		);
+		expect(registerable.code).toBe(0);
+		expect(calls.at(-1)).toEqual([
+			'--mode',
+			'onboard',
+			'--node-bin',
+			'/example/node',
+			'--cli-script',
+			'/example/src/cli/main.ts',
+			'--prefill-action',
+			'add',
+			'--prefill-id',
+			'atlas',
+			'--prefill-config',
+			atlas.policyPath,
+			'--prefill-repo',
+			atlas.dir,
+		]);
+
+		addProject(directory, { id: 'atlas', policyPath: atlas.policyPath });
+		const existing = await runTui(
+			{ mode: 'onboard', debug: false, workspace: atlas.dir },
+			baseOptions,
+		);
+		expect(existing.code).toBe(0);
+		expect(calls.at(-1)).toEqual([
+			'--mode',
+			'onboard',
+			'--node-bin',
+			'/example/node',
+			'--cli-script',
+			'/example/src/cli/main.ts',
+			'--prefill-action',
+			'link',
+			'--prefill-id',
+			'atlas',
+			'--prefill-repo',
+			atlas.dir,
+		]);
+
+		const docsOnly = join(home, 'notes-only');
+		mkdirSync(join(docsOnly, 'docs'), { recursive: true });
+		const docsResult = await runTui(
+			{ mode: 'onboard', debug: false, workspace: docsOnly },
+			baseOptions,
+		);
+		expect(docsResult.code).toBe(0);
+		expect(calls.at(-1)).toEqual([
+			'--mode',
+			'onboard',
+			'--node-bin',
+			'/example/node',
+			'--cli-script',
+			'/example/src/cli/main.ts',
+			'--prefill-action',
+			'link',
+			'--prefill-repo',
+			realpathSync.native(docsOnly),
+		]);
+		expect(calls.at(-1)).not.toContain('atlas');
+
+		const linkedRepo = syntheticPolicy(join(home, 'meridian'));
+		addProject(directory, {
+			id: 'meridian',
+			policyPath: linkedRepo.policyPath,
+			repositories: [linkedRepo.dir],
+		});
+		const countBeforeLinked = calls.length;
+		const linked = await runTui(
+			{ mode: 'onboard', debug: false, workspace: linkedRepo.dir },
+			baseOptions,
+		);
+		expect(linked).toEqual({
+			code: 0,
+			stdout: 'Workspace already linked.\nProject: meridian\n',
+			stderr: '',
+		});
+		expect(calls.length).toBe(countBeforeLinked);
 	});
 });
