@@ -1,10 +1,17 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
-export type HygieneScope = 'sha' | 'node-parity' | 'links';
+export type HygieneScope = 'sha' | 'node-parity' | 'version-parity' | 'links';
 
-const SCOPES: ReadonlySet<string> = new Set<HygieneScope>(['sha', 'node-parity', 'links']);
+const SCOPES: ReadonlySet<string> = new Set<HygieneScope>([
+	'sha',
+	'node-parity',
+	'version-parity',
+	'links',
+]);
 const ROOT_DOCS = ['README.md', 'CONTRIBUTING.md', 'AGENTS.md', 'SECURITY.md'] as const;
+const SEMVER = /^\d+\.\d+\.\d+$/;
+export const WORKSPACE_MANIFESTS = ['packages/lore-tui/package.json', 'site/package.json'] as const;
 
 function unpinnedUses(file: string, text: string): string[] {
 	const failures: string[] = [];
@@ -50,6 +57,44 @@ export function checkNodeParity(root: string): string[] {
 	];
 }
 
+/** Verify workspace manifests share the root package.json semver and remain private. */
+export function checkVersionParity(root: string): string[] {
+	const rootPath = resolve(root, 'package.json');
+	if (!existsSync(rootPath)) return ['Missing root package.json'];
+	const rootPkg = JSON.parse(readFileSync(rootPath, 'utf8')) as {
+		version?: unknown;
+		private?: unknown;
+	};
+	const failures: string[] = [];
+	const expected = typeof rootPkg.version === 'string' ? rootPkg.version : '';
+	if (!SEMVER.test(expected)) {
+		failures.push(`package.json version (${String(rootPkg.version)}) is not a valid X.Y.Z semver`);
+	}
+	if (rootPkg.private !== true) {
+		failures.push('package.json must remain private: true');
+	}
+	for (const rel of WORKSPACE_MANIFESTS) {
+		const target = resolve(root, rel);
+		if (!existsSync(target)) {
+			failures.push(`Missing workspace manifest: ${rel}`);
+			continue;
+		}
+		const pkg = JSON.parse(readFileSync(target, 'utf8')) as {
+			version?: unknown;
+			private?: unknown;
+		};
+		if (pkg.version !== expected) {
+			failures.push(
+				`${rel} version (${String(pkg.version)}) does not match package.json (${expected})`,
+			);
+		}
+		if (pkg.private !== true) {
+			failures.push(`${rel} must remain private: true`);
+		}
+	}
+	return failures;
+}
+
 /** Verify repository-relative Markdown links across root guides and docs/. */
 export function checkMarkdownLinks(root: string): string[] {
 	const files = [
@@ -75,8 +120,14 @@ export function checkMarkdownLinks(root: string): string[] {
 export function runHygieneChecks(root: string, only?: HygieneScope): string[] {
 	if (only === 'sha') return checkWorkflowPins(root);
 	if (only === 'node-parity') return checkNodeParity(root);
+	if (only === 'version-parity') return checkVersionParity(root);
 	if (only === 'links') return checkMarkdownLinks(root);
-	return [...checkWorkflowPins(root), ...checkNodeParity(root), ...checkMarkdownLinks(root)];
+	return [
+		...checkWorkflowPins(root),
+		...checkNodeParity(root),
+		...checkVersionParity(root),
+		...checkMarkdownLinks(root),
+	];
 }
 
 function parseScope(argv: readonly string[]): HygieneScope | undefined {
@@ -84,7 +135,9 @@ function parseScope(argv: readonly string[]): HygieneScope | undefined {
 	if (argv.length === 2 && argv[0] === '--only' && argv[1] && SCOPES.has(argv[1])) {
 		return argv[1] as HygieneScope;
 	}
-	throw new Error('Usage: node scripts/ci/check-hygiene.ts [--only sha|node-parity|links]');
+	throw new Error(
+		'Usage: node scripts/ci/check-hygiene.ts [--only sha|node-parity|version-parity|links]',
+	);
 }
 
 function main(): void {

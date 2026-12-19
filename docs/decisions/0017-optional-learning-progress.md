@@ -2,7 +2,7 @@
 number: '0017'
 title: Opt-in local learning progress storage
 date: '2026-12-19'
-status: proposed
+status: accepted
 ---
 
 # Opt-in local learning progress storage
@@ -19,7 +19,7 @@ Developers working through multi-session learning paths in
 without writing personal state into a shared repository, mutating `projects.json`, leaking topics
 across projects or recording anything unless they explicitly opt in.
 
-## Proposal
+## Decision
 
 Store optional learning progress as developer-owned, per-project JSON files under Lore's existing
 private configuration directory (`$XDG_CONFIG_HOME/lore/progress/<projectId>.json` or

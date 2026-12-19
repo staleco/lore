@@ -48,7 +48,7 @@ jobs:
       - uses: ./.github/actions/setup-node-pnpm
         with:
           pnpm: 'false'
-      - name: Check workflow pins, Node parity and Markdown links
+      - name: Check workflow pins, Node/version parity and Markdown links
         run: node scripts/ci/check-hygiene.ts
 
   docs:

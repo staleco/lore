@@ -23,7 +23,7 @@ write. For development, `pnpm lore` runs directly from the checkout. Test setup 
 | Command                   | Purpose                                                                |
 | ------------------------- | ---------------------------------------------------------------------- |
 | `pnpm check`              | Run the full CI verification sequence locally.                         |
-| `pnpm check:hygiene`      | Check workflow SHA pins, Node/Dockerfile parity and doc links.         |
+| `pnpm check:hygiene`      | Check workflow SHA pins, Node/version parity and doc links.            |
 | `pnpm format`             | Apply Biome formatting to the checkout; review the diff.               |
 | `pnpm format:check`       | Check formatting without writing files.                                |
 | `pnpm lint`               | Run Biome linting with warnings treated as errors.                     |
@@ -62,10 +62,10 @@ for any client.
 The CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks pull requests,
 pushes to `main` and a weekly schedule: Linux and macOS `pnpm check`, Astro docs site build and
 smoke verification (`pnpm run docs:build` and `pnpm run docs:smoke`, read-only without deploying),
-PR Conventional Commits, workflow and composite-action SHA pinning, Node/Dockerfile parity, relative
-documentation links and dependency audits, plus an opt-in manual container smoke test
-(`workflow_dispatch` with `container: true`). Changes under `packages/lore-tui/`, `src/mcp/` or
-`src/skills/` also trigger the Charm TUI workflow
+PR Conventional Commits, workflow and composite-action SHA pinning, Node/Dockerfile and workspace
+version parity, relative documentation links and dependency audits, plus an opt-in manual container
+smoke test (`workflow_dispatch` with `container: true`). Changes under `packages/lore-tui/`,
+`src/mcp/` or `src/skills/` also trigger the Charm TUI workflow
 ([`.github/workflows/tui.yml`](.github/workflows/tui.yml)), which verifies `gofmt`, runs
 `go test -v ./...` and cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`,
 `linux/amd64` and `linux/arm64`. The static documentation site is deployed manually via

@@ -83,14 +83,17 @@ jobs:
             exit 1
           fi
 
-          pnpm exec biome format --write package.json CHANGELOG.md
+          node scripts/ci/sync-workspace-versions.ts
+          node scripts/ci/check-hygiene.ts --only version-parity
+
+          pnpm exec biome format --write package.json packages/lore-tui/package.json site/package.json CHANGELOG.md
           pnpm format:check
 
           node scripts/ci/extract-release-notes.ts --version "$NEW_VERSION" --out "$RUNNER_TEMP/release-notes.md"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json CHANGELOG.md
+          git add package.json packages/lore-tui/package.json site/package.json CHANGELOG.md
           git commit -m "chore(release): ${TAG}"
           git tag -a "$TAG" -m "Release ${TAG}"
           git push origin HEAD:main --follow-tags

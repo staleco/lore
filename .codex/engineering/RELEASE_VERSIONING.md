@@ -10,7 +10,11 @@ owns Lore's version. The initial `0.0.0` means unreleased. The
    and any required migration. Explain the semantic version choice; do not bump during ordinary
    feature work.
 2. Keep one authoritative version. Compare installed CLI and MCP identities when those interfaces
-   exist. A registration name, protocol revision or GitHub owner is not a package version.
+   exist, and keep private workspace manifests (`packages/lore-tui/package.json`,
+   `site/package.json`) synced with root `package.json` via
+   `node scripts/ci/sync-workspace-versions.ts` (enforced by
+   `check-hygiene.ts --only version-parity` and run automatically in `release.yml`). A registration
+   name, protocol revision or GitHub owner is not a package version.
 3. Keep the [changelog](../../CHANGELOG.md) Commitizen-managed ([`.cz.toml`](../../.cz.toml)) rather
    than adding hand-written notes during feature work. Cut releases manually via
    [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (`workflow_dispatch` only,

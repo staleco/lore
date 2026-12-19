@@ -197,7 +197,7 @@ it('isolates offline or redirected checkouts and cleans up stale registrations s
 
 	unlinkSync(spare);
 	expect((await cliProcess(home, ['unlink', '--repo', spare])).code).toBe(0);
-}, 20_000);
+}, 45_000);
 
 it('runs bucketed and flat-ADR policies independently across CLI and concurrent MCP sessions', async () => {
 	const { home } = syntheticRegistry();

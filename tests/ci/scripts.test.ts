@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -6,6 +6,7 @@ import { invalidCommitSubjects } from '../../scripts/ci/check-commits.ts';
 import {
 	checkMarkdownLinks,
 	checkNodeParity,
+	checkVersionParity,
 	checkWorkflowPins,
 } from '../../scripts/ci/check-hygiene.ts';
 import { extractReleaseNotes } from '../../scripts/ci/extract-release-notes.ts';
@@ -14,6 +15,7 @@ import {
 	type DockerRunner,
 	smokeContainer,
 } from '../../scripts/ci/smoke-container.ts';
+import { syncWorkspaceVersions } from '../../scripts/ci/sync-workspace-versions.ts';
 
 const tempDirs: string[] = [];
 
@@ -88,6 +90,41 @@ describe('check-hygiene', () => {
 		]);
 	});
 
+	it('verifies workspace manifest version parity and private flags', () => {
+		const ok = makeTempRepo({
+			'package.json': JSON.stringify({ name: '@staleco/lore', version: '0.1.0', private: true }),
+			'packages/lore-tui/package.json': JSON.stringify({
+				name: '@staleco/lore-tui',
+				version: '0.1.0',
+				private: true,
+			}),
+			'site/package.json': JSON.stringify({
+				name: '@staleco/lore-site',
+				version: '0.1.0',
+				private: true,
+			}),
+		});
+		expect(checkVersionParity(ok)).toEqual([]);
+
+		const bad = makeTempRepo({
+			'package.json': JSON.stringify({ name: '@staleco/lore', version: '0.2.0', private: true }),
+			'packages/lore-tui/package.json': JSON.stringify({
+				name: '@staleco/lore-tui',
+				version: '0.1.0',
+				private: true,
+			}),
+			'site/package.json': JSON.stringify({
+				name: '@staleco/lore-site',
+				version: '0.2.0',
+				private: false,
+			}),
+		});
+		expect(checkVersionParity(bad)).toEqual([
+			'packages/lore-tui/package.json version (0.1.0) does not match package.json (0.2.0)',
+			'site/package.json must remain private: true',
+		]);
+	});
+
 	it('verifies relative Markdown links while ignoring external URLs and fenced code', () => {
 		const root = makeTempRepo({
 			'README.md': [
@@ -137,6 +174,48 @@ describe('extract-release-notes', () => {
 
 	it('falls back when no matching section exists', () => {
 		expect(extractReleaseNotes(changelog, '9.9.9')).toBe('Release v9.9.9');
+	});
+});
+
+describe('sync-workspace-versions', () => {
+	it('syncs drifted workspace manifests to match root package.json and is idempotent', () => {
+		const root = makeTempRepo({
+			'package.json': JSON.stringify({ name: '@staleco/lore', version: '0.1.0', private: true }),
+			'packages/lore-tui/package.json': JSON.stringify({
+				name: '@staleco/lore-tui',
+				version: '0.0.0',
+				private: true,
+			}),
+			'site/package.json': JSON.stringify({
+				name: '@staleco/lore-site',
+				version: '0.0.0',
+				private: true,
+			}),
+		});
+
+		expect(syncWorkspaceVersions(root, { check: true })).toEqual({
+			version: '0.1.0',
+			updated: ['packages/lore-tui/package.json', 'site/package.json'],
+		});
+		expect(syncWorkspaceVersions(root)).toEqual({
+			version: '0.1.0',
+			updated: ['packages/lore-tui/package.json', 'site/package.json'],
+		});
+		expect(
+			JSON.parse(readFileSync(join(root, 'packages/lore-tui/package.json'), 'utf8')).version,
+		).toBe('0.1.0');
+		expect(JSON.parse(readFileSync(join(root, 'site/package.json'), 'utf8')).version).toBe('0.1.0');
+		expect(checkVersionParity(root)).toEqual([]);
+		expect(syncWorkspaceVersions(root)).toEqual({ version: '0.1.0', updated: [] });
+	});
+
+	it('rejects invalid root semver strings', () => {
+		const root = makeTempRepo({
+			'package.json': JSON.stringify({ name: '@staleco/lore', version: 'not-semver' }),
+			'packages/lore-tui/package.json': JSON.stringify({ version: '0.0.0', private: true }),
+			'site/package.json': JSON.stringify({ version: '0.0.0', private: true }),
+		});
+		expect(() => syncWorkspaceVersions(root)).toThrow('Invalid root package.json version');
 	});
 });
 

@@ -75,47 +75,58 @@ describe('Phase 7/8 stable contract freeze', () => {
 			expect(await server.finish()).toEqual({ code: 0, stderr: '' });
 		}
 
-		// Stable exit 0 across core read, registry, discovery, and status commands
-		for (const argv of [
+		// Stable exit 0 across core read, registry, discovery, skill, and status commands
+		const exitZeroCases = [
 			['project', 'list'],
 			['discovery'],
 			['list', '--workspace', atlas.base],
 			['search', 'sentinel', '--workspace', atlas.base],
 			['read', 'guide.md', '--workspace', atlas.base],
 			['adr', 'next', '--workspace', atlas.base],
+			['skill', 'list'],
+			['skill', 'show', 'onboard', '--workspace', atlas.base],
+			['skill', 'progress', 'show', '--workspace', atlas.base],
 			['status', '--workspace', atlas.base],
-		]) {
-			const res = await cliProcess(home, argv);
+		];
+		for (const [argv, res] of await Promise.all(
+			exitZeroCases.map(async (argv) => [argv, await cliProcess(home, argv)] as const),
+		)) {
 			expect(res.code, argv.join(' ')).toBe(0);
 		}
 
 		// Stable exit 1 (operational / denial) with empty stdout
-		for (const argv of [
+		const exitOneCases = [
 			['read', 'missing.md', '--workspace', atlas.base],
 			['discover', '--workspace', atlas.base],
 			['project', 'show', 'unknown'],
+			['skill', 'progress', 'show', '--project', 'unknown'],
 			['tui', '--workspace', atlas.base],
-		]) {
-			const res = await cliProcess(home, argv);
+		];
+		for (const [argv, res] of await Promise.all(
+			exitOneCases.map(async (argv) => [argv, await cliProcess(home, argv)] as const),
+		)) {
 			expect(res.code, argv.join(' ')).toBe(1);
 			expect(res.stdout, argv.join(' ')).toBe('');
 			expect(res.stderr.trim(), argv.join(' ')).not.toBe('');
 		}
 
 		// Stable exit 2 (invalid usage / flags) with empty stdout
-		for (const argv of [
+		const exitTwoCases = [
 			['unknown-cmd'],
 			['search', 'q'],
 			['project', 'add', 'Bad_ID', '--config', atlas.policyPath],
 			['discovery', 'set', 'invalid'],
+			['skill', 'progress', 'record', '--project', 'atlas'],
 			['tui', 'onboard', '--project', 'atlas'],
-		]) {
-			const res = await cliProcess(home, argv);
+		];
+		for (const [argv, res] of await Promise.all(
+			exitTwoCases.map(async (argv) => [argv, await cliProcess(home, argv)] as const),
+		)) {
 			expect(res.code, argv.join(' ')).toBe(2);
 			expect(res.stdout, argv.join(' ')).toBe('');
 			expect(res.stderr.trim(), argv.join(' ')).not.toBe('');
 		}
-	}, 30_000);
+	}, 45_000);
 
 	it('freezes MCP protocol negotiation and JSON-RPC error codes over stdio', async () => {
 		const atlas = syntheticProject('Atlas');
