@@ -42,11 +42,20 @@ pnpm run docs:build
 pnpm run docs:preview
 ```
 
-To test a GitHub Project Pages subpath locally, pass `ASTRO_BASE`:
+To test a GitHub Project Pages subpath locally, pass `ASTRO_BASE` and run the smoke check against
+the built output:
 
 ```sh
 ASTRO_BASE=/lore pnpm run docs:build
 ASTRO_BASE=/lore pnpm run docs:preview
+node scripts/ci/smoke-site.ts --dist site/dist --base /lore
+```
+
+After a deployment, run the same verifier against the live URL (add `--format markdown --git-hints`
+to generate a copyable regression report on failure):
+
+```sh
+node scripts/ci/smoke-site.ts --url https://example.github.io/lore/ --format markdown
 ```
 
 Before merging site edits to `main`:

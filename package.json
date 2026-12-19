@@ -20,6 +20,7 @@
 		"docs:dev": "pnpm --filter @staleco/lore-site run dev",
 		"docs:build": "pnpm --filter @staleco/lore-site run build",
 		"docs:preview": "pnpm --filter @staleco/lore-site run preview",
+		"docs:smoke": "node scripts/ci/smoke-site.ts --dist site/dist",
 		"bench": "node scripts/bench/engine.ts",
 		"demos:record": "node scripts/demos/record.ts",
 		"check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
