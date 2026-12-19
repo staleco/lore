@@ -38,7 +38,8 @@ the terminal, and the phased milestones for interactive terminal polish.
 
 Lore's terminal appearance mirrors the documentation site's **Archival Drafting Paper** (light) and
 **Illuminated Twilight** (dark) palette defined in
-[`site/src/styles/global.css`](../../site/src/styles/global.css).
+[`site/src/styles/tokens.css`](../../site/src/styles/tokens.css) (imported by
+[`site/src/styles/global.css`](../../site/src/styles/global.css)).
 
 | Token   | Illuminated Twilight (dark) | Archival Drafting Paper (light) | Terminal role                                        |
 | ------- | --------------------------- | ------------------------------- | ---------------------------------------------------- |

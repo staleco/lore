@@ -1,0 +1,211 @@
+:root {
+	color-scheme: light;
+
+	--font-sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+	--font-note: 'Caveat', Georgia, cursive;
+
+	/* Light Mode — Archival Drafting Paper + Illuminated Twilight */
+	--lore-canvas: #f6f3ec;
+	--lore-surface: #ffffff;
+	--lore-subtle: #ece8dd;
+	--lore-ink: #141726;
+	--lore-body: #5c5a54;
+	--lore-muted: #7c7970;
+	--lore-inverse: #ffffff;
+	--lore-line: #ddd8cc;
+	--lore-line-strong: #c5bfaf;
+	--lore-grid: #e5e0d3;
+
+	--lore-cobalt: #2653d6;
+	--lore-cobalt-hover: #1c40ad;
+	--lore-cobalt-tint: #edf2fc;
+	--lore-cobalt-border: #dce6fa;
+
+	--lore-rose: #d65c8a;
+	--lore-rose-tint: #fdf0f5;
+	--lore-rose-border: #f7d6e4;
+
+	--lore-iris: #7a56b8;
+	--lore-iris-tint: #f3eefb;
+	--lore-iris-border: #e3d8f7;
+
+	--lore-emerald: #1d7a52;
+	--lore-emerald-bg: #e6f5ee;
+	--lore-amber: #c9831a;
+	--lore-amber-bg: #fbf2e1;
+
+	--lore-terminal: #141726;
+	--lore-terminal-bar: #1a1e30;
+	--lore-terminal-line: #282d42;
+	--lore-terminal-ink: #f3f1ea;
+	--lore-terminal-muted: #a4a29a;
+	--lore-cobalt-terminal: #9bb6f7;
+
+	--lore-twilight: linear-gradient(
+		110deg,
+		rgba(232, 239, 252, 0.92) 0%,
+		rgba(239, 231, 250, 0.92) 45%,
+		rgba(251, 230, 240, 0.92) 87%
+	);
+	--lore-twilight-dark: linear-gradient(125deg, #152245 0%, #251a42 52%, #38182c 100%);
+
+	--lore-container: 1440px;
+	--lore-gutter: clamp(1.25rem, 5vw, 4.5rem);
+	scroll-padding-top: 6rem;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--lore-canvas: #10121c;
+	--lore-surface: #171a28;
+	--lore-subtle: #262b3d;
+	--lore-ink: #f3f1ea;
+	--lore-body: #a4a29a;
+	--lore-muted: #84817a;
+	--lore-inverse: #10121c;
+	--lore-line: #262b3d;
+	--lore-line-strong: #3a4058;
+	--lore-grid: #1b2033;
+
+	--lore-cobalt: #6b93ff;
+	--lore-cobalt-hover: #9bb6f7;
+	--lore-cobalt-tint: #172240;
+	--lore-cobalt-border: #253461;
+
+	--lore-rose: #f08ab0;
+	--lore-rose-tint: #331727;
+	--lore-rose-border: #4d243b;
+
+	--lore-iris: #b094e8;
+	--lore-iris-tint: #231a38;
+	--lore-iris-border: #382a59;
+
+	--lore-emerald: #4cd396;
+	--lore-emerald-bg: #142920;
+	--lore-amber: #f2b450;
+	--lore-amber-bg: #2b2214;
+
+	--lore-twilight: linear-gradient(125deg, #152245 0%, #251a42 52%, #38182c 100%);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--lore-canvas);
+	color: var(--lore-body);
+	font: 400 0.9375rem / 1.6 var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-wrap: anywhere;
+}
+
+a {
+	color: var(--lore-cobalt);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+	outline: 2px solid var(--lore-cobalt);
+	outline-offset: 3px;
+}
+
+.skip {
+	position: fixed;
+	left: 1rem;
+	top: -5rem;
+	z-index: 100;
+	background: var(--lore-cobalt);
+	color: var(--lore-inverse);
+	padding: 0.5rem 1rem;
+	border-radius: 4px;
+	font: 500 0.8125rem / 1.2 var(--font-sans);
+}
+
+.skip:focus {
+	top: 1rem;
+	text-decoration: none;
+}
+
+.container {
+	max-width: var(--lore-container);
+	margin: 0 auto;
+	padding-inline: var(--lore-gutter);
+}
+
+/* Typography helpers */
+.mono-label {
+	font: 500 0.6875rem / 1.45 var(--font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.mono-code {
+	font: 400 0.8125rem / 1.6 var(--font-mono);
+}
+
+.note-hand {
+	font: 400 1.25rem / 1.15 var(--font-note);
+	color: var(--lore-rose);
+}
+
+.text-cobalt {
+	color: var(--lore-cobalt);
+}
+
+.text-rose {
+	color: var(--lore-rose);
+}
+
+.text-iris {
+	color: var(--lore-iris);
+}
+
+.text-emerald {
+	color: var(--lore-emerald);
+}
+
+.text-amber {
+	color: var(--lore-amber);
+}
+
+.text-muted {
+	color: var(--lore-muted);
+}
+
+.text-ink {
+	color: var(--lore-ink);
+}
+
+code {
+	font-family: var(--font-mono);
+	font-size: 0.86em;
+	color: var(--lore-ink);
+}
+
+.prose :not(pre) > code {
+	background: color-mix(in srgb, var(--lore-subtle) 65%, transparent);
+	border: 1px solid var(--lore-line);
+	padding: 0.08rem 0.34rem;
+	border-radius: 4px;
+}
