@@ -7,25 +7,27 @@ MCP probe cannot establish how a running client routes sessions.
 
 OpenCode V2 reached **level 4: synthetic verification passed**. The
 [global plugin](../guides/opencode-adapter.md) is available with explicit experimental consent. The
-[first live read](#mvp-3n-experimental-global-installation) succeeded in Lore after `/reload`, and
-[concurrent reads](#mvp-6a-concurrent-reads) succeeded in Lore and synthetic Atlas without reload.
-The [personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent conversations. The
-[reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. OpenCode 2.5.1 can
-[carry prior messages](#mvp-3h-session-isolation) across projects. The
+[first live read](#mvp-3n-experimental-global-installation) succeeded in Lore after `/reload`,
+[concurrent reads](#mvp-6a-concurrent-reads) succeeded in Lore and synthetic Atlas without reload,
+and
+[second-checkout, fresh-restart, dual-consent create and live restoration checks](#mvp-6b-second-checkout-restart-writes-and-restoration)
+succeeded without reload. The [personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent
+conversations. The [reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. OpenCode
+2.5.1 can [carry prior messages](#mvp-3h-session-isolation) across projects. The
 [session-owned MCP proposal](#mvp-3i-session-owned-mcp) remains unmerged and does not prevent
 history transfer. The [supervised session](#mvp-3c-supervised-session) remains at level 1 after a
 [synthetic guard check](#mvp-3c1-session-revocation). The [embedded SDK](#mvp-3d-embedded-sdk)
 stopped at level 1. The other five clients reached **level 2: inspection implemented**. Their active
 workspace is unknown and installation and restoration are deferred.
 
-| Client      | Inspection scope                                                       | Next evidence needed                             |
-| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Extra checkout, restart, writes and restoration  |
-| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes          |
-| Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
-| Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches |
-| Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload   |
-| VS Code     | [One portable or editor-managed file](vscode.md); connection unknown   | Forwarding, execution host and provider disposal |
+| Client      | Inspection scope                                                       | Next evidence needed                                    |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------- |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Pending-call cutoff, `edit_doc`, host history isolation |
+| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes                 |
+| Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration             |
+| Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches        |
+| Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload          |
+| VS Code     | [One portable or editor-managed file](vscode.md); connection unknown   | Forwarding, execution host and provider disposal        |
 
 ## Readiness levels
 
@@ -642,9 +644,48 @@ Independent CLI probes verified both read-only bindings with five read-only tool
   original ADR 0004 content.
 
 The runtime SDK build was not recorded, and live MCP protocol negotiation was not observed directly.
-Support stays at level 4. Linking an additional checkout to one project, fresh restart, write
-denial, authorized synthetic writes, session closure and live restoration are delayed until upgraded
-hardware under [After a Mac upgrade](../plans/roadmap.md#after-a-mac-upgrade).
+Support stays at level 4. See [MVP 6B](#mvp-6b-second-checkout-restart-writes-and-restoration) below
+for subsequent second-checkout, restart, dual-consent write and live restoration observations.
+
+### MVP 6B: second checkout, restart, writes and restoration
+
+**2026-12-19 · Developer-reported second checkout, fresh restart, dual-consent create and live
+restoration passed. Level 4.** Tested on Intel macOS `12.7.6` (`x86_64`) with `opencode v2.5.1` CLI,
+Node.js `24.20.0`, pnpm `12.5.1` and Lore `9e349a4` (following `7def940`).
+
+- **APFS receipt reboot finding:** before the run, `lore status --platform opencode` reported
+  `conflict` / `blocked` on the unchanged Dec 16 global plugin because macOS APFS shifted ephemeral
+  `st_dev` across a reboot while `ino`, `birthtimeNs` and all bytes of `lore.ts` stayed identical.
+  Updating ownership receipts (`9e349a4`) to emit `version: 2` (`ino:birthtimeNs`) while accepting
+  strict `version: 1` receipts across consistent `st_dev` shifts restored `installed` / `eligible`
+  status without manual file deletion.
+- **Second checkout and fresh restart:** linking a second independent disposable directory (with no
+  local `docs/`) to synthetic Atlas passed all three independent read-only CLI probes (`lore`,
+  primary synthetic checkout and second checkout: `lore 0.0.0`, protocol `2025-06-18`, 5 read-only
+  tools). Two concurrent ordinary `opencode v2.5.1` terminals in Lore and the second synthetic
+  checkout discovered distinct `lore_` servers on first launch with **no `/reload`**, spawned
+  distinct `--read-only --expect-binding` `src/mcp/server.ts` processes, returned distinct
+  `decisions/0004-ownership.md` documents via Lore MCP tools only, and persisted automatic selection
+  across a full exit and fresh restart with **no `/reload`** and no relinking.
+- **Write denial and dual-consent synthetic writes:** the OpenCode global plugin launched servers
+  strictly `--read-only` and left synthetic primary documents untouched. In a separate disposable
+  writable registration (`readOnly: false`), direct stdio MCP without `--read-write` advertised 5
+  tools and rejected `write_doc` (`Tool disabled in read-only mode.`), leaving the denied target
+  absent; launching with `--read-write` advertised 7 tools and created synthetic Markdown via
+  `write_doc`. Direct `edit_doc` verification was not completed (terminal wrap produced `-32700` on
+  paste) and remains not run.
+- **Process closure and live restoration:** closing one OpenCode terminal while the Lore terminal
+  remained open left both Lore MCP processes running under OpenCode's shared service (in-flight
+  pending-call cutoff was not exercised). After exiting OpenCode and running `lore restore opencode`
+  (preview) and `lore restore opencode --apply`, both Lore MCP processes exited cleanly, repeating
+  `lore restore opencode --apply` returned `OpenCode adapter already absent.`,
+  `lore status --platform opencode` reported `absent` / `unnecessary`, and reopening `opencode`
+  confirmed no `lore_` server in `/mcps` while preserving `opencode.json` and the registry.
+
+Support remains at **level 4 (experimental)**. Promoting OpenCode beyond level 4 still requires
+observed `edit_doc` verification, in-flight pending-call cutoff during session closure, host-level
+cross-project history isolation on moves and forks, recorded SDK build evidence and isolated harness
+prerequisites under [After a Mac upgrade](../plans/roadmap.md#after-a-mac-upgrade).
 
 ## Codex installation prerequisites
 

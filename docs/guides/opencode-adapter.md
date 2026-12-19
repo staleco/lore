@@ -2,10 +2,11 @@
 
 **Experimental, read-only.** Install once for your account, then open each linked checkout with
 `opencode`. The plugin uses the directory OpenCode supplies to select a project. It needs no
-project-local plugin or fixed project in client settings. Both the
-[first live read](../reference/client-compatibility.md#mvp-3n-experimental-global-installation) and
-[concurrent two-project reads](../reference/client-compatibility.md#mvp-6a-concurrent-reads)
-succeeded; remaining live OpenCode checks and restoration are
+project-local plugin or fixed project in client settings. The
+[first live read](../reference/client-compatibility.md#mvp-3n-experimental-global-installation),
+[concurrent two-project reads](../reference/client-compatibility.md#mvp-6a-concurrent-reads) and
+[second-checkout, fresh-restart and live restoration checks](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration)
+succeeded; remaining Level 5 isolation checks are
 [delayed until upgraded hardware](../plans/roadmap.md#after-a-mac-upgrade).
 
 ## Preview the change
@@ -86,9 +87,11 @@ unexpected content or a failed call. Do not fall back to shell or file tools.
 ## Keep projects separate
 
 The plugin targets **a fresh conversation in each checkout**. For example, open Atlas in one
-terminal and Meridian in another. Start a new conversation in each. Two concurrent read-only
-projects succeeded in [MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads);
-additional checkouts, fresh restarts, writes and restoration are
+terminal and Meridian in another. Start a new conversation in each. Concurrent reads
+([MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads)) and second-checkout,
+fresh-restart and live restoration checks
+([MVP 6B](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration))
+succeeded; remaining Level 5 isolation checks are
 [delayed until upgraded hardware](../plans/roadmap.md#after-a-mac-upgrade).
 
 OpenCode 2.5.1 can keep earlier messages and instructions when you move a conversation or copy it

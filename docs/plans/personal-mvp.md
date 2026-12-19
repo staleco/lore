@@ -6,6 +6,15 @@ this workflow before returning to Codex and Antigravity.
 
 ## What works today
 
+**MVP 6B · Second checkout, fresh restart, dual-consent create and live restoration.** With Lore and
+a synthetic Atlas project linked to a second independent checkout (with no local `docs/`), two
+ordinary `opencode` (`v2.5.1`) terminals discovered distinct `--read-only --expect-binding` Lore
+servers with **no `/reload`**, returned distinct `decisions/0004-ownership.md` documents across a
+full exit and fresh restart, verified dual-consent `write_doc` vs default read-only denial on a
+separate synthetic writable fixture, and passed idempotent `lore restore opencode --apply` with both
+Lore processes exiting cleanly and no `lore_` server remaining in `/mcps`. See the
+[observed results](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration).
+
 **MVP 6A · Concurrent OpenCode reads.** With Lore and a synthetic Atlas project both linked
 read-only, two ordinary `opencode` (`v2.5.1`) terminals discovered distinct Lore servers on first
 startup with no `/reload`. Fresh conversations read each project's own `decisions/0004-ownership.md`
@@ -48,10 +57,11 @@ assistant.
 
 ## Deferred live client testing and follow-up work
 
-**Live OpenCode verification testing is removed from the active personal MVP and delayed until
-upgraded hardware.** Do not propose or surface remaining live client exercises (MVP 6B second
-checkout and fresh restart, write denial, authorized synthetic writes, session closure, and live
-restoration) as the next phase until upgraded hardware is available. Those checks live in the
+**MVP 6B (second checkout, fresh restart, dual-consent create and live restoration) passed on
+2026-12-19, while remaining Level 5 live OpenCode checks stay delayed until upgraded hardware.** Do
+not propose remaining Level 5 isolation exercises (in-flight pending-call cutoff, direct `edit_doc`,
+host-enforced history isolation and stronger OS sandboxing) as the next phase until upgraded
+hardware is available. Those checks live in the
 [upgraded-hardware backlog](roadmap.md#after-a-mac-upgrade), and OpenCode remains at **level 4
 (experimental)** until they are run under separate authorization.
 
