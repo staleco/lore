@@ -80,6 +80,10 @@ describe('VHS tapes and Freeze config', () => {
 		const tuiBrowse = readFileSync(join(TAPES_DIR, 'tui-browse.tape'), 'utf8');
 		expect(tuiBrowse).toContain('Type "2"');
 		expect(tuiBrowse).toContain('Type "3"');
+		expect(tuiBrowse).toContain('Type "4"');
+
+		const cliBrowse = readFileSync(join(TAPES_DIR, 'cli-browse.tape'), 'utf8');
+		expect(cliBrowse).toContain('lore skill list');
 	});
 });
 

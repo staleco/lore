@@ -36,10 +36,17 @@ Type "confinement"
 Enter
 Sleep 1.5s
 
-# Inspect ADR table (2) and Project overview (3), then return to Docs browser (1)
+# Inspect ADR table (2), Project overview (3) and Read-only skills (4), then return to Docs (1)
 Type "2"
 Sleep 1.5s
 Type "3"
+Sleep 1.5s
+Type "4"
+Sleep 1.2s
+Type "f"
+Sleep 400ms
+Type "staged"
+Enter
 Sleep 1.5s
 Type "1"
 Sleep 800ms

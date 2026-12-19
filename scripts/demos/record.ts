@@ -187,6 +187,7 @@ function verifySyntheticCli(fixture: DemoFixture, runner: CommandRunner): void {
 		['list', '--project', 'atlas'],
 		['search', 'confinement', '--project', 'atlas'],
 		['adr', 'list', '--project', 'atlas'],
+		['skill', 'list'],
 	];
 	for (const cmdArgs of checks) {
 		const res = runner(join(fixture.binDir, 'lore'), cmdArgs, env);

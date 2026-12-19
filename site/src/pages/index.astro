@@ -52,7 +52,7 @@ const base = import.meta.env.BASE_URL;
 						<dl class="hero-specs">
 							<div>
 								<dt class="mono-label">Read-only default</dt>
-								<dd>5 MCP tools; writes require dual consent</dd>
+								<dd>5 MCP tools + 3 prompts; writes require dual consent</dd>
 							</div>
 							<div>
 								<dt class="mono-label">Confined I/O</dt>
@@ -232,7 +232,7 @@ lore search "ownership" --workspace "$PWD"`}
 				<div class="section-header">
 					<div class="card-topbar">
 						<span class="mono-label text-cobalt">04 / CLI &amp; MCP contract</span>
-						<span class="mono-label text-muted">5 read-only tools · Dual-consent writes</span>
+						<span class="mono-label text-muted">5 read-only tools · 3 prompts · Dual-consent writes</span>
 					</div>
 					<h2 id="climcp-heading">Predictable commands. Confined protocol.</h2>
 				</div>
@@ -251,6 +251,13 @@ lore search "ownership" --workspace "$PWD"`}
 							<span>Print root-relative Markdown with frontmatter.</span>
 							<a class="mono-label text-cobalt" href={withBase('/cli/#doc-commands', base)}>
 								Read-only →
+							</a>
+						</div>
+						<div class="index-row">
+							<span class="mono-code text-ink">lore skill show NAME [--focus TEXT]</span>
+							<span>Emit portable read-only onboard, learn, or review prompts.</span>
+							<a class="mono-label text-cobalt" href={withBase('/cli/#doc-commands', base)}>
+								Skills →
 							</a>
 						</div>
 						<div class="index-row">
@@ -288,8 +295,9 @@ lore search "ownership" --workspace "$PWD"`}
 
 → {"method":"initialize","params":{"protocolVersion":"2025-06-18"}}
 ← serverInfo: { name: "lore", version: "0.0.0" }
-← tools: [describe_docs, list_docs, search_docs,
-          read_doc, next_adr_number]
+← tools:   [describe_docs, list_docs, search_docs,
+            read_doc, next_adr_number]
+← prompts: [onboard, learn, review]
 
 → {"method":"tools/call","params":{"name":"read_doc",
    "arguments":{"path":"decisions/0004-ownership.md"}}}
