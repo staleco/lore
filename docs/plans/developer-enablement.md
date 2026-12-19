@@ -2,10 +2,10 @@
 
 **Partially implemented (unreleased) ·
 [ADR 0016](../decisions/0016-developer-enablement-skills.md).** Run `lore skill list` or
-`lore skill show onboard|learn|review` (optionally with `--workspace PATH` or `--project ID` for
-verified read-only project context) to retrieve portable, client-agnostic prompts for these
-workflows. Client-specific slash-command installation (`/onboard`, `/learn`, `/review`) and optional
-local learning progress remain deferred.
+`lore skill show onboard|learn|review` (optionally with `--workspace PATH` or `--project ID`), or
+call MCP `prompts/list` and `prompts/get` on any bound stdio server, to retrieve portable,
+client-agnostic prompts with verified read-only project context. Client-specific slash-command
+installation (`/onboard`, `/learn`, `/review`) and optional local learning progress remain deferred.
 
 ## Onboard: find a first contribution
 

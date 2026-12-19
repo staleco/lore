@@ -28,13 +28,15 @@ Blank lines are ignored. The input cap is 8 MiB per frame before LF, including J
 envelope overhead. This applies independently of the document byte cap. A clean EOF processes any
 final unterminated frame. The server processes requests in order and emits one line per response.
 
-| Method                                                 | Behavior                                                                                                                                                                                                                                           |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `initialize`                                           | Negotiate `params.protocolVersion`: `2025-06-18`, `2025-03-26` or `2024-11-05`. Missing or unknown versions fall back to the first. Return `serverInfo`, `capabilities.tools`, `protocolVersion` and `instructions` with mode and category counts. |
-| `notifications/initialized`, `notifications/cancelled` | Send without an ID. Notifications produce no response. Cancellation does not interrupt synchronous work.                                                                                                                                           |
-| `ping`                                                 | Return `{}`.                                                                                                                                                                                                                                       |
-| `tools/list`                                           | Return `tools` with names, descriptions and object input schemas reflecting current categories, mode and policy.                                                                                                                                   |
-| `tools/call`                                           | Provide `params.name` and an `arguments` object for tools with inputs. Omitted arguments default to `{}`.                                                                                                                                          |
+| Method                                                 | Behavior                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialize`                                           | Negotiate `params.protocolVersion`: `2025-06-18`, `2025-03-26` or `2024-11-05`. Missing or unknown versions fall back to the first. Return `serverInfo`, `capabilities.tools`, `capabilities.prompts`, `protocolVersion` and `instructions` with mode and category counts. |
+| `notifications/initialized`, `notifications/cancelled` | Send without an ID. Notifications produce no response. Cancellation does not interrupt synchronous work.                                                                                                                                                                   |
+| `ping`                                                 | Return `{}`.                                                                                                                                                                                                                                                               |
+| `tools/list`                                           | Return `tools` with names, descriptions and object input schemas reflecting current categories, mode and policy.                                                                                                                                                           |
+| `tools/call`                                           | Provide `params.name` and an `arguments` object for tools with inputs. Omitted arguments default to `{}`.                                                                                                                                                                  |
+| `prompts/list`                                         | Accept `{}` (omitted `params` defaults to `{}`). Return `prompts` (`onboard`, `learn`, `review`) with descriptions and an optional `focus` argument.                                                                                                                       |
+| `prompts/get`                                          | Provide `params.name` (`onboard`, `learn` or `review`) and optional `params.arguments: { focus?: string }` (max 200 chars). Return a single `user` text message combining the portable read-only skill with sanitized `describe_docs` metadata for the bound project.      |
 
 ## Tool behavior
 
@@ -78,6 +80,11 @@ false. Empty replacement text deletes the target; empty document content is allo
   `bucketDirectory` (range directory string, or `null` when `bucketSize` is `null`) and
   `suggestedPathPrefix`. Exhaustion fails both preview-bearing tools.
 - `edit_doc`: `path`, `replacements`. `write_doc`: `path`, `created`, `bytesWritten`.
+- `prompts/list`: `prompts` array of
+  `{ name, description, arguments: [{ name: "focus", description, required: false }] }`.
+- `prompts/get`: `{ description, messages: [{ role: "user", content: { type: "text", text } }] }`.
+  Prompts never expose excluded paths, document bodies or workstation paths, and never enable
+  mutations.
 
 For example, in an authorized writable session with no `notes/hello.md`, send:
 

@@ -27,7 +27,7 @@ it.each([
 		result: {
 			serverInfo: SERVER_INFO,
 			protocolVersion: version,
-			capabilities: { tools: {} },
+			capabilities: { tools: {}, prompts: {} },
 		},
 	});
 	expect(JSON.stringify(result)).toContain('notes (1)');

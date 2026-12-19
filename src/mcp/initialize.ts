@@ -9,7 +9,7 @@ export function initialize(context: McpContext, requested: unknown) {
 	const names = context.categories().map(({ name, docCount }) => `${name} (${docCount})`);
 	return {
 		protocolVersion: version ?? PROTOCOL_VERSIONS[0],
-		capabilities: { tools: {} },
+		capabilities: { tools: {}, prompts: {} },
 		serverInfo: SERVER_INFO,
 		instructions: [
 			`Lore serves one local documentation project in ${context.readOnly ? 'read-only' : 'read-write'} mode.`,

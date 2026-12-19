@@ -20,8 +20,9 @@ prompt file conventions, and no client has verified installation support yet und
 
 ## Proposal
 
-Keep canonical, client-agnostic skill definitions in `src/skills/` and expose them through a
-read-only CLI surface (`lore skill list` and `lore skill show <name>`):
+Keep canonical, client-agnostic skill definitions in `src/skills/` and expose them through both a
+read-only CLI surface (`lore skill list` and `lore skill show <name>`) and MCP Prompts
+(`capabilities.prompts`, `prompts/list`, `prompts/get`):
 
 - **Client-neutral Markdown prompts:** Define `onboard`, `learn` and `review` as structured
   read-only Markdown workflows that instruct any assistant to rely on Lore's existing read-only MCP
@@ -38,6 +39,11 @@ read-only CLI surface (`lore skill list` and `lore skill show <name>`):
   project context summary derived strictly from `describe()` metadata (categories, counts, ADR
   directory/numbering rules and conventions). Excluded paths, document bodies and workstation paths
   are never included.
+- **Native MCP Prompts without client-file writes:** Advertise `capabilities.prompts` in the stdio
+  MCP server and serve `prompts/list` and `prompts/get` (`onboard`, `learn`, `review`, with an
+  optional bounded `focus` argument up to 200 characters) directly from `src/skills/` and the
+  already-bound session's `describe()` metadata. Clients that support MCP Prompts receive bound
+  skills automatically without Lore writing into client config directories.
 - **Strict Git and write separation:** For `review`, the assistant inspects staged, unstaged or
   branch diffs through its own read-only Git access. Lore's document engine never invokes Git, reads
   raw diffs, edits the checkout or modifies registries.
@@ -47,8 +53,9 @@ read-only CLI surface (`lore skill list` and `lore skill show <name>`):
 - **Write slash-command files directly into client directories (`.opencode/`, `.claude/`, etc.):**
   Couples Lore to unverified client directory layouts and requires separate ownership/restoration
   receipts before any client reaches verified installation status.
-- **Expose skills only as MCP `prompts/list` / `prompts/get`:** Not all MCP clients surface MCP
-  prompts consistently, and developers using the direct read-only CLI would have no access.
+- **Expose skills only as MCP `prompts/list` / `prompts/get`:** Leaves developers using the direct
+  read-only CLI or clients without MCP Prompts UI unable to inspect or copy skills; serving both
+  `lore skill` and MCP Prompts from one `src/skills/` catalog covers both surfaces.
 - **Keep skills purely as prose in `docs/plans/`:** Leaves no deterministic, tested, copy-ready
   artifact for developers or future client integrations to consume.
 

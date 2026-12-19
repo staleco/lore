@@ -43,7 +43,18 @@ function renderProjectContext(description: ProjectDescription): string {
 }
 
 /** Render a portable read-only skill prompt, optionally followed by verified project metadata. */
-export function renderSkill(skill: SkillDefinition, context?: ProjectDescription): string {
-	if (!context) return `${skill.body}\n`;
-	return `${skill.body}\n\n${renderProjectContext(context)}\n`;
+export function renderSkill(
+	skill: SkillDefinition,
+	context?: ProjectDescription,
+	focus?: string,
+): string {
+	const sections = [skill.body];
+	const cleanFocus = focus !== undefined ? sanitizeInline(focus.trim()) : '';
+	if (cleanFocus.length > 0) {
+		sections.push(`## Requested focus\n\n- ${cleanFocus}`);
+	}
+	if (context) {
+		sections.push(renderProjectContext(context));
+	}
+	return `${sections.join('\n\n')}\n`;
 }

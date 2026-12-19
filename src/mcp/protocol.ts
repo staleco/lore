@@ -1,6 +1,7 @@
 import { isRecord } from './arguments.ts';
 import { failure } from './errors.ts';
 import { initialize } from './initialize.ts';
+import { getPrompt, listPrompts, validPromptListParams } from './prompts.ts';
 import { listTools } from './toolSchemas.ts';
 import { callTool } from './tools.ts';
 import { JSON_RPC, type McpContext, type RequestId, type Response } from './types.ts';
@@ -29,6 +30,13 @@ function dispatch(context: McpContext, id: RequestId, method: string, params: un
 		case 'tools/call':
 			if (typeof params.name !== 'string' || !params.name.trim()) return failure('params', id);
 			return success(callTool(context, params.name, params.arguments));
+		case 'prompts/list':
+			if (!validPromptListParams(params)) return failure('params', id);
+			return success({ prompts: listPrompts() });
+		case 'prompts/get': {
+			const prompt = getPrompt(context, params);
+			return prompt ? success(prompt) : failure('params', id);
+		}
 		default:
 			return failure('method', id);
 	}

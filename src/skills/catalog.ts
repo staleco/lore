@@ -6,6 +6,7 @@ export interface SkillDefinition {
 	readonly name: SkillName;
 	readonly title: string;
 	readonly summary: string;
+	readonly focusDescription: string;
 	readonly body: string;
 }
 
@@ -22,6 +23,7 @@ export const SKILLS: Readonly<Record<SkillName, SkillDefinition>> = {
 		title: 'Developer Onboarding (/onboard)',
 		summary:
 			'Orient a contributor to the product, architecture decisions and a concrete first task.',
+		focusDescription: 'Optional area or role to focus on (for example, backend or testing).',
 		body: [
 			'# Lore Skill: Developer Onboarding (/onboard)',
 			'',
@@ -41,6 +43,7 @@ export const SKILLS: Readonly<Record<SkillName, SkillDefinition>> = {
 		name: 'learn',
 		title: 'Contextual Learning (/learn)',
 		summary: 'Teach a concept in context using project docs, exercises and transfer checks.',
+		focusDescription: 'Optional topic or task to practice (for example, idempotency).',
 		body: [
 			'# Lore Skill: Contextual Learning (/learn)',
 			'',
@@ -60,6 +63,8 @@ export const SKILLS: Readonly<Record<SkillName, SkillDefinition>> = {
 		name: 'review',
 		title: 'Decision-Aware Code Review (/review)',
 		summary: 'Check staged, unstaged or branch changes against accepted ADRs and standards.',
+		focusDescription:
+			'Optional review scope (for example, staged, against main, decisions or architecture).',
 		body: [
 			'# Lore Skill: Decision-Aware Code Review (/review)',
 			'',

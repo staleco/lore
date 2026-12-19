@@ -142,8 +142,27 @@ describe('Phase 7/8 stable contract freeze', () => {
 
 		const server = mcpProcess(['--config', atlas.policyPath]);
 		try {
-			await initialize(server);
+			const init = await initialize(server);
+			expect(object(init.capabilities)).toEqual({ tools: {}, prompts: {} });
 			expect(await server.request('ping')).toEqual({});
+
+			const promptList = await server.request('prompts/list');
+			expect(Array.isArray(promptList.prompts)).toBe(true);
+			expect((promptList.prompts as { name: string }[]).map((p) => p.name)).toEqual([
+				'onboard',
+				'learn',
+				'review',
+			]);
+			const promptRes = await server.request('prompts/get', {
+				name: 'onboard',
+				arguments: { focus: 'architecture' },
+			});
+			const messages = promptRes.messages as [
+				{ role: string; content: { type: string; text: string } },
+			];
+			expect(messages[0].role).toBe('user');
+			expect(messages[0].content.text).toContain('Requested focus');
+			expect(messages[0].content.text).toContain('Bound project context (read-only)');
 
 			server.raw('{not-json');
 			const parseErr = await server.receive();

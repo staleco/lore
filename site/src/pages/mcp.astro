@@ -11,7 +11,8 @@ const toc = [
 	{ slug: 'read-tools', text: '02 Read-only tools (5)' },
 	{ slug: 'write-tools', text: '03 Mutation tools (2)' },
 	{ slug: 'confinement', text: 'Confinement rules' },
-	{ slug: 'json-rpc', text: '04 JSON-RPC exchange' },
+	{ slug: 'prompts', text: '04 Read-only prompts (3)' },
+	{ slug: 'json-rpc', text: '05 JSON-RPC exchange' },
 ];
 ---
 
@@ -201,9 +202,49 @@ node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write`}
 		</DocCallout>
 	</section>
 
-	<section class="doc-section" id="json-rpc">
+	<section class="doc-section" id="prompts">
 		<div class="doc-section-heading">
 			<span class="mono-label text-cobalt">04 /</span>
+			<h2>Read-only developer prompts (3 prompts)</h2>
+		</div>
+		<p>
+			Advertised via <code>capabilities.prompts</code> in both read-only and writable sessions
+			(<code>prompts/list</code> and <code>prompts/get</code>). Prompts combine portable read-only
+			workflows with sanitized <code>describe_docs</code> metadata for the bound project and never
+			expose excluded paths, file bodies, or write permissions.
+		</p>
+
+		<div class="ref-table">
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-cobalt">onboard</span>
+					<span class="bp-sub">focus?</span>
+				</div>
+				<span>Orient a contributor to the product, ADRs, setup guides, and a concrete first task.</span>
+				<span class="mono-label text-cobalt">Prompt</span>
+			</div>
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-cobalt">learn</span>
+					<span class="bp-sub">focus?</span>
+				</div>
+				<span>Teach a concept in context using project docs, exercises, and transfer checks.</span>
+				<span class="mono-label text-cobalt">Prompt</span>
+			</div>
+			<div class="ref-row">
+				<div class="ref-tool">
+					<span class="mono-code text-cobalt">review</span>
+					<span class="bp-sub">focus?</span>
+				</div>
+				<span>Check staged, unstaged, or branch changes against accepted ADRs and standards.</span>
+				<span class="mono-label text-cobalt">Prompt</span>
+			</div>
+		</div>
+	</section>
+
+	<section class="doc-section" id="json-rpc">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">05 /</span>
 			<h2>JSON-RPC 2.0 exchange</h2>
 		</div>
 		<p>
