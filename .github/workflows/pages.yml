@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          node scripts/ci/smoke-site.ts \
+          node scripts/docs/smoke-site.ts \
             --dist site/dist \
             --base "$ASTRO_BASE" \
             --format markdown \

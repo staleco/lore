@@ -81,8 +81,8 @@ function buildReport(
 	const reproCommand =
 		options.reproCommand ??
 		(options.dist
-			? `node scripts/ci/smoke-site.ts --dist ${options.dist} --base ${ctx.base}`
-			: `node scripts/ci/smoke-site.ts --url ${options.url ?? ''}`);
+			? `node scripts/docs/smoke-site.ts --dist ${options.dist} --base ${ctx.base}`
+			: `node scripts/docs/smoke-site.ts --url ${options.url ?? ''}`);
 	return {
 		ok: state.findings.length === 0,
 		target: ctx.target,

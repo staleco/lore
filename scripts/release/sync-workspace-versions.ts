@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { WORKSPACE_MANIFESTS } from './check-hygiene.ts';
+import { WORKSPACE_MANIFESTS } from '../ci/check-hygiene.ts';
 
 const SEMVER = /^\d+\.\d+\.\d+$/;
 
@@ -45,7 +45,7 @@ export function syncWorkspaceVersions(
 function parseArgs(argv: readonly string[]): SyncWorkspaceOptions {
 	if (argv.length === 0) return { check: false };
 	if (argv.length === 1 && argv[0] === '--check') return { check: true };
-	throw new Error('Usage: node scripts/ci/sync-workspace-versions.ts [--check]');
+	throw new Error('Usage: node scripts/release/sync-workspace-versions.ts [--check]');
 }
 
 function main(): void {

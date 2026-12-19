@@ -119,4 +119,4 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke-test container image
-        run: node scripts/ci/smoke-container.ts lore:smoke
+        run: node scripts/container/smoke-container.ts lore:smoke

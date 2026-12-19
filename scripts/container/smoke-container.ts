@@ -102,11 +102,15 @@ function parseArgs(argv: readonly string[]): { readonly image: string; readonly 
 		} else if (arg && !arg.startsWith('-') && !image) {
 			image = arg;
 		} else {
-			throw new Error('Usage: node scripts/ci/smoke-container.ts <image> [--version <semver>]');
+			throw new Error(
+				'Usage: node scripts/container/smoke-container.ts <image> [--version <semver>]',
+			);
 		}
 	}
 	if (!image) {
-		throw new Error('Usage: node scripts/ci/smoke-container.ts <image> [--version <semver>]');
+		throw new Error(
+			'Usage: node scripts/container/smoke-container.ts <image> [--version <semver>]',
+		);
 	}
 	return { image, version: version || readPackageVersion() };
 }

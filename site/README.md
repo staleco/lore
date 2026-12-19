@@ -16,5 +16,5 @@ pnpm run docs:smoke    # Run local HTTP/HTML smoke checks on site/dist/
 ```
 
 Set `ASTRO_BASE=/lore` when building for a project subpath on GitHub Pages, then verify subpath
-links and assets with `node scripts/ci/smoke-site.ts --dist site/dist --base /lore`. For post-deploy
-checks against a live URL, pass `--url <https-url> --format markdown`.
+links and assets with `node scripts/docs/smoke-site.ts --dist site/dist --base /lore`. For
+post-deploy checks against a live URL, pass `--url <https-url> --format markdown`.

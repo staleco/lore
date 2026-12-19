@@ -93,7 +93,7 @@ jobs:
       - name: Smoke-test container image
         env:
           EXPECTED_VERSION: ${{ steps.manifest.outputs.version }}
-        run: node scripts/ci/smoke-container.ts lore:smoke --version "$EXPECTED_VERSION"
+        run: node scripts/container/smoke-container.ts lore:smoke --version "$EXPECTED_VERSION"
 
       - name: Extract GHCR metadata
         if: steps.plan.outputs.should_push == 'true'

@@ -4,13 +4,13 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { formatSmokeReport } from '../../scripts/ci/siteSmoke/report.ts';
-import { runSiteSmoke } from '../../scripts/ci/siteSmoke/runner.ts';
-import { startStaticSiteServer } from '../../scripts/ci/siteSmoke/server.ts';
-import { parseSmokeCliArgs } from '../../scripts/ci/smoke-site.ts';
+import { formatSmokeReport } from '../../scripts/docs/siteSmoke/report.ts';
+import { runSiteSmoke } from '../../scripts/docs/siteSmoke/runner.ts';
+import { startStaticSiteServer } from '../../scripts/docs/siteSmoke/server.ts';
+import { parseSmokeCliArgs } from '../../scripts/docs/smoke-site.ts';
 
 const tempDirs: string[] = [];
-const SMOKE_SCRIPT = resolve(import.meta.dirname, '../../scripts/ci/smoke-site.ts');
+const SMOKE_SCRIPT = resolve(import.meta.dirname, '../../scripts/docs/smoke-site.ts');
 
 function makeTempDist(files: Record<string, string>): string {
 	const dir = mkdtempSync(join(tmpdir(), 'lore-site-smoke-'));

@@ -48,14 +48,14 @@ the built output:
 ```sh
 ASTRO_BASE=/lore pnpm run docs:build
 ASTRO_BASE=/lore pnpm run docs:preview
-node scripts/ci/smoke-site.ts --dist site/dist --base /lore
+node scripts/docs/smoke-site.ts --dist site/dist --base /lore
 ```
 
 After a deployment, run the same verifier against the live URL (add `--format markdown --git-hints`
 to generate a copyable regression report on failure):
 
 ```sh
-node scripts/ci/smoke-site.ts --url https://example.github.io/lore/ --format markdown
+node scripts/docs/smoke-site.ts --url https://example.github.io/lore/ --format markdown
 ```
 
 Before merging site edits to `main`:
@@ -88,7 +88,7 @@ Once the updated site and [`.github/workflows/pages.yml`](../../.github/workflow
    (`/lore` for GitHub Project Pages, or `/` for a custom domain), and start the run.
 3. Wait for both jobs to succeed:
    - `package` checks out `main`, installs pinned workspace dependencies, builds `site/dist/`, runs
-     [`scripts/ci/smoke-site.ts`](../../scripts/ci/smoke-site.ts) against `site/dist/` for the
+     [`scripts/docs/smoke-site.ts`](../../scripts/docs/smoke-site.ts) against `site/dist/` for the
      chosen `base` path and writes its Markdown report to the job summary, verifies no symlinks
      exist, writes `.nojekyll`, and uploads the Pages artifact with read-only repository
      permissions.

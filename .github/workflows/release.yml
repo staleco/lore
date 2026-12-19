@@ -83,13 +83,13 @@ jobs:
             exit 1
           fi
 
-          node scripts/ci/sync-workspace-versions.ts
+          node scripts/release/sync-workspace-versions.ts
           node scripts/ci/check-hygiene.ts --only version-parity
 
           pnpm exec biome format --write package.json packages/lore-tui/package.json site/package.json CHANGELOG.md
           pnpm format:check
 
-          node scripts/ci/extract-release-notes.ts --version "$NEW_VERSION" --out "$RUNNER_TEMP/release-notes.md"
+          node scripts/release/extract-release-notes.ts --version "$NEW_VERSION" --out "$RUNNER_TEMP/release-notes.md"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -12,7 +12,7 @@ owns Lore's version. The initial `0.0.0` means unreleased. The
 2. Keep one authoritative version. Compare installed CLI and MCP identities when those interfaces
    exist, and keep private workspace manifests (`packages/lore-tui/package.json`,
    `site/package.json`) synced with root `package.json` via
-   `node scripts/ci/sync-workspace-versions.ts` (enforced by
+   `node scripts/release/sync-workspace-versions.ts` (enforced by
    `check-hygiene.ts --only version-parity` and run automatically in `release.yml`). A registration
    name, protocol revision or GitHub owner is not a package version.
 3. Keep the [changelog](../../CHANGELOG.md) Commitizen-managed ([`.cz.toml`](../../.cz.toml)) rather

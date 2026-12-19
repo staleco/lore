@@ -11,7 +11,7 @@ export interface ParsedSmokeCli {
 const VALID_FORMATS: ReadonlySet<string> = new Set<SmokeFormat>(['text', 'markdown', 'json']);
 
 const USAGE = [
-	'Usage: node scripts/ci/smoke-site.ts (--dist <dir> [--base <path>] | --url <http(s)-url>)',
+	'Usage: node scripts/docs/smoke-site.ts (--dist <dir> [--base <path>] | --url <http(s)-url>)',
 	'  [--format text|markdown|json] [--timeout-ms <n>] [--max-pages <n>]',
 	'  [--max-assets <n>] [--max-p95-ms <n>] [--git-hints]',
 ].join('\n');
@@ -68,7 +68,7 @@ export function parseSmokeCliArgs(argv: readonly string[]): ParsedSmokeCli {
 	if (dist && url) throw new Error(`Cannot combine --dist and --url.\n${USAGE}`);
 	if (!dist && !url) throw new Error(`Provide either --dist or --url.\n${USAGE}`);
 
-	const reproParts = ['node scripts/ci/smoke-site.ts'];
+	const reproParts = ['node scripts/docs/smoke-site.ts'];
 	if (dist) reproParts.push('--dist', dist);
 	if (base) reproParts.push('--base', base);
 	if (url) reproParts.push('--url', url);

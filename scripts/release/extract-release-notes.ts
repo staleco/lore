@@ -27,7 +27,7 @@ function parseArgs(argv: readonly string[]): CliArgs {
 		else if (flag === '--changelog' && value) changelog = value;
 		else {
 			throw new Error(
-				'Usage: node scripts/ci/extract-release-notes.ts --version <semver> --out <path> [--changelog <path>]',
+				'Usage: node scripts/release/extract-release-notes.ts --version <semver> --out <path> [--changelog <path>]',
 			);
 		}
 	}

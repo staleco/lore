@@ -9,13 +9,13 @@ import {
 	checkVersionParity,
 	checkWorkflowPins,
 } from '../../scripts/ci/check-hygiene.ts';
-import { extractReleaseNotes } from '../../scripts/ci/extract-release-notes.ts';
+import { extractReleaseNotes } from '../../scripts/release/extract-release-notes.ts';
 import {
 	type DockerResult,
 	type DockerRunner,
 	smokeContainer,
-} from '../../scripts/ci/smoke-container.ts';
-import { syncWorkspaceVersions } from '../../scripts/ci/sync-workspace-versions.ts';
+} from '../../scripts/container/smoke-container.ts';
+import { syncWorkspaceVersions } from '../../scripts/release/sync-workspace-versions.ts';
 
 const tempDirs: string[] = [];
 
