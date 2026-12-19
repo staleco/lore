@@ -21,7 +21,7 @@ targets below describe the longer release plan. No milestone automatically switc
 | 5     | 0.5.0 · Selection             | Verify [workspace selection](../architecture/configuration.md) across nested paths, worktrees and aliases. Demonstrate no disclosure or cross-project effects for missing, conflicting or ambiguous bindings.                                                                         |
 | 6     | 0.6.0 · Clients               | Require verification for non-experimental installation. Require developer approval, idempotent changes, preservation of unrelated configuration and tested restore steps.                                                                                                             |
 | 7     | 0.7–0.9 · Stabilization       | Collect adopter results, [measure performance](../engineering/performance.md), exercise upgrades and recovery ([stabilization suite](../../tests/compatibility/stabilization.test.ts)), and complete a client compatibility matrix. Use Lore's own docs as another project once safe. |
-| 8     | 1.0.0 · Independent operation | Document stable CLI, registry and MCP contracts. Obtain acceptance from two projects with different policies. Demonstrate upgrading or restoring one without disrupting the other.                                                                                                    |
+| 8     | 1.0.0 · Independent operation | Document stable CLI, registry and MCP contracts ([contract freeze suite](../../tests/compatibility/contractFreeze.test.ts)). Obtain acceptance from two projects with different policies. Demonstrate upgrading or restoring one without disrupting the other.                        |
 
 ## Extraction and diagnostics
 

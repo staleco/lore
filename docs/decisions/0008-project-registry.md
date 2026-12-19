@@ -2,7 +2,7 @@
 number: '0008'
 title: Developer-owned project registry
 date: '2026-12-14'
-status: proposed
+status: accepted
 ---
 
 # Developer-owned project registry
@@ -13,7 +13,7 @@ Developers need a stable name for an explicit documentation binding and a way to
 checkouts with it. Checkout paths and access preferences are private to the developer. A change to
 the policy's root must not silently redirect a named probe.
 
-## Proposal
+## Decision
 
 Keep one [versioned JSON registry](../reference/registry.md) outside repositories. Record the
 canonical policy path, canonical documentation root and access preference per project. Associate

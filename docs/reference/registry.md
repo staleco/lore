@@ -70,6 +70,8 @@ checkout boundary (stopping at the nearest `.git` marker without following symli
 inside `docs/`) to preview a `lore.config.json` policy or `docs/` directory. Passing `--prompt` in
 an interactive TTY asks for explicit `[y/N]` confirmation before registering read-only or linking;
 declining leaves `projects.json` unchanged and the checkout inactive.
+`lore tui onboard --workspace PATH` reuses the same opt-in read-only discovery check to prefill the
+interactive `Huh` wizard before explicit confirmation.
 
 Existing registries without `discovery` use explicit selection. Initialization and later updates
 preserve the omission until `lore discovery set` is run. Older Lore versions reject the field even

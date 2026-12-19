@@ -2,7 +2,7 @@
 number: '0009'
 title: Select one registered project from a trusted workspace
 date: '2026-12-14'
-status: proposed
+status: accepted
 ---
 
 # Select one registered project from a trusted workspace
@@ -13,7 +13,7 @@ The [registry](0008-project-registry.md) associates checkouts with projects. Lau
 client status reports may describe a different location from the workspace a developer intends to
 open. Guessing wrong can disclose project metadata at initialization.
 
-## Proposal
+## Decision
 
 Accept one explicit absolute `--workspace` directory at launch. Resolve its canonical ancestors
 against a single developer registry snapshot. Stop at the first `.git` directory or file, including

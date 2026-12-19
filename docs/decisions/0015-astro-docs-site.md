@@ -2,7 +2,7 @@
 number: '0015'
 title: Astro documentation site workspace package
 date: '2026-12-18'
-status: proposed
+status: accepted
 ---
 
 # Astro documentation site workspace package
