@@ -4,11 +4,10 @@
 [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
 update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
 checkouts. The [OpenCode plugin](#opencode-first) has passed single-project, concurrent read,
-second-checkout/fresh-restart, dual-consent create and live restoration checks (MVP 3N, 6A and 6B);
-remaining Level 5 live isolation items (in-flight closure cutoff, `edit_doc`, host history isolation
-and stronger OS sandboxing) remain [delayed until upgraded hardware](#after-a-mac-upgrade). The
-version targets below describe the longer release plan. No milestone automatically switches a
-client.
+second-checkout/fresh-restart, dual-consent write/edit and live restoration checks (MVP 3N, 6A and
+6B); remaining Level 5 live isolation items (in-flight closure cutoff, host history isolation and
+stronger OS sandboxing) remain [delayed until upgraded hardware](#after-a-mac-upgrade). The version
+targets below describe the longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -47,18 +46,19 @@ isolation, failure handling and cleanup.
 
 ### OpenCode first
 
-**MVP 6B · Second checkout, fresh restart, dual-consent create and live restoration observed.** On
+**MVP 6B · Second checkout, fresh restart, dual-consent writes and live restoration observed.** On
 Intel macOS `12.7.6` (`opencode v2.5.1`, Node.js `24.20.0`, Lore `9e349a4`), linking a second
 independent synthetic checkout to Atlas passed all three read-only CLI probes, discovered distinct
 `lore_` servers with distinct `--read-only --expect-binding` processes and **no `/reload`**,
 returned distinct `decisions/0004-ownership.md` documents across a full exit and fresh restart,
-verified dual-consent `write_doc` creation vs default read-only denial, and passed reversible
-`lore restore opencode --apply` with both Lore processes exiting cleanly (`NONE`) and no `lore_`
-server remaining in `/mcps`. See the
+verified dual-consent `write_doc`/`edit_doc` vs default read-only denial (including the standalone
+`dualConsentWrite.ts --synthetic` runner), and passed reversible `lore restore opencode --apply`
+with both Lore processes exiting cleanly (`NONE`) and no `lore_` server remaining in `/mcps`. See
+the
 [observed results](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration).
-Support stays at **level 4 (experimental)** while remaining Level 5 / post-upgrade items (direct
-`edit_doc`, in-flight pending-call cutoff, host-enforced history isolation and stronger OS
-sandboxing) stay under [After a Mac upgrade](#after-a-mac-upgrade).
+Support stays at **level 4 (experimental)** while remaining Level 5 / post-upgrade items (in-flight
+pending-call cutoff, host-enforced history isolation and stronger OS sandboxing) stay under
+[After a Mac upgrade](#after-a-mac-upgrade).
 
 **MVP 6A · Concurrent reads observed.** Two ordinary `opencode` (`v2.5.1`) terminals discovered
 distinct Lore servers without `/reload`, returned distinct `decisions/0004-ownership.md` documents
@@ -226,14 +226,14 @@ OpenCode's session or catalog behavior.
 
 - **Remaining live OpenCode Level 5 / post-upgrade checks (separate authorization required):**
   - **Observed in MVP 6B (2026-12-19, level 4):** second synthetic checkout + fresh restart without
-    `/reload`, OpenCode `--read-only --expect-binding` launches, dual-consent `write_doc` vs default
-    read-only denial, post-restore process exit (`NONE`) and idempotent
-    `lore restore opencode --apply` preserving baseline settings.
-  - **Still outstanding:** dual-consent `edit_doc` confirmation, in-flight pending-call cutoff when
-    closing one session while another continues (OpenCode's shared service kept a closed terminal's
-    Lore child alive until full teardown/restore), host-enforced cross-project history isolation on
-    moves/forks and recorded SDK build evidence before promoting OpenCode beyond level 4 or
-    considering a separately authorized [adopter pilot](#adoption-and-rollback).
+    `/reload`, OpenCode `--read-only --expect-binding` launches, dual-consent `write_doc`/`edit_doc`
+    vs default read-only denial (including `dualConsentWrite.ts --synthetic`), post-restore process
+    exit (`NONE`) and idempotent `lore restore opencode --apply` preserving baseline settings.
+  - **Still outstanding:** in-flight pending-call cutoff when closing one session while another
+    continues (OpenCode's shared service kept a closed terminal's Lore child alive until full
+    teardown/restore), host-enforced cross-project history isolation on moves/forks and recorded SDK
+    build evidence before promoting OpenCode beyond level 4 or considering a separately authorized
+    [adopter pilot](#adoption-and-rollback).
 - Recheck packaged runtime support and native dependencies beyond the one build under review.
 - Evaluate stronger OS restrictions for the host and each MCP child, including narrower inherited
   permissions and storage limits.

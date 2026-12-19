@@ -14,9 +14,9 @@ upgraded hardware.** The
 succeeded after a reload,
 [concurrent reads in Lore and synthetic Atlas](../reference/client-compatibility.md#mvp-6a-concurrent-reads)
 succeeded without reload, and
-[second-checkout, fresh-restart, dual-consent create and live restoration checks](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration)
+[second-checkout, fresh-restart, dual-consent write/edit and live restoration checks](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration)
 succeeded without reload (with both Lore processes exiting after restoration). Remaining Level 5
-checks (in-flight pending-call cutoff, direct `edit_doc` and host history isolation) are
+checks (in-flight pending-call cutoff, host history isolation and recorded SDK evidence) are
 [delayed until upgraded hardware](roadmap.md#after-a-mac-upgrade). Use the
 [global plugin guide](../guides/opencode-adapter.md) on the developer's existing account. The
 personal MVP requires ordinary `opencode` startup with the shared service. Neither the CLI rehearsal

@@ -68,5 +68,19 @@ The notification has no response. Request `2` lists five tools. For `3`, parse
   directly. Review edits there. Omitting the flag on the next launch restores read-only access; it
   does not undo changes.
 
+## Run the automated dual-consent write check
+
+To verify default read-only denial alongside dual-consent `write_doc`, `edit_doc`, `replaceAll` and
+overwrite protection without pasting JSON by hand, run the self-contained synthetic runner from the
+Lore checkout root:
+
+```sh
+node tests/verification/mcp/dualConsentWrite.ts --synthetic
+```
+
+It creates a disposable synthetic registry and checkout under the system temporary directory, leaves
+real registries and documents untouched, prints one sanitized JSON pass/fail report and removes its
+temporary files on exit.
+
 This exercise verifies a local process. Client registration and adoption follow the
 [separate pilot sequence](../plans/roadmap.md#adoption-and-rollback).

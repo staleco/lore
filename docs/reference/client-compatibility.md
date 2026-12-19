@@ -10,7 +10,7 @@ OpenCode V2 reached **level 4: synthetic verification passed**. The
 [first live read](#mvp-3n-experimental-global-installation) succeeded in Lore after `/reload`,
 [concurrent reads](#mvp-6a-concurrent-reads) succeeded in Lore and synthetic Atlas without reload,
 and
-[second-checkout, fresh-restart, dual-consent create and live restoration checks](#mvp-6b-second-checkout-restart-writes-and-restoration)
+[second-checkout, fresh-restart, dual-consent write/edit and live restoration checks](#mvp-6b-second-checkout-restart-writes-and-restoration)
 succeeded without reload. The [personal MVP](#mvp-3j-fresh-conversations) targets fresh, independent
 conversations. The [reconnect check](#mvp-3g1-reconnect-protection) covers Lore startup. OpenCode
 2.5.1 can [carry prior messages](#mvp-3h-session-isolation) across projects. The
@@ -20,14 +20,14 @@ history transfer. The [supervised session](#mvp-3c-supervised-session) remains a
 stopped at level 1. The other five clients reached **level 2: inspection implemented**. Their active
 workspace is unknown and installation and restoration are deferred.
 
-| Client      | Inspection scope                                                       | Next evidence needed                                    |
-| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------- |
-| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Pending-call cutoff, `edit_doc`, host history isolation |
-| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes                 |
-| Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration             |
-| Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches        |
-| Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload          |
-| VS Code     | [One portable or editor-managed file](vscode.md); connection unknown   | Forwarding, execution host and provider disposal        |
+| Client      | Inspection scope                                                       | Next evidence needed                             |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
+| OpenCode V2 | [Static file, owned loader and optional snapshot by name](opencode.md) | Pending-call cutoff, host history isolation, SDK |
+| Codex CLI   | [One supplied registration](codex.md); connection unknown              | Pre-launch checks and workspace changes          |
+| Claude Code | [One file and optional initialization event by name](claude-code.md)   | Scope, worktree transitions and restoration      |
+| Antigravity | [One MCP file](antigravity.md); connection unknown                     | Folder changes and session-specific MCP launches |
+| Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload   |
+| VS Code     | [One portable or editor-managed file](vscode.md); connection unknown   | Forwarding, execution host and provider disposal |
 
 ## Readiness levels
 
@@ -672,8 +672,10 @@ Node.js `24.20.0`, pnpm `12.5.1` and Lore `9e349a4` (following `7def940`).
   writable registration (`readOnly: false`), direct stdio MCP without `--read-write` advertised 5
   tools and rejected `write_doc` (`Tool disabled in read-only mode.`), leaving the denied target
   absent; launching with `--read-write` advertised 7 tools and created synthetic Markdown via
-  `write_doc`. Direct `edit_doc` verification was not completed (terminal wrap produced `-32700` on
-  paste) and remains not run.
+  `write_doc`. A follow-up standalone run of
+  `node tests/verification/mcp/dualConsentWrite.ts --synthetic` on the same machine passed all four
+  steps (`fixtures`, `readOnlyDenial`, `dualConsentWrite` covering `write_doc`, overwrite refusal,
+  `edit_doc` and `replaceAll`, and `cleanup`).
 - **Process closure and live restoration:** closing one OpenCode terminal while the Lore terminal
   remained open left both Lore MCP processes running under OpenCode's shared service (in-flight
   pending-call cutoff was not exercised). After exiting OpenCode and running `lore restore opencode`
@@ -683,9 +685,9 @@ Node.js `24.20.0`, pnpm `12.5.1` and Lore `9e349a4` (following `7def940`).
   confirmed no `lore_` server in `/mcps` while preserving `opencode.json` and the registry.
 
 Support remains at **level 4 (experimental)**. Promoting OpenCode beyond level 4 still requires
-observed `edit_doc` verification, in-flight pending-call cutoff during session closure, host-level
-cross-project history isolation on moves and forks, recorded SDK build evidence and isolated harness
-prerequisites under [After a Mac upgrade](../plans/roadmap.md#after-a-mac-upgrade).
+in-flight pending-call cutoff during live session closure, host-level cross-project history
+isolation on moves and forks, recorded SDK build evidence and isolated harness prerequisites under
+[After a Mac upgrade](../plans/roadmap.md#after-a-mac-upgrade).
 
 ## Codex installation prerequisites
 

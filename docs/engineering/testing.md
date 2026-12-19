@@ -32,6 +32,8 @@ macOS. Neither environment should require a client, a machine registry or a sibl
   directory and checks stdout, stderr, failure handling and shutdown.
 - `pnpm test:compatibility` checks [tool contracts](../../tests/compatibility/mcpContract.test.ts)
   against independent expectations for read-only and writable projects.
+- `node tests/verification/mcp/dualConsentWrite.ts --synthetic` runs a standalone disposable
+  dual-consent `write_doc` / `edit_doc` and read-only denial check with sanitized JSON output.
 - `pnpm test:isolation` includes the engine suite and
   [simultaneous MCP processes](../../tests/isolation/mcpIsolation.test.ts).
 

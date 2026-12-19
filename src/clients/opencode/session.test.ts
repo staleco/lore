@@ -210,3 +210,44 @@ it('requires the generated permission check for the exact call and consumes it o
 	});
 	await expect(unchecked(INPUT, call)).rejects.toThrow(DENIED);
 });
+
+it.each(['delete', 'dispose'] as const)(
+	'cuts off one activation on %s mid-call while a concurrent activation completes uninterrupted',
+	async (stop) => {
+		const atlas = await setup();
+		const meridian = await setup();
+		const atlasRead = atlas.capture();
+		const meridianRead = meridian.capture();
+
+		const atlasStarted = Promise.withResolvers<void>();
+		const atlasReply = Promise.withResolvers<string>();
+		const meridianStarted = Promise.withResolvers<void>();
+		const meridianReply = Promise.withResolvers<string>();
+
+		atlas.execute.mockImplementation(() => {
+			atlasStarted.resolve();
+			return atlasReply.promise;
+		});
+		meridian.execute.mockImplementationOnce(() => {
+			meridianStarted.resolve();
+			return meridianReply.promise;
+		});
+		meridian.execute.mockResolvedValue('Meridian-next');
+
+		const atlasPending = atlasRead(INPUT, atlas.call);
+		const meridianPending = meridianRead(INPUT, meridian.call);
+		await Promise.all([atlasStarted.promise, meridianStarted.promise]);
+
+		if (stop === 'delete')
+			await atlas.host.emit('session.deleted', { sessionID: atlas.call.sessionID });
+		else await atlas.dispose();
+
+		await expect(atlasPending).rejects.toThrow(DENIED);
+		atlasReply.resolve('late-atlas');
+		meridianReply.resolve('Meridian-live');
+
+		expect(await meridianPending).toBe('Meridian-live');
+		expect(await meridianRead(INPUT, meridian.call)).toBe('Meridian-next');
+		await meridian.dispose();
+	},
+);

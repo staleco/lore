@@ -128,7 +128,7 @@ const toc = [
 				</div>
 				<StatusBadge tone="cobalt">Level 4 · Preview</StatusBadge>
 				<span class="text-cobalt" style="font-size: 0.8125rem;">
-					Closure cutoff, edit_doc, host isolation
+					Closure cutoff, host isolation, SDK
 				</span>
 			</div>
 			<div class="ref-row ref-row--client">
@@ -213,10 +213,11 @@ const toc = [
 				Linked a second synthetic checkout with no local <code>docs/</code>; two concurrent{' '}
 				<code>opencode v2.5.1</code> terminals spawned distinct <code>--read-only --expect-binding</code>{' '}
 				servers and preserved bindings across a full exit and restart with no <code>/reload</code>.
-				Direct dual-consent <code>write_doc</code> and default read-only denial passed;{' '}
+				Direct dual-consent <code>write_doc</code>/<code>edit_doc</code> (including{' '}
+				<code>dualConsentWrite.ts --synthetic</code>) and default read-only denial passed;{' '}
 				<code>lore restore opencode --apply</code> removed the adapter idempotently, closed both
-				Lore processes, and cleared <code>/mcps</code>. Direct <code>edit_doc</code> and in-flight
-				closure cutoff remain outstanding.
+				Lore processes, and cleared <code>/mcps</code>. In-flight live closure cutoff and host
+				history isolation remain outstanding.
 			</p>
 		</article>
 	</section>
@@ -254,8 +255,8 @@ lore restore opencode --apply                # Reversible ownership-checked remo
 		<span class="mono-label text-iris">Deferred · Upgraded hardware</span>
 		<h3 class="card-heading">Remaining Level 5 checks</h3>
 		<p style="margin: 0; font-size: 0.8125rem;">
-			In-flight session-closure cutoff, direct <code>edit_doc</code>, host-level history isolation
-			on moves/forks, and stronger OS sandboxing remain delayed until upgraded hardware.
+			In-flight session-closure cutoff, host-level history isolation on moves/forks, recorded SDK
+			evidence, and stronger OS sandboxing remain delayed until upgraded hardware.
 		</p>
 	</div>
 </DocsLayout>
