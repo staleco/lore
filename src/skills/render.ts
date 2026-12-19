@@ -1,5 +1,6 @@
 import type { describeDocuments } from '../core/documents/describe.ts';
 import type { SkillDefinition } from './catalog.ts';
+import type { ProgressEntry } from './progressTypes.ts';
 
 export const MAX_FOCUS_LENGTH = 200;
 
@@ -44,11 +45,28 @@ function renderProjectContext(description: ProjectDescription): string {
 	return lines.join('\n');
 }
 
+/** Render compact, sanitized local learning progress when the developer has opted in. */
+function renderLearningProgress(entries: readonly ProgressEntry[]): string {
+	const lines = [
+		'## Saved learning progress (local, developer-owned)',
+		'',
+		'Use this local progress only to suggest where to resume or skip completed topics; never edit progress files directly.',
+		'',
+		...entries.map((entry) => {
+			const date = entry.updatedAt.slice(0, 10);
+			const notes = entry.notes ? `: ${sanitizeInline(entry.notes)}` : '';
+			return `- \`${sanitizeInline(entry.topic)}\` — ${entry.status} (${date})${notes}`;
+		}),
+	];
+	return lines.join('\n');
+}
+
 /** Render a portable read-only skill prompt, optionally followed by verified project metadata. */
 export function renderSkill(
 	skill: SkillDefinition,
 	context?: ProjectDescription,
 	focus?: string,
+	progress?: readonly ProgressEntry[],
 ): string {
 	const sections = [skill.body];
 	const cleanFocus = focus !== undefined ? sanitizeInline(focus.trim()) : '';
@@ -57,6 +75,9 @@ export function renderSkill(
 	}
 	if (context) {
 		sections.push(renderProjectContext(context));
+	}
+	if (skill.name === 'learn' && progress && progress.length > 0) {
+		sections.push(renderLearningProgress(progress));
 	}
 	return `${sections.join('\n\n')}\n`;
 }

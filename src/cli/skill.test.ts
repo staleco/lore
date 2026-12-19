@@ -1,4 +1,11 @@
-import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	realpathSync,
+	statSync,
+	writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { syntheticPolicy } from '../../tests/helpers/syntheticProject.ts';
@@ -192,5 +199,72 @@ describe('runSkill', () => {
 		expect(meridianOut.stdout).not.toContain(home);
 
 		expect(readFileSync(file)).toEqual(before);
+	});
+
+	it('includes opt-in saved progress only in bound learn prompts and leaves zero files by default', () => {
+		const { directory, home } = syntheticRegistry();
+		initializeRegistry(directory);
+		const atlas = seedProject(join(home, 'atlas'), 'Atlas', 'Use Atlas queues.', 25);
+		const meridian = seedProject(join(home, 'meridian'), 'Meridian', 'Use Meridian tables.', null);
+		addProject(directory, {
+			id: 'atlas',
+			policyPath: atlas.policyPath,
+			repositories: [atlas.base],
+		});
+		addProject(directory, {
+			id: 'meridian',
+			policyPath: meridian.policyPath,
+			repositories: [meridian.base],
+		});
+
+		// Default learn prompt: no progress section and no progress/ directory created
+		const beforeOptIn = runSkill(
+			{ action: 'show', skill: 'learn', workspace: atlas.base },
+			{ directory },
+		);
+		expect(beforeOptIn.code).toBe(0);
+		expect(beforeOptIn.stdout).not.toContain('Saved learning progress');
+		expect(existsSync(join(directory, 'progress'))).toBe(false);
+
+		// Opt in for atlas via lore skill progress record
+		const recorded = runSkill(
+			{
+				action: 'progress',
+				command: {
+					action: 'record',
+					topic: 'idempotency',
+					status: 'completed',
+					notes: 'Verified dual-shop test',
+					workspace: atlas.base,
+				},
+			},
+			{ directory },
+		);
+		expect(recorded.code).toBe(0);
+
+		const afterOptIn = runSkill(
+			{ action: 'show', skill: 'learn', workspace: atlas.base },
+			{ directory },
+		);
+		expect(afterOptIn.code).toBe(0);
+		expect(afterOptIn.stdout).toContain('## Saved learning progress (local, developer-owned)');
+		expect(afterOptIn.stdout).toContain('`idempotency` — completed');
+		expect(afterOptIn.stdout).toContain('Verified dual-shop test');
+
+		// Non-learn skill on atlas and learn skill on meridian do not include atlas progress
+		const onboardAtlas = runSkill(
+			{ action: 'show', skill: 'onboard', workspace: atlas.base },
+			{ directory },
+		);
+		expect(onboardAtlas.code).toBe(0);
+		expect(onboardAtlas.stdout).not.toContain('Saved learning progress');
+
+		const learnMeridian = runSkill(
+			{ action: 'show', skill: 'learn', project: 'meridian' },
+			{ directory },
+		);
+		expect(learnMeridian.code).toBe(0);
+		expect(learnMeridian.stdout).not.toContain('Saved learning progress');
+		expect(learnMeridian.stdout).not.toContain('idempotency');
 	});
 });

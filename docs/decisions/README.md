@@ -21,6 +21,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0014   | [Optional Charm TUI companion via pnpm workspace](0014-charm-tui-package.md)          | Accepted |
 | 0015   | [Astro documentation site workspace package](0015-astro-docs-site.md)                 | Accepted |
 | 0016   | [Portable read-only developer enablement skills](0016-developer-enablement-skills.md) | Accepted |
+| 0017   | [Opt-in local learning progress storage](0017-optional-learning-progress.md)          | Proposed |
 
 ## Recording a decision
 

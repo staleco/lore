@@ -107,13 +107,19 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 
 Print portable, client-agnostic read-only developer enablement prompts
 ([ADR 0016](../decisions/0016-developer-enablement-skills.md)) to stdout without writing client
-configuration files, mutating registries or running Git.
+configuration files, mutating registries or running Git. Optionally track local per-project learning
+progress under developer-owned storage
+([ADR 0017](../decisions/0017-optional-learning-progress.md)).
 
 ```sh
 lore skill list
 lore skill show onboard
 lore skill show learn --project atlas --focus idempotency
 lore skill show review --workspace /example/dashboard --focus staged
+lore skill progress show --project atlas
+lore skill progress record idempotency --status in-progress --notes "Reviewed ADR 0004" --project atlas
+lore skill progress remove idempotency --project atlas
+lore skill progress clear --project atlas --apply
 ```
 
 - **`skill list`** lists available built-in skills (`onboard`, `learn`, `review`) with one-line
@@ -124,7 +130,23 @@ lore skill show review --workspace /example/dashboard --focus staged
   matching MCP `prompts/get`. Passing `--workspace PATH` or `--project ID` verifies the read-only
   binding first (exiting `1` with empty stdout if unbound, unknown or ambiguous) and appends a
   sanitized read-only project context summary (`describe()` categories, counts, ADR directory rules
-  and conventions only—never excluded paths, file bodies or workstation paths).
+  and conventions only—never excluded paths, file bodies or workstation paths). When running
+  `skill show learn` on a bound project that already has saved progress, Lore appends a compact
+  read-only `## Saved learning progress (local, developer-owned)` section; otherwise output is
+  unchanged and no progress files are created.
+- **`skill progress show (--workspace PATH | --project ID)`** displays saved learning topics for one
+  verified project without creating any directories or files.
+- **`skill progress record TOPIC [--status in-progress|completed|skipped] [--notes TEXT] (--workspace PATH | --project ID)`**
+  explicitly opts in and atomically saves or updates one topic (`1–80` printable chars; default
+  status `in-progress`; optional single-line `--notes` up to `280` chars; at most `64` topics per
+  project) in `$XDG_CONFIG_HOME/lore/progress/<projectId>.json` (or
+  `~/.config/lore/progress/<projectId>.json`).
+- **`skill progress remove TOPIC (--workspace PATH | --project ID)`** deletes one saved topic and
+  removes `<projectId>.json` (and an empty `progress/` directory) when no topics remain.
+- **`skill progress clear [--apply] (--workspace PATH | --project ID)`** previews removal by default
+  and deletes `<projectId>.json` (and an empty `progress/` directory) only with `--apply`. With
+  `--project ID`, it can also clear an orphaned progress file after `lore project remove` without
+  disclosing other projects.
 
 ## Interactive TUI command
 

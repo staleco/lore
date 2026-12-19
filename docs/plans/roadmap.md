@@ -260,14 +260,18 @@ from the same read-only discovery check while still requiring explicit confirmat
 
 ## Developer enablement
 
-**Read-only skill CLI, MCP Prompts and TUI view implemented (unreleased) ·
-[ADR 0016](../decisions/0016-developer-enablement-skills.md).** The
+**Read-only skill CLI, MCP Prompts, TUI view and opt-in local progress implemented (unreleased) ·
+[ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
+[ADR 0017](../decisions/0017-optional-learning-progress.md).** The
 [developer enablement proposal](developer-enablement.md) defines guided orientation (`onboard`),
 contextual learning (`learn`) and decision-aware code review (`review`). Run `lore skill list` or
 `lore skill show <onboard|learn|review>` (optionally passing `--focus TEXT` and `--workspace PATH`
 or `--project ID`), call MCP `prompts/list` and `prompts/get` on any bound stdio server, or press
 `4` in `lore tui` to retrieve portable read-only prompts with verified `describe()` project context.
-Client-specific slash-command installation and optional local progress storage remain deferred.
+Developers who want to resume lessons across sessions can opt in via
+`lore skill progress show|record|remove|clear`, storing isolated per-project files under
+`$XDG_CONFIG_HOME/lore/progress/<projectId>.json` with zero files created by default.
+Client-specific slash-command installation remains deferred.
 
 ## Optional Charm TUI package
 

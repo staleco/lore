@@ -1,12 +1,13 @@
 # Developer enablement: onboarding, learning and code review
 
-**Partially implemented (unreleased) ·
-[ADR 0016](../decisions/0016-developer-enablement-skills.md).** Run `lore skill list` or
+**Implemented for CLI, MCP Prompts, Charm TUI and opt-in local progress (unreleased) ·
+[ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
+[ADR 0017](../decisions/0017-optional-learning-progress.md).** Run `lore skill list` or
 `lore skill show onboard|learn|review` (optionally with `--focus TEXT` and `--workspace PATH` or
-`--project ID`), call MCP `prompts/list` and `prompts/get` on any bound stdio server, or press `4`
-inside `lore tui` to browse focused read-only prompts with verified project context. Client-specific
-slash-command installation (`/onboard`, `/learn`, `/review`) and optional local learning progress
-remain deferred.
+`--project ID`), call MCP `prompts/list` and `prompts/get` on any bound stdio server, press `4`
+inside `lore tui` to browse focused read-only prompts with verified project context, or opt in to
+per-project local learning progress via `lore skill progress show|record|remove|clear`.
+Client-specific slash-command installation (`/onboard`, `/learn`, `/review`) remains deferred.
 
 ## Onboard: find a first contribution
 
@@ -172,6 +173,11 @@ excluded content and citations only from the selected project.
   review still cites the conflict. Check that a superseded rule produces no false conflict and that
   an unavailable replacement produces a coverage gap. Confirm the index and working tree stay
   untouched.
-- **Optional local progress:** If developers need to resume lessons across sessions, define opt-in
-  storage, review, deletion and project isolation under
-  [developer ownership](../decisions/0004-ownership.md). Verify that declining leaves no record.
+- **Optional local progress (implemented, opt-in):** Developers who want to resume lessons across
+  sessions can opt in with `lore skill progress record`, inspect saved topics with
+  `lore skill progress show`, remove one topic with `lore skill progress remove` or clear all saved
+  topics with `lore skill progress clear [--apply]`. Progress lives under
+  `$XDG_CONFIG_HOME/lore/progress/<projectId>.json` (or `~/.config/lore/progress/<projectId>.json`)
+  under [developer ownership](../decisions/0004-ownership.md) and
+  [ADR 0017](../decisions/0017-optional-learning-progress.md). Declining or clearing leaves zero
+  progress files or directories on disk.

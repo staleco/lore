@@ -5,11 +5,18 @@ import { RegistryError, registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
 import { readRegistry } from '../registry/storage.ts';
 import { isSkillName, SKILL_LIST, SKILL_NAMES, SKILLS, type SkillName } from '../skills/catalog.ts';
+import { readProjectProgress } from '../skills/progressStorage.ts';
+import { ProgressError } from '../skills/progressTypes.ts';
 import { MAX_FOCUS_LENGTH, renderSkill, renderSkillList } from '../skills/render.ts';
 import { workspacePath } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import type { Output } from './output.ts';
 import { projectId } from './registryArguments.ts';
+import {
+	runSkillProgress,
+	skillProgressArguments,
+	type SkillProgressCommand,
+} from './skillProgress.ts';
 
 const SHOW_OPTIONS = {
 	workspace: { type: 'string' },
@@ -25,7 +32,8 @@ export type SkillCommand =
 			readonly workspace?: string;
 			readonly project?: string;
 			readonly focus?: string;
-	  };
+	  }
+	| { readonly action: 'progress'; readonly command: SkillProgressCommand };
 
 export interface SkillRunOptions {
 	readonly directory?: string;
@@ -72,7 +80,10 @@ export function skillArguments(args: string[]): SkillCommand {
 			...(focus !== undefined && { focus }),
 		};
 	}
-	throw new UsageError('Use lore skill list or lore skill show NAME.');
+	if (subcommand === 'progress') {
+		return { action: 'progress', command: skillProgressArguments(rest) };
+	}
+	throw new UsageError('Use lore skill list, lore skill show NAME or lore skill progress ...');
 }
 
 function bindReadOnlySession(
@@ -80,19 +91,26 @@ function bindReadOnlySession(
 	directory: string,
 ) {
 	if (command.workspace !== undefined) {
-		return resolveProject(directory, command.workspace).bind(true).session;
+		const bound = resolveProject(directory, command.workspace).bind(true);
+		return { session: bound.session, projectId: bound.project.id };
 	}
 	if (command.project !== undefined) {
 		const project = findProject(readRegistry(directory), command.project);
-		return bindRegisteredProject(directory, project, true).session;
+		return {
+			session: bindRegisteredProject(directory, project, true).session,
+			projectId: project.id,
+		};
 	}
 	return undefined;
 }
 
-/** Execute `lore skill` read-only without mutating registries, checkouts or client files. */
+/** Execute `lore skill` read-only (or opt-in local progress management for `skill progress`). */
 export function runSkill(command: SkillCommand, options: SkillRunOptions = {}): Output {
 	if (command.action === 'list') {
 		return { code: 0, stdout: renderSkillList(SKILL_LIST), stderr: '' };
+	}
+	if (command.action === 'progress') {
+		return runSkillProgress(command.command, options.directory ?? registryDirectory());
 	}
 
 	const skill = SKILLS[command.skill];
@@ -102,13 +120,22 @@ export function runSkill(command: SkillCommand, options: SkillRunOptions = {}): 
 
 	const directory = options.directory ?? registryDirectory();
 	try {
-		const session = bindReadOnlySession(command, directory);
-		if (!session) {
+		const bound = bindReadOnlySession(command, directory);
+		if (!bound) {
 			return { code: 0, stdout: renderSkill(skill, undefined, command.focus), stderr: '' };
 		}
-		const description = createDocumentEngine(session).describe();
-		return { code: 0, stdout: renderSkill(skill, description, command.focus), stderr: '' };
+		const description = createDocumentEngine(bound.session).describe();
+		const progress =
+			skill.name === 'learn' ? readProjectProgress(directory, bound.projectId)?.entries : undefined;
+		return {
+			code: 0,
+			stdout: renderSkill(skill, description, command.focus, progress),
+			stderr: '',
+		};
 	} catch (error) {
+		if (error instanceof ProgressError) {
+			return { code: 1, stdout: '', stderr: `${error.message}\n` };
+		}
 		if (error instanceof RegistryError) {
 			return { code: 1, stdout: '', stderr: `${registryFailure(error).message}\n` };
 		}

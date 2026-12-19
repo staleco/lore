@@ -78,6 +78,19 @@ preserve the omission until `lore discovery set` is run. Older Lore versions rej
 when set to `"explicit"`. Before downgrading, stop registry writers, make a private backup and
 remove only the top-level `discovery` field, preserving ownership and permissions.
 
+## Optional local learning progress
+
+Learning progress is opt-in and stored separately from `projects.json` under
+`$XDG_CONFIG_HOME/lore/progress/<projectId>.json` (or `~/.config/lore/progress/<projectId>.json`)
+per [ADR 0017](../decisions/0017-optional-learning-progress.md). Neither `lore init` nor read-only
+commands create `progress/` or any per-project file. When a developer explicitly runs
+`lore skill progress record`, Lore enforces `0700` user-owned directory permissions, `0600` regular
+file permissions, `O_NOFOLLOW` descriptor reads, per-project locking (`.progress-<projectId>.lock`),
+atomic staging + rename publication, strict schema version `1` validation (`<= 64 KiB`, at most `64`
+topics, printable single-line strings) and zero cross-project sharing. Removing the last topic or
+running `lore skill progress clear --apply` deletes `<projectId>.json` and removes `progress/` when
+empty.
+
 ## Workspace access
 
 Each command reads fresh state. [Workspace selection](../guides/workspace-selection.md) uses these
