@@ -66,12 +66,16 @@ Before merging site edits to `main`:
    [example policy](../architecture/configuration.md#example-policy).
 2. Review all site templates, CSS, scripts and allowlisted `docs/` Markdown as public content—never
    include private paths, internal excerpts or developer registrations.
-3. Run the local Biome checks and boundary tests from the repository root:
+3. Run the local Biome checks, boundary tests and site smoke check from the repository root (also
+   enforced read-only in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) on pushes and
+   pull requests without deploying):
 
 ```sh
 pnpm format:check
 pnpm lint
 pnpm test:boundaries
+pnpm run docs:build
+pnpm run docs:smoke
 ```
 
 ## Publish from GitHub Actions

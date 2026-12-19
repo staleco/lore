@@ -20,27 +20,27 @@ from a stable checkout. Use `pnpm run uninstall:cli` to preview removal. Both re
 write. For development, `pnpm lore` runs directly from the checkout. Test setup with
 `pnpm exec vitest run tests/installation/ --no-file-parallelism` using disposable homes.
 
-| Command                                       | Purpose                                                                |
-| --------------------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm check`                                  | Run the full CI verification sequence locally.                         |
-| `pnpm check:hygiene`                          | Check workflow SHA pins, Node/Dockerfile parity and doc links.         |
-| `pnpm format`                                 | Apply Biome formatting to the checkout; review the diff.               |
-| `pnpm format:check`                           | Check formatting without writing files.                                |
-| `pnpm lint`                                   | Run Biome linting with warnings treated as errors.                     |
-| `pnpm typecheck`                              | Check TypeScript without emitting JavaScript.                          |
-| `pnpm test`                                   | Run all available Vitest suites once.                                  |
-| `pnpm run build:tui`                          | Build the optional Go Charm TUI binary locally (requires Go).          |
-| `pnpm run bench`                              | Run synthetic engine, registry and cold MCP performance benchmarks.    |
-| `pnpm --filter @staleco/lore-tui run test:go` | Run Go unit, MCP integration, debuglog and wizard tests (requires Go). |
-| `pnpm test:boundaries`                        | Check package, import and fixture boundaries.                          |
-| `pnpm test:mcp`                               | Check startup, protocol, schemas, dispatch and framing.                |
-| `pnpm test:cli`                               | Check CLI parsing, output streams and exit statuses.                   |
-| `pnpm test:diagnostics`                       | Check binding, probe lifecycle and findings.                           |
-| `pnpm test:clients`                           | Check client inspection and OpenCode plugin recovery.                  |
-| `pnpm test:registry`                          | Check registration, linking and safe persistence.                      |
-| `pnpm test:integration`                       | Exercise the CLI and MCP entrypoints in Node.                          |
-| `pnpm test:compatibility`                     | Verify tool contracts and diagnostic evidence.                         |
-| `pnpm test:isolation`                         | Exercise independent sessions, servers and probes.                     |
+| Command                   | Purpose                                                                |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `pnpm check`              | Run the full CI verification sequence locally.                         |
+| `pnpm check:hygiene`      | Check workflow SHA pins, Node/Dockerfile parity and doc links.         |
+| `pnpm format`             | Apply Biome formatting to the checkout; review the diff.               |
+| `pnpm format:check`       | Check formatting without writing files.                                |
+| `pnpm lint`               | Run Biome linting with warnings treated as errors.                     |
+| `pnpm typecheck`          | Check TypeScript without emitting JavaScript.                          |
+| `pnpm test`               | Run all available Vitest suites once.                                  |
+| `pnpm run build:tui`      | Build the optional Go Charm TUI binary locally (requires Go).          |
+| `pnpm run bench`          | Run synthetic engine, registry and cold MCP performance benchmarks.    |
+| `pnpm run test:go`        | Run Go unit, MCP integration, debuglog and wizard tests (requires Go). |
+| `pnpm test:boundaries`    | Check package, import and fixture boundaries.                          |
+| `pnpm test:mcp`           | Check startup, protocol, schemas, dispatch and framing.                |
+| `pnpm test:cli`           | Check CLI parsing, output streams and exit statuses.                   |
+| `pnpm test:diagnostics`   | Check binding, probe lifecycle and findings.                           |
+| `pnpm test:clients`       | Check client inspection and OpenCode plugin recovery.                  |
+| `pnpm test:registry`      | Check registration, linking and safe persistence.                      |
+| `pnpm test:integration`   | Exercise the CLI and MCP entrypoints in Node.                          |
+| `pnpm test:compatibility` | Verify tool contracts and diagnostic evidence.                         |
+| `pnpm test:isolation`     | Exercise independent sessions, servers and probes.                     |
 
 ## Propose a change
 
@@ -60,13 +60,15 @@ for any client.
    Include only synthetic inputs and sanitized output.
 
 The CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks pull requests,
-pushes to `main` and a weekly schedule: Linux and macOS `pnpm check`, PR Conventional Commits,
-workflow and composite-action SHA pinning, Node/Dockerfile parity, relative documentation links and
-dependency audits, plus an opt-in manual container smoke test (`workflow_dispatch` with
-`container: true`). Changes under `packages/lore-tui/` or `src/mcp/` also trigger the Charm TUI
-workflow ([`.github/workflows/tui.yml`](.github/workflows/tui.yml)), which runs `go test -v ./...`
-and cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`, `linux/amd64` and
-`linux/arm64`. The static documentation site is deployed manually via
+pushes to `main` and a weekly schedule: Linux and macOS `pnpm check`, Astro docs site build and
+smoke verification (`pnpm run docs:build` and `pnpm run docs:smoke`, read-only without deploying),
+PR Conventional Commits, workflow and composite-action SHA pinning, Node/Dockerfile parity, relative
+documentation links and dependency audits, plus an opt-in manual container smoke test
+(`workflow_dispatch` with `container: true`). Changes under `packages/lore-tui/`, `src/mcp/` or
+`src/skills/` also trigger the Charm TUI workflow
+([`.github/workflows/tui.yml`](.github/workflows/tui.yml)), which verifies `gofmt`, runs
+`go test -v ./...` and cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`,
+`linux/amd64` and `linux/arm64`. The static documentation site is deployed manually via
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (see the
 [GitHub Pages guide](docs/guides/github-pages.md)). Use Conventional Commits (supported by Python
 Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history

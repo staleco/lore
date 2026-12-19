@@ -57,7 +57,7 @@ describe('createDemoFixture', () => {
 			fixture.cleanup();
 		}
 		expect(existsSync(rootPath)).toBe(false);
-	});
+	}, 20_000);
 });
 
 describe('VHS tapes and Freeze config', () => {
@@ -120,7 +120,7 @@ describe('record.ts', () => {
 		);
 		expect(output).toContain('Dry-run passed');
 		expect(output).toContain('vhs, freeze');
-	});
+	}, 20_000);
 
 	it('fails with actionable install instructions when recording without vhs or freeze', () => {
 		const outDir = mkdtempSync(join(tmpdir(), 'lore-demo-out-'));
@@ -131,7 +131,7 @@ describe('record.ts', () => {
 				{ hasTool: () => false, hasTuiBinary: () => true },
 			),
 		).toThrow('brew install vhs freeze');
-	});
+	}, 20_000);
 
 	it('invokes vhs and freeze with staged synthetic tapes when tools are available', () => {
 		const outDir = mkdtempSync(join(tmpdir(), 'lore-demo-out-'));

@@ -2,7 +2,7 @@
 number: '0016'
 title: Portable read-only developer enablement skills
 date: '2026-12-19'
-status: proposed
+status: accepted
 ---
 
 # Portable read-only developer enablement skills
@@ -18,11 +18,12 @@ prompt file conventions, and no client has verified installation support yet und
 ([ADR 0002](0002-modules.md)) and enforce verified bindings before disclosing any project metadata
 ([ADR 0005](0005-isolation.md), [ADR 0009](0009-workspace-selection.md)).
 
-## Proposal
+## Decision
 
-Keep canonical, client-agnostic skill definitions in `src/skills/` and expose them through both a
-read-only CLI surface (`lore skill list` and `lore skill show <name>`) and MCP Prompts
-(`capabilities.prompts`, `prompts/list`, `prompts/get`):
+Keep canonical, client-agnostic skill definitions in `src/skills/` and expose them through Lore's
+read-only CLI (`lore skill list` and `lore skill show <name>` with optional `--focus TEXT`), MCP
+Prompts (`capabilities.prompts`, `prompts/list`, `prompts/get`) and the optional Charm TUI (`4`
+Skills view over stdio MCP):
 
 - **Client-neutral Markdown prompts:** Define `onboard`, `learn` and `review` as structured
   read-only Markdown workflows that instruct any assistant to rely on Lore's existing read-only MCP

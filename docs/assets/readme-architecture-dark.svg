@@ -1,0 +1,282 @@
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 960 212"
+	width="960"
+	height="212"
+	role="img"
+	aria-labelledby="arch-title-dark arch-desc-dark"
+>
+	<title id="arch-title-dark">Lore local-first architecture</title>
+	<desc id="arch-desc-dark">
+		CLI, Go Charm TUI and MCP clients connect to one immutable bound stdio session backed by a
+		confined filesystem over source-repo Markdown, with private developer registry and repo-owned
+		policy separated.
+	</desc>
+	<defs>
+		<linearGradient id="arch-bg-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#13192b" />
+			<stop offset="55%" stop-color="#151626" />
+			<stop offset="100%" stop-color="#221626" />
+		</linearGradient>
+		<linearGradient id="arch-accent-dark" x1="0%" y1="0%" x2="100%" y2="0%">
+			<stop offset="0%" stop-color="#6b93ff" />
+			<stop offset="35%" stop-color="#b094e8" />
+			<stop offset="70%" stop-color="#f08ab0" />
+			<stop offset="100%" stop-color="#4cd396" />
+		</linearGradient>
+		<pattern id="arch-grid-dark" width="32" height="32" patternUnits="userSpaceOnUse">
+			<path d="M 32 0 L 0 0 0 32" fill="none" stroke="#262b3d" stroke-width="0.85" />
+		</pattern>
+	</defs>
+
+	<rect
+		x="1"
+		y="1"
+		width="958"
+		height="210"
+		rx="18"
+		fill="url(#arch-bg-dark)"
+		stroke="#2e3550"
+		stroke-width="1.5"
+	/>
+	<rect x="2" y="2" width="956" height="208" rx="17" fill="url(#arch-grid-dark)" opacity="0.5" />
+	<rect x="36" y="1" width="888" height="3" rx="1.5" fill="url(#arch-accent-dark)" />
+
+	<!-- Corner crosshairs -->
+	<g
+		fill="#84817a"
+		font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+		font-size="12"
+		opacity="0.7"
+	>
+		<text x="18" y="24">+</text>
+		<text x="932" y="24">+</text>
+		<text x="18" y="198">+</text>
+		<text x="932" y="198">+</text>
+	</g>
+
+	<!-- Flow connectors -->
+	<g stroke="#525b7a" stroke-width="1.6" fill="none" stroke-linecap="round">
+		<line x1="240" y1="81" x2="270" y2="81" />
+		<polyline points="264,76 271,81 264,86" />
+
+		<line x1="488" y1="81" x2="518" y2="81" />
+		<polyline points="512,76 519,81 512,86" />
+
+		<line x1="710" y1="81" x2="740" y2="81" />
+		<polyline points="734,76 741,81 734,86" />
+	</g>
+
+	<!-- Ownership boundary dashed connectors into Bound Session -->
+	<g stroke="#4c3880" stroke-width="1.3" stroke-dasharray="4 4" fill="none">
+		<path d="M 309 154 L 309 139 L 366 139 L 366 125" />
+		<path d="M 651 154 L 651 139 L 400 139 L 400 125" />
+	</g>
+
+	<!-- Node 1: Surfaces -->
+	<g transform="translate(44, 38)">
+		<rect
+			x="0"
+			y="0"
+			width="196"
+			height="86"
+			rx="14"
+			fill="#172038"
+			stroke="#324a8a"
+			stroke-width="1.4"
+		/>
+		<text
+			x="18"
+			y="24"
+			fill="#7da2ff"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="10.5"
+			font-weight="600"
+			letter-spacing="1.2"
+		>
+			INTERFACES
+		</text>
+		<text
+			x="18"
+			y="49"
+			fill="#f3f1ea"
+			font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+			font-size="17"
+			font-weight="600"
+		>
+			CLI · TUI · Clients
+		</text>
+		<text
+			x="18"
+			y="70"
+			fill="#a4a29a"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="11"
+		>
+			lore · Charm · MCP
+		</text>
+	</g>
+
+	<!-- Node 2: Bound Session -->
+	<g transform="translate(278, 38)">
+		<rect
+			x="0"
+			y="0"
+			width="210"
+			height="86"
+			rx="14"
+			fill="#211938"
+			stroke="#533d8c"
+			stroke-width="1.4"
+		/>
+		<text
+			x="18"
+			y="24"
+			fill="#c3a8f5"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="10.5"
+			font-weight="600"
+			letter-spacing="1.2"
+		>
+			IMMUTABLE SESSION
+		</text>
+		<text
+			x="18"
+			y="49"
+			fill="#f3f1ea"
+			font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+			font-size="17"
+			font-weight="600"
+		>
+			Stdio MCP + Engine
+		</text>
+		<text
+			x="18"
+			y="70"
+			fill="#a4a29a"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="11"
+		>
+			5 tools · 3 skills · RO
+		</text>
+	</g>
+
+	<!-- Node 3: Confined FS -->
+	<g transform="translate(526, 38)">
+		<rect
+			x="0"
+			y="0"
+			width="184"
+			height="86"
+			rx="14"
+			fill="#2e1828"
+			stroke="#75365e"
+			stroke-width="1.4"
+		/>
+		<text
+			x="18"
+			y="24"
+			fill="#f08ab0"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="10.5"
+			font-weight="600"
+			letter-spacing="1.2"
+		>
+			SECURITY BOUNDARY
+		</text>
+		<text
+			x="18"
+			y="49"
+			fill="#f3f1ea"
+			font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+			font-size="17"
+			font-weight="600"
+		>
+			Confined FS
+		</text>
+		<text
+			x="18"
+			y="70"
+			fill="#a4a29a"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="11"
+		>
+			No symlinks · No Git
+		</text>
+	</g>
+
+	<!-- Node 4: Source Docs -->
+	<g transform="translate(748, 38)">
+		<rect
+			x="0"
+			y="0"
+			width="168"
+			height="86"
+			rx="14"
+			fill="#132924"
+			stroke="#286b56"
+			stroke-width="1.4"
+		/>
+		<text
+			x="18"
+			y="24"
+			fill="#4cd396"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="10.5"
+			font-weight="600"
+			letter-spacing="1.2"
+		>
+			SOURCE REPO
+		</text>
+		<text
+			x="18"
+			y="49"
+			fill="#f3f1ea"
+			font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+			font-size="17"
+			font-weight="600"
+		>
+			Markdown
+		</text>
+		<text
+			x="18"
+			y="70"
+			fill="#a4a29a"
+			font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+			font-size="11"
+		>
+			Docs &amp; ADRs in Git
+		</text>
+	</g>
+
+	<!-- Bottom separated ownership pills -->
+	<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500">
+		<rect
+			x="134"
+			y="154"
+			width="350"
+			height="32"
+			rx="16"
+			fill="#171a28"
+			stroke="#324a8a"
+			stroke-width="1.2"
+		/>
+		<text x="309" y="174" text-anchor="middle" fill="#9bb6f7">
+			Private registry · ~/.config/lore/projects.json (0600)
+		</text>
+
+		<rect
+			x="502"
+			y="154"
+			width="300"
+			height="32"
+			rx="16"
+			fill="#171a28"
+			stroke="#286b56"
+			stroke-width="1.2"
+		/>
+		<text x="652" y="174" text-anchor="middle" fill="#6ee0ab">
+			Project policy · lore.config.json (repo-owned)
+		</text>
+	</g>
+</svg>

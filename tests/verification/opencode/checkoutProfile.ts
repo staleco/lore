@@ -65,6 +65,7 @@ export const MCP_FILES = [
 	'src/mcp/arguments.ts',
 	'src/mcp/errors.ts',
 	'src/mcp/initialize.ts',
+	'src/mcp/prompts.ts',
 	'src/mcp/protocol.ts',
 	'src/mcp/server.ts',
 	'src/mcp/startup.ts',
@@ -72,6 +73,8 @@ export const MCP_FILES = [
 	'src/mcp/tools.ts',
 	'src/mcp/transport.ts',
 	'src/mcp/types.ts',
+	'src/skills/catalog.ts',
+	'src/skills/render.ts',
 	'src/version.ts',
 ] as const;
 

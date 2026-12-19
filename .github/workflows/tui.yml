@@ -6,11 +6,13 @@ on:
     paths:
       - 'packages/lore-tui/**'
       - 'src/mcp/**'
+      - 'src/skills/**'
       - '.github/workflows/tui.yml'
   pull_request:
     paths:
       - 'packages/lore-tui/**'
       - 'src/mcp/**'
+      - 'src/skills/**'
       - '.github/workflows/tui.yml'
   workflow_dispatch:
 
@@ -36,6 +38,15 @@ jobs:
         with:
           go-version-file: packages/lore-tui/go.mod
           cache-dependency-path: packages/lore-tui/go.sum
+      - name: Check Go formatting
+        working-directory: packages/lore-tui
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:" >&2
+            printf '%s\n' "$unformatted" >&2
+            exit 1
+          fi
       - name: Run Go unit and MCP integration tests
         working-directory: packages/lore-tui
         run: go test -v ./...
