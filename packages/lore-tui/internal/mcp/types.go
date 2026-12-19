@@ -92,6 +92,43 @@ type ReadResult struct {
 	Content     string      `json:"content"`
 }
 
+// PromptArgument describes an optional or required argument accepted by an MCP prompt.
+type PromptArgument struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Required    bool   `json:"required"`
+}
+
+// PromptInfo describes one read-only prompt returned by prompts/list.
+type PromptInfo struct {
+	Name        string           `json:"name"`
+	Description string           `json:"description"`
+	Arguments   []PromptArgument `json:"arguments"`
+}
+
+// PromptListResult mirrors Lore's prompts/list payload.
+type PromptListResult struct {
+	Prompts []PromptInfo `json:"prompts"`
+}
+
+// PromptMessageContent holds text content inside an MCP prompt message.
+type PromptMessageContent struct {
+	Type string `json:"type"`
+	Text string `json:"text"`
+}
+
+// PromptMessage represents one message returned by prompts/get.
+type PromptMessage struct {
+	Role    string               `json:"role"`
+	Content PromptMessageContent `json:"content"`
+}
+
+// PromptGetResult mirrors Lore's prompts/get payload.
+type PromptGetResult struct {
+	Description string          `json:"description"`
+	Messages    []PromptMessage `json:"messages"`
+}
+
 // Service defines the read-only operations exposed by Lore's MCP server to the TUI.
 type Service interface {
 	Describe() (DescribeResult, error)
@@ -99,5 +136,7 @@ type Service interface {
 	Search(query, category, status string, limit int) (SearchResult, error)
 	Read(path string) (ReadResult, error)
 	NextAdr() (NextAdrResult, error)
+	ListPrompts() (PromptListResult, error)
+	GetPrompt(name, focus string) (PromptGetResult, error)
 	Close() error
 }

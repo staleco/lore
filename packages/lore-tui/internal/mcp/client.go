@@ -350,6 +350,42 @@ func (c *Client) NextAdr() (NextAdrResult, error) {
 	return out, err
 }
 
+// ListPrompts calls prompts/list for the bound read-only session.
+func (c *Client) ListPrompts() (PromptListResult, error) {
+	start := time.Now()
+	raw, err := c.call("prompts/list", map[string]any{})
+	if err != nil {
+		c.log.Error("mcp prompts/list failed", "ms", time.Since(start).Milliseconds())
+		return PromptListResult{}, err
+	}
+	var out PromptListResult
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return PromptListResult{}, fmt.Errorf("decode prompts/list payload: %w", err)
+	}
+	c.log.Debug("mcp prompts/list ok", "count", len(out.Prompts), "ms", time.Since(start).Milliseconds())
+	return out, nil
+}
+
+// GetPrompt calls prompts/get for one read-only enablement skill and optional focus string.
+func (c *Client) GetPrompt(name, focus string) (PromptGetResult, error) {
+	start := time.Now()
+	params := map[string]any{"name": name}
+	if trimmed := strings.TrimSpace(focus); trimmed != "" {
+		params["arguments"] = map[string]string{"focus": trimmed}
+	}
+	raw, err := c.call("prompts/get", params)
+	if err != nil {
+		c.log.Error("mcp prompts/get failed", "prompt", name, "ms", time.Since(start).Milliseconds())
+		return PromptGetResult{}, err
+	}
+	var out PromptGetResult
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return PromptGetResult{}, fmt.Errorf("decode prompts/get payload: %w", err)
+	}
+	c.log.Debug("mcp prompts/get ok", "prompt", name, "ms", time.Since(start).Milliseconds())
+	return out, nil
+}
+
 // Close closes stdin so Lore's server exits cleanly, falling back to SIGTERM/Kill.
 func (c *Client) Close() error {
 	c.mu.Lock()

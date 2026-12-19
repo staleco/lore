@@ -156,6 +156,32 @@ func TestClientReadOnlyToolsAndCleanClose(t *testing.T) {
 		t.Fatalf("expected next ADR 0002, got %s", next.NextNumber)
 	}
 
+	prompts, err := client.ListPrompts()
+	if err != nil {
+		t.Fatalf("list prompts: %v", err)
+	}
+	if len(prompts.Prompts) != 3 {
+		t.Fatalf("expected 3 prompts, got %d", len(prompts.Prompts))
+	}
+
+	review, err := client.GetPrompt("review", "staged")
+	if err != nil {
+		t.Fatalf("get prompt: %v", err)
+	}
+	if len(review.Messages) != 1 {
+		t.Fatalf("expected 1 prompt message, got %d", len(review.Messages))
+	}
+	text := review.Messages[0].Content.Text
+	if !strings.Contains(text, "## Requested focus") || !strings.Contains(text, "- staged") {
+		t.Fatalf("expected focus section in prompt text: %q", text)
+	}
+	if !strings.Contains(text, "Synthetic test project.") {
+		t.Fatalf("expected bound project convention in prompt text: %q", text)
+	}
+	if strings.Contains(text, "Synthetic queue design.") {
+		t.Fatalf("prompt text must not disclose document bodies: %q", text)
+	}
+
 	if err := client.Close(); err != nil {
 		t.Fatalf("close client: %v", err)
 	}

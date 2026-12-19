@@ -5,7 +5,7 @@ import { RegistryError, registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
 import { readRegistry } from '../registry/storage.ts';
 import { isSkillName, SKILL_LIST, SKILL_NAMES, SKILLS, type SkillName } from '../skills/catalog.ts';
-import { renderSkill, renderSkillList } from '../skills/render.ts';
+import { MAX_FOCUS_LENGTH, renderSkill, renderSkillList } from '../skills/render.ts';
 import { workspacePath } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import type { Output } from './output.ts';
@@ -14,6 +14,7 @@ import { projectId } from './registryArguments.ts';
 const SHOW_OPTIONS = {
 	workspace: { type: 'string' },
 	project: { type: 'string' },
+	focus: { type: 'string' },
 } as const;
 
 export type SkillCommand =
@@ -23,10 +24,22 @@ export type SkillCommand =
 			readonly skill: SkillName;
 			readonly workspace?: string;
 			readonly project?: string;
+			readonly focus?: string;
 	  };
 
 export interface SkillRunOptions {
 	readonly directory?: string;
+}
+
+function parseFocusFlag(raw: string): string {
+	const trimmed = raw.trim();
+	if (trimmed.length === 0) {
+		throw new UsageError('Supply non-empty text for --focus.');
+	}
+	if (raw.length > MAX_FOCUS_LENGTH) {
+		throw new UsageError(`--focus must be at most ${MAX_FOCUS_LENGTH} characters.`);
+	}
+	return trimmed;
 }
 
 /** Validate `lore skill` subcommands and optional read-only selector before any I/O. */
@@ -50,11 +63,13 @@ export function skillArguments(args: string[]): SkillCommand {
 		}
 		const workspace = values.workspace !== undefined ? workspacePath(values.workspace) : undefined;
 		const project = values.project !== undefined ? projectId(values.project) : undefined;
+		const focus = values.focus !== undefined ? parseFocusFlag(values.focus) : undefined;
 		return {
 			action: 'show',
 			skill: rawName,
 			...(workspace !== undefined && { workspace }),
 			...(project !== undefined && { project }),
+			...(focus !== undefined && { focus }),
 		};
 	}
 	throw new UsageError('Use lore skill list or lore skill show NAME.');
@@ -82,15 +97,17 @@ export function runSkill(command: SkillCommand, options: SkillRunOptions = {}): 
 
 	const skill = SKILLS[command.skill];
 	if (command.workspace === undefined && command.project === undefined) {
-		return { code: 0, stdout: renderSkill(skill), stderr: '' };
+		return { code: 0, stdout: renderSkill(skill, undefined, command.focus), stderr: '' };
 	}
 
 	const directory = options.directory ?? registryDirectory();
 	try {
 		const session = bindReadOnlySession(command, directory);
-		if (!session) return { code: 0, stdout: renderSkill(skill), stderr: '' };
+		if (!session) {
+			return { code: 0, stdout: renderSkill(skill, undefined, command.focus), stderr: '' };
+		}
 		const description = createDocumentEngine(session).describe();
-		return { code: 0, stdout: renderSkill(skill, description), stderr: '' };
+		return { code: 0, stdout: renderSkill(skill, description, command.focus), stderr: '' };
 	} catch (error) {
 		if (error instanceof RegistryError) {
 			return { code: 1, stdout: '', stderr: `${registryFailure(error).message}\n` };

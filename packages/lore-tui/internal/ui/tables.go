@@ -16,6 +16,7 @@ const (
 	modeBrowse viewMode = iota
 	modeAdrTable
 	modeOverview
+	modeSkills
 )
 
 type adrLoadedMsg struct {
@@ -230,6 +231,7 @@ func (m Model) renderViewTabs() string {
 		{modeBrowse, "1 Docs"},
 		{modeAdrTable, "2 ADRs"},
 		{modeOverview, "3 Overview"},
+		{modeSkills, "4 Skills"},
 	}
 	parts := make([]string, 0, len(tabs))
 	for _, tab := range tabs {

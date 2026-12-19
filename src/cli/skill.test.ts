@@ -61,9 +61,17 @@ describe('skillArguments', () => {
 			skill: 'review',
 			workspace: '/example/atlas',
 		});
+		expect(skillArguments(['show', 'review', '--focus', ' staged ', '--project', 'atlas'])).toEqual(
+			{
+				action: 'show',
+				skill: 'review',
+				project: 'atlas',
+				focus: 'staged',
+			},
+		);
 	});
 
-	it('rejects unknown skills, extra args, relative paths, and conflicting selectors', () => {
+	it('rejects unknown skills, extra args, relative paths, invalid focus, and conflicting selectors', () => {
 		for (const bad of [
 			[],
 			['list', 'extra'],
@@ -73,6 +81,8 @@ describe('skillArguments', () => {
 			['show', 'review', '--workspace', 'relative/path'],
 			['show', 'review', '--workspace', '/example/.git'],
 			['show', 'review', '--workspace', '/example/atlas', '--project', 'atlas'],
+			['show', 'review', '--focus', '   '],
+			['show', 'review', '--focus', 'x'.repeat(201)],
 			['show', 'review', '--read-write'],
 		]) {
 			expect(() => skillArguments(bad), bad.join(' ')).toThrow(UsageError);
@@ -95,8 +105,18 @@ describe('runSkill', () => {
 			expect(shown.stderr).toBe('');
 			expect(shown.stdout).toContain(`/${skill}`);
 			expect(shown.stdout).toContain('Access and safety rules');
+			expect(shown.stdout).not.toContain('Requested focus');
 			expect(shown.stdout).not.toContain('Bound project context');
 		}
+
+		const focused = runSkill(
+			{ action: 'show', skill: 'learn', focus: 'idempotency\u001b[31m' },
+			{ directory: '/nonexistent/lore' },
+		);
+		expect(focused.code).toBe(0);
+		expect(focused.stdout).toContain('## Requested focus');
+		expect(focused.stdout).toContain('- idempotency\uFFFD[31m');
+		expect(focused.stdout).not.toContain('\u001b');
 	});
 
 	it('fails closed on unlinked workspaces or unknown projects without disclosing metadata', () => {
@@ -147,7 +167,7 @@ describe('runSkill', () => {
 			{ directory },
 		);
 		const meridianOut = runSkill(
-			{ action: 'show', skill: 'review', project: 'meridian' },
+			{ action: 'show', skill: 'review', project: 'meridian', focus: 'staged' },
 			{ directory },
 		);
 
@@ -162,6 +182,8 @@ describe('runSkill', () => {
 		expect(atlasOut.stdout).not.toContain(home);
 
 		expect(meridianOut.code).toBe(0);
+		expect(meridianOut.stdout).toContain('## Requested focus');
+		expect(meridianOut.stdout).toContain('- staged');
 		expect(meridianOut.stdout).toContain('Use Meridian tables.');
 		expect(meridianOut.stdout).toContain('4 digits, flat');
 		expect(meridianOut.stdout).not.toContain('Atlas');

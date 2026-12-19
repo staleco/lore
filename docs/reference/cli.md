@@ -112,18 +112,19 @@ configuration files, mutating registries or running Git.
 ```sh
 lore skill list
 lore skill show onboard
-lore skill show learn --project atlas
-lore skill show review --workspace /example/dashboard
+lore skill show learn --project atlas --focus idempotency
+lore skill show review --workspace /example/dashboard --focus staged
 ```
 
 - **`skill list`** lists available built-in skills (`onboard`, `learn`, `review`) with one-line
   descriptions. Requires no project or registry.
-- **`skill show NAME [--workspace PATH | --project ID]`** prints the portable Markdown skill prompt.
-  Without a selector, it works without a project or registry. Passing `--workspace PATH` or
-  `--project ID` verifies the read-only binding first (exiting `1` with empty stdout if unbound,
-  unknown or ambiguous) and appends a sanitized read-only project context summary (`describe()`
-  categories, counts, ADR directory rules and conventions only—never excluded paths, file bodies or
-  workstation paths).
+- **`skill show NAME [--focus TEXT] [--workspace PATH | --project ID]`** prints the portable
+  Markdown skill prompt. Without a selector, it works without a project or registry. Optional
+  `--focus TEXT` (non-empty, up to 200 characters) adds a sanitized `## Requested focus` section,
+  matching MCP `prompts/get`. Passing `--workspace PATH` or `--project ID` verifies the read-only
+  binding first (exiting `1` with empty stdout if unbound, unknown or ambiguous) and appends a
+  sanitized read-only project context summary (`describe()` categories, counts, ADR directory rules
+  and conventions only—never excluded paths, file bodies or workstation paths).
 
 ## Interactive TUI command
 

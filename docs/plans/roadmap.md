@@ -260,14 +260,14 @@ from the same read-only discovery check while still requiring explicit confirmat
 
 ## Developer enablement
 
-**Read-only skill CLI and MCP Prompts implemented (unreleased) ·
+**Read-only skill CLI, MCP Prompts and TUI view implemented (unreleased) ·
 [ADR 0016](../decisions/0016-developer-enablement-skills.md).** The
 [developer enablement proposal](developer-enablement.md) defines guided orientation (`onboard`),
 contextual learning (`learn`) and decision-aware code review (`review`). Run `lore skill list` or
-`lore skill show <onboard|learn|review>` (optionally passing `--workspace PATH` or `--project ID`),
-or call MCP `prompts/list` and `prompts/get` on any bound stdio server, to retrieve portable
-read-only prompts with verified `describe()` project context. Client-specific slash-command
-installation and optional local progress storage remain deferred.
+`lore skill show <onboard|learn|review>` (optionally passing `--focus TEXT` and `--workspace PATH`
+or `--project ID`), call MCP `prompts/list` and `prompts/get` on any bound stdio server, or press
+`4` in `lore tui` to retrieve portable read-only prompts with verified `describe()` project context.
+Client-specific slash-command installation and optional local progress storage remain deferred.
 
 ## Optional Charm TUI package
 

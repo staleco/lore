@@ -75,8 +75,9 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
   Archival Drafting Paper Lip Gloss v2 palette and custom Glamour v2 Markdown stylesheet.
 - Add a document metadata header strip (title, relative path, category pill, status pill, line
   count), `bubbles/v2/spinner` loading state, `bubbles/v2/help` + `bubbles/v2/key` toggleable
-  keybinding bar (`?`), `bubbles/v2/table` ADR (`2`) and project overview (`3`) views, search match
-  snippets and scroll progress indicator.
+  keybinding bar (`?`), `bubbles/v2/table` ADR (`2`) and project overview (`3`) views, a read-only
+  MCP Skills (`4`) view (`prompts/list` & `prompts/get` with `f` focus input), search match snippets
+  and scroll progress indicator.
 - Add optional sanitized stderr debug logging (`--debug`).
 
 ### T2 — Lore-themed TTY output for non-interactive CLI _(implemented, unreleased)_

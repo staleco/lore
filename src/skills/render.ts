@@ -1,6 +1,8 @@
 import type { describeDocuments } from '../core/documents/describe.ts';
 import type { SkillDefinition } from './catalog.ts';
 
+export const MAX_FOCUS_LENGTH = 200;
+
 export type ProjectDescription = ReturnType<typeof describeDocuments>;
 
 function sanitizeInline(text: string): string {

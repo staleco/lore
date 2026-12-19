@@ -1,9 +1,7 @@
 import { isSkillName, SKILL_LIST, SKILLS } from '../skills/catalog.ts';
-import { renderSkill } from '../skills/render.ts';
+import { MAX_FOCUS_LENGTH, renderSkill } from '../skills/render.ts';
 import { isRecord } from './arguments.ts';
 import type { McpContext } from './types.ts';
-
-const MAX_FOCUS_CHARS = 200;
 
 export interface McpPromptDefinition {
 	readonly name: string;
@@ -57,7 +55,7 @@ function parseFocusArgument(
 	}
 	const { focus } = rawArgs;
 	if (focus === undefined) return { ok: true };
-	if (typeof focus !== 'string' || focus.length > MAX_FOCUS_CHARS) return { ok: false };
+	if (typeof focus !== 'string' || focus.length > MAX_FOCUS_LENGTH) return { ok: false };
 	const trimmed = focus.trim();
 	return trimmed.length > 0 ? { ok: true, focus: trimmed } : { ok: true };
 }

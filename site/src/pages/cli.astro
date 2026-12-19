@@ -112,7 +112,8 @@ const toc = [
 				<span class="mono-code text-ink">lore skill list / show NAME</span>
 				<span>
 					Print portable read-only <code>onboard</code>, <code>learn</code>, or <code>review</code>{' '}
-					prompts (add <code>--workspace</code> or <code>--project</code> for verified metadata).
+					prompts (add <code>--focus TEXT</code> and <code>--workspace</code> or{' '}
+					<code>--project</code> for verified metadata).
 				</span>
 				<span class="mono-label text-cobalt">Skills</span>
 			</div>
@@ -337,7 +338,7 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 		<TerminalCard
 			title="Optional Charm TUI · Build & launch"
 			code={`pnpm run build:tui
-lore tui --project atlas     # Keys: 1/2/3 views · j/k move · enter open · / search · c filter · t theme · ? help · q quit
+lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · f focus · t theme · ? help · q quit
 lore tui onboard             # Guided Huh wizard with preview and explicit confirmation
 lore tui onboard --workspace /example/dashboard  # Prefill from opt-in assisted discovery
 pnpm run demos:record -- --dry-run

@@ -115,14 +115,14 @@ See the [local MCP walkthrough](docs/guides/local-mcp-server.md).
 **Status:** Unreleased (active development). See the [roadmap](docs/plans/roadmap.md) and
 [features map](docs/reference/features.md) for milestones and planned capabilities.
 
-| Capability                 | Status                   | Highlights                                                              | Reference                                                |
-| -------------------------- | ------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------- |
-| Document engine            | Implemented (unreleased) | Policy-bounded discovery, frontmatter, search, ADR helpers, writes.     | [Document engine](docs/architecture/document-engine.md)  |
-| Local stdio MCP server     | Implemented (unreleased) | JSON-RPC 2.0 (`2025-06-18`), explicit binding, 5 read-only tools.       | [MCP contract](docs/reference/mcp-compatibility.md)      |
-| Read-only CLI & ADR tools  | Implemented (unreleased) | `search`, `read`, `list`, `adr list/read/next` per checkout.            | [CLI reference](docs/reference/cli.md#document-commands) |
-| Private registry & linking | Implemented (unreleased) | Mode-`0600` locked `projects.json` (`init`, `project`, `link`, `edit`). | [Registry format](docs/reference/registry.md)            |
-| Diagnostics & inspectors   | Implemented (unreleased) | Independent MCP probes (`status`, `doctor`) across 6 clients.           | [Diagnostics](docs/architecture/diagnostics.md)          |
-| Optional Go Charm TUI      | Implemented (unreleased) | Full-screen docs browser (`lore tui`) and wizard (`lore tui onboard`).  | [Charm TUI guide](docs/guides/charm-tui.md)              |
+| Capability                 | Status                   | Highlights                                                                               | Reference                                                |
+| -------------------------- | ------------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Document engine            | Implemented (unreleased) | Policy-bounded discovery, frontmatter, search, ADR helpers, writes.                      | [Document engine](docs/architecture/document-engine.md)  |
+| Local stdio MCP server     | Implemented (unreleased) | JSON-RPC 2.0 (`2025-06-18`), explicit binding, 5 read-only tools & 3 enablement prompts. | [MCP contract](docs/reference/mcp-compatibility.md)      |
+| Read-only CLI & skills     | Implemented (unreleased) | `search`, `read`, `list`, `adr list/read/next`, `skill list/show` per checkout.          | [CLI reference](docs/reference/cli.md#document-commands) |
+| Private registry & linking | Implemented (unreleased) | Mode-`0600` locked `projects.json` (`init`, `project`, `link`, `edit`, `discover`).      | [Registry format](docs/reference/registry.md)            |
+| Diagnostics & inspectors   | Implemented (unreleased) | Independent MCP probes (`status`, `doctor`) across 6 clients.                            | [Diagnostics](docs/architecture/diagnostics.md)          |
+| Optional Go Charm TUI      | Implemented (unreleased) | Full-screen docs/ADR/skills browser (`lore tui`) and wizard (`lore tui onboard`).        | [Charm TUI guide](docs/guides/charm-tui.md)              |
 
 ## Client compatibility
 

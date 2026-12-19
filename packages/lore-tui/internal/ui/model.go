@@ -55,34 +55,42 @@ type docReadMsg struct {
 
 // Model is the Bubble Tea v2 model for Lore's read-only documentation browser.
 type Model struct {
-	svc           mcp.Service
-	theme         Theme
-	keys          keyMap
-	help          help.Model
-	spinner       spinner.Model
-	width         int
-	height        int
-	mode          viewMode
-	focus         focusPane
-	describe      mcp.DescribeResult
-	hasDescribe   bool
-	categories    []string
-	categoryIndex int
-	adrOnly       bool
-	adrDocs       []mcp.DocSummary
-	adrTotal      int
-	adrLoaded     bool
-	adrTable      table.Model
-	overviewTable table.Model
-	entries       []listEntry
-	totalMatched  int
-	selected      int
-	activeQuery   string
-	currentDoc    *mcp.ReadResult
-	searchInput   textinput.Model
-	viewport      viewport.Model
-	errMsg        string
-	loading       bool
+	svc             mcp.Service
+	theme           Theme
+	keys            keyMap
+	help            help.Model
+	spinner         spinner.Model
+	width           int
+	height          int
+	mode            viewMode
+	focus           focusPane
+	describe        mcp.DescribeResult
+	hasDescribe     bool
+	categories      []string
+	categoryIndex   int
+	adrOnly         bool
+	adrDocs         []mcp.DocSummary
+	adrTotal        int
+	adrLoaded       bool
+	adrTable        table.Model
+	overviewTable   table.Model
+	entries         []listEntry
+	totalMatched    int
+	selected        int
+	activeQuery     string
+	currentDoc      *mcp.ReadResult
+	searchInput     textinput.Model
+	viewport        viewport.Model
+	prompts         []mcp.PromptInfo
+	promptsLoaded   bool
+	skillSelected   int
+	skillFocus      string
+	skillEditing    bool
+	skillFocusInput textinput.Model
+	currentPrompt   *mcp.PromptGetResult
+	skillViewport   viewport.Model
+	errMsg          string
+	loading         bool
 }
 
 // NewModel initializes a read-only Lore documentation browser backed by svc.
@@ -97,23 +105,26 @@ func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 	ti.Prompt = "/ "
 	sp := spinner.New(spinner.WithSpinner(spinner.Dot), spinner.WithStyle(theme.Spinner))
 	vp := viewport.New(viewport.WithWidth(60), viewport.WithHeight(20))
+	svp := viewport.New(viewport.WithWidth(60), viewport.WithHeight(20))
 	h := help.New()
 	return Model{
-		svc:           svc,
-		theme:         theme,
-		keys:          defaultKeys(),
-		help:          h,
-		spinner:       sp,
-		width:         100,
-		height:        30,
-		mode:          modeBrowse,
-		focus:         paneList,
-		categories:    []string{""},
-		adrTable:      newAdrTable(theme),
-		overviewTable: newOverviewTable(theme),
-		searchInput:   ti,
-		viewport:      vp,
-		loading:       true,
+		svc:             svc,
+		theme:           theme,
+		keys:            defaultKeys(),
+		help:            h,
+		spinner:         sp,
+		width:           100,
+		height:          30,
+		mode:            modeBrowse,
+		focus:           paneList,
+		categories:      []string{""},
+		adrTable:        newAdrTable(theme),
+		overviewTable:   newOverviewTable(theme),
+		searchInput:     ti,
+		viewport:        vp,
+		skillFocusInput: newSkillFocusInput(),
+		skillViewport:   svp,
+		loading:         true,
 	}
 }
 
@@ -207,6 +218,9 @@ func (m *Model) applyTheme(dark bool) {
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
 	}
+	if m.currentPrompt != nil {
+		m.renderPromptContent(*m.currentPrompt)
+	}
 }
 
 func (m *Model) layout() {
@@ -218,12 +232,18 @@ func (m *Model) layout() {
 	}
 	bodyHeight := max(6, m.height-4-footerLines)
 	m.searchInput.SetWidth(max(16, listWidth-4))
+	m.skillFocusInput.SetWidth(max(16, listWidth-4))
 	m.help.SetWidth(max(20, m.width-2))
 	m.viewport.SetWidth(readerWidth)
 	m.viewport.SetHeight(max(3, bodyHeight-3))
+	m.skillViewport.SetWidth(readerWidth)
+	m.skillViewport.SetHeight(max(3, bodyHeight-3))
 	m.syncTablesLayout(max(36, m.width-4), bodyHeight)
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
+	}
+	if m.currentPrompt != nil {
+		m.renderPromptContent(*m.currentPrompt)
 	}
 }
 
@@ -330,12 +350,46 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.currentDoc = &doc
 		m.renderDocContent(doc)
 		return m, nil
+	case promptsListedMsg:
+		if msg.err != nil {
+			m.loading = false
+			m.errMsg = Sanitize(msg.err.Error(), false)
+			return m, nil
+		}
+		m.errMsg = ""
+		m.prompts = msg.prompts
+		m.promptsLoaded = true
+		if m.skillSelected >= len(m.prompts) {
+			m.skillSelected = 0
+		}
+		if len(m.prompts) == 0 {
+			m.loading = false
+			m.currentPrompt = nil
+			m.skillViewport.SetContent("No read-only skills advertised.")
+			return m, nil
+		}
+		return m, m.loadSelectedPrompt()
+	case promptLoadedMsg:
+		m.loading = false
+		if msg.err != nil {
+			m.errMsg = Sanitize(msg.err.Error(), false)
+			return m, nil
+		}
+		m.errMsg = ""
+		res := msg.result
+		m.currentPrompt = &res
+		m.renderPromptContent(res)
+		return m, nil
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
 	if m.focus == paneReader {
 		var cmd tea.Cmd
-		m.viewport, cmd = m.viewport.Update(msg)
+		if m.mode == modeSkills {
+			m.skillViewport, cmd = m.skillViewport.Update(msg)
+		} else {
+			m.viewport, cmd = m.viewport.Update(msg)
+		}
 		return m, cmd
 	}
 	return m, nil
@@ -345,6 +399,9 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	keyStr := msg.String()
 	if keyStr == "ctrl+c" {
 		return m, tea.Quit
+	}
+	if m.skillEditing {
+		return m.handleSkillFocusKey(msg)
 	}
 	if m.focus == paneSearch {
 		switch keyStr {
@@ -386,6 +443,14 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeOverview
 		m.populateOverviewTable()
 		return m, nil
+	case "4":
+		m.mode = modeSkills
+		m.focus = paneList
+		if !m.promptsLoaded {
+			m.loading = true
+			return m, tea.Batch(m.loadPrompts(), m.spinner.Tick)
+		}
+		return m, nil
 	case "/":
 		m.mode = modeBrowse
 		m.focus = paneSearch
@@ -405,9 +470,15 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.mode == modeOverview {
 			return m, tea.Batch(m.loadInitial(), m.spinner.Tick)
 		}
+		if m.mode == modeSkills {
+			return m, tea.Batch(m.loadPrompts(), m.spinner.Tick)
+		}
 		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
 	}
 
+	if m.mode == modeSkills {
+		return m.handleSkillKey(msg)
+	}
 	if m.mode != modeBrowse {
 		return m.handleTableKey(msg)
 	}
@@ -588,6 +659,8 @@ func (m Model) View() tea.View {
 		body = m.renderAdrTablePane(max(36, m.width-2), bodyHeight)
 	case modeOverview:
 		body = m.renderOverviewPane(max(36, m.width-2), bodyHeight)
+	case modeSkills:
+		body = m.renderSkillsView(bodyHeight)
 	default:
 		listW := m.listWidth()
 		readerW := max(24, m.width-listW-4)

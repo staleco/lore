@@ -10,9 +10,14 @@ import (
 )
 
 type fakeService struct {
-	describe mcp.DescribeResult
-	docs     []mcp.DocSummary
-	contents map[string]string
+	describe     mcp.DescribeResult
+	docs         []mcp.DocSummary
+	contents     map[string]string
+	prompts      []mcp.PromptInfo
+	promptErr    error
+	lastPrompt   string
+	lastFocus    string
+	promptBodies map[string]string
 }
 
 func (f *fakeService) Describe() (mcp.DescribeResult, error) { return f.describe, nil }
@@ -63,6 +68,34 @@ func (f *fakeService) Read(path string) (mcp.ReadResult, error) {
 }
 
 func (f *fakeService) NextAdr() (mcp.NextAdrResult, error) { return f.describe.Adr.Next, nil }
+
+func (f *fakeService) ListPrompts() (mcp.PromptListResult, error) {
+	if f.promptErr != nil {
+		return mcp.PromptListResult{}, f.promptErr
+	}
+	return mcp.PromptListResult{Prompts: f.prompts}, nil
+}
+
+func (f *fakeService) GetPrompt(name, focus string) (mcp.PromptGetResult, error) {
+	if f.promptErr != nil {
+		return mcp.PromptGetResult{}, f.promptErr
+	}
+	f.lastPrompt = name
+	f.lastFocus = focus
+	body := f.promptBodies[name]
+	if body == "" {
+		body = "# /" + name + "\n\nSynthetic skill prompt."
+	}
+	if focus != "" {
+		body += "\n\n## Requested focus\n\n- " + focus
+	}
+	return mcp.PromptGetResult{
+		Description: "Synthetic " + name,
+		Messages: []mcp.PromptMessage{
+			{Role: "user", Content: mcp.PromptMessageContent{Type: "text", Text: body}},
+		},
+	}, nil
+}
 
 func (f *fakeService) Close() error { return nil }
 
