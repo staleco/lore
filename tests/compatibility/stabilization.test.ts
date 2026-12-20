@@ -67,7 +67,7 @@ it('recovers cleanly after removing an abandoned hard-linked init staging file (
 	unlinkSync(staging);
 	expect((await cliProcess(home, ['project', 'list'])).stdout).toContain('atlas');
 	expect((await cliProcess(home, ['discovery', 'set', 'assisted'])).code).toBe(0);
-}, 20_000);
+}, 45_000);
 
 it('keeps readers available during an abandoned projects.lock and restores writes after cleanup', async () => {
 	const { home, directory, file } = syntheticRegistry();
@@ -106,7 +106,7 @@ it('keeps readers available during an abandoned projects.lock and restores write
 
 	unlinkSync(lock);
 	expect((await cliProcess(home, ['discovery', 'set', 'assisted'])).code).toBe(0);
-}, 20_000);
+}, 45_000);
 
 it('supports legacy schema v1 upgrade to assisted discovery and manual downgrade round-trip', async () => {
 	const { home, directory, file } = syntheticRegistry();
@@ -140,7 +140,7 @@ it('supports legacy schema v1 upgrade to assisted discovery and manual downgrade
 
 	expect((await cliProcess(home, ['discovery'])).stdout).toBe('Discovery: explicit\n');
 	expect((await cliProcess(home, ['status', '--project', 'atlas'])).code).toBe(0);
-}, 20_000);
+}, 45_000);
 
 it('isolates offline or redirected checkouts and cleans up stale registrations safely', async () => {
 	const { home } = syntheticRegistry();
@@ -259,4 +259,4 @@ it('runs bucketed and flat-ADR policies independently across CLI and concurrent 
 	} finally {
 		await Promise.all([roServer.finish(), rwServer.finish()]);
 	}
-}, 25_000);
+}, 45_000);

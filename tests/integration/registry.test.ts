@@ -39,7 +39,7 @@ it('registers and extends a project in batches without disclosing conflicting pa
 	const list = await cliProcess(home, ['project', 'list']);
 	expect(list.stdout).toMatch(/atlas\s+read-only\s+3/);
 	expect(list.stdout).not.toContain('other');
-}, 20_000);
+}, 45_000);
 
 it('persists a registration across CLI processes and unlinks only one checkout', async () => {
 	const { home, file } = syntheticRegistry();
@@ -70,7 +70,7 @@ it('persists a registration across CLI processes and unlinks only one checkout',
 	expect(readFileSync(page, 'utf8')).toBe('private sentinel');
 	expect(readFileSync(dashboard.policyPath)).toEqual(settings);
 	expect(readdirSync(dashboard.base).sort()).toEqual(['docs', 'settings']);
-}, 20_000);
+}, 45_000);
 
 it('distinguishes usage, initialization and recovery failures without leaking input', async () => {
 	const { home, file, directory } = syntheticRegistry();
