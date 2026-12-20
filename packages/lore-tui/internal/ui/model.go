@@ -87,8 +87,11 @@ type Model struct {
 	currentPrompt   *mcp.PromptGetResult
 	skillViewport   viewport.Model
 	progressLoader  ProgressLoader
+	progressStore   ProgressStore
 	progress        ProgressReport
 	progressLoaded  bool
+	progressUI      progressActionState
+	statusNotice    string
 	errMsg          string
 	loading         bool
 }
@@ -102,6 +105,13 @@ func NewModel(svc mcp.Service) Model {
 func NewModelWithProgress(svc mcp.Service, loader ProgressLoader) Model {
 	m := NewModel(svc)
 	m.progressLoader = loader
+	return m
+}
+
+// NewModelWithProgressStore initializes a browser with an opt-in CLI-delegated progress store.
+func NewModelWithProgressStore(svc mcp.Service, store ProgressStore) Model {
+	m := NewModel(svc)
+	m.progressStore = store
 	return m
 }
 
@@ -131,6 +141,7 @@ func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 		viewport:        vp,
 		skillFocusInput: newSkillFocusInput(),
 		skillViewport:   svp,
+		progressUI:      progressActionState{topicInput: newProgressTopicInput()},
 		loading:         true,
 	}
 }
@@ -162,6 +173,7 @@ func (m *Model) layout() {
 	bodyHeight := max(6, m.height-4-footerLines)
 	m.searchInput.SetWidth(max(16, listWidth-4))
 	m.skillFocusInput.SetWidth(max(16, listWidth-4))
+	m.progressUI.topicInput.SetWidth(max(16, readerWidth-6))
 	m.help.SetWidth(max(20, m.width-2))
 	m.viewport.SetWidth(readerWidth)
 	m.viewport.SetHeight(max(3, bodyHeight-3))
@@ -269,6 +281,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applyPromptLoaded(msg)
 	case progressLoadedMsg:
 		return m.applyProgressLoaded(msg)
+	case progressActionMsg:
+		return m.applyProgressAction(msg)
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
@@ -289,12 +303,16 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if keyStr == "ctrl+c" {
 		return m, tea.Quit
 	}
+	if m.progressActionActive() {
+		return m.handleProgressActionKey(msg)
+	}
 	if m.skillEditing {
 		return m.handleSkillFocusKey(msg)
 	}
 	if m.focus == paneSearch {
 		return m.handleSearchKey(msg)
 	}
+	m.statusNotice = ""
 
 	switch keyStr {
 	case "q":
@@ -322,7 +340,7 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.loading = true
 			cmds = append(cmds, m.loadPrompts(), m.spinner.Tick)
 		}
-		if m.progressLoader != nil && !m.progressLoaded {
+		if m.hasProgressReader() && !m.progressLoaded {
 			cmds = append(cmds, m.loadProgress())
 		}
 		if len(cmds) > 0 {
@@ -350,7 +368,7 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		if m.mode == modeSkills {
 			cmds := []tea.Cmd{m.loadPrompts(), m.spinner.Tick}
-			if m.progressLoader != nil {
+			if m.hasProgressReader() {
 				cmds = append(cmds, m.loadProgress())
 			}
 			return m, tea.Batch(cmds...)
@@ -393,6 +411,8 @@ func (m Model) View() tea.View {
 	footer := m.help.View(m.keys)
 	if m.errMsg != "" {
 		footer = m.theme.Error.Render("Error: " + m.errMsg)
+	} else if m.statusNotice != "" {
+		footer = m.theme.PillEmerald.Render("Progress") + " " + m.theme.Muted.Render(m.statusNotice)
 	}
 	v := tea.NewView(strings.Join([]string{m.renderHeader(), body, footer}, "\n"))
 	v.AltScreen = true

@@ -97,12 +97,9 @@ func main() {
 			_ = client.Close()
 		}()
 
-		var progressLoader ui.ProgressLoader
-		if cliScript != "" && (opts.Workspace != "" || projectID != "") {
-			progressLoader = ui.NewCLIProgressLoader(opts.NodeBin, cliScript, opts.Workspace, projectID)
-		}
+		progressStore := ui.NewCLIProgressStore(opts.NodeBin, cliScript, opts.Workspace, projectID)
 
-		program := tea.NewProgram(ui.NewModelWithProgress(client, progressLoader), tea.WithContext(ctx))
+		program := tea.NewProgram(ui.NewModelWithProgressStore(client, progressStore), tea.WithContext(ctx))
 		if _, err := program.Run(); err != nil {
 			fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
 			os.Exit(1)

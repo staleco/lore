@@ -150,6 +150,18 @@ func (m Model) handleSkillKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "f":
 		m.skillEditing = true
 		return m, m.skillFocusInput.Focus()
+	case "p":
+		if m.selectedSkillName() == "learn" {
+			return m.startProgressRecord()
+		}
+	case "d":
+		if m.selectedSkillName() == "learn" {
+			return m.startProgressRemove()
+		}
+	case "X":
+		if m.selectedSkillName() == "learn" {
+			return m.startProgressClear()
+		}
 	case "tab":
 		if m.focus == paneList {
 			m.focus = paneReader
@@ -256,9 +268,14 @@ func (m Model) renderSkillMeta(width int) string {
 func (m Model) renderSkillsView(bodyHeight int) string {
 	listW := m.listWidth()
 	readerW := max(24, m.width-listW-4)
-	readerContent := m.renderSkillMeta(readerW) + "\n" + m.skillViewport.View()
+	readerParts := []string{m.renderSkillMeta(readerW)}
+	if bar := m.renderProgressActionBar(readerW); bar != "" {
+		readerParts = append(readerParts, bar)
+	}
+	readerParts = append(readerParts, m.skillViewport.View())
+	readerContent := strings.Join(readerParts, "\n")
 	readerStyle := m.theme.Pane
-	if m.focus == paneReader && !m.skillEditing {
+	if (m.focus == paneReader && !m.skillEditing) || m.progressActionActive() {
 		readerStyle = m.theme.ActivePane
 	}
 	return lipgloss.JoinHorizontal(
