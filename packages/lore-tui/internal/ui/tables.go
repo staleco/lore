@@ -114,9 +114,13 @@ func (m *Model) syncTablesLayout(innerWidth, bodyHeight int) {
 	m.adrTable.SetHeight(tableH)
 	m.adrTable.SetStyles(m.theme.TableStyles())
 
+	overviewH := tableH
+	if m.hasDiagnostics {
+		overviewH = max(3, tableH-1)
+	}
 	m.overviewTable.SetColumns(overviewColumns(innerWidth))
 	m.overviewTable.SetWidth(innerWidth)
-	m.overviewTable.SetHeight(tableH)
+	m.overviewTable.SetHeight(overviewH)
 	m.overviewTable.SetStyles(m.theme.TableStyles())
 }
 
@@ -299,6 +303,11 @@ func (m Model) renderOverviewPane(width, height int) string {
 	if len(m.describe.Categories) == 0 && !m.loading {
 		body = m.theme.Muted.Render("No categories reported by server.")
 	}
-	content := strings.Join([]string{strings.Join(meta, " "), divider, body}, "\n")
+	lines := []string{strings.Join(meta, " ")}
+	if strip := m.renderDiagnosticsStrip(); strip != "" {
+		lines = append(lines, strip)
+	}
+	lines = append(lines, divider, body)
+	content := strings.Join(lines, "\n")
 	return m.theme.ActivePane.Width(width).Height(height).Render(content)
 }

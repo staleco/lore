@@ -1,6 +1,7 @@
 import { isAbsolute } from 'node:path';
 import type { ClientTarget, DiagnosticTarget } from '../diagnostics/types.ts';
 import { clientArguments, type ClientCommand } from './client.ts';
+import { completionArguments, type CompletionCommand } from './completion.ts';
 import { discoverArguments, type DiscoverCommand } from './discover.ts';
 import { documentArguments, workspacePath, type DocumentCommand } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
@@ -24,6 +25,7 @@ const OPTIONS = {
 export type Command =
 	| { name: 'version'; json?: true }
 	| { name: 'help' }
+	| { name: 'completion'; command: CompletionCommand }
 	| { name: 'client'; command: ClientCommand }
 	| { name: 'document'; command: DocumentCommand }
 	| { name: 'registry'; command: RegistryCommand }
@@ -116,6 +118,7 @@ export function parseCommand(argv: readonly string[]): Command {
 		return { name: 'client', command: clientArguments(name, args) };
 	if (name === 'tui') return { name: 'tui', command: tuiArguments(args) };
 	if (name === 'skill') return { name: 'skill', command: skillArguments(args) };
+	if (name === 'completion') return { name: 'completion', command: completionArguments(args) };
 	if (name === 'discover') return { name: 'discover', command: discoverArguments(args) };
 	if (
 		name === 'init' ||

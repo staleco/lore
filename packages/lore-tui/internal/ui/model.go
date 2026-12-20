@@ -94,6 +94,10 @@ type Model struct {
 	progress          ProgressReport
 	progressLoaded    bool
 	progressUI        progressActionState
+	diagnosticsLoader DiagnosticsLoader
+	diagnostics       DiagnosticSummary
+	diagnosticsLoaded bool
+	hasDiagnostics    bool
 	statusNotice      string
 	errMsg            string
 	loading           bool
@@ -121,6 +125,12 @@ func NewModelWithProgressStore(svc mcp.Service, store ProgressStore) Model {
 // WithTemplateLoader attaches an optional read-only CLI-backed skill template loader.
 func (m Model) WithTemplateLoader(loader TemplateLoader) Model {
 	m.templateLoader = loader
+	return m
+}
+
+// WithDiagnosticsLoader attaches an optional read-only ADR 0019 diagnostics loader.
+func (m Model) WithDiagnosticsLoader(loader DiagnosticsLoader) Model {
+	m.diagnosticsLoader = loader
 	return m
 }
 
@@ -298,6 +308,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applyProgressLoaded(msg)
 	case progressActionMsg:
 		return m.applyProgressAction(msg)
+	case diagnosticsLoadedMsg:
+		return m.applyDiagnosticsLoaded(msg)
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
@@ -346,6 +358,9 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "3":
 		m.mode = modeOverview
 		m.populateOverviewTable()
+		if m.diagnosticsLoader != nil && !m.diagnosticsLoaded {
+			return m, m.loadDiagnostics()
+		}
 		return m, nil
 	case "4":
 		m.mode = modeSkills
@@ -379,7 +394,11 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m, tea.Batch(m.loadAdrs(), m.spinner.Tick)
 		}
 		if m.mode == modeOverview {
-			return m, tea.Batch(m.loadInitial(), m.spinner.Tick)
+			cmds := []tea.Cmd{m.loadInitial(), m.spinner.Tick}
+			if m.diagnosticsLoader != nil {
+				cmds = append(cmds, m.loadDiagnostics())
+			}
+			return m, tea.Batch(cmds...)
 		}
 		if m.mode == modeSkills {
 			cmds := []tea.Cmd{m.loadPrompts(), m.spinner.Tick}

@@ -88,6 +88,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['skill', 'template', 'review', '--workspace', atlas.base],
 			['skill', 'progress', 'show', '--workspace', atlas.base],
 			['status', '--workspace', atlas.base],
+			['completion', 'zsh'],
 		];
 		for (const [argv, res] of await Promise.all(
 			exitZeroCases.map(async (argv) => [argv, await cliProcess(home, argv)] as const),
@@ -157,6 +158,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['skill', 'progress', 'record', '--project', 'atlas'],
 			['init', '--json'],
 			['doctor', '--workspace', atlas.base, '--json'],
+			['completion', 'powershell'],
 			['tui', 'onboard', '--project', 'atlas'],
 		];
 		for (const [argv, res] of await Promise.all(

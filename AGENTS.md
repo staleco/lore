@@ -107,7 +107,9 @@ copyable code block, with no commit command:
 - Treat `release` as a protected scope reserved for release commits
   ([`.github/workflows/release.yml`](.github/workflows/release.yml)); never use `release` as the
   scope in a draft commit message.
-- Follow with concise bullet points, not paragraphs.
+- Follow with high-level, outcome-focused bullet points summarizing behavior and intent rather than
+  enumerating file paths, not paragraphs.
+- Keep each bullet point on a single line with no continuation indents.
 - Never create the commit. If Git metadata is unavailable, disclose the missing evidence instead of
   inventing a diff.
 

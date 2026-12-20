@@ -28,6 +28,7 @@ export const HELP = `Usage: lore version [--json] | --version [--json]
        lore restore opencode [--apply]
        lore status [options] [--json]
        lore doctor [options] [--json]
+       lore completion (zsh | bash | fish)
        lore --help
 
 Diagnostic options:

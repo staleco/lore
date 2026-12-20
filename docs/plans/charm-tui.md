@@ -75,9 +75,10 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
   Archival Drafting Paper Lip Gloss v2 palette and custom Glamour v2 Markdown stylesheet.
 - Add a document metadata header strip (title, relative path, category pill, status pill, line
   count), `bubbles/v2/spinner` loading state, `bubbles/v2/help` + `bubbles/v2/key` toggleable
-  keybinding bar (`?`), `bubbles/v2/table` ADR (`2`) and project overview (`3`) views, a read-only
-  MCP Skills (`4`) view (`prompts/list` & `prompts/get` with `f` focus input, `e` read-only portable
-  template preview via `lore skill template --json`, plus opt-in local learning progress display and
+  keybinding bar (`?`), `bubbles/v2/table` ADR (`2`) and project overview (`3`, with read-only
+  diagnostic health summary via `lore status`/`doctor --json`) views, a read-only MCP Skills (`4`)
+  view (`prompts/list` & `prompts/get` with `f` focus input, `e` read-only portable template preview
+  via `lore skill template --json`, plus opt-in local learning progress display and
   `[y/N]`-confirmed `p`/`d`/`X` record/remove/clear actions on `learn` delegating atomically to
   `lore skill progress`), search match snippets and scroll progress indicator.
 - Add optional sanitized stderr debug logging (`--debug`).
