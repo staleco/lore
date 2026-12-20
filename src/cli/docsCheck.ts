@@ -18,6 +18,7 @@ const CHECK_OPTIONS = {
 	project: { type: 'string' },
 	config: { type: 'string' },
 	root: { type: 'string' },
+	'errors-only': { type: 'boolean' },
 	json: { type: 'boolean' },
 } as const;
 
@@ -28,6 +29,7 @@ type DocsTarget =
 
 export type DocsCommand = DocsTarget & {
 	readonly action: 'check';
+	readonly errorsOnly?: true;
 	readonly json?: true;
 };
 
@@ -58,18 +60,21 @@ export function docsArguments(args: string[]): DocsCommand {
 	if (selectors !== 1) {
 		throw new UsageError('Choose exactly one of --workspace PATH, --project ID or --config PATH.');
 	}
-	const jsonFlag = values.json ? { json: true as const } : {};
+	const extraFlags = {
+		...(values['errors-only'] && { errorsOnly: true as const }),
+		...(values.json && { json: true as const }),
+	};
 	if (values.workspace !== undefined) {
-		return { action: 'check', workspace: workspacePath(values.workspace), ...jsonFlag };
+		return { action: 'check', workspace: workspacePath(values.workspace), ...extraFlags };
 	}
 	if (values.project !== undefined) {
-		return { action: 'check', project: projectId(values.project), ...jsonFlag };
+		return { action: 'check', project: projectId(values.project), ...extraFlags };
 	}
 	return {
 		action: 'check',
 		config: absoluteOption(values.config ?? '', '--config'),
 		...(values.root !== undefined && { root: absoluteOption(values.root, '--root') }),
-		...jsonFlag,
+		...extraFlags,
 	};
 }
 
@@ -140,7 +145,13 @@ export function runDocs(command: DocsCommand): Output {
 		if (typeof sessionOrError === 'string') {
 			return { code: 1, stdout: '', stderr: `${sessionOrError}\n` };
 		}
-		const report = createDocumentEngine(sessionOrError).audit();
+		const rawReport = createDocumentEngine(sessionOrError).audit();
+		const report: AuditResult = command.errorsOnly
+			? {
+					...rawReport,
+					findings: rawReport.findings.filter((f) => f.severity === 'error'),
+				}
+			: rawReport;
 		const code = report.ok ? 0 : 1;
 		const stderr = report.ok ? '' : `Documentation check found ${report.totals.errors} error(s).\n`;
 		const stdout = command.json ? formatJson(report) : formatAuditText(report);

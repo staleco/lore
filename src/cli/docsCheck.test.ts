@@ -126,6 +126,35 @@ describe('lore docs check', () => {
 			truncated: false,
 			totals: { errors: 1, warnings: 1 },
 		});
+
+		const errorsOnlyText = await execCli([
+			'docs',
+			'check',
+			'--config',
+			atlas.policyPath,
+			'--errors-only',
+		]);
+		expect(errorsOnlyText.code).toBe(1);
+		expect(errorsOnlyText.stdout).toContain('FAIL  guides/intro.md:3 [broken-link]');
+		expect(errorsOnlyText.stdout).not.toContain('WARN  ');
+		expect(errorsOnlyText.stdout).toContain('Warnings: 1');
+
+		const errorsOnlyJson = await execCli([
+			'docs',
+			'check',
+			'--config',
+			atlas.policyPath,
+			'--errors-only',
+			'--json',
+		]);
+		expect(errorsOnlyJson.code).toBe(1);
+		const filtered = JSON.parse(errorsOnlyJson.stdout) as {
+			findings: { severity: string }[];
+			totals: { errors: number; warnings: number };
+		};
+		expect(filtered.findings).toHaveLength(1);
+		expect(filtered.findings[0]?.severity).toBe('error');
+		expect(filtered.totals).toEqual({ errors: 1, warnings: 1 });
 	});
 
 	it('fails closed with exit 1 and empty stdout on binding failures, and exit 2 on usage errors', async () => {

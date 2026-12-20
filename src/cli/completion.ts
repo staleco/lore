@@ -153,7 +153,7 @@ _lore() {
       fi ;;
     docs)
       if (( CURRENT == 3 )); then _values 'subcommand' check
-      elif [[ "$sub" == "check" ]]; then _values 'flag' --workspace --project --config --root --json
+      elif [[ "$sub" == "check" ]]; then _values 'flag' --workspace --project --config --root --errors-only --json
       fi ;;
     skill)
       if (( CURRENT == 3 )); then _values 'subcommand' ${SKILL_SUBS.join(' ')}
@@ -254,7 +254,7 @@ _lore_completions() {
       fi ;;
     docs)
       if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "check" -- "$cur") )
-      elif [[ "$sub" == "check" ]]; then COMPREPLY=( $(compgen -W "--workspace --project --config --root --json" -- "$cur") )
+      elif [[ "$sub" == "check" ]]; then COMPREPLY=( $(compgen -W "--workspace --project --config --root --errors-only --json" -- "$cur") )
       fi ;;
     skill)
       if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "${SKILL_SUBS.join(' ')}" -- "$cur") )
@@ -313,6 +313,7 @@ function renderFish(): string {
 		`complete -c lore -f -n '__fish_seen_subcommand_from adr; and not __fish_seen_subcommand_from ${ADR_SUBS.join(' ')}' -a '${ADR_SUBS.join(' ')}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and not __fish_seen_subcommand_from ${POLICY_SUBS.join(' ')}' -a '${POLICY_SUBS.join(' ')}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from docs; and not __fish_seen_subcommand_from check' -a 'check'`,
+		`complete -c lore -f -n '__fish_seen_subcommand_from docs; and __fish_seen_subcommand_from check' -l errors-only -d 'Show only error findings'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l docs-root -r`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l flat`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l bucket-size -r`,
