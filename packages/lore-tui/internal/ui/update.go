@@ -44,6 +44,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applyProgressAction(msg)
 	case diagnosticsLoadedMsg:
 		return m.applyDiagnosticsLoaded(msg)
+	case auditLoadedMsg:
+		return m.applyAuditLoaded(msg)
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
@@ -198,8 +200,18 @@ func (m Model) switchToAdrView() (tea.Model, tea.Cmd) {
 func (m Model) switchToOverviewView() (tea.Model, tea.Cmd) {
 	m.mode = modeOverview
 	m.populateOverviewTable()
+	var cmds []tea.Cmd
 	if m.diagnosticsLoader != nil && !m.diagnosticsLoaded {
-		return m, m.loadDiagnostics()
+		cmds = append(cmds, m.loadDiagnostics())
+	}
+	if m.auditUI.loader != nil && !m.auditUI.loaded {
+		cmds = append(cmds, m.loadAudit())
+	}
+	if len(cmds) == 1 {
+		return m, cmds[0]
+	}
+	if len(cmds) > 1 {
+		return m, tea.Batch(cmds...)
 	}
 	return m, nil
 }
@@ -230,6 +242,9 @@ func (m Model) handleRefreshKey() (tea.Model, tea.Cmd) {
 		cmds := []tea.Cmd{m.loadInitial(), m.spinner.Tick}
 		if m.diagnosticsLoader != nil {
 			cmds = append(cmds, m.loadDiagnostics())
+		}
+		if m.auditUI.loader != nil {
+			cmds = append(cmds, m.loadAudit())
 		}
 		return m, tea.Batch(cmds...)
 	}

@@ -100,6 +100,7 @@ type Model struct {
 	diagnostics       DiagnosticSummary
 	diagnosticsLoaded bool
 	hasDiagnostics    bool
+	auditUI           auditState
 	statusNotice      string
 	errMsg            string
 	loading           bool
@@ -142,6 +143,12 @@ func (m Model) WithAdrTemplateLoader(loader AdrTemplateLoader) Model {
 	return m
 }
 
+// WithAuditLoader attaches an optional read-only CLI-backed docs audit loader.
+func (m Model) WithAuditLoader(loader AuditLoader) Model {
+	m.auditUI.loader = loader
+	return m
+}
+
 // NewModelWithTheme initializes a Model with an explicit Theme (useful in tests).
 func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 	ti := textinput.New()
@@ -165,6 +172,7 @@ func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 		adrTable:        newAdrTable(theme),
 		adrTemplateUI:   newAdrTemplateState(),
 		overviewTable:   newOverviewTable(theme),
+		auditUI:         newAuditState(theme),
 		searchInput:     ti,
 		viewport:        vp,
 		skillFocusInput: newSkillFocusInput(),
@@ -183,6 +191,7 @@ func (m *Model) applyTheme(dark bool) {
 	m.spinner.Style = m.theme.Spinner
 	m.adrTable.SetStyles(m.theme.TableStyles())
 	m.overviewTable.SetStyles(m.theme.TableStyles())
+	m.auditUI.table.SetStyles(m.theme.TableStyles())
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
 	}

@@ -104,16 +104,17 @@ lore docs check --config /example/atlas/lore.config.json --json
   Markdown scaffold (with frontmatter `number`, `title`, ISO `date`, `status` defaulting to
   `proposed` and standard sections) to stdout without creating files. Pass `--json` to inspect both
   `suggestedPath` (respecting bucketed or flat `adr` policies) and `content`.
-- **`docs check (--workspace PATH | --project ID | --config PATH [--root PATH]) [--json]`** runs a
-  confined, read-only integrity audit across all visible Markdown documents inside `docsRoot`
+- **`docs check (--workspace PATH | --project ID | --config PATH [--root PATH]) [--errors-only] [--json]`**
+  runs a confined, read-only integrity audit across all visible Markdown documents inside `docsRoot`
   without writing files, probing outside `docsRoot`, or invoking Git. Checks unreadable/oversized
   files (`document-unreadable`), unclosed frontmatter (`unclosed-frontmatter`), broken internal
   Markdown links (`broken-link`), out-of-root relative link warnings (`external-relative-link`),
   duplicate ADR numbers (`duplicate-adr-number`), ADR frontmatter `number` mismatches
   (`adr-frontmatter-mismatch`) and missing ADR `title`/`status` warnings (`adr-missing-metadata`).
-  Exits `0` when zero errors are found (warnings allowed), `1` when errors are found (emitting the
-  completed sanitized text or JSON report to stdout alongside a summary on stderr) or when binding
-  fails (empty stdout), and `2` on usage errors.
+  Pass `--errors-only` to hide warning rows while keeping exact `totals.warnings`. Exits `0` when
+  zero errors are found (warnings allowed), `1` when errors are found (emitting the completed
+  sanitized text or JSON report to stdout alongside a summary on stderr) or when binding fails
+  (empty stdout), and `2` on usage errors.
 
 All document commands open a fresh read-only session even for writable registrations. They do not
 read stdin. Missing, blank or option-like operands, conflicting `--workspace` and `--project`
@@ -226,9 +227,12 @@ lore tui onboard --workspace /example/dashboard
   `--config PATH [--root PATH]`), verifies the binding before launch and always runs Lore's stdio
   MCP server read-only. In `2 ADRs` (when launched with `--workspace` or `--project`), pressing `n`
   opens an inline title prompt to preview a numbered ADR scaffold read-only via `lore adr template`
-  without writing files. In the `4 Skills` view on `learn` (when launched with `--workspace` or
-  `--project`), opt-in `p` / `d` / `X` shortcuts record, remove or clear local learning progress
-  after explicit `[y/N]` confirmation by delegating atomic writes to `lore skill progress`.
+  without writing files. In `3 Overview` (when launched with `--workspace` or `--project`), Lore
+  displays read-only diagnostic and `lore docs check` audit counts and lets you press `d` to inspect
+  audit findings (`Enter` jumps straight to reading the affected document). In the `4 Skills` view
+  on `learn` (when launched with `--workspace` or `--project`), opt-in `p` / `d` / `X` shortcuts
+  record, remove or clear local learning progress after explicit `[y/N]` confirmation by delegating
+  atomic writes to `lore skill progress`.
 - **`onboard` mode** runs a `Huh` form to register a project or link checkouts with live
   `lore policy check` validation, a verified policy summary and command preview, and explicit
   confirmation, delegating atomic registry writes to Lore's own CLI. Passing `--workspace PATH`

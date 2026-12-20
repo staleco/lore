@@ -116,7 +116,8 @@ const toc = [
 				<span class="mono-code text-ink">lore docs check (--workspace | --project | --config)</span>
 				<span>
 					Audit internal Markdown links, frontmatter, file limits, and ADR numbering strictly inside{' '}
-					<code>docsRoot</code> read-only (supports <code>--json</code>).
+					<code>docsRoot</code> read-only (supports <code>--errors-only</code> and{' '}
+					<code>--json</code>).
 				</span>
 				<span class="mono-label text-cobalt">Audit</span>
 			</div>
@@ -391,7 +392,7 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 		<TerminalCard
 			title="Optional Charm TUI · Build & launch"
 			code={`pnpm run build:tui
-lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · n ADR template · f focus · e template · p/d/X progress · t theme · ? help · q quit
+lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · n ADR template · d audit findings · f focus · e template · p/d/X progress · t theme · ? help · q quit
 lore tui onboard             # Guided Huh wizard with live policy check, preview and explicit confirmation
 lore tui onboard --workspace /example/dashboard  # Prefill from opt-in assisted discovery
 pnpm run demos:record -- --dry-run

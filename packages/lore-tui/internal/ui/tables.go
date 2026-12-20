@@ -115,13 +115,18 @@ func (m *Model) syncTablesLayout(innerWidth, bodyHeight int) {
 	m.adrTable.SetStyles(m.theme.TableStyles())
 
 	overviewH := tableH
-	if m.hasDiagnostics {
+	if m.hasDiagnostics || m.auditUI.hasAudit {
 		overviewH = max(3, tableH-1)
 	}
 	m.overviewTable.SetColumns(overviewColumns(innerWidth))
 	m.overviewTable.SetWidth(innerWidth)
 	m.overviewTable.SetHeight(overviewH)
 	m.overviewTable.SetStyles(m.theme.TableStyles())
+
+	m.auditUI.table.SetColumns(auditColumns(innerWidth))
+	m.auditUI.table.SetWidth(innerWidth)
+	m.auditUI.table.SetHeight(overviewH)
+	m.auditUI.table.SetStyles(m.theme.TableStyles())
 }
 
 func (m *Model) populateAdrTable() {
@@ -174,6 +179,9 @@ func (m Model) readPathCmd(docPath string) tea.Cmd {
 }
 
 func (m Model) handleTableKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if next, cmd, handled := m.handleAuditOverviewKey(msg); handled {
+		return next, cmd
+	}
 	if m.mode == modeAdrTable && m.adrTemplateUI.preview != nil {
 		switch msg.String() {
 		case "esc":
@@ -333,11 +341,17 @@ func (m Model) renderOverviewPane(width, height int) string {
 	divider := m.theme.Divider.Render(strings.Repeat("─", max(1, width-2)))
 
 	body := m.overviewTable.View()
-	if len(m.describe.Categories) == 0 && !m.loading {
+	if m.auditUI.showFindings {
+		if len(m.auditUI.summary.Findings) == 0 {
+			body = m.theme.Muted.Render("Docs audit clean — 0 findings.")
+		} else {
+			body = m.auditUI.table.View()
+		}
+	} else if len(m.describe.Categories) == 0 && !m.loading {
 		body = m.theme.Muted.Render("No categories reported by server.")
 	}
 	lines := []string{strings.Join(meta, " ")}
-	if strip := m.renderDiagnosticsStrip(); strip != "" {
+	if strip := m.renderOverviewHealthStrip(); strip != "" {
 		lines = append(lines, strip)
 	}
 	lines = append(lines, divider, body)
