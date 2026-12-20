@@ -75,6 +75,7 @@ lore list --category decisions --status accepted --project atlas
 lore adr list --status accepted --workspace /example/dashboard
 lore adr read 4 --project atlas
 lore adr next --project atlas
+lore adr template "Use retry queue" --project atlas
 ```
 
 - **`search QUERY`** matches a case-insensitive literal substring in relative paths and lines,
@@ -97,6 +98,10 @@ lore adr next --project atlas
   `4` or `0004`) and prints its Markdown. Missing, over-width or ambiguous numbers exit `1`.
 - **`adr next`** prints the highest existing ADR number (`none` if empty), next padded number,
   bucket directory (omitted for flat `"bucketSize": null` policies) and suggested filename prefix.
+- **`adr template TITLE [--slug SLUG] [--status VALUE]`** prints a read-only, policy-compliant ADR
+  Markdown scaffold (with frontmatter `number`, `title`, ISO `date`, `status` defaulting to
+  `proposed` and standard sections) to stdout without creating files. Pass `--json` to inspect both
+  `suggestedPath` (respecting bucketed or flat `adr` policies) and `content`.
 
 All document commands open a fresh read-only session even for writable registrations. They do not
 read stdin. Missing, blank or option-like operands, conflicting `--workspace` and `--project`
@@ -332,6 +337,7 @@ advice on stderr, while exit `2` usage errors and aborted runs keep stdout empty
 | `lore search ... --json`                           | `{ query, results, returnedFiles, totalMatchedFiles, truncated, appliedLimit, appliedMaxMatchesPerFile }`                  |
 | `lore read ... --json`, `lore adr read ... --json` | `{ path, frontmatter, content, totalLines, startLine, endLine, bytes }`                                                    |
 | `lore adr next ... --json`                         | `{ highestNumber, nextNumber, bucketDirectory, suggestedPathPrefix }`                                                      |
+| `lore adr template TITLE ... --json`               | `{ number, slug, suggestedPath, bucketDirectory, title, date, status, content }`                                           |
 | `lore discovery --json`                            | `{ discovery }`                                                                                                            |
 | `lore project list --json`                         | `{ projects: [{ id, readOnly, repositoryCount }] }` _(no workstation paths)_                                               |
 | `lore project show ID --json`                      | `{ id, policyPath, docsRoot, readOnly, repositories }`                                                                     |

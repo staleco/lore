@@ -149,6 +149,24 @@ describe('read-only CLI --json contract', () => {
 			suggestedPathPrefix: 'decisions/0005-',
 		});
 
+		const adrTemplate = await execCli([
+			'adr',
+			'template',
+			'Use retry queue',
+			'--project',
+			'atlas',
+			'--json',
+		]);
+		expect(adrTemplate.code).toBe(0);
+		expect(adrTemplate.stderr).toBe('');
+		expect(JSON.parse(adrTemplate.stdout)).toMatchObject({
+			number: '0005',
+			slug: 'use-retry-queue',
+			suggestedPath: 'decisions/0005-use-retry-queue.md',
+			bucketDirectory: null,
+			status: 'proposed',
+		});
+
 		const skillList = await execCli(['skill', 'list', '--json']);
 		expect(skillList.code).toBe(0);
 		expect(

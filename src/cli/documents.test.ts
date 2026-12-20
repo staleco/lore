@@ -218,4 +218,80 @@ it('rejects unknown projects, missing ADRs and duplicate ADR numbers without lea
 	const exhausted = await cli('adr', 'next', '--project', 'meridian');
 	expect(exhausted).toMatchObject({ code: 1, stdout: '' });
 	expect(exhausted.stderr).toContain('exhausted');
+
+	const exhaustedTemplate = await cli('adr', 'template', 'Retry policy', '--project', 'meridian');
+	expect(exhaustedTemplate).toMatchObject({ code: 1, stdout: '' });
+	expect(exhaustedTemplate.stderr).toContain('exhausted');
+});
+
+it('scaffolds numbered ADR templates read-only across bucketed and flat policies', async () => {
+	const { app, atlas } = workspace();
+	atlas.seed(
+		'decisions/000-025/0004-ownership.md',
+		'---\nnumber: "0004"\ntitle: Ownership\nstatus: accepted\n---\n',
+	);
+
+	const bucketed = await cli('adr', 'template', 'Use retry: queue & backoff', '--workspace', app);
+	expect(bucketed.code).toBe(0);
+	expect(bucketed.stderr).toBe('');
+	expect(bucketed.stdout).toContain("number: '0005'");
+	expect(bucketed.stdout).toContain('title: "Use retry: queue & backoff"');
+	expect(bucketed.stdout).toContain('status: proposed');
+	expect(bucketed.stdout).toContain('# Use retry: queue & backoff');
+	expect(bucketed.stdout).toContain('## Context');
+	expect(bucketed.stdout).toContain('## Consequences');
+
+	writeFileSync(
+		atlas.policyPath,
+		JSON.stringify({
+			...atlas.policy,
+			adr: { directory: 'decisions', digits: 4, bucketSize: null },
+		}),
+	);
+
+	const flatJson = await cli(
+		'adr',
+		'template',
+		'Queue Retries',
+		'--slug',
+		'custom-retries',
+		'--status',
+		'accepted',
+		'--project',
+		'atlas',
+		'--json',
+	);
+	expect(flatJson.code).toBe(0);
+	expect(flatJson.stderr).toBe('');
+	const parsed = JSON.parse(flatJson.stdout) as {
+		number: string;
+		slug: string;
+		suggestedPath: string;
+		bucketDirectory: string | null;
+		status: string;
+		content: string;
+	};
+	expect(parsed.number).toBe('0005');
+	expect(parsed.slug).toBe('custom-retries');
+	expect(parsed.suggestedPath).toBe('decisions/0005-custom-retries.md');
+	expect(parsed.bucketDirectory).toBeNull();
+	expect(parsed.status).toBe('accepted');
+	expect(parsed.content).toContain("number: '0005'");
+	expect(parsed.content).toContain('status: accepted');
+
+	// Verify read-only: no files created under decisions/
+	const listAfter = await cli('adr', 'list', '--project', 'atlas');
+	expect(listAfter.stdout).not.toContain('0005-custom-retries.md');
+
+	// Usage errors exit 2 with empty stdout
+	for (const badArgs of [
+		['adr', 'template', '--project', 'atlas'],
+		['adr', 'template', '!!!', '--project', 'atlas'],
+		['adr', 'template', 'Valid', '--slug', 'Bad_Slug', '--project', 'atlas'],
+		['adr', 'template', 'Valid', '--status', 'bad\nstatus', '--project', 'atlas'],
+	]) {
+		const bad = await cli(...badArgs);
+		expect(bad.code, badArgs.join(' ')).toBe(2);
+		expect(bad.stdout, badArgs.join(' ')).toBe('');
+	}
 });

@@ -1,3 +1,4 @@
+import { slugifyAdrTitle, validateAdrSlug, validateAdrTitle } from '../core/decisions/template.ts';
 import { isVisibleName } from '../filesystem/paths.ts';
 import { validWorkspace } from '../projects/workspace.ts';
 import { flags, UsageError } from './options.ts';
@@ -25,6 +26,12 @@ export type DocumentCommand = DocumentSelector & { readonly json?: true } & (
 		| { readonly action: 'adr-list'; readonly status?: string; readonly limit?: number }
 		| { readonly action: 'adr-read'; readonly adrNumber: string }
 		| { readonly action: 'adr-next' }
+		| {
+				readonly action: 'adr-template';
+				readonly title: string;
+				readonly slug: string;
+				readonly status?: string;
+		  }
 	);
 
 export function workspacePath(path?: string) {
@@ -111,7 +118,38 @@ function adrArguments(args: string[]): DocumentCommand {
 		const values = flags(rest, SELECTOR_OPTIONS);
 		return { action: 'adr-next', ...selector(values), ...(values.json && { json: true }) };
 	}
-	throw new UsageError('Expected adr list, read or next. Check the arguments.');
+	if (subcommand === 'template') {
+		const [rawTitle, ...options] = rest;
+		if (!rawTitle || rawTitle.startsWith('-')) {
+			throw new UsageError('Supply an ADR title before --workspace or --project.');
+		}
+		const values = flags(options, {
+			...SELECTOR_OPTIONS,
+			slug: { type: 'string' },
+			status: { type: 'string' },
+		});
+		let title: string;
+		let slug: string;
+		try {
+			title = validateAdrTitle(rawTitle);
+			slug = values.slug !== undefined ? validateAdrSlug(values.slug) : slugifyAdrTitle(title);
+		} catch (error) {
+			throw new UsageError(error instanceof Error ? error.message : 'Invalid ADR template input.');
+		}
+		const status = nonblank(values.status, 'status');
+		if (status !== undefined && /[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/u.test(status)) {
+			throw new UsageError('Provide a single-line printable --status value.');
+		}
+		return {
+			action: 'adr-template',
+			...selector(values),
+			...(values.json && { json: true }),
+			title,
+			slug,
+			...(status !== undefined && { status }),
+		};
+	}
+	throw new UsageError('Expected adr list, read, next or template. Check the arguments.');
 }
 
 /** Validate document and ADR commands before resolving any workspace or registered project. */
