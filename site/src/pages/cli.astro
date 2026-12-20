@@ -4,6 +4,7 @@ import TerminalCard from '../components/TerminalCard.astro';
 import DocCallout from '../components/DocCallout.astro';
 import DemoShowcase from '../components/DemoShowcase.astro';
 import { buildFlagshipNav } from '../lib/site-nav.ts';
+import { LORE_VERSION } from '../lib/version.ts';
 
 const navGroups = buildFlagshipNav('/cli/');
 const toc = [
@@ -139,7 +140,7 @@ const toc = [
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore version [--json]</span>
 				<span>
-					Print installed CLI and manifest version (<code>lore 0.0.0</code>). Pass{' '}
+					Print installed CLI and manifest version (<code>lore {LORE_VERSION}</code>). Pass{' '}
 					<code>--json</code> on any read-only data command (<code>version</code>, <code>list</code>,{' '}
 					<code>search</code>, <code>read</code>, <code>adr</code>, <code>discovery</code>,{' '}
 					<code>project list/show</code>, <code>skill list/show</code>,{' '}

@@ -1,13 +1,14 @@
 # Implementation roadmap
 
-**Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (unreleased).** The
-[CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
-update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
-checkouts. The [OpenCode plugin](#opencode-first) has passed single-project, concurrent read,
-second-checkout/fresh-restart, dual-consent write/edit and live restoration checks (MVP 3N, 6A and
-6B); remaining Level 5 live isolation items (in-flight closure cutoff, host history isolation and
-stronger OS sandboxing) remain [delayed until upgraded hardware](#after-a-mac-upgrade). The version
-targets below describe the longer release plan. No milestone automatically switches a client.
+**Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (`v0.1.0`, local
+pre-1.0).** The [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple
+checkouts in one update. Developers can [search and read](../reference/cli.md#document-commands)
+directly from linked checkouts. The [OpenCode plugin](#opencode-first) has passed single-project,
+concurrent read, second-checkout/fresh-restart, dual-consent write/edit and live restoration checks
+(MVP 3N, 6A and 6B); remaining Level 5 live isolation items (in-flight closure cutoff, host history
+isolation and stronger OS sandboxing) remain
+[delayed until upgraded hardware](#after-a-mac-upgrade). The version targets below describe the
+longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -249,7 +250,7 @@ the only way to meet one of those requirements, that trial stays blocked.
 
 ## Assisted discovery
 
-**CLI and TUI onboarding implemented (unreleased), opt-in.** Workspace selection and MCP sessions
+**CLI and TUI onboarding implemented (local pre-1.0), opt-in.** Workspace selection and MCP sessions
 still require explicit repository links. Opt in with `lore discovery set assisted`, then run
 `lore discover --workspace PATH` to inspect an unlinked checkout boundary for `lore.config.json` or
 `docs/` without scanning Markdown or mutating the registry. Pass `--prompt` in an interactive TTY
@@ -260,7 +261,7 @@ from the same read-only discovery check while still requiring explicit confirmat
 
 ## Developer enablement
 
-**Read-only skill CLI, MCP Prompts, TUI view and opt-in local progress implemented (unreleased) ·
+**Read-only skill CLI, MCP Prompts, TUI view and opt-in local progress implemented (local pre-1.0) ·
 [ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
 [ADR 0017](../decisions/0017-optional-learning-progress.md).** The
 [developer enablement proposal](developer-enablement.md) defines guided orientation (`onboard`),
@@ -275,8 +276,8 @@ Client-specific slash-command installation remains deferred.
 
 ## Optional Charm TUI package
 
-**Read-only browser implemented (unreleased) · [ADR 0014](../decisions/0014-charm-tui-package.md) ·
-[Charm TUI plan](charm-tui.md).** The optional Go Charm v2 companion (`packages/lore-tui`,
+**Read-only browser implemented (local pre-1.0) · [ADR 0014](../decisions/0014-charm-tui-package.md)
+· [Charm TUI plan](charm-tui.md).** The optional Go Charm v2 companion (`packages/lore-tui`,
 `@staleco/lore-tui`) runs as a stdio MCP client behind `lore tui`, leaving core confinement, policy
 enforcement and zero-dependency Node.js 24 execution inside `@staleco/lore`.
 

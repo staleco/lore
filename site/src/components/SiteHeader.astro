@@ -2,6 +2,7 @@
 import BrandMark from './BrandMark.astro';
 import StatusBadge from './StatusBadge.astro';
 import { withBase } from '../lib/paths.ts';
+import { LORE_RELEASE_BADGE } from '../lib/version.ts';
 
 export type NavSection = 'home' | 'getting-started' | 'cli' | 'mcp' | 'clients' | 'docs';
 
@@ -46,7 +47,7 @@ const links: ReadonlyArray<{ id: NavSection; label: string; href: string }> = [
 		</nav>
 
 		<div class="header-utils">
-			<StatusBadge tone="experimental">Unreleased · v0.0.0</StatusBadge>
+			<StatusBadge tone="experimental">{LORE_RELEASE_BADGE}</StatusBadge>
 			<button
 				type="button"
 				id="theme-toggle"

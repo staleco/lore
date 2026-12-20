@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	loretui "github.com/staleco/lore/packages/lore-tui"
 	"github.com/staleco/lore/packages/lore-tui/internal/debuglog"
 )
 
@@ -190,7 +191,7 @@ func (c *Client) initialize() error {
 		"capabilities":    map[string]any{},
 		"clientInfo": map[string]string{
 			"name":    "lore-tui",
-			"version": "0.0.0",
+			"version": loretui.Version(),
 		},
 	}
 	if _, err := c.call("initialize", params); err != nil {

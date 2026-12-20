@@ -12,7 +12,7 @@
 
 <br>
 
-[![Status: Unreleased](https://img.shields.io/badge/status-unreleased-2653d6?style=for-the-badge)](docs/plans/roadmap.md)
+[![Version: v0.1.0](https://img.shields.io/badge/version-v0.1.0-2653d6?style=for-the-badge)](CHANGELOG.md)
 [![Node.js 24 · Zero Deps](https://img.shields.io/badge/node_24-zero_deps-1d7a52?style=for-the-badge&logo=nodedotjs&logoColor=white)](package.json)
 [![MCP 2025-06-18](https://img.shields.io/badge/MCP-2025--06--18-7a56b8?style=for-the-badge)](docs/reference/mcp-compatibility.md)
 [![Charm TUI · Go 1.26](https://img.shields.io/badge/Charm_TUI-Go_1.26-d65c8a?style=for-the-badge&logo=go&logoColor=white)](docs/guides/charm-tui.md)

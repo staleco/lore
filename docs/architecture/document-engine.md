@@ -1,6 +1,6 @@
 # Document engine
 
-**Status: internal, unreleased.** The [engine factory](../../src/core/documentEngine.ts) exposes
+**Status: internal (local pre-1.0).** The [engine factory](../../src/core/documentEngine.ts) exposes
 seven synchronous operations on one [bound session](../../src/projects/projectSession.ts). The
 [MCP server](mcp-server.md) calls this internal interface. The engine has no dependency on the
 transport, global project selection or a background index.

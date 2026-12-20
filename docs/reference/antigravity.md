@@ -1,8 +1,8 @@
 # Inspect an Antigravity MCP configuration
 
-**Implemented, unreleased.** `status` and `doctor` inspect a single `mcp_config.json` file in the
-format shared by the Antigravity App, IDE and CLI. Lore reads only the file you name. It never runs
-a configured command, starts Antigravity or edits settings.
+**Implemented (local pre-1.0).** `status` and `doctor` inspect a single `mcp_config.json` file in
+the format shared by the Antigravity App, IDE and CLI. Lore reads only the file you name. It never
+runs a configured command, starts Antigravity or edits settings.
 
 ## Check a registration
 

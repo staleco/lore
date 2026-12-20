@@ -1,6 +1,6 @@
 # MCP compatibility contract
 
-**Implemented, unreleased.** The [local server](../guides/local-mcp-server.md) requires either
+**Implemented (local pre-1.0).** The [local server](../guides/local-mcp-server.md) requires either
 `--config PATH` or `--workspace PATH` and defaults to read-only.
 [Contract tests](../../tests/compatibility/mcpContract.test.ts) exercise both access modes on fresh
 synthetic trees.

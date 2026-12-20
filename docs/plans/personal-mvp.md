@@ -28,13 +28,13 @@ read [ADR 0004](../decisions/0004-ownership.md) through the account-wide plugin.
 [observed results](../reference/client-compatibility.md#mvp-3n-experimental-global-installation) and
 [first-link workaround](../guides/opencode-adapter.md#check-evidence).
 
-**MVP 2 · Project onboarding (unreleased).** [Register a project](../guides/manage-projects.md) and
-link several repositories with one `lore project add` command. Repeat `--repo` on `lore link` to add
-more. A conflict rejects the entire batch. Check a binding with `lore status --workspace PATH`. An
-unlinked workspace gets instructions for selecting a project and linking the checkout.
+**MVP 2 · Project onboarding (local pre-1.0).** [Register a project](../guides/manage-projects.md)
+and link several repositories with one `lore project add` command. Repeat `--repo` on `lore link` to
+add more. A conflict rejects the entire batch. Check a binding with `lore status --workspace PATH`.
+An unlinked workspace gets instructions for selecting a project and linking the checkout.
 [Registry tests](../../tests/integration/registry.test.ts) cover the workflow and conflict recovery.
 
-**Direct use · read-only CLI (unreleased).**
+**Direct use · read-only CLI (local pre-1.0).**
 [Search and read](../reference/cli.md#document-commands) with an explicit `--workspace` in each
 terminal. The [CLI tests](../../src/cli/documents.test.ts) cover project selection, relinking,
 policy limits and denial. Direct use does not establish a client connection or satisfy MVP 6.

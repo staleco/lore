@@ -4,6 +4,7 @@ import TerminalCard from '../components/TerminalCard.astro';
 import DocCallout from '../components/DocCallout.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import { buildFlagshipNav } from '../lib/site-nav.ts';
+import { LORE_VERSION_TAG } from '../lib/version.ts';
 
 const navGroups = buildFlagshipNav('/clients/');
 const toc = [
@@ -47,7 +48,7 @@ const toc = [
 	<header class="article-header">
 		<div class="coord-strip" style="margin-bottom: 0;">
 			<span class="mono-label text-cobalt">05 // Reference / Client Compatibility</span>
-			<span class="mono-label text-muted">Unreleased · No client at level 5+</span>
+			<span class="mono-label text-muted">{LORE_VERSION_TAG} · No client at level 5+</span>
 		</div>
 
 		<div>

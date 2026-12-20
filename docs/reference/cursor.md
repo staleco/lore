@@ -1,9 +1,9 @@
 # Inspect a Cursor MCP registration
 
-**Implemented, unreleased.** Use `status` or `doctor` to check one Cursor `mcp.json` file. Supply
-the absolute path to a project file (`.cursor/mcp.json`) or a personal file (`~/.cursor/mcp.json`).
-Lore reads only the file you name. It does not start Cursor, run a configured command, contact a
-remote service or edit settings.
+**Implemented (local pre-1.0).** Use `status` or `doctor` to check one Cursor `mcp.json` file.
+Supply the absolute path to a project file (`.cursor/mcp.json`) or a personal file
+(`~/.cursor/mcp.json`). Lore reads only the file you name. It does not start Cursor, run a
+configured command, contact a remote service or edit settings.
 
 ## Check a launch
 

@@ -1,6 +1,6 @@
 # Charm TUI and terminal design plan
 
-**Status: read-only browser implemented (unreleased) ·
+**Status: read-only browser implemented (local pre-1.0) ·
 [ADR 0014](../decisions/0014-charm-tui-package.md).** This plan defines which
 [Charm](https://charm.land/) libraries and tools Lore incorporates, how Lore's brand theme maps to
 the terminal, and the phased milestones for interactive terminal polish.
@@ -9,14 +9,14 @@ the terminal, and the phased milestones for interactive terminal polish.
 
 ### Embedded in `@staleco/lore-tui` (Go companion package)
 
-| Product                                    | Status                   | Role in Lore                                                                                                                                                                                                                                       |
-| ------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Bubble Tea** (`charm.land/bubbletea/v2`) | Implemented (unreleased) | Core TUI state machine and event loop behind `lore tui`.                                                                                                                                                                                           |
-| **Lip Gloss** (`charm.land/lipgloss/v2`)   | Implemented (unreleased) | Adaptive dark/light layout, borders, status pills and typography hierarchy.                                                                                                                                                                        |
-| **Bubbles** (`charm.land/bubbles/v2`)      | Implemented (unreleased) | Interactive widgets (`viewport`, `textinput`, `spinner`, `help`, `key`, `table` for ADR and project overview views).                                                                                                                               |
-| **Glamour** (`charm.land/glamour/v2`)      | Implemented (unreleased) | Lore-themed Markdown rendering and syntax-highlighted code blocks in `lore tui`.                                                                                                                                                                   |
-| **Log** (`charm.land/log/v2`)              | Implemented (unreleased) | Optional sanitized stderr debug logging (`--debug`); never logs document text or writes to stdout.                                                                                                                                                 |
-| **Huh** (`charm.land/huh/v2`)              | Implemented (unreleased) | Interactive project onboarding and checkout-linking wizard (`lore tui onboard`), delegating atomic writes to Lore's CLI; post-MVP [assisted discovery](roadmap.md#assisted-discovery) and [developer enablement](developer-enablement.md) planned. |
+| Product                                    | Status              | Role in Lore                                                                                                                                                                                                                                       |
+| ------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bubble Tea** (`charm.land/bubbletea/v2`) | Implemented (local) | Core TUI state machine and event loop behind `lore tui`.                                                                                                                                                                                           |
+| **Lip Gloss** (`charm.land/lipgloss/v2`)   | Implemented (local) | Adaptive dark/light layout, borders, status pills and typography hierarchy.                                                                                                                                                                        |
+| **Bubbles** (`charm.land/bubbles/v2`)      | Implemented (local) | Interactive widgets (`viewport`, `textinput`, `spinner`, `help`, `key`, `table` for ADR and project overview views).                                                                                                                               |
+| **Glamour** (`charm.land/glamour/v2`)      | Implemented (local) | Lore-themed Markdown rendering and syntax-highlighted code blocks in `lore tui`.                                                                                                                                                                   |
+| **Log** (`charm.land/log/v2`)              | Implemented (local) | Optional sanitized stderr debug logging (`--debug`); never logs document text or writes to stdout.                                                                                                                                                 |
+| **Huh** (`charm.land/huh/v2`)              | Implemented (local) | Interactive project onboarding and checkout-linking wizard (`lore tui onboard`), delegating atomic writes to Lore's CLI; post-MVP [assisted discovery](roadmap.md#assisted-discovery) and [developer enablement](developer-enablement.md) planned. |
 
 ### External ecosystem tooling (not embedded in Lore's runtime)
 
@@ -69,7 +69,7 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 
 ## Milestones
 
-### T1 — Lore-themed Charm TUI polish _(implemented, unreleased)_
+### T1 — Lore-themed Charm TUI polish _(implemented, local)_
 
 - Replace placeholder ANSI colors in `packages/lore-tui` with the exact Illuminated Twilight /
   Archival Drafting Paper Lip Gloss v2 palette and custom Glamour v2 Markdown stylesheet.
@@ -81,14 +81,14 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
   and scroll progress indicator.
 - Add optional sanitized stderr debug logging (`--debug`).
 
-### T2 — Lore-themed TTY output for non-interactive CLI _(implemented, unreleased)_
+### T2 — Lore-themed TTY output for non-interactive CLI _(implemented, local)_
 
 - Add a zero-dependency Node 24 TTY theme helper (`src/cli/theme.ts`) using Lore's semantic palette
   only on interactive TTY stdout when `NO_COLOR` is unset.
 - Style `status`, `doctor` (`PASS`/`WARN`/`FAIL`), `search`, `list`, `adr` and `project list` while
   keeping piped/test output 100% plain text.
 
-### T3 — Interactive `Huh` workflows _(onboarding, linking and discovery prefill implemented, unreleased)_
+### T3 — Interactive `Huh` workflows _(onboarding, linking and discovery prefill implemented, local)_
 
 - **Implemented:** `lore tui onboard` (`charm.land/huh/v2`) provides a Lore-themed guided wizard for
   registering a project or linking checkouts with live validation, command preview and explicit
@@ -98,7 +98,7 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 - **Planned:** Interactive client preview/consent flows once a client reaches verified installation
   status.
 
-### T4 — Synthetic `VHS` / `Freeze` demos and `Crush` evaluation _(demo harness implemented, unreleased)_
+### T4 — Synthetic `VHS` / `Freeze` demos and `Crush` evaluation _(demo harness implemented, local)_
 
 - **Implemented:** Reproducible `VHS` tapes (`scripts/demos/tapes/*.tape`), Lore Illuminated
   Twilight `Freeze` config (`scripts/demos/freeze.json`), disposable synthetic Atlas fixture

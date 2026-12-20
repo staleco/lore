@@ -1,6 +1,6 @@
 # Developer enablement: onboarding, learning and code review
 
-**Implemented for CLI, MCP Prompts, Charm TUI and opt-in local progress (unreleased) ·
+**Implemented for CLI, MCP Prompts, Charm TUI and opt-in local progress (local pre-1.0) ·
 [ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
 [ADR 0017](../decisions/0017-optional-learning-progress.md).** Run `lore skill list` or
 `lore skill show onboard|learn|review` (optionally with `--focus TEXT` and `--workspace PATH` or
