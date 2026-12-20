@@ -36,12 +36,27 @@ Type "confinement"
 Enter
 Sleep 1.5s
 
-# Inspect ADR table (2), Project overview (3) and Read-only skills (4), then return to Docs (1)
+# Inspect ADR table (2) with read-only template preview, Overview (3) with audit toggle, and Skills (4) with template preview
 Type "2"
+Sleep 1.2s
+Type "n"
+Sleep 400ms
+Type "Use retry queue"
+Enter
 Sleep 1.5s
+Escape
+Sleep 600ms
 Type "3"
 Sleep 1.5s
+Type "d"
+Sleep 1.2s
+Escape
+Sleep 600ms
 Type "4"
+Sleep 1.2s
+Type "e"
+Sleep 1.2s
+Type "e"
 Sleep 1.2s
 Type "f"
 Sleep 400ms

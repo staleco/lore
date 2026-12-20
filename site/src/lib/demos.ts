@@ -25,11 +25,11 @@ export const SITE_DEMO_SPECS: readonly SiteDemoSpec[] = [
 		id: 'tui-browse',
 		fileName: 'tui-browse.gif',
 		kind: 'vhs',
-		title: 'Charm TUI · Docs browser, ADR table & overview',
+		title: 'Charm TUI · Docs, ADR templates, audit & skills',
 		command: 'lore tui --project atlas',
-		alt: 'Animated terminal recording of the Lore Charm TUI browsing synthetic Atlas docs, switching to ADR and project overview tables, searching, and toggling light and dark themes.',
+		alt: 'Animated terminal recording of the Lore Charm TUI browsing synthetic Atlas docs, previewing an ADR template, toggling overview audit findings, cycling skill templates, and switching themes.',
 		caption:
-			'Read-only Bubble Tea / Glamour browser with ADR (2) and overview (3) tables, live search, and theme switching.',
+			'Read-only Bubble Tea / Glamour browser with ADR template preview (2), overview diagnostics & audit findings (3), skill templates (4), search, and theme switching.',
 	},
 	{
 		id: 'tui-onboard',
@@ -45,9 +45,9 @@ export const SITE_DEMO_SPECS: readonly SiteDemoSpec[] = [
 		id: 'cli-browse',
 		fileName: 'cli-browse.gif',
 		kind: 'vhs',
-		title: 'TTY CLI · List, search, ADRs & doctor',
-		command: 'lore list --project atlas && lore search "confinement" --project atlas',
-		alt: 'Animated terminal recording of themed Lore CLI commands listing documents, searching for confinement, listing ADRs, and running lore doctor on synthetic Atlas.',
+		title: 'TTY CLI · List, search, ADRs, audit & status',
+		command: 'lore list --project atlas && lore docs check --project atlas',
+		alt: 'Animated terminal recording of themed Lore CLI commands listing documents, searching for confinement, listing ADRs, auditing docs, and running lore status on synthetic Atlas.',
 		caption: 'Zero-dependency Node 24 TTY styling honoring NO_COLOR and plain piped output.',
 	},
 	{
@@ -76,6 +76,15 @@ export const SITE_DEMO_SPECS: readonly SiteDemoSpec[] = [
 		command: 'lore adr list --project atlas',
 		alt: 'Static Freeze terminal snapshot of lore adr list --project atlas output in the Illuminated Twilight palette.',
 		caption: 'Policy-aware ADR listing without memorizing the configured decisions directory.',
+	},
+	{
+		id: 'cli-audit',
+		fileName: 'cli-audit.svg',
+		kind: 'freeze',
+		title: 'Snapshot · lore docs check',
+		command: 'lore docs check --project atlas',
+		alt: 'Static Freeze terminal snapshot of lore docs check --project atlas output in the Illuminated Twilight palette.',
+		caption: 'Confined read-only audit verifying internal Markdown links, frontmatter, and ADRs.',
 	},
 ];
 

@@ -53,6 +53,20 @@ describe('createDemoFixture', () => {
 			});
 			expect(status.status).toBe(0);
 			expect(status.stdout).toContain('atlas');
+
+			const docsCheck = spawnSync(loreBin, ['docs', 'check', '--project', 'atlas'], {
+				encoding: 'utf8',
+				env,
+			});
+			expect(docsCheck.status).toBe(0);
+			expect(docsCheck.stdout).toContain('Docs check: verified');
+
+			const policyCheck = spawnSync(loreBin, ['policy', 'check', '--config', fixture.policyPath], {
+				encoding: 'utf8',
+				env,
+			});
+			expect(policyCheck.status).toBe(0);
+			expect(policyCheck.stdout).toContain('Policy: verified');
 		} finally {
 			fixture.cleanup();
 		}
@@ -84,6 +98,9 @@ describe('VHS tapes and Freeze config', () => {
 
 		const cliBrowse = readFileSync(join(TAPES_DIR, 'cli-browse.tape'), 'utf8');
 		expect(cliBrowse).toContain('lore skill list');
+		expect(cliBrowse).toContain('lore docs check --project atlas');
+		expect(cliBrowse).toContain('lore status --workspace');
+		expect(cliBrowse).not.toContain('lore doctor --workspace');
 	});
 });
 
@@ -158,7 +175,7 @@ describe('record.ts', () => {
 			},
 		);
 		expect(invoked.some((entry) => entry.startsWith('vhs '))).toBe(true);
-		expect(invoked.filter((entry) => entry.startsWith('freeze '))).toHaveLength(3);
+		expect(invoked.filter((entry) => entry.startsWith('freeze '))).toHaveLength(4);
 		expect(output).toContain('Recorded synthetic demos');
 	});
 
