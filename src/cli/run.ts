@@ -3,6 +3,7 @@ import { collectStatus } from '../diagnostics/status.ts';
 import { SERVER_INFO } from '../version.ts';
 import { parseCommand } from './arguments.ts';
 import { runClient } from './client.ts';
+import { runCompletion } from './completion.ts';
 import { runDiscover } from './discover.ts';
 import { runDocument } from './documents.ts';
 import { HELP } from './help.ts';
@@ -21,6 +22,7 @@ export async function run(
 	try {
 		const command = parseCommand(argv);
 		if (command.name === 'help') return { code: 0, stdout: `${HELP}\n`, stderr: '' };
+		if (command.name === 'completion') return runCompletion(command.command);
 		if (command.name === 'version') {
 			return {
 				code: 0,

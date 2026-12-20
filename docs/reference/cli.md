@@ -49,6 +49,9 @@ exclude a hostile process racing each operation.
 ## Commands
 
 - `version` or `--version` prints `lore` and the package version, for example `lore 0.1.0`.
+- `completion (zsh | bash | fish)` prints a static read-only shell completion script to stdout
+  without modifying shell profiles or requiring a registry (for example,
+  `source <(lore completion zsh)` or saving to your shell's completion directory).
 - `status` reports the running Node version, availability of this checkout's MCP entrypoint and
   evidence for the requested checks. With no options it inspects only the local installation.
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.
@@ -339,9 +342,9 @@ advice on stderr, while exit `2` usage errors and aborted runs keep stdout empty
 | `lore status [options] --json`                     | `{ command, cli, ok, installation, binding, registry, client, probe, agreement }` _(sanitized facts; emitted on exit 0/1)_ |
 | `lore doctor [options] --json`                     | Same as `status --json` plus `{ checks, totals: { PASS, WARN, FAIL } }` _(emitted on exit 0/1)_                            |
 
-Mutating and interactive commands (`init`, `edit`, `discovery set`, `project add`, `project remove`,
-`link`, `unlink`, `discover`, `skill progress record|remove|clear`, `install`, `restore`, `tui`)
-reject `--json` with exit `2`.
+Mutating, interactive and shell-script commands (`init`, `edit`, `discovery set`, `project add`,
+`project remove`, `link`, `unlink`, `discover`, `skill progress record|remove|clear`, `install`,
+`restore`, `tui`, `completion`) reject `--json` with exit `2`.
 
 | Code | Meaning                                                                                        |
 | ---- | ---------------------------------------------------------------------------------------------- |

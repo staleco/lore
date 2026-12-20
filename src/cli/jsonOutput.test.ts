@@ -351,6 +351,7 @@ describe('read-only CLI --json contract', () => {
 			['skill', 'progress', 'clear', '--project', 'atlas', '--json'],
 			['status', '--project', 'atlas', '--workspace', atlas.base, '--json'],
 			['doctor', '--workspace', atlas.base, '--json'],
+			['completion', 'zsh', '--json'],
 			['tui', '--project', 'atlas', '--json'],
 		]) {
 			const res = await execCli(argv);

@@ -99,9 +99,12 @@ func main() {
 
 		progressStore := ui.NewCLIProgressStore(opts.NodeBin, cliScript, opts.Workspace, projectID)
 		templateLoader := ui.NewCLITemplateLoader(opts.NodeBin, cliScript, opts.Workspace, projectID)
+		diagLoader := ui.NewCLIDiagnosticsLoader(opts.NodeBin, cliScript, opts.Workspace, projectID, opts.Config, opts.Root)
 
 		program := tea.NewProgram(
-			ui.NewModelWithProgressStore(client, progressStore).WithTemplateLoader(templateLoader),
+			ui.NewModelWithProgressStore(client, progressStore).
+				WithTemplateLoader(templateLoader).
+				WithDiagnosticsLoader(diagLoader),
 			tea.WithContext(ctx),
 		)
 		if _, err := program.Run(); err != nil {
