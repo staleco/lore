@@ -188,6 +188,9 @@ function verifySyntheticCli(fixture: DemoFixture, runner: CommandRunner): void {
 		['search', 'confinement', '--project', 'atlas'],
 		['adr', 'list', '--project', 'atlas'],
 		['skill', 'list'],
+		['docs', 'check', '--project', 'atlas'],
+		['policy', 'check', '--config', fixture.policyPath],
+		['status', '--workspace', fixture.workspaceDir],
 	];
 	for (const cmdArgs of checks) {
 		const res = runner(join(fixture.binDir, 'lore'), cmdArgs, env);
@@ -236,6 +239,7 @@ function recordFreeze(fixture: DemoFixture, outputDir: string, runner: CommandRu
 		{ name: 'cli-list', command: 'lore list --project atlas' },
 		{ name: 'cli-search', command: 'lore search "confinement" --project atlas' },
 		{ name: 'cli-adr', command: 'lore adr list --project atlas' },
+		{ name: 'cli-audit', command: 'lore docs check --project atlas' },
 	];
 	for (const snap of snapshots) {
 		const svgPath = join(outputDir, `${snap.name}.svg`);

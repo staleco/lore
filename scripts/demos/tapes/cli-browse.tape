@@ -35,6 +35,10 @@ Type "lore skill list"
 Enter
 Sleep 1.5s
 
-Type "lore doctor --workspace \"$ATLAS_WEB\""
+Type "lore docs check --project atlas"
+Enter
+Sleep 1.8s
+
+Type "lore status --workspace \"$ATLAS_WEB\""
 Enter
 Sleep 2.5s
