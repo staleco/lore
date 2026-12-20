@@ -193,6 +193,16 @@ it('keeps explicit policy and client targets separate', () => {
 			},
 		},
 	});
+	expect(parseCommand(['status', '--workspace', '/app', '--json'])).toEqual({
+		name: 'status',
+		target: { workspace: '/app' },
+		json: true,
+	});
+	expect(parseCommand(['doctor', '--config', '/policy/lore.config.json', '--json'])).toEqual({
+		name: 'doctor',
+		target: { binding: { policyPath: '/policy/lore.config.json' } },
+		json: true,
+	});
 });
 
 it.each([

@@ -32,6 +32,7 @@ stdout/stderr separation, fail-closed exit codes (`0`/`1`/`2`) and zero ANSI col
   - `lore project show ID --json` → `{ id, policyPath, docsRoot, readOnly, repositories }`
   - `lore skill list --json` → `{ skills: [{ name, summary }] }`
   - `lore skill show NAME ... --json` → `{ name, summary, focus, prompt }`
+  - `lore skill template NAME ... --json` → `{ name, format, suggestedFileName, content }`
   - `lore skill progress show ... --json` → `{ projectId, entries }` (empty array when absent; never
     creates files or directories)
 - **Strict stdout/stderr and exit-code contract:**
@@ -40,9 +41,11 @@ stdout/stderr separation, fail-closed exit codes (`0`/`1`/`2`) and zero ANSI col
   - Exit `1` (operational/denial) or exit `2` (usage error): stdout is empty (`""`) and sanitized
     recovery guidance is written to stderr.
 - **Read-only scope boundary:**
-  - Mutating, interactive and diagnostic commands (`init`, `edit`, `discovery set`, `project add`,
+  - Mutating and interactive commands (`init`, `edit`, `discovery set`, `project add`,
     `project remove`, `link`, `unlink`, `discover`, `skill progress record|remove|clear`, `install`,
-    `restore`, `tui`, `status`, `doctor`) reject `--json` with exit `2`.
+    `restore`, `tui`) reject `--json` with exit `2`. Diagnostic commands (`status`, `doctor`) were
+    deferred in this initial slice and subsequently specified in
+    [ADR 0019](0019-diagnostic-json-output.md).
   - Default human-readable output without `--json` remains unchanged.
   - `src/mcp/` and `projects.json` remain untouched.
 

@@ -38,7 +38,7 @@ export async function run(
 		if (command.name === 'skill') return runSkill(command.command);
 		if (command.name === 'tui') return await runTui(command.command);
 		const report = await collectStatus(command.target, stdin, signal);
-		return render(command.name, report);
+		return render(command.name, report, command.json);
 	} catch (error) {
 		if (error instanceof UsageError) {
 			return { code: 2, stdout: '', stderr: `${error.message} See lore --help.\n` };

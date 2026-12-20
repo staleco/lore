@@ -119,6 +119,15 @@ const toc = [
 				<span class="mono-label text-cobalt">Skills</span>
 			</div>
 			<div class="ref-row">
+				<span class="mono-code text-ink">lore skill template NAME [--format]</span>
+				<span>
+					Render copy-ready <code>agent-skill</code> (<code>SKILL.md</code>),{' '}
+					<code>slash-command</code> (<code>$ARGUMENTS</code>), or <code>vscode-prompt</code>{' '}
+					templates to stdout without touching client configs.
+				</span>
+				<span class="mono-label text-cobalt">Templates</span>
+			</div>
+			<div class="ref-row">
 				<span class="mono-code text-ink">lore skill progress show / record / remove / clear</span>
 				<span>
 					Opt-in local learning progress under developer-owned{' '}
@@ -141,10 +150,11 @@ const toc = [
 				<span class="mono-code text-ink">lore version [--json]</span>
 				<span>
 					Print installed CLI and manifest version (<code>lore {LORE_VERSION}</code>). Pass{' '}
-					<code>--json</code> on any read-only data command (<code>version</code>, <code>list</code>,{' '}
-					<code>search</code>, <code>read</code>, <code>adr</code>, <code>discovery</code>,{' '}
-					<code>project list/show</code>, <code>skill list/show</code>,{' '}
-					<code>skill progress show</code>) for unstyled UTF-8 JSON stdout.
+					<code>--json</code> on any read-only data or diagnostic command (<code>version</code>,{' '}
+					<code>list</code>, <code>search</code>, <code>read</code>, <code>adr</code>,{' '}
+					<code>discovery</code>, <code>project list/show</code>,{' '}
+					<code>skill list/show/template</code>, <code>skill progress show</code>,{' '}
+					<code>status</code>, <code>doctor</code>) for unstyled UTF-8 JSON stdout.
 				</span>
 				<span class="mono-label text-cobalt">JSON opt-in</span>
 			</div>
@@ -354,7 +364,7 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 		<TerminalCard
 			title="Optional Charm TUI · Build & launch"
 			code={`pnpm run build:tui
-lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · f focus · t theme · ? help · q quit
+lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · f focus · p/d/X progress · t theme · ? help · q quit
 lore tui onboard             # Guided Huh wizard with preview and explicit confirmation
 lore tui onboard --workspace /example/dashboard  # Prefill from opt-in assisted discovery
 pnpm run demos:record -- --dry-run
