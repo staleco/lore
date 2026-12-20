@@ -5,18 +5,36 @@ on:
     branches: [main]
     paths:
       - 'packages/lore-tui/**'
+      - 'src/core/**'
+      - 'src/diagnostics/**'
       - 'src/mcp/**'
       - 'src/skills/**'
       - 'src/cli/tui*.ts'
       - 'src/cli/skillProgress.ts'
+      - 'src/cli/policy.ts'
+      - 'src/cli/docsCheck.ts'
+      - 'src/cli/documents.ts'
+      - 'src/cli/documentArguments.ts'
+      - 'src/cli/output.ts'
+      - 'src/cli/status.ts'
+      - 'src/cli/doctor.ts'
       - '.github/workflows/tui.yml'
   pull_request:
     paths:
       - 'packages/lore-tui/**'
+      - 'src/core/**'
+      - 'src/diagnostics/**'
       - 'src/mcp/**'
       - 'src/skills/**'
       - 'src/cli/tui*.ts'
       - 'src/cli/skillProgress.ts'
+      - 'src/cli/policy.ts'
+      - 'src/cli/docsCheck.ts'
+      - 'src/cli/documents.ts'
+      - 'src/cli/documentArguments.ts'
+      - 'src/cli/output.ts'
+      - 'src/cli/status.ts'
+      - 'src/cli/doctor.ts'
       - '.github/workflows/tui.yml'
   workflow_dispatch:
 

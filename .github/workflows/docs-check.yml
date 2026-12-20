@@ -6,7 +6,11 @@ on:
     paths:
       - 'site/**'
       - 'docs/**'
+      - 'lore.config.json'
       - 'scripts/docs/**'
+      - 'src/core/documents/audit.ts'
+      - 'src/cli/docsCheck.ts'
+      - 'src/cli/policy.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.node-version'
@@ -15,7 +19,11 @@ on:
     paths:
       - 'site/**'
       - 'docs/**'
+      - 'lore.config.json'
       - 'scripts/docs/**'
+      - 'src/core/documents/audit.ts'
+      - 'src/cli/docsCheck.ts'
+      - 'src/cli/policy.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.node-version'
@@ -40,6 +48,10 @@ jobs:
       - uses: ./.github/actions/setup-node-pnpm
         with:
           install: 'true'
+      - name: Verify Lore policy and audit repository docs
+        run: |
+          node src/cli/main.ts policy check --config "$PWD/lore.config.json"
+          node src/cli/main.ts docs check --config "$PWD/lore.config.json" --errors-only
       - name: Build Astro docs site
         env:
           ASTRO_TELEMETRY_DISABLED: '1'

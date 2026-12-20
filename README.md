@@ -72,9 +72,9 @@ tools and 3 enablement prompts unless both the registry and `--read-write` opt i
 
 ### Zero-dep core + Charm TUI
 
-Runs natively on Node.js 24 TypeScript (`lore search`, `read`, `list`, `adr`, `skill`, `status`,
-`doctor`). Add the optional Go Charm v2 TUI (`lore tui`) for full-screen docs, ADRs, skills, and
-onboarding.
+Runs natively on Node.js 24 TypeScript (`lore search`, `read`, `list`, `adr`, `docs check`,
+`policy`, `skill`, `status`, `doctor`, `completion`). Add the optional Go Charm v2 TUI (`lore tui`)
+for full-screen docs, ADRs, audits, skills, and onboarding.
 
 </td>
 </tr>
@@ -100,10 +100,19 @@ lore search "0004-ownership.md" --workspace "$PWD"
 <summary><strong>More workflows — multi-repo, skills, Charm TUI, and direct MCP</strong></summary>
 
 ```sh
+# Scaffold and validate a project policy or audit docs offline (read-only)
+lore policy template > /example/atlas/lore.config.json
+lore policy check --config "$PWD/lore.config.json"
+lore docs check --config "$PWD/lore.config.json" --errors-only
+
 # Link multiple checkouts to one project policy
 lore project add atlas --config /example/atlas/lore.config.json \
   --repo /example/atlas --repo /example/dashboard
 lore adr list --status accepted --project atlas
+lore adr template "Use retry queue" --project atlas
+
+# Static shell completions (zsh, bash, fish)
+source <(lore completion zsh)
 
 # Portable read-only onboarding, learning, and decision-aware review prompts
 lore skill show review --workspace "$PWD" --focus staged
