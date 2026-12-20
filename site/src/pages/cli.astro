@@ -366,9 +366,9 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore tui onboard [--workspace PATH]</span>
 				<span>
-					Launch the guided <code>Huh</code> wizard to register a project or link checkouts via
-					Lore’s atomic CLI (with opt-in <code>discovery: assisted</code> prefill when{' '}
-					<code>--workspace</code> is supplied).
+					Launch the guided <code>Huh</code> wizard with live <code>lore policy check</code>{' '}
+					validation to register a project or link checkouts via Lore’s atomic CLI (with opt-in{' '}
+					<code>discovery: assisted</code> prefill when <code>--workspace</code> is supplied).
 				</span>
 				<span class="mono-label text-iris">Wizard</span>
 			</div>
@@ -382,8 +382,8 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 		<TerminalCard
 			title="Optional Charm TUI · Build & launch"
 			code={`pnpm run build:tui
-lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · f focus · e template · p/d/X progress · t theme · ? help · q quit
-lore tui onboard             # Guided Huh wizard with preview and explicit confirmation
+lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · n ADR template · f focus · e template · p/d/X progress · t theme · ? help · q quit
+lore tui onboard             # Guided Huh wizard with live policy check, preview and explicit confirmation
 lore tui onboard --workspace /example/dashboard  # Prefill from opt-in assisted discovery
 pnpm run demos:record -- --dry-run
 pnpm run demos:record -- --site   # Renders captures directly into site/public/demos/ (requires vhs + freeze)`}

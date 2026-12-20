@@ -212,15 +212,18 @@ lore tui onboard --workspace /example/dashboard
 
 - **Browse mode** requires **exactly one** selector (`--workspace PATH`, `--project ID` or
   `--config PATH [--root PATH]`), verifies the binding before launch and always runs Lore's stdio
-  MCP server read-only. In the `4 Skills` view on `learn` (when launched with `--workspace` or
+  MCP server read-only. In `2 ADRs` (when launched with `--workspace` or `--project`), pressing `n`
+  opens an inline title prompt to preview a numbered ADR scaffold read-only via `lore adr template`
+  without writing files. In the `4 Skills` view on `learn` (when launched with `--workspace` or
   `--project`), opt-in `p` / `d` / `X` shortcuts record, remove or clear local learning progress
   after explicit `[y/N]` confirmation by delegating atomic writes to `lore skill progress`.
-- **`onboard` mode** runs a `Huh` form to register a project or link checkouts with live validation,
-  command preview and explicit confirmation, delegating atomic registry writes to Lore's own CLI.
-  Passing `--workspace PATH` requires opt-in assisted discovery (`lore discovery set assisted`),
-  prefills the form read-only from `lore.config.json` or checkout boundary detection, exits `0`
-  without launching if the checkout is already linked, and fails closed (`1`) if assisted discovery
-  is disabled or `lore.config.json` is invalid.
+- **`onboard` mode** runs a `Huh` form to register a project or link checkouts with live
+  `lore policy check` validation, a verified policy summary and command preview, and explicit
+  confirmation, delegating atomic registry writes to Lore's own CLI. Passing `--workspace PATH`
+  requires opt-in assisted discovery (`lore discovery set assisted`), prefills the form read-only
+  from `lore.config.json` or checkout boundary detection, exits `0` without launching if the
+  checkout is already linked, and fails closed (`1`) if assisted discovery is disabled or
+  `lore.config.json` is invalid.
 
 Both modes require an interactive TTY. If the optional binary is not built or installed yet,
 `lore tui` exits `1` with build instructions while all other CLI commands continue to work
