@@ -46,6 +46,7 @@ describe('lore completion', () => {
 			for (const token of [
 				'version',
 				'project',
+				'docs',
 				'policy',
 				'skill',
 				'tui',

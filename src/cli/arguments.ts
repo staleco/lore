@@ -3,6 +3,7 @@ import type { ClientTarget, DiagnosticTarget } from '../diagnostics/types.ts';
 import { clientArguments, type ClientCommand } from './client.ts';
 import { completionArguments, type CompletionCommand } from './completion.ts';
 import { discoverArguments, type DiscoverCommand } from './discover.ts';
+import { type DocsCommand, docsArguments } from './docsCheck.ts';
 import { documentArguments, workspacePath, type DocumentCommand } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import { type PolicyCommand, policyArguments } from './policy.ts';
@@ -29,6 +30,7 @@ export type Command =
 	| { name: 'completion'; command: CompletionCommand }
 	| { name: 'client'; command: ClientCommand }
 	| { name: 'document'; command: DocumentCommand }
+	| { name: 'docs'; command: DocsCommand }
 	| { name: 'registry'; command: RegistryCommand }
 	| { name: 'discover'; command: DiscoverCommand }
 	| { name: 'policy'; command: PolicyCommand }
@@ -116,6 +118,7 @@ export function parseCommand(argv: readonly string[]): Command {
 	if (name === 'status' || name === 'doctor') return parseDiagnostic(name, args);
 	if (name === 'search' || name === 'read' || name === 'list' || name === 'adr')
 		return { name: 'document', command: documentArguments(name, args) };
+	if (name === 'docs') return { name: 'docs', command: docsArguments(args) };
 	if (name === 'install' || name === 'restore')
 		return { name: 'client', command: clientArguments(name, args) };
 	if (name === 'tui') return { name: 'tui', command: tuiArguments(args) };

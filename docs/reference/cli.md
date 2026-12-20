@@ -76,6 +76,8 @@ lore adr list --status accepted --workspace /example/dashboard
 lore adr read 4 --project atlas
 lore adr next --project atlas
 lore adr template "Use retry queue" --project atlas
+lore docs check --workspace /example/dashboard
+lore docs check --config /example/atlas/lore.config.json --json
 ```
 
 - **`search QUERY`** matches a case-insensitive literal substring in relative paths and lines,
@@ -102,6 +104,16 @@ lore adr template "Use retry queue" --project atlas
   Markdown scaffold (with frontmatter `number`, `title`, ISO `date`, `status` defaulting to
   `proposed` and standard sections) to stdout without creating files. Pass `--json` to inspect both
   `suggestedPath` (respecting bucketed or flat `adr` policies) and `content`.
+- **`docs check (--workspace PATH | --project ID | --config PATH [--root PATH]) [--json]`** runs a
+  confined, read-only integrity audit across all visible Markdown documents inside `docsRoot`
+  without writing files, probing outside `docsRoot`, or invoking Git. Checks unreadable/oversized
+  files (`document-unreadable`), unclosed frontmatter (`unclosed-frontmatter`), broken internal
+  Markdown links (`broken-link`), out-of-root relative link warnings (`external-relative-link`),
+  duplicate ADR numbers (`duplicate-adr-number`), ADR frontmatter `number` mismatches
+  (`adr-frontmatter-mismatch`) and missing ADR `title`/`status` warnings (`adr-missing-metadata`).
+  Exits `0` when zero errors are found (warnings allowed), `1` when errors are found (emitting the
+  completed sanitized text or JSON report to stdout alongside a summary on stderr) or when binding
+  fails (empty stdout), and `2` on usage errors.
 
 All document commands open a fresh read-only session even for writable registrations. They do not
 read stdin. Missing, blank or option-like operands, conflicting `--workspace` and `--project`
@@ -361,25 +373,26 @@ guidance on stderr. For `status --json` and `doctor --json`, a completed report 
 still writes the sanitized JSON report (`ok: false`) to stdout alongside exit `1` and recovery
 advice on stderr, while exit `2` usage errors and aborted runs keep stdout empty.
 
-| Command                                            | JSON payload shape                                                                                                         |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `lore version --json`                              | `{ name, version }`                                                                                                        |
-| `lore list ... --json`, `lore adr list ... --json` | `{ docs, returned, totalMatched, truncated, appliedLimit }`                                                                |
-| `lore search ... --json`                           | `{ query, results, returnedFiles, totalMatchedFiles, truncated, appliedLimit, appliedMaxMatchesPerFile }`                  |
-| `lore read ... --json`, `lore adr read ... --json` | `{ path, frontmatter, content, totalLines, startLine, endLine, bytes }`                                                    |
-| `lore adr next ... --json`                         | `{ highestNumber, nextNumber, bucketDirectory, suggestedPathPrefix }`                                                      |
-| `lore adr template TITLE ... --json`               | `{ number, slug, suggestedPath, bucketDirectory, title, date, status, content }`                                           |
-| `lore policy template ... --json`                  | `{ suggestedFileName, policy }` _(without `--json`, emits the formatted `lore.config.json` object directly)_               |
-| `lore policy check --config PATH ... --json`       | `{ valid, state, totalDocs, categories, adr, conventionsCount, allowedExtensions, excludedPathsCount }` _(no host paths)_  |
-| `lore discovery --json`                            | `{ discovery }`                                                                                                            |
-| `lore project list --json`                         | `{ projects: [{ id, readOnly, repositoryCount }] }` _(no workstation paths)_                                               |
-| `lore project show ID --json`                      | `{ id, policyPath, docsRoot, readOnly, repositories }`                                                                     |
-| `lore skill list --json`                           | `{ skills: [{ name, summary }] }`                                                                                          |
-| `lore skill show NAME ... --json`                  | `{ name, summary, focus, prompt }`                                                                                         |
-| `lore skill template NAME ... --json`              | `{ name, format, suggestedFileName, content }`                                                                             |
-| `lore skill progress show ... --json`              | `{ projectId, entries }` _(never creates storage when absent)_                                                             |
-| `lore status [options] --json`                     | `{ command, cli, ok, installation, binding, registry, client, probe, agreement }` _(sanitized facts; emitted on exit 0/1)_ |
-| `lore doctor [options] --json`                     | Same as `status --json` plus `{ checks, totals: { PASS, WARN, FAIL } }` _(emitted on exit 0/1)_                            |
+| Command                                            | JSON payload shape                                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `lore version --json`                              | `{ name, version }`                                                                                                            |
+| `lore list ... --json`, `lore adr list ... --json` | `{ docs, returned, totalMatched, truncated, appliedLimit }`                                                                    |
+| `lore search ... --json`                           | `{ query, results, returnedFiles, totalMatchedFiles, truncated, appliedLimit, appliedMaxMatchesPerFile }`                      |
+| `lore read ... --json`, `lore adr read ... --json` | `{ path, frontmatter, content, totalLines, startLine, endLine, bytes }`                                                        |
+| `lore adr next ... --json`                         | `{ highestNumber, nextNumber, bucketDirectory, suggestedPathPrefix }`                                                          |
+| `lore adr template TITLE ... --json`               | `{ number, slug, suggestedPath, bucketDirectory, title, date, status, content }`                                               |
+| `lore docs check ... --json`                       | `{ ok, totalDocs, findings, truncated, totals: { errors, warnings } }` _(emitted on exit 0/1 completed audits; no host paths)_ |
+| `lore policy template ... --json`                  | `{ suggestedFileName, policy }` _(without `--json`, emits the formatted `lore.config.json` object directly)_                   |
+| `lore policy check --config PATH ... --json`       | `{ valid, state, totalDocs, categories, adr, conventionsCount, allowedExtensions, excludedPathsCount }` _(no host paths)_      |
+| `lore discovery --json`                            | `{ discovery }`                                                                                                                |
+| `lore project list --json`                         | `{ projects: [{ id, readOnly, repositoryCount }] }` _(no workstation paths)_                                                   |
+| `lore project show ID --json`                      | `{ id, policyPath, docsRoot, readOnly, repositories }`                                                                         |
+| `lore skill list --json`                           | `{ skills: [{ name, summary }] }`                                                                                              |
+| `lore skill show NAME ... --json`                  | `{ name, summary, focus, prompt }`                                                                                             |
+| `lore skill template NAME ... --json`              | `{ name, format, suggestedFileName, content }`                                                                                 |
+| `lore skill progress show ... --json`              | `{ projectId, entries }` _(never creates storage when absent)_                                                                 |
+| `lore status [options] --json`                     | `{ command, cli, ok, installation, binding, registry, client, probe, agreement }` _(sanitized facts; emitted on exit 0/1)_     |
+| `lore doctor [options] --json`                     | Same as `status --json` plus `{ checks, totals: { PASS, WARN, FAIL } }` _(emitted on exit 0/1)_                                |
 
 Mutating, interactive and shell-script commands (`init`, `edit`, `discovery set`, `project add`,
 `project remove`, `link`, `unlink`, `discover`, `skill progress record|remove|clear`, `install`,
