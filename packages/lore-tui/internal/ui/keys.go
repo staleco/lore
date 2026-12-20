@@ -10,6 +10,7 @@ type keyMap struct {
 	Views    key.Binding
 	Search   key.Binding
 	Focus    key.Binding
+	Template key.Binding
 	Progress key.Binding
 	Category key.Binding
 	Adrs     key.Binding
@@ -28,6 +29,7 @@ func defaultKeys() keyMap {
 		Views:    key.NewBinding(key.WithKeys("1", "2", "3", "4"), key.WithHelp("1-4", "views")),
 		Search:   key.NewBinding(key.WithKeys("/"), key.WithHelp("/", "search")),
 		Focus:    key.NewBinding(key.WithKeys("f"), key.WithHelp("f", "skill focus")),
+		Template: key.NewBinding(key.WithKeys("e"), key.WithHelp("e", "template")),
 		Progress: key.NewBinding(key.WithKeys("p", "d", "X"), key.WithHelp("p/d/X", "progress")),
 		Category: key.NewBinding(key.WithKeys("c"), key.WithHelp("c", "category")),
 		Adrs:     key.NewBinding(key.WithKeys("a"), key.WithHelp("a", "ADRs")),
@@ -45,7 +47,7 @@ func (k keyMap) ShortHelp() []key.Binding {
 func (k keyMap) FullHelp() [][]key.Binding {
 	return [][]key.Binding{
 		{k.Up, k.Open, k.Pane, k.Views},
-		{k.Search, k.Focus, k.Progress, k.Category, k.Adrs},
+		{k.Search, k.Focus, k.Template, k.Progress, k.Category, k.Adrs},
 		{k.Theme, k.Refresh, k.Help, k.Quit},
 	}
 }
