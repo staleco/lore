@@ -19,7 +19,7 @@ superseded PR runs automatically and never cancel in-progress runs on `main`.
 | -------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | [`.github/workflows/test.yml`](../../.github/workflows/test.yml)                       | `Test & Static Checks`      | `push` (`main`), `pull_request`, `workflow_dispatch`                                                  | `static` (`format:check`, `lint`, `typecheck` on Linux) → `test` (`pnpm test` on Linux and macOS)  |
 | [`.github/workflows/hygiene.yml`](../../.github/workflows/hygiene.yml)                 | `Repo Hygiene & PR Commits` | `push` (`main`), `pull_request`, `workflow_dispatch`                                                  | `hygiene` (`scripts/ci/check-hygiene.ts`); `commits` (PR only: `scripts/ci/check-commits.ts`)      |
-| [`.github/workflows/docs-check.yml`](../../.github/workflows/docs-check.yml)           | `Docs Build & Smoke`        | `push` (`main`), `pull_request` (docs/site paths), `workflow_dispatch`                                | `docs` (`pnpm run docs:build`, `pnpm run docs:smoke`)                                              |
+| [`.github/workflows/docs-check.yml`](../../.github/workflows/docs-check.yml)           | `Docs Build & Smoke`        | `push` (`main`), `pull_request` (docs/site/policy/audit paths), `workflow_dispatch`                   | `docs` (`lore policy check`, `lore docs check --errors-only`, `docs:build`, `docs:smoke`)          |
 | [`.github/workflows/security-audit.yml`](../../.github/workflows/security-audit.yml)   | `Dependency Audit`          | `schedule` (Mon 06:00 UTC), `push` (`main`), `pull_request` (manifests/lockfile), `workflow_dispatch` | `audit` (`pnpm audit --audit-level=high`)                                                          |
 | [`.github/workflows/container-smoke.yml`](../../.github/workflows/container-smoke.yml) | `Container Smoke Test`      | `push` (`main`), `pull_request` (container paths), `workflow_dispatch`                                | `smoke` (`node-parity`, non-pushing `docker/build-push-action` `load: true`, `smoke-container.ts`) |
 | [`.github/workflows/tui.yml`](../../.github/workflows/tui.yml)                         | `Charm TUI`                 | `push` (`main`), `pull_request` (TUI/MCP/skills/CLI TUI paths), `workflow_dispatch`                   | `test-and-cross-compile` (`gofmt`, `go test -v ./...`, 4-target Go cross-compile smoke build)      |
@@ -41,14 +41,17 @@ deployments are never interrupted.
 Path-filtered workflows only run on pushes and pull requests when matching files change (all of them
 also support manual `workflow_dispatch` on demand):
 
-- **`docs-check.yml`**: `site/**`, `docs/**`, `scripts/docs/**`, `package.json`, `pnpm-lock.yaml`,
-  `.node-version`, `.github/workflows/docs-check.yml`.
+- **`docs-check.yml`**: `site/**`, `docs/**`, `lore.config.json`, `scripts/docs/**`,
+  `src/core/documents/audit.ts`, `src/cli/docsCheck.ts`, `src/cli/policy.ts`, `package.json`,
+  `pnpm-lock.yaml`, `.node-version`, `.github/workflows/docs-check.yml`.
 - **`security-audit.yml`**: `package.json`, `packages/*/package.json`, `site/package.json`,
   `pnpm-lock.yaml`, `.github/workflows/security-audit.yml` (plus weekly Monday 06:00 UTC schedule).
 - **`container-smoke.yml`**: `Dockerfile`, `.dockerignore`, `.node-version`, `scripts/container/**`,
   `.github/workflows/container-smoke.yml`.
-- **`tui.yml`**: `packages/lore-tui/**`, `src/mcp/**`, `src/skills/**`, `src/cli/tui*.ts`,
-  `src/cli/skillProgress.ts`, `.github/workflows/tui.yml`.
+- **`tui.yml`**: `packages/lore-tui/**`, `src/core/**`, `src/diagnostics/**`, `src/mcp/**`,
+  `src/skills/**`, `src/cli/tui*.ts`, `src/cli/skillProgress.ts`, `src/cli/policy.ts`,
+  `src/cli/docsCheck.ts`, `src/cli/documents.ts`, `src/cli/documentArguments.ts`,
+  `src/cli/output.ts`, `src/cli/status.ts`, `src/cli/doctor.ts`, `.github/workflows/tui.yml`.
 
 ## How workflows connect and trigger each other
 
@@ -60,7 +63,7 @@ events**.
 PR or push to main (human / merge)
   ├── always ────────────► test.yml (static ──► test [linux, macos])
   ├── always ────────────► hygiene.yml (hygiene; commits on PR only)
-  ├── docs/site paths ───► docs-check.yml (docs:build + docs:smoke)
+  ├── docs/site paths ───► docs-check.yml (policy check + docs check + docs:build + docs:smoke)
   ├── manifest/lockfile ─► security-audit.yml (pnpm audit)
   ├── container paths ───► container-smoke.yml (node-parity + build + smoke)
   └── TUI/MCP/skill ─────► tui.yml (gofmt + go test + 4-arch smoke build)

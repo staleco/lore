@@ -138,10 +138,17 @@ lore doctor   # Confirms CLI, Node 24.20.0, and local server entrypoint`}
 			<h2>Define a project policy (lore.config.json)</h2>
 		</div>
 		<p>
-			Each project owns its Markdown and policy file outside its <code>docsRoot</code>. For a
-			synthetic Atlas project, place <code>lore.config.json</code> alongside
-			<code>docs/hello.md</code> (“Hello Atlas”).
+			Each project owns its Markdown and policy file outside its <code>docsRoot</code>. Scaffold a
+			valid starter file with <code>lore policy template</code> and validate it offline before
+			registering—or place <code>lore.config.json</code> alongside <code>docs/hello.md</code> (“Hello
+			Atlas”).
 		</p>
+		<TerminalCard
+			title="Scaffold & check policy · Zsh"
+			code={`lore policy template --docs-root ./docs > /example/atlas/lore.config.json
+lore policy check --config /example/atlas/lore.config.json
+lore docs check --config /example/atlas/lore.config.json`}
+		/>
 		<TerminalCard
 			title="/example/atlas/lore.config.json"
 			meta="Policy outside docsRoot · JSON"
@@ -186,6 +193,7 @@ lore doctor   # Confirms CLI, Node 24.20.0, and local server entrypoint`}
 			code={`lore project add atlas --config /example/atlas/lore.config.json \\
   --repo /example/atlas --repo /example/dashboard
 lore status --workspace /example/dashboard
+lore docs check --workspace /example/dashboard
 lore read hello.md --workspace /example/dashboard
 lore skill show onboard --workspace /example/dashboard`}
 		/>
