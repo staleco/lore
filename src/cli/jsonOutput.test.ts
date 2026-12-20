@@ -223,6 +223,95 @@ describe('read-only CLI --json contract', () => {
 				},
 			],
 		});
+
+		const statusJson = await execCli(['status', '--workspace', atlas.base, '--json']);
+		expect(statusJson.code).toBe(0);
+		expect(statusJson.stderr).toBe('');
+		const statusBody = JSON.parse(statusJson.stdout) as {
+			command: string;
+			cli: { name: string; version: string };
+			ok: boolean;
+			binding: string;
+			registry: { id: string; state: string; mode: string } | null;
+			client: unknown;
+			probe: { state: string; mode?: string; tools?: number };
+			agreement: string;
+		};
+		expect(statusBody.command).toBe('status');
+		expect(statusBody.cli).toEqual({ name: 'lore', version: manifest.version });
+		expect(statusBody.ok).toBe(true);
+		expect(statusBody.binding).toBe('verified');
+		expect(statusBody.registry).toEqual({ id: 'atlas', state: 'verified', mode: 'read-only' });
+		expect(statusBody.client).toBeNull();
+		expect(statusBody.probe.state).toBe('available');
+		expect(statusBody.probe.mode).toBe('read-only');
+		expect(statusBody.probe.tools).toBe(5);
+		expect(statusBody.agreement).toBe('matching');
+		expect(statusJson.stdout).not.toContain(home);
+
+		const doctorJson = await execCli(['doctor', '--config', atlas.policyPath, '--json']);
+		expect(doctorJson.code).toBe(0);
+		expect(doctorJson.stderr).toBe('');
+		const doctorBody = JSON.parse(doctorJson.stdout) as {
+			command: string;
+			ok: boolean;
+			checks: { level: string; label: string }[];
+			totals: { PASS: number; WARN: number; FAIL: number };
+		};
+		expect(doctorBody.command).toBe('doctor');
+		expect(doctorBody.ok).toBe(true);
+		expect(doctorBody.checks.length).toBeGreaterThan(0);
+		expect(doctorBody.totals.FAIL).toBe(0);
+		expect(doctorBody.totals.PASS).toBeGreaterThan(0);
+		expect(doctorJson.stdout).not.toContain(home);
+	});
+
+	it('emits sanitized diagnostic JSON on exit 1 failed checks while keeping exit 2 stdout empty', async () => {
+		const { directory, home, config } = syntheticRegistry();
+		process.env.XDG_CONFIG_HOME = config;
+		initializeRegistry(directory);
+		const atlas = seedAtlas(join(home, 'atlas'));
+		addProject(directory, {
+			id: 'atlas',
+			policyPath: atlas.policyPath,
+			repositories: [atlas.base],
+		});
+
+		const failedStatus = await execCli(['status', '--project', 'unknown', '--json']);
+		expect(failedStatus.code).toBe(1);
+		expect(failedStatus.stderr.trim()).not.toBe('');
+		const failedStatusBody = JSON.parse(failedStatus.stdout) as {
+			command: string;
+			ok: boolean;
+			binding: string;
+			registry: { state: string; problem: string } | null;
+		};
+		expect(failedStatusBody.command).toBe('status');
+		expect(failedStatusBody.ok).toBe(false);
+		expect(failedStatusBody.registry).toEqual({
+			id: 'unknown',
+			state: 'failed',
+			problem: 'unknown',
+		});
+		expect(failedStatus.stdout).not.toContain(home);
+
+		const failedDoctor = await execCli([
+			'doctor',
+			'--config',
+			join(home, 'missing', 'lore.config.json'),
+			'--json',
+		]);
+		expect(failedDoctor.code).toBe(1);
+		expect(failedDoctor.stderr.trim()).not.toBe('');
+		const failedDoctorBody = JSON.parse(failedDoctor.stdout) as {
+			command: string;
+			ok: boolean;
+			totals: { PASS: number; WARN: number; FAIL: number };
+		};
+		expect(failedDoctorBody.command).toBe('doctor');
+		expect(failedDoctorBody.ok).toBe(false);
+		expect(failedDoctorBody.totals.FAIL).toBeGreaterThan(0);
+		expect(failedDoctor.stdout).not.toContain(home);
 	});
 
 	it('keeps stdout empty on exit 1 denials and rejects --json with exit 2 on unsupported commands', async () => {
@@ -260,8 +349,8 @@ describe('read-only CLI --json contract', () => {
 			['skill', 'progress', 'record', 'queues', '--project', 'atlas', '--json'],
 			['skill', 'progress', 'remove', 'queues', '--project', 'atlas', '--json'],
 			['skill', 'progress', 'clear', '--project', 'atlas', '--json'],
-			['status', '--project', 'atlas', '--json'],
-			['doctor', '--json'],
+			['status', '--project', 'atlas', '--workspace', atlas.base, '--json'],
+			['doctor', '--workspace', atlas.base, '--json'],
 			['tui', '--project', 'atlas', '--json'],
 		]) {
 			const res = await execCli(argv);

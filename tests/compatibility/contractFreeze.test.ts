@@ -85,6 +85,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['adr', 'next', '--workspace', atlas.base],
 			['skill', 'list'],
 			['skill', 'show', 'onboard', '--workspace', atlas.base],
+			['skill', 'template', 'review', '--workspace', atlas.base],
 			['skill', 'progress', 'show', '--workspace', atlas.base],
 			['status', '--workspace', atlas.base],
 		];
@@ -100,7 +101,19 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['list', '--workspace', atlas.base, '--json'],
 			['project', 'list', '--json'],
 			['skill', 'list', '--json'],
+			[
+				'skill',
+				'template',
+				'review',
+				'--format',
+				'slash-command',
+				'--workspace',
+				atlas.base,
+				'--json',
+			],
 			['skill', 'progress', 'show', '--workspace', atlas.base, '--json'],
+			['status', '--workspace', atlas.base, '--json'],
+			['doctor', '--config', atlas.policyPath, '--json'],
 		];
 		for (const [argv, res] of await Promise.all(
 			jsonZeroCases.map(async (argv) => [argv, await cliProcess(home, argv)] as const),
@@ -110,12 +123,19 @@ describe('Phase 7/8 stable contract freeze', () => {
 			expect(() => JSON.parse(res.stdout), argv.join(' ')).not.toThrow();
 		}
 
+		// Diagnostic --json emits completed sanitized report on exit 1 failed checks (ADR 0019)
+		const diagFail = await cliProcess(home, ['status', '--project', 'unknown', '--json']);
+		expect(diagFail.code).toBe(1);
+		expect(diagFail.stderr.trim()).not.toBe('');
+		expect((JSON.parse(diagFail.stdout) as { ok: boolean }).ok).toBe(false);
+
 		// Stable exit 1 (operational / denial) with empty stdout
 		const exitOneCases = [
 			['read', 'missing.md', '--workspace', atlas.base],
 			['read', 'missing.md', '--workspace', atlas.base, '--json'],
 			['discover', '--workspace', atlas.base],
 			['project', 'show', 'unknown'],
+			['skill', 'template', 'review', '--project', 'unknown', '--json'],
 			['skill', 'progress', 'show', '--project', 'unknown'],
 			['tui', '--workspace', atlas.base],
 		];
@@ -133,9 +153,10 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['search', 'q'],
 			['project', 'add', 'Bad_ID', '--config', atlas.policyPath],
 			['discovery', 'set', 'invalid'],
+			['skill', 'template', 'review', '--format', 'invalid'],
 			['skill', 'progress', 'record', '--project', 'atlas'],
 			['init', '--json'],
-			['status', '--workspace', atlas.base, '--json'],
+			['doctor', '--workspace', atlas.base, '--json'],
 			['tui', 'onboard', '--project', 'atlas'],
 		];
 		for (const [argv, res] of await Promise.all(

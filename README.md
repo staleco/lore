@@ -107,6 +107,7 @@ lore adr list --status accepted --project atlas
 
 # Portable read-only onboarding, learning, and decision-aware review prompts
 lore skill show review --workspace "$PWD" --focus staged
+lore skill template review --format slash-command
 
 # Optional Go Charm v2 TUI (requires Go 1.26+)
 pnpm run build:tui

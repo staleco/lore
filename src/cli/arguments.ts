@@ -18,6 +18,7 @@ const OPTIONS = {
 	'client-registration-stdin': { type: 'boolean' },
 	'client-status-stdin': { type: 'boolean' },
 	server: { type: 'string' },
+	json: { type: 'boolean' },
 } as const;
 
 export type Command =
@@ -29,7 +30,7 @@ export type Command =
 	| { name: 'discover'; command: DiscoverCommand }
 	| { name: 'skill'; command: SkillCommand }
 	| { name: 'tui'; command: TuiCommand }
-	| { name: 'status' | 'doctor'; target: DiagnosticTarget };
+	| { name: 'status' | 'doctor'; target: DiagnosticTarget; json?: true };
 
 function diagnosticFlags(args: string[]) {
 	return flags(args, OPTIONS);
@@ -90,7 +91,10 @@ function clientTarget(values: ReturnType<typeof diagnosticFlags>): ClientTarget 
 		);
 }
 
-function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
+function parseDiagnostic(
+	name: 'status' | 'doctor',
+	args: string[],
+): Extract<Command, { name: 'status' | 'doctor' }> {
 	const values = diagnosticFlags(args);
 	for (const path of [values.config, values.root, values['client-config']]) {
 		if (path !== undefined && (!isAbsolute(path) || path.includes('\0'))) {
@@ -98,13 +102,14 @@ function target(name: 'status' | 'doctor', args: string[]): DiagnosticTarget {
 		}
 	}
 	const client = clientTarget(values);
-	return { ...selection(name, values), ...(client && { client }) };
+	const resolved: DiagnosticTarget = { ...selection(name, values), ...(client && { client }) };
+	return { name, target: resolved, ...(values.json && { json: true }) };
 }
 
 /** Validate the entire command before any target or client discovery. */
 export function parseCommand(argv: readonly string[]): Command {
 	const [name, ...args] = argv;
-	if (name === 'status' || name === 'doctor') return { name, target: target(name, args) };
+	if (name === 'status' || name === 'doctor') return parseDiagnostic(name, args);
 	if (name === 'search' || name === 'read' || name === 'list' || name === 'adr')
 		return { name: 'document', command: documentArguments(name, args) };
 	if (name === 'install' || name === 'restore')

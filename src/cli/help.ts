@@ -26,8 +26,8 @@ export const HELP = `Usage: lore version [--json] | --version [--json]
        lore tui onboard [--workspace PATH] [--debug]
        lore install opencode [--experimental] [--apply]
        lore restore opencode [--apply]
-       lore status [options]
-       lore doctor [options]
+       lore status [options] [--json]
+       lore doctor [options] [--json]
        lore --help
 
 Diagnostic options:
@@ -47,6 +47,7 @@ Diagnostic options:
   --platform codex          Inspect one supplied Codex registration (requires flag below)
   --client-registration-stdin
                             Read codex mcp get NAME --json through EOF (Codex only)
+  --json                    Emit one unstyled UTF-8 JSON diagnostic report on stdout
 
 Search, list or read Markdown and ADRs in one linked workspace or registered project (read-only).
 DOCUMENT is relative to the documentation root. All other paths must be absolute.

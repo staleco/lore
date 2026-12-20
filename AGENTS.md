@@ -102,7 +102,12 @@ Account for relevant untracked files. Treat additional text as context. Return t
 copyable code block, with no commit command:
 
 - Use Conventional Commits: `type(scope): imperative summary`, at most 72 characters.
-- Follow with bullet points, not paragraphs.
+- Use only one scope in a draft commit message (do not list multiple or comma-separated scopes;
+  choose the single primary scope when changes span areas).
+- Treat `release` as a protected scope reserved for release commits
+  ([`.github/workflows/release.yml`](.github/workflows/release.yml)); never use `release` as the
+  scope in a draft commit message.
+- Follow with concise bullet points, not paragraphs.
 - Never create the commit. If Git metadata is unavailable, disclose the missing evidence instead of
   inventing a diff.
 
