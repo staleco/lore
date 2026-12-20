@@ -5,6 +5,7 @@ import { parseCommand } from './arguments.ts';
 import { runClient } from './client.ts';
 import { runCompletion } from './completion.ts';
 import { runDiscover } from './discover.ts';
+import { runDocs } from './docsCheck.ts';
 import { runDocument } from './documents.ts';
 import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
@@ -38,6 +39,7 @@ export async function run(
 		if (command.name === 'discover') return await runDiscover(command.command, { stdin, signal });
 		if (command.name === 'client') return runClient(command.command);
 		if (command.name === 'document') return runDocument(command.command);
+		if (command.name === 'docs') return runDocs(command.command);
 		if (command.name === 'policy') return runPolicy(command.command);
 		if (command.name === 'skill') return runSkill(command.command);
 		if (command.name === 'tui') return await runTui(command.command);

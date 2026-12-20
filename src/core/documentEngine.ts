@@ -1,5 +1,6 @@
 import type { ProjectSession } from '../projects/projectSession.ts';
 import { nextAdrNumber } from './decisions/lookup.ts';
+import { auditDocuments } from './documents/audit.ts';
 import { describeDocuments } from './documents/describe.ts';
 import { editDocument, type EditOptions } from './documents/edit.ts';
 import { listDocuments } from './documents/list.ts';
@@ -12,6 +13,7 @@ import { write, type WriteOptions } from './documents/write.ts';
 export function createDocumentEngine(session: ProjectSession) {
 	return Object.freeze({
 		describe: () => describeDocuments(session),
+		audit: () => auditDocuments(session),
 		list: (filters?: Filters) => listDocuments(session, filters),
 		search: (options: SearchOptions) => searchDocuments(session, options),
 		read: (options: ReadOptions) => readBySelector(session, options),

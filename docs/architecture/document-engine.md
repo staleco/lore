@@ -1,7 +1,7 @@
 # Document engine
 
 **Status: internal (local pre-1.0).** The [engine factory](../../src/core/documentEngine.ts) exposes
-seven synchronous operations on one [bound session](../../src/projects/projectSession.ts). The
+eight synchronous operations on one [bound session](../../src/projects/projectSession.ts). The
 [MCP server](mcp-server.md) calls this internal interface. The engine has no dependency on the
 transport, global project selection or a background index.
 
@@ -33,15 +33,16 @@ changes. Document changes are visible on the next call.
 
 ## Operations
 
-| Method            | Behavior                                                                                                                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `describe()`      | Walk visible filenames once. Return access mode, limits, exclusions, conventions, category counts and decision preview. The MCP adapter adds server identity.                            |
-| `list(filters?)`  | Filter by `category` and `status` case-insensitively. Return `totalMatched`, `returned` and a bounded `docs` array.                                                                      |
-| `search(options)` | Match a trimmed literal `query` against paths and lines, including metadata. Return `totalMatchedFiles` and bounded `results`. Path-only matches can have empty `matches`.               |
-| `read(options)`   | Require one relative `path` or `adrNumber`. Read the document's frontmatter and return the requested one-based inclusive range, normalized to LF. Clamp `endLine` to the file length.    |
-| `nextAdrNumber()` | Return the highest number, padded successor, range directory (or `null` when flat) and suggested filename prefix. This neither creates a file nor reserves an ID.                        |
-| `edit(options)`   | Replace an exact nonempty `target` in `path` with literal `replacement` text, including the empty string. Require `replaceAll: true` for multiple matches. Return the replacement count. |
-| `write(options)`  | Create `path` and missing parent directories for UTF-8 `content`. Require `overwrite: true` to replace an existing file. Return `path`, `created` and `bytesWritten`.                    |
+| Method            | Behavior                                                                                                                                                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `describe()`      | Walk visible filenames once. Return access mode, limits, exclusions, conventions, category counts and decision preview. The MCP adapter adds server identity.                                                                            |
+| `audit()`         | Walk visible documents strictly inside `docsRoot` read-only. Report unreadable/oversized files, unclosed frontmatter, broken internal Markdown links, out-of-root relative link warnings, duplicate ADR numbers and ADR metadata checks. |
+| `list(filters?)`  | Filter by `category` and `status` case-insensitively. Return `totalMatched`, `returned` and a bounded `docs` array.                                                                                                                      |
+| `search(options)` | Match a trimmed literal `query` against paths and lines, including metadata. Return `totalMatchedFiles` and bounded `results`. Path-only matches can have empty `matches`.                                                               |
+| `read(options)`   | Require one relative `path` or `adrNumber`. Read the document's frontmatter and return the requested one-based inclusive range, normalized to LF. Clamp `endLine` to the file length.                                                    |
+| `nextAdrNumber()` | Return the highest number, padded successor, range directory (or `null` when flat) and suggested filename prefix. This neither creates a file nor reserves an ID.                                                                        |
+| `edit(options)`   | Replace an exact nonempty `target` in `path` with literal `replacement` text, including the empty string. Require `replaceAll: true` for multiple matches. Return the replacement count.                                                 |
+| `write(options)`  | Create `path` and missing parent directories for UTF-8 `content`. Require `overwrite: true` to replace an existing file. Return `path`, `created` and `bytesWritten`.                                                                    |
 
 Invalid selectors, denied operations, ambiguous matches and unsafe paths throw before returning a
 result. Adapters must validate untrusted arguments and map errors into safe interface-specific
