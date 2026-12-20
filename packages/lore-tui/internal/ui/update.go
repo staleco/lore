@@ -26,6 +26,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applyLoaded(msg)
 	case adrLoadedMsg:
 		return m.applyAdrLoaded(msg)
+	case adrTemplateLoadedMsg:
+		return m.applyAdrTemplateLoaded(msg)
 	case docsLoadedMsg:
 		return m.applyDocsLoaded(msg)
 	case docReadMsg:
@@ -135,6 +137,9 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.progressActionActive() {
 		return m.handleProgressActionKey(msg)
+	}
+	if m.adrTemplateUI.editing {
+		return m.handleAdrTemplateInputKey(msg)
 	}
 	if m.skillEditing {
 		return m.handleSkillFocusKey(msg)

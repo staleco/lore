@@ -292,7 +292,7 @@ func RunOnboard(ctx context.Context, opts RunOptions) error {
 				Title("Project policy path").
 				Description("Absolute path to lore.config.json outside the served docs tree.").
 				Placeholder("/example/atlas/lore.config.json").
-				Validate(ValidateConfigPath).
+				Validate(ValidatePolicyWithCLI(ctx, opts)).
 				Value(&configPath),
 			huh.NewInput().
 				Title("Checkout paths to link (optional)").
@@ -337,12 +337,20 @@ func RunOnboard(ctx context.Context, opts RunOptions) error {
 		ReadWrite:  readWrite,
 	}
 	preview := PreviewCommand(req)
+	noteDesc := fmt.Sprintf("Lore will initialize your private registry (if needed) and run:\n\n  %s", preview)
+	if action == ActionAdd && opts.CLIScript != "" {
+		summary, err := CheckPolicy(ctx, opts, req.ConfigPath)
+		if err != nil {
+			return err
+		}
+		noteDesc = FormatPolicySummary(summary) + "\n\n" + noteDesc
+	}
 
 	step3 := huh.NewForm(
 		huh.NewGroup(
 			huh.NewNote().
 				Title("Preview registry update").
-				Description(fmt.Sprintf("Lore will initialize your private registry (if needed) and run:\n\n  %s", preview)),
+				Description(noteDesc),
 			huh.NewConfirm().
 				Title("Apply this registry update?").
 				Affirmative("Apply").

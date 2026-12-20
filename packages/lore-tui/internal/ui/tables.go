@@ -174,7 +174,23 @@ func (m Model) readPathCmd(docPath string) tea.Cmd {
 }
 
 func (m Model) handleTableKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.mode == modeAdrTable && m.adrTemplateUI.preview != nil {
+		switch msg.String() {
+		case "esc":
+			m.adrTemplateUI.preview = nil
+			return m, nil
+		case "n":
+			return m.openAdrTemplatePrompt()
+		}
+		var cmd tea.Cmd
+		m.adrTemplateUI.viewport, cmd = m.adrTemplateUI.viewport.Update(msg)
+		return m, cmd
+	}
 	switch msg.String() {
+	case "n":
+		if m.mode == modeAdrTable {
+			return m.openAdrTemplatePrompt()
+		}
 	case "esc":
 		m.mode = modeBrowse
 		m.focus = paneList
@@ -268,13 +284,30 @@ func (m Model) renderAdrTablePane(width, height int) string {
 	if prefix := Sanitize(m.describe.Adr.Next.SuggestedPathPrefix, false); prefix != "" {
 		meta = append(meta, m.theme.Muted.Render(prefix))
 	}
+	if m.adrTemplateUI.preview != nil {
+		meta = append(meta,
+			m.theme.PillCobalt.Render(Sanitize(m.adrTemplateUI.preview.SuggestedPath, false)),
+			m.theme.Muted.Render("Esc back · n new"),
+		)
+		divider := m.theme.Divider.Render(strings.Repeat("─", max(1, width-2)))
+		content := strings.Join([]string{strings.Join(meta, " "), divider, m.adrTemplateUI.viewport.View()}, "\n")
+		return m.theme.ActivePane.Width(width).Height(height).Render(content)
+	}
+	if m.adrTemplateLoader != nil && !m.adrTemplateUI.editing {
+		meta = append(meta, m.theme.Muted.Render("n template"))
+	}
 	divider := m.theme.Divider.Render(strings.Repeat("─", max(1, width-2)))
 
 	body := m.adrTable.View()
 	if len(m.adrDocs) == 0 && !m.loading {
 		body = m.theme.Muted.Render("No Architecture Decision Records found.")
 	}
-	content := strings.Join([]string{strings.Join(meta, " "), divider, body}, "\n")
+	lines := []string{strings.Join(meta, " "), divider}
+	if m.adrTemplateUI.editing {
+		lines = append(lines, m.adrTemplateUI.input.View(), divider)
+	}
+	lines = append(lines, body)
+	content := strings.Join(lines, "\n")
 	return m.theme.ActivePane.Width(width).Height(height).Render(content)
 }
 

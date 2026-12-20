@@ -70,6 +70,8 @@ type Model struct {
 	adrTotal          int
 	adrLoaded         bool
 	adrTable          table.Model
+	adrTemplateLoader AdrTemplateLoader
+	adrTemplateUI     adrTemplateState
 	overviewTable     table.Model
 	entries           []listEntry
 	totalMatched      int
@@ -134,6 +136,12 @@ func (m Model) WithDiagnosticsLoader(loader DiagnosticsLoader) Model {
 	return m
 }
 
+// WithAdrTemplateLoader attaches an optional read-only CLI-backed ADR template loader.
+func (m Model) WithAdrTemplateLoader(loader AdrTemplateLoader) Model {
+	m.adrTemplateLoader = loader
+	return m
+}
+
 // NewModelWithTheme initializes a Model with an explicit Theme (useful in tests).
 func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 	ti := textinput.New()
@@ -155,6 +163,7 @@ func NewModelWithTheme(svc mcp.Service, theme Theme) Model {
 		focus:           paneList,
 		categories:      []string{""},
 		adrTable:        newAdrTable(theme),
+		adrTemplateUI:   newAdrTemplateState(),
 		overviewTable:   newOverviewTable(theme),
 		searchInput:     ti,
 		viewport:        vp,
@@ -182,6 +191,9 @@ func (m *Model) applyTheme(dark bool) {
 	} else if m.currentPrompt != nil {
 		m.renderPromptContent(*m.currentPrompt)
 	}
+	if m.adrTemplateUI.preview != nil {
+		m.renderAdrTemplateContent(*m.adrTemplateUI.preview)
+	}
 }
 
 func (m *Model) layout() {
@@ -200,6 +212,9 @@ func (m *Model) layout() {
 	m.viewport.SetHeight(max(3, bodyHeight-3))
 	m.skillViewport.SetWidth(readerWidth)
 	m.skillViewport.SetHeight(max(3, bodyHeight-3))
+	m.adrTemplateUI.input.SetWidth(max(20, m.width-20))
+	m.adrTemplateUI.viewport.SetWidth(max(36, m.width-6))
+	m.adrTemplateUI.viewport.SetHeight(max(4, bodyHeight-5))
 	m.syncTablesLayout(max(36, m.width-4), bodyHeight)
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
@@ -208,6 +223,9 @@ func (m *Model) layout() {
 		m.renderTemplateContent(*m.currentTemplate)
 	} else if m.currentPrompt != nil {
 		m.renderPromptContent(*m.currentPrompt)
+	}
+	if m.adrTemplateUI.preview != nil {
+		m.renderAdrTemplateContent(*m.adrTemplateUI.preview)
 	}
 }
 

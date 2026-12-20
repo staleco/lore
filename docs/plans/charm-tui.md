@@ -75,11 +75,12 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
   Archival Drafting Paper Lip Gloss v2 palette and custom Glamour v2 Markdown stylesheet.
 - Add a document metadata header strip (title, relative path, category pill, status pill, line
   count), `bubbles/v2/spinner` loading state, `bubbles/v2/help` + `bubbles/v2/key` toggleable
-  keybinding bar (`?`), `bubbles/v2/table` ADR (`2`) and project overview (`3`, with read-only
-  diagnostic health summary via `lore status`/`doctor --json`) views, a read-only MCP Skills (`4`)
-  view (`prompts/list` & `prompts/get` with `f` focus input, `e` read-only portable template preview
-  via `lore skill template --json`, plus opt-in local learning progress display and
-  `[y/N]`-confirmed `p`/`d`/`X` record/remove/clear actions on `learn` delegating atomically to
+  keybinding bar (`?`), `bubbles/v2/table` ADR (`2`, with read-only `n` ADR template preview via
+  `lore adr template --json`) and project overview (`3`, with read-only diagnostic health summary
+  via `lore status`/`doctor --json`) views, a read-only MCP Skills (`4`) view (`prompts/list` &
+  `prompts/get` with `f` focus input, `e` read-only portable template preview via
+  `lore skill template --json`, plus opt-in local learning progress display and `[y/N]`-confirmed
+  `p`/`d`/`X` record/remove/clear actions on `learn` delegating atomically to
   `lore skill progress`), search match snippets and scroll progress indicator.
 - Add optional sanitized stderr debug logging (`--debug`).
 
@@ -93,10 +94,10 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
 ### T3 — Interactive `Huh` workflows _(onboarding, linking and discovery prefill implemented, local)_
 
 - **Implemented:** `lore tui onboard` (`charm.land/huh/v2`) provides a Lore-themed guided wizard for
-  registering a project or linking checkouts with live validation, command preview and explicit
-  confirmation, delegating writes exclusively to Lore's atomic registry CLI. Passing
-  `--workspace PATH` with opt-in `discovery: assisted` prefills the wizard read-only from
-  `discoverWorkspace()` without reading Markdown or auto-applying changes.
+  registering a project or linking checkouts with live `lore policy check` validation, verified
+  policy summary and command preview, and explicit confirmation, delegating writes exclusively to
+  Lore's atomic registry CLI. Passing `--workspace PATH` with opt-in `discovery: assisted` prefills
+  the wizard read-only from `discoverWorkspace()` without reading Markdown or auto-applying changes.
 - **Planned:** Interactive client preview/consent flows once a client reaches verified installation
   status.
 
