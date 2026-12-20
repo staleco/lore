@@ -137,9 +137,15 @@ const toc = [
 				<span class="mono-label text-cobalt">6 clients</span>
 			</div>
 			<div class="ref-row">
-				<span class="mono-code text-ink">lore version</span>
-				<span>Print installed CLI and manifest version (<code>lore 0.0.0</code>).</span>
-				<span class="mono-label text-cobalt">No project</span>
+				<span class="mono-code text-ink">lore version [--json]</span>
+				<span>
+					Print installed CLI and manifest version (<code>lore 0.0.0</code>). Pass{' '}
+					<code>--json</code> on any read-only data command (<code>version</code>, <code>list</code>,{' '}
+					<code>search</code>, <code>read</code>, <code>adr</code>, <code>discovery</code>,{' '}
+					<code>project list/show</code>, <code>skill list/show</code>,{' '}
+					<code>skill progress show</code>) for unstyled UTF-8 JSON stdout.
+				</span>
+				<span class="mono-label text-cobalt">JSON opt-in</span>
 			</div>
 		</div>
 	</section>

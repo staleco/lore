@@ -41,6 +41,12 @@ describe('formatCliStdout', () => {
 		expect(formatCliStdout(markdown, ['read', 'overview.md'], true)).toBe(markdown);
 		expect(formatCliStdout(markdown, ['adr', 'read', '1'], true)).toBe(markdown);
 	});
+
+	it('never injects ANSI escape codes when --json is passed on a TTY', () => {
+		const json = JSON.stringify({ name: 'lore', version: '0.0.0', status: 'PASS' }, null, 2);
+		expect(formatCliStdout(json, ['version', '--json'], true)).toBe(json);
+		expect(formatCliStdout(json, ['list', '--project', 'atlas', '--json'], true)).toBe(json);
+	});
 });
 
 describe('formatCliStderr', () => {

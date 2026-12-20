@@ -8,9 +8,11 @@ const REPO_OPTION = { type: 'string', multiple: true } as const;
 const REPO_USAGE = 'Supply --repo with an absolute repository path.';
 
 export type RegistryCommand =
-	| { action: 'init' | 'list' | 'edit' | 'discovery-get' }
+	| { action: 'init' }
+	| { action: 'edit' }
+	| { action: 'list' | 'discovery-get'; json?: true }
 	| { action: 'discovery-set'; mode: DiscoveryMode }
-	| { action: 'show'; id: string }
+	| { action: 'show'; id: string; json?: true }
 	| { action: 'remove'; id: string; unlink: boolean }
 	| {
 			action: 'add';
@@ -38,8 +40,15 @@ function repositories(paths: string[] | undefined) {
 
 function project(args: string[]): RegistryCommand {
 	const [action, name, ...rest] = args;
-	if (action === 'list' && args.length === 1) return { action };
-	if (action === 'show' && !rest.length) return { action, id: projectId(name) };
+	if (action === 'list') {
+		const { json } = flags(args.slice(1), { json: { type: 'boolean' } });
+		return { action, ...(json && { json: true }) };
+	}
+	if (action === 'show') {
+		const id = projectId(name);
+		const { json } = flags(rest, { json: { type: 'boolean' } });
+		return { action, id, ...(json && { json: true }) };
+	}
 	if (action === 'remove') {
 		const id = projectId(name);
 		const { unlink = false } = flags(rest, { unlink: { type: 'boolean' } });
@@ -74,10 +83,11 @@ export function registryArguments(name: string, args: string[]): RegistryCommand
 	if (name === 'edit' && !args.length) return { action: 'edit' };
 	if (name === 'discovery') {
 		if (!args.length) return { action: 'discovery-get' };
+		if (args.length === 1 && args[0] === '--json') return { action: 'discovery-get', json: true };
 		if (args.length === 2 && args[0] === 'set' && validDiscoveryMode(args[1])) {
 			return { action: 'discovery-set', mode: args[1] };
 		}
-		throw new UsageError('Use discovery or discovery set explicit|assisted.');
+		throw new UsageError('Use discovery [--json] or discovery set explicit|assisted.');
 	}
 	if (name === 'project') return project(args);
 	if (name === 'link') {

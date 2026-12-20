@@ -6,14 +6,14 @@ import { projectId } from './registryArguments.ts';
 const SELECTOR_OPTIONS = {
 	workspace: { type: 'string' },
 	project: { type: 'string' },
+	json: { type: 'boolean' },
 } as const;
 
 export type DocumentSelector =
 	| { readonly workspace: string; readonly project?: never }
 	| { readonly project: string; readonly workspace?: never };
 
-export type DocumentCommand = DocumentSelector &
-	(
+export type DocumentCommand = DocumentSelector & { readonly json?: true } & (
 		| { readonly action: 'search'; readonly query: string }
 		| { readonly action: 'read'; readonly path: string }
 		| {
@@ -70,6 +70,7 @@ function listArguments(args: string[]): DocumentCommand {
 	return {
 		action: 'list',
 		...selector(values),
+		...(values.json && { json: true }),
 		...(category !== undefined && { category }),
 		...(status !== undefined && { status }),
 		...(limit !== undefined && { limit }),
@@ -89,6 +90,7 @@ function adrArguments(args: string[]): DocumentCommand {
 		return {
 			action: 'adr-list',
 			...selector(values),
+			...(values.json && { json: true }),
 			...(status !== undefined && { status }),
 			...(limit !== undefined && { limit }),
 		};
@@ -97,14 +99,17 @@ function adrArguments(args: string[]): DocumentCommand {
 		const [number, ...options] = rest;
 		if (!number || !/^\d+$/.test(number))
 			throw new UsageError('Supply a numeric ADR number before --workspace or --project.');
+		const values = flags(options, SELECTOR_OPTIONS);
 		return {
 			action: 'adr-read',
-			...selector(flags(options, SELECTOR_OPTIONS)),
+			...selector(values),
+			...(values.json && { json: true }),
 			adrNumber: number,
 		};
 	}
 	if (subcommand === 'next') {
-		return { action: 'adr-next', ...selector(flags(rest, SELECTOR_OPTIONS)) };
+		const values = flags(rest, SELECTOR_OPTIONS);
+		return { action: 'adr-next', ...selector(values), ...(values.json && { json: true }) };
 	}
 	throw new UsageError('Expected adr list, read or next. Check the arguments.');
 }
@@ -119,9 +124,11 @@ export function documentArguments(
 	const [value, ...options] = args;
 	if (!value?.trim() || value.startsWith('-'))
 		throw new UsageError('Supply a search query or document path before --workspace or --project.');
-	const target = selector(flags(options, SELECTOR_OPTIONS));
-	if (action === 'search') return { action, ...target, query: value };
+	const values = flags(options, SELECTOR_OPTIONS);
+	const target = selector(values);
+	const jsonFlag = values.json ? { json: true as const } : {};
+	if (action === 'search') return { action, ...target, ...jsonFlag, query: value };
 	if (!value.split('/').every(isVisibleName))
 		throw new UsageError('Use a document path relative to the documentation root.');
-	return { action, ...target, path: value };
+	return { action, ...target, ...jsonFlag, path: value };
 }

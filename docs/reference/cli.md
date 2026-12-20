@@ -297,9 +297,33 @@ reports the project ID and registered mode. The probe itself is always read-only
 
 ## Results and exit status
 
-The CLI writes human-readable reports to stdout and recovery guidance to stderr. Only
-`--client-status-stdin` and `--client-registration-stdin` consume stdin. There is no
-machine-readable output contract.
+By default, the CLI writes human-readable reports to stdout and recovery guidance to stderr. Only
+`--client-status-stdin` and `--client-registration-stdin` consume stdin.
+
+### Opt-in JSON output (`--json`)
+
+Supported read-only data commands accept `--json` ([ADR 0018](../decisions/0018-cli-json-output.md))
+to emit one unstyled UTF-8 JSON object to stdout on exit `0` (with empty stderr and no ANSI color
+codes, even on an interactive TTY). On exit `1` or `2`, stdout stays empty and sanitized recovery
+guidance goes to stderr.
+
+| Command                                            | JSON payload shape                                                                                        |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `lore version --json`                              | `{ name, version }`                                                                                       |
+| `lore list ... --json`, `lore adr list ... --json` | `{ docs, returned, totalMatched, truncated, appliedLimit }`                                               |
+| `lore search ... --json`                           | `{ query, results, returnedFiles, totalMatchedFiles, truncated, appliedLimit, appliedMaxMatchesPerFile }` |
+| `lore read ... --json`, `lore adr read ... --json` | `{ path, frontmatter, content, totalLines, startLine, endLine, bytes }`                                   |
+| `lore adr next ... --json`                         | `{ highestNumber, nextNumber, bucketDirectory, suggestedPathPrefix }`                                     |
+| `lore discovery --json`                            | `{ discovery }`                                                                                           |
+| `lore project list --json`                         | `{ projects: [{ id, readOnly, repositoryCount }] }` _(no workstation paths)_                              |
+| `lore project show ID --json`                      | `{ id, policyPath, docsRoot, readOnly, repositories }`                                                    |
+| `lore skill list --json`                           | `{ skills: [{ name, summary }] }`                                                                         |
+| `lore skill show NAME ... --json`                  | `{ name, summary, focus, prompt }`                                                                        |
+| `lore skill progress show ... --json`              | `{ projectId, entries }` _(never creates storage when absent)_                                            |
+
+Mutating, interactive and diagnostic commands (`init`, `edit`, `discovery set`, `project add`,
+`project remove`, `link`, `unlink`, `discover`, `skill progress record|remove|clear`, `install`,
+`restore`, `tui`, `status`, `doctor`) reject `--json` with exit `2`.
 
 | Code | Meaning                                                                                        |
 | ---- | ---------------------------------------------------------------------------------------------- |

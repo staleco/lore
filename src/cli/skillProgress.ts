@@ -19,12 +19,17 @@ import {
 } from '../skills/progressTypes.ts';
 import { workspacePath } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
-import type { Output } from './output.ts';
+import { formatJson, type Output } from './output.ts';
 import { projectId } from './registryArguments.ts';
 
 const SELECTOR_OPTIONS = {
 	workspace: { type: 'string' },
 	project: { type: 'string' },
+} as const;
+
+const SHOW_OPTIONS = {
+	...SELECTOR_OPTIONS,
+	json: { type: 'boolean' },
 } as const;
 
 const RECORD_OPTIONS = {
@@ -41,7 +46,7 @@ const CLEAR_OPTIONS = {
 type ProjectSelector = { readonly workspace?: string; readonly project?: string };
 
 export type SkillProgressCommand =
-	| ({ readonly action: 'show' } & ProjectSelector)
+	| ({ readonly action: 'show'; readonly json?: true } & ProjectSelector)
 	| ({
 			readonly action: 'record';
 			readonly topic: string;
@@ -83,7 +88,12 @@ function parseNotesFlag(raw: string): string {
 export function skillProgressArguments(args: string[]): SkillProgressCommand {
 	const [subcommand, ...rest] = args;
 	if (subcommand === 'show') {
-		return { action: 'show', ...parseSelector(flags(rest, SELECTOR_OPTIONS)) };
+		const values = flags(rest, SHOW_OPTIONS);
+		return {
+			action: 'show',
+			...parseSelector(values),
+			...(values.json && { json: true }),
+		};
 	}
 	if (subcommand === 'record') {
 		const [rawTopic, ...flagArgs] = rest;
@@ -199,6 +209,13 @@ export function runSkillProgress(
 		const targetId = bindTargetProjectId(command, directory);
 		if (command.action === 'show') {
 			const progress = readProjectProgress(directory, targetId);
+			if (command.json) {
+				return {
+					code: 0,
+					stdout: formatJson({ projectId: targetId, entries: progress?.entries ?? [] }),
+					stderr: '',
+				};
+			}
 			if (!progress || progress.entries.length === 0) {
 				return { code: 0, stdout: `No saved learning progress for ${targetId}.\n`, stderr: '' };
 			}

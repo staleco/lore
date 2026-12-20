@@ -21,7 +21,7 @@ const OPTIONS = {
 } as const;
 
 export type Command =
-	| { name: 'version' }
+	| { name: 'version'; json?: true }
 	| { name: 'help' }
 	| { name: 'client'; command: ClientCommand }
 	| { name: 'document'; command: DocumentCommand }
@@ -122,7 +122,10 @@ export function parseCommand(argv: readonly string[]): Command {
 	) {
 		return { name: 'registry', command: registryArguments(name, args) };
 	}
-	if (!args.length && (name === 'version' || name === '--version')) return { name: 'version' };
+	if (name === 'version' || name === '--version') {
+		if (!args.length) return { name: 'version' };
+		if (args.length === 1 && args[0] === '--json') return { name: 'version', json: true };
+	}
 	if (!args.length && (name === 'help' || name === '--help' || !argv.length))
 		return { name: 'help' };
 	throw new UsageError('Unknown command or unexpected arguments.');

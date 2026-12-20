@@ -7,7 +7,7 @@ import { runDiscover } from './discover.ts';
 import { runDocument } from './documents.ts';
 import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
-import { render, type Output } from './output.ts';
+import { formatJson, render, type Output } from './output.ts';
 import { runRegistry } from './registry.ts';
 import { runSkill } from './skill.ts';
 import { runTui } from './tui.ts';
@@ -22,7 +22,13 @@ export async function run(
 		const command = parseCommand(argv);
 		if (command.name === 'help') return { code: 0, stdout: `${HELP}\n`, stderr: '' };
 		if (command.name === 'version') {
-			return { code: 0, stdout: `${SERVER_INFO.name} ${SERVER_INFO.version}\n`, stderr: '' };
+			return {
+				code: 0,
+				stdout: command.json
+					? formatJson({ name: SERVER_INFO.name, version: SERVER_INFO.version })
+					: `${SERVER_INFO.name} ${SERVER_INFO.version}\n`,
+				stderr: '',
+			};
 		}
 		signal.throwIfAborted();
 		if (command.name === 'registry') return runRegistry(command.command);

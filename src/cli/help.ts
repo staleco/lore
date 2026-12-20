@@ -1,23 +1,23 @@
-export const HELP = `Usage: lore version | --version
+export const HELP = `Usage: lore version [--json] | --version [--json]
        lore init
        lore edit
-       lore discovery [set explicit|assisted]
+       lore discovery [--json] | lore discovery set explicit|assisted
        lore discover --workspace PATH [--prompt] [--id ID]
        lore project add ID --config PATH [--root PATH] [--repo PATH]... [--read-write]
-       lore project list
-       lore project show ID
+       lore project list [--json]
+       lore project show ID [--json]
        lore project remove ID [--unlink]
        lore link ID --repo PATH [--repo PATH]...
        lore unlink --repo PATH
-       lore search QUERY (--workspace PATH | --project ID)
-       lore read DOCUMENT (--workspace PATH | --project ID)
-       lore list [--category NAME] [--status VALUE] [--limit N] (--workspace PATH | --project ID)
-       lore adr list [--status VALUE] [--limit N] (--workspace PATH | --project ID)
-       lore adr read NUMBER (--workspace PATH | --project ID)
-       lore adr next (--workspace PATH | --project ID)
-       lore skill list
-       lore skill show (onboard | learn | review) [--focus TEXT] [--workspace PATH | --project ID]
-       lore skill progress show (--workspace PATH | --project ID)
+       lore search QUERY (--workspace PATH | --project ID) [--json]
+       lore read DOCUMENT (--workspace PATH | --project ID) [--json]
+       lore list [--category NAME] [--status VALUE] [--limit N] (--workspace PATH | --project ID) [--json]
+       lore adr list [--status VALUE] [--limit N] (--workspace PATH | --project ID) [--json]
+       lore adr read NUMBER (--workspace PATH | --project ID) [--json]
+       lore adr next (--workspace PATH | --project ID) [--json]
+       lore skill list [--json]
+       lore skill show (onboard | learn | review) [--focus TEXT] [--workspace PATH | --project ID] [--json]
+       lore skill progress show (--workspace PATH | --project ID) [--json]
        lore skill progress record TOPIC [--status in-progress|completed|skipped] [--notes TEXT] (--workspace PATH | --project ID)
        lore skill progress remove TOPIC (--workspace PATH | --project ID)
        lore skill progress clear [--apply] (--workspace PATH | --project ID)
@@ -56,6 +56,7 @@ Remove a project with project remove (pass --unlink to drop its repository links
 Edit opens projects.json in VISUAL or EDITOR and validates before saving atomically.
 Assisted discovery is opt-in (lore discovery set assisted); discover previews read-only unless --prompt is confirmed in a TTY.
 Repeat --repo on project add or link to save all requested mappings together.
+Pass --json on supported read-only commands for unstyled UTF-8 JSON stdout (empty stdout on exit 1/2).
 OpenCode installation and restoration preview by default.
 Install the unverified global read-only plugin with --experimental --apply.
 Restore with --apply to remove only an unchanged, owned adapter.`;

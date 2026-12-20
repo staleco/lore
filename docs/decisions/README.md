@@ -22,6 +22,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0015   | [Astro documentation site workspace package](0015-astro-docs-site.md)                 | Accepted |
 | 0016   | [Portable read-only developer enablement skills](0016-developer-enablement-skills.md) | Accepted |
 | 0017   | [Opt-in local learning progress storage](0017-optional-learning-progress.md)          | Accepted |
+| 0018   | [Opt-in JSON output contract for read-only CLI commands](0018-cli-json-output.md)     | Proposed |
 
 ## Recording a decision
 

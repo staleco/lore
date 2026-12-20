@@ -122,6 +122,7 @@ function styleStderrLine(line: string): string {
 /** Apply Lore's terminal theme to CLI stdout when interactive color is enabled. */
 export function formatCliStdout(text: string, argv: readonly string[], enabled: boolean): string {
 	if (!enabled || !text) return text;
+	if (argv.includes('--json')) return text;
 	const [cmd, sub] = argv;
 	if (cmd === 'read' || (cmd === 'adr' && sub === 'read')) return text;
 	return text.split('\n').map(styleStdoutLine).join('\n');

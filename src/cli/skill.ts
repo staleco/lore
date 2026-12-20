@@ -10,7 +10,7 @@ import { ProgressError } from '../skills/progressTypes.ts';
 import { MAX_FOCUS_LENGTH, renderSkill, renderSkillList } from '../skills/render.ts';
 import { workspacePath } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
-import type { Output } from './output.ts';
+import { formatJson, type Output } from './output.ts';
 import { projectId } from './registryArguments.ts';
 import {
 	runSkillProgress,
@@ -22,16 +22,18 @@ const SHOW_OPTIONS = {
 	workspace: { type: 'string' },
 	project: { type: 'string' },
 	focus: { type: 'string' },
+	json: { type: 'boolean' },
 } as const;
 
 export type SkillCommand =
-	| { readonly action: 'list' }
+	| { readonly action: 'list'; readonly json?: true }
 	| {
 			readonly action: 'show';
 			readonly skill: SkillName;
 			readonly workspace?: string;
 			readonly project?: string;
 			readonly focus?: string;
+			readonly json?: true;
 	  }
 	| { readonly action: 'progress'; readonly command: SkillProgressCommand };
 
@@ -54,8 +56,8 @@ function parseFocusFlag(raw: string): string {
 export function skillArguments(args: string[]): SkillCommand {
 	const [subcommand, ...rest] = args;
 	if (subcommand === 'list') {
-		if (rest.length > 0) throw new UsageError('lore skill list takes no arguments.');
-		return { action: 'list' };
+		const { json } = flags(rest, { json: { type: 'boolean' } });
+		return { action: 'list', ...(json && { json: true }) };
 	}
 	if (subcommand === 'show') {
 		const [rawName, ...flagArgs] = rest;
@@ -78,6 +80,7 @@ export function skillArguments(args: string[]): SkillCommand {
 			...(workspace !== undefined && { workspace }),
 			...(project !== undefined && { project }),
 			...(focus !== undefined && { focus }),
+			...(values.json && { json: true }),
 		};
 	}
 	if (subcommand === 'progress') {
@@ -107,29 +110,50 @@ function bindReadOnlySession(
 /** Execute `lore skill` read-only (or opt-in local progress management for `skill progress`). */
 export function runSkill(command: SkillCommand, options: SkillRunOptions = {}): Output {
 	if (command.action === 'list') {
-		return { code: 0, stdout: renderSkillList(SKILL_LIST), stderr: '' };
+		const stdout = command.json
+			? formatJson({ skills: SKILL_LIST.map(({ name, summary }) => ({ name, summary })) })
+			: renderSkillList(SKILL_LIST);
+		return { code: 0, stdout, stderr: '' };
 	}
 	if (command.action === 'progress') {
 		return runSkillProgress(command.command, options.directory ?? registryDirectory());
 	}
 
 	const skill = SKILLS[command.skill];
+	const formatShow = (prompt: string) =>
+		command.json
+			? formatJson({
+					name: skill.name,
+					summary: skill.summary,
+					focus: command.focus ?? null,
+					prompt,
+				})
+			: prompt;
+
 	if (command.workspace === undefined && command.project === undefined) {
-		return { code: 0, stdout: renderSkill(skill, undefined, command.focus), stderr: '' };
+		return {
+			code: 0,
+			stdout: formatShow(renderSkill(skill, undefined, command.focus)),
+			stderr: '',
+		};
 	}
 
 	const directory = options.directory ?? registryDirectory();
 	try {
 		const bound = bindReadOnlySession(command, directory);
 		if (!bound) {
-			return { code: 0, stdout: renderSkill(skill, undefined, command.focus), stderr: '' };
+			return {
+				code: 0,
+				stdout: formatShow(renderSkill(skill, undefined, command.focus)),
+				stderr: '',
+			};
 		}
 		const description = createDocumentEngine(bound.session).describe();
 		const progress =
 			skill.name === 'learn' ? readProjectProgress(directory, bound.projectId)?.entries : undefined;
 		return {
 			code: 0,
-			stdout: renderSkill(skill, description, command.focus, progress),
+			stdout: formatShow(renderSkill(skill, description, command.focus, progress)),
 			stderr: '',
 		};
 	} catch (error) {

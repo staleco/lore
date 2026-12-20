@@ -8,7 +8,7 @@ import { RegistryError } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
 import { readRegistry } from '../registry/storage.ts';
 import type { DocumentCommand, DocumentSelector } from './documentArguments.ts';
-import type { Output } from './output.ts';
+import { formatJson, type Output } from './output.ts';
 
 /** Keep Markdown layout without letting a document issue terminal commands. */
 function display(text: string, multiline = false) {
@@ -80,30 +80,38 @@ function execute(command: DocumentCommand) {
 	const session = bindSession(command);
 	const engine = createDocumentEngine(session);
 	switch (command.action) {
-		case 'read':
-			return display(engine.read({ path: command.path }).content, true);
-		case 'search':
-			return searchOutput(engine.search({ query: command.query }));
-		case 'list':
-			return listOutput(
-				engine.list({
-					...(command.category !== undefined && { category: command.category }),
-					...(command.status !== undefined && { status: command.status }),
-					...(command.limit !== undefined && { limit: command.limit }),
-				}),
-			);
-		case 'adr-list':
-			return listOutput(
-				engine.list({
-					category: session.policy.adr.directory,
-					...(command.status !== undefined && { status: command.status }),
-					...(command.limit !== undefined && { limit: command.limit }),
-				}),
-			);
-		case 'adr-read':
-			return display(engine.read({ adrNumber: command.adrNumber }).content, true);
-		case 'adr-next':
-			return nextAdrOutput(engine.nextAdrNumber());
+		case 'read': {
+			const res = engine.read({ path: command.path });
+			return command.json ? formatJson(res) : display(res.content, true);
+		}
+		case 'search': {
+			const res = engine.search({ query: command.query });
+			return command.json ? formatJson(res) : searchOutput(res);
+		}
+		case 'list': {
+			const res = engine.list({
+				...(command.category !== undefined && { category: command.category }),
+				...(command.status !== undefined && { status: command.status }),
+				...(command.limit !== undefined && { limit: command.limit }),
+			});
+			return command.json ? formatJson(res) : listOutput(res);
+		}
+		case 'adr-list': {
+			const res = engine.list({
+				category: session.policy.adr.directory,
+				...(command.status !== undefined && { status: command.status }),
+				...(command.limit !== undefined && { limit: command.limit }),
+			});
+			return command.json ? formatJson(res) : listOutput(res);
+		}
+		case 'adr-read': {
+			const res = engine.read({ adrNumber: command.adrNumber });
+			return command.json ? formatJson(res) : display(res.content, true);
+		}
+		case 'adr-next': {
+			const res = engine.nextAdrNumber();
+			return command.json ? formatJson(res) : nextAdrOutput(res);
+		}
 	}
 }
 

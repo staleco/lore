@@ -9,6 +9,11 @@ export interface Output {
 	readonly stderr: string;
 }
 
+/** Format one deterministic UTF-8 JSON object for opt-in --json CLI output. */
+export function formatJson(value: unknown): string {
+	return `${JSON.stringify(value, null, 2)}\n`;
+}
+
 /** A completed report may contain failed checks. Keep recovery steps on stderr. */
 export function render(command: 'doctor' | 'status', report: Report): Output {
 	const checks = diagnose(report);
