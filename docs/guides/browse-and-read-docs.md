@@ -1,9 +1,9 @@
 # Browse, search and read docs from the terminal
 
-**Implemented, unreleased.** Use the [installed CLI](../reference/cli.md#cli-setup) (or `pnpm lore`
-from the Lore checkout root) to list, search and read Markdown documentation and Architecture
-Decision Records (ADRs) directly from your terminal. Every document command opens a fresh read-only
-session and never edits files, even for projects registered with write access.
+**Implemented (local pre-1.0).** Use the [installed CLI](../reference/cli.md#cli-setup) (or
+`pnpm lore` from the Lore checkout root) to list, search and read Markdown documentation and
+Architecture Decision Records (ADRs) directly from your terminal. Every document command opens a
+fresh read-only session and never edits files, even for projects registered with write access.
 
 For interactive full-screen browsing with rendered Markdown, see the
 [Charm TUI guide](charm-tui.md). For registering and linking repositories first, see

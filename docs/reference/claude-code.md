@@ -1,8 +1,8 @@
 # Inspect a Claude Code MCP configuration
 
-**Implemented, unreleased.** `status` and `doctor` inspect one explicitly named JSON file. Use an
-existing `.mcp.json` or a standalone configuration intended for Claude Code's `--mcp-config`. Lore
-does not search for settings, run Claude Code, launch configured commands or change files.
+**Implemented (local pre-1.0).** `status` and `doctor` inspect one explicitly named JSON file. Use
+an existing `.mcp.json` or a standalone configuration intended for Claude Code's `--mcp-config`.
+Lore does not search for settings, run Claude Code, launch configured commands or change files.
 
 ## Check a launch
 

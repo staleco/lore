@@ -1,7 +1,7 @@
 # Inspect a Codex registration
 
-**Implemented, unreleased.** `status` and `doctor` can inspect one supplied Codex CLI registration.
-Lore reads stdin, never starts Codex and makes no changes to client settings.
+**Implemented (local pre-1.0).** `status` and `doctor` can inspect one supplied Codex CLI
+registration. Lore reads stdin, never starts Codex and makes no changes to client settings.
 
 ## Compare an existing registration
 

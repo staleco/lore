@@ -1,6 +1,6 @@
 # Lore CLI
 
-**Implemented, unreleased.** Use Node.js 24 and the [pinned pnpm](../../package.json). From the
+**Implemented (local pre-1.0).** Use Node.js 24 and the [pinned pnpm](../../package.json). From the
 checkout root, run `pnpm lore` followed by the command. For direct execution from any directory, use
 `node /absolute/path/to/lore/src/cli/main.ts` or the installed `lore` command instead of
 `pnpm lore`.
@@ -48,7 +48,7 @@ exclude a hostile process racing each operation.
 
 ## Commands
 
-- `version` or `--version` prints `lore` and the package version, for example `lore 0.0.0`.
+- `version` or `--version` prints `lore` and the package version, for example `lore 0.1.0`.
 - `status` reports the running Node version, availability of this checkout's MCP entrypoint and
   evidence for the requested checks. With no options it inspects only the local installation.
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.

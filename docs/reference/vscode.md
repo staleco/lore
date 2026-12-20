@@ -1,9 +1,9 @@
 # Inspect a VS Code MCP registration
 
-**Implemented, unreleased.** Run `status` or `doctor` from the Lore checkout with the absolute path
-to one existing file. Lore identifies the format from the top-level collection, even if the file has
-been renamed. It never merges settings, starts VS Code, executes configured commands or changes the
-file.
+**Implemented (local pre-1.0).** Run `status` or `doctor` from the Lore checkout with the absolute
+path to one existing file. Lore identifies the format from the top-level collection, even if the
+file has been renamed. It never merges settings, starts VS Code, executes configured commands or
+changes the file.
 
 | Reported format  | Collection   | Typical locations                                               | Syntax     |
 | ---------------- | ------------ | --------------------------------------------------------------- | ---------- |

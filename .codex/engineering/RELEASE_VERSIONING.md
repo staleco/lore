@@ -1,7 +1,8 @@
 # Reviewing Lore versions and releases
 
 Follow [ADR 0007](../../docs/decisions/0007-releases.md). The private [manifest](../../package.json)
-owns Lore's version. The initial `0.0.0` means unreleased. The
+owns Lore's version (`0.0.0` marked the initial unreleased baseline; releases are tracked in
+[`CHANGELOG.md`](../../CHANGELOG.md), starting with `v0.1.0` local pre-1.0). The
 [roadmap](../../docs/plans/roadmap.md) describes intended milestones, not a release history.
 
 ## For an approved release preparation

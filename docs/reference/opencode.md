@@ -1,6 +1,6 @@
 # OpenCode V2 inspection
 
-**Implemented, unreleased.** Use [CLI diagnostics](cli.md) to inspect a developer-owned
+**Implemented (local pre-1.0).** Use [CLI diagnostics](cli.md) to inspect a developer-owned
 registration. Inspection reads local data only. It does not start OpenCode, contact an API, execute
 registered commands, expand substitutions or edit settings.
 
