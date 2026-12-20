@@ -17,6 +17,7 @@ export const HELP = `Usage: lore version [--json] | --version [--json]
        lore adr next (--workspace PATH | --project ID) [--json]
        lore skill list [--json]
        lore skill show (onboard | learn | review) [--focus TEXT] [--workspace PATH | --project ID] [--json]
+       lore skill template (onboard | learn | review) [--format agent-skill|slash-command|vscode-prompt] [--workspace PATH | --project ID] [--json]
        lore skill progress show (--workspace PATH | --project ID) [--json]
        lore skill progress record TOPIC [--status in-progress|completed|skipped] [--notes TEXT] (--workspace PATH | --project ID)
        lore skill progress remove TOPIC (--workspace PATH | --project ID)

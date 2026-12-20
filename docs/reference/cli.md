@@ -116,6 +116,8 @@ lore skill list
 lore skill show onboard
 lore skill show learn --project atlas --focus idempotency
 lore skill show review --workspace /example/dashboard --focus staged
+lore skill template review --format slash-command
+lore skill template onboard --format agent-skill --project atlas --json
 lore skill progress show --project atlas
 lore skill progress record idempotency --status in-progress --notes "Reviewed ADR 0004" --project atlas
 lore skill progress remove idempotency --project atlas
@@ -134,6 +136,14 @@ lore skill progress clear --project atlas --apply
   `skill show learn` on a bound project that already has saved progress, Lore appends a compact
   read-only `## Saved learning progress (local, developer-owned)` section; otherwise output is
   unchanged and no progress files are created.
+- **`skill template NAME [--format agent-skill|slash-command|vscode-prompt] [--workspace PATH | --project ID] [--json]`**
+  renders a copy-ready portable Markdown template for `onboard`, `learn` or `review` to stdout
+  without writing client configuration files. Defaults to `agent-skill` (open Agent Skills
+  `SKILL.md` frontmatter); `slash-command` emits YAML frontmatter with `argument-hint` and an
+  `$ARGUMENTS` focus placeholder; `vscode-prompt` emits `.prompt.md` frontmatter with
+  `${input:focus:...}`. Passing `--workspace PATH` or `--project ID` appends the same verified
+  read-only `describe()` project context (and saved `learn` progress when present), failing closed
+  with exit `1` and empty stdout on unbound or unknown targets.
 - **`skill progress show (--workspace PATH | --project ID)`** displays saved learning topics for one
   verified project without creating any directories or files.
 - **`skill progress record TOPIC [--status in-progress|completed|skipped] [--notes TEXT] (--workspace PATH | --project ID)`**
@@ -321,6 +331,7 @@ guidance goes to stderr.
 | `lore project show ID --json`                      | `{ id, policyPath, docsRoot, readOnly, repositories }`                                                    |
 | `lore skill list --json`                           | `{ skills: [{ name, summary }] }`                                                                         |
 | `lore skill show NAME ... --json`                  | `{ name, summary, focus, prompt }`                                                                        |
+| `lore skill template NAME ... --json`              | `{ name, format, suggestedFileName, content }`                                                            |
 | `lore skill progress show ... --json`              | `{ projectId, entries }` _(never creates storage when absent)_                                            |
 
 Mutating, interactive and diagnostic commands (`init`, `edit`, `discovery set`, `project add`,

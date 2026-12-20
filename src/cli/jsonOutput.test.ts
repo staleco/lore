@@ -175,6 +175,30 @@ describe('read-only CLI --json contract', () => {
 		expect(skillBody.focus).toBe('ownership');
 		expect(skillBody.prompt).toContain('Bound project context (read-only)');
 
+		const skillTemplate = await execCli([
+			'skill',
+			'template',
+			'review',
+			'--format',
+			'slash-command',
+			'--workspace',
+			atlas.base,
+			'--json',
+		]);
+		expect(skillTemplate.code).toBe(0);
+		expect(skillTemplate.stderr).toBe('');
+		const templateBody = JSON.parse(skillTemplate.stdout) as {
+			name: string;
+			format: string;
+			suggestedFileName: string;
+			content: string;
+		};
+		expect(templateBody.name).toBe('review');
+		expect(templateBody.format).toBe('slash-command');
+		expect(templateBody.suggestedFileName).toBe('review.md');
+		expect(templateBody.content).toContain('$ARGUMENTS');
+		expect(templateBody.content).toContain('Bound project context (read-only)');
+
 		const emptyProg = await execCli(['skill', 'progress', 'show', '--project', 'atlas', '--json']);
 		expect(emptyProg.code).toBe(0);
 		expect(JSON.parse(emptyProg.stdout)).toEqual({ projectId: 'atlas', entries: [] });
@@ -215,6 +239,7 @@ describe('read-only CLI --json contract', () => {
 		for (const argv of [
 			['read', 'missing.md', '--project', 'atlas', '--json'],
 			['project', 'show', 'unknown', '--json'],
+			['skill', 'template', 'onboard', '--project', 'unknown', '--json'],
 			['skill', 'progress', 'show', '--project', 'unknown', '--json'],
 		]) {
 			const res = await execCli(argv);
