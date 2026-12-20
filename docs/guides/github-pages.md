@@ -3,7 +3,9 @@
 Lore's documentation site lives in [`site/`](../../site/README.md) (`@staleco/lore-site`, built with
 Astro under [ADR 0015](../decisions/0015-astro-docs-site.md)) and is published manually through
 [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). Publication never runs
-automatically on push or merge, and requires separate approval before exposing the site.
+automatically on push or merge, and requires separate approval before exposing the site. See the
+[GitHub Actions workflows guide](github-workflows.md) for how `docs-check.yml` and `pages.yml`
+relate to the rest of CI and release automation.
 
 ## What gets published
 

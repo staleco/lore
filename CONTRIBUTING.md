@@ -62,7 +62,9 @@ for any client.
 4. Describe the change, evidence, compatibility impact and any recovery steps in the pull request.
    Include only synthetic inputs and sanitized output.
 
-Continuous integration is split into focused workflows:
+Continuous integration is split into focused workflows (see the
+[GitHub Actions workflows guide](docs/guides/github-workflows.md) for the full trigger map,
+connection diagram and release runbook):
 
 - [`.github/workflows/test.yml`](.github/workflows/test.yml) runs a Linux static gate
   (`pnpm format:check`, `pnpm lint`, `pnpm typecheck`) followed by Linux and macOS `pnpm test` on
@@ -89,8 +91,9 @@ The static documentation site is deployed manually via
 Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history
 on version bumps rather than hand-written during ordinary work. Releases are triggered manually via
 **Actions → Release → Run workflow**
-([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`)
-and never run automatically on push or merge. Container images are built and published to GHCR via
+([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`,
+which can run on any branch; non-dry-run releases require `main`) and never run automatically on
+push or merge. Container images are built and published to GHCR via
 [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) on published GitHub
 Releases or manual `workflow_dispatch` (defaulting to `dry_run: true`; releases cut via
 `release.yml` use `GITHUB_TOKEN` and do not auto-trigger downstream `on: release` workflows, so run

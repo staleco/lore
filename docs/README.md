@@ -38,6 +38,7 @@ separate milestones.
 | When must access be denied?           | [Security and isolation](architecture/security-and-isolation.md)                              |
 | Why did we choose this design?        | [Architecture decision records](decisions/README.md)                                          |
 | How do I change the code?             | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
+| How do GitHub Actions workflows work? | [GitHub Actions workflows](guides/github-workflows.md)                                        |
 | How do I publish the docs site?       | [Publish with GitHub Pages](guides/github-pages.md)                                           |
 | How do I demonstrate correctness?     | [Testing](engineering/testing.md) and [performance baselines](engineering/performance.md)     |
 | Which methods and tools can I call?   | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
