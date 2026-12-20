@@ -166,7 +166,9 @@ lore tui onboard --workspace /example/dashboard
 
 - **Browse mode** requires **exactly one** selector (`--workspace PATH`, `--project ID` or
   `--config PATH [--root PATH]`), verifies the binding before launch and always runs Lore's stdio
-  MCP server read-only.
+  MCP server read-only. In the `4 Skills` view on `learn` (when launched with `--workspace` or
+  `--project`), opt-in `p` / `d` / `X` shortcuts record, remove or clear local learning progress
+  after explicit `[y/N]` confirmation by delegating atomic writes to `lore skill progress`.
 - **`onboard` mode** runs a `Huh` form to register a project or link checkouts with live validation,
   command preview and explicit confirmation, delegating atomic registry writes to Lore's own CLI.
   Passing `--workspace PATH` requires opt-in assisted discovery (`lore discovery set assisted`),
