@@ -98,8 +98,12 @@ func main() {
 		}()
 
 		progressStore := ui.NewCLIProgressStore(opts.NodeBin, cliScript, opts.Workspace, projectID)
+		templateLoader := ui.NewCLITemplateLoader(opts.NodeBin, cliScript, opts.Workspace, projectID)
 
-		program := tea.NewProgram(ui.NewModelWithProgressStore(client, progressStore), tea.WithContext(ctx))
+		program := tea.NewProgram(
+			ui.NewModelWithProgressStore(client, progressStore).WithTemplateLoader(templateLoader),
+			tea.WithContext(ctx),
+		)
 		if _, err := program.Run(); err != nil {
 			fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
 			os.Exit(1)

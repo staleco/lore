@@ -219,8 +219,13 @@ func (m Model) applyProgressLoaded(msg progressLoadedMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.progress = msg.report
-	if m.currentPrompt != nil && m.selectedSkillName() == "learn" {
-		m.renderPromptContent(*m.currentPrompt)
+	if m.selectedSkillName() == "learn" {
+		if m.activeTemplateFormat() != "" {
+			return m, m.loadSkillTemplate()
+		}
+		if m.currentPrompt != nil {
+			m.renderPromptContent(*m.currentPrompt)
+		}
 	}
 	return m, nil
 }

@@ -52,48 +52,51 @@ type docReadMsg struct {
 
 // Model is the Bubble Tea v2 model for Lore's read-only documentation browser.
 type Model struct {
-	svc             mcp.Service
-	theme           Theme
-	keys            keyMap
-	help            help.Model
-	spinner         spinner.Model
-	width           int
-	height          int
-	mode            viewMode
-	focus           focusPane
-	describe        mcp.DescribeResult
-	hasDescribe     bool
-	categories      []string
-	categoryIndex   int
-	adrOnly         bool
-	adrDocs         []mcp.DocSummary
-	adrTotal        int
-	adrLoaded       bool
-	adrTable        table.Model
-	overviewTable   table.Model
-	entries         []listEntry
-	totalMatched    int
-	selected        int
-	activeQuery     string
-	currentDoc      *mcp.ReadResult
-	searchInput     textinput.Model
-	viewport        viewport.Model
-	prompts         []mcp.PromptInfo
-	promptsLoaded   bool
-	skillSelected   int
-	skillFocus      string
-	skillEditing    bool
-	skillFocusInput textinput.Model
-	currentPrompt   *mcp.PromptGetResult
-	skillViewport   viewport.Model
-	progressLoader  ProgressLoader
-	progressStore   ProgressStore
-	progress        ProgressReport
-	progressLoaded  bool
-	progressUI      progressActionState
-	statusNotice    string
-	errMsg          string
-	loading         bool
+	svc               mcp.Service
+	theme             Theme
+	keys              keyMap
+	help              help.Model
+	spinner           spinner.Model
+	width             int
+	height            int
+	mode              viewMode
+	focus             focusPane
+	describe          mcp.DescribeResult
+	hasDescribe       bool
+	categories        []string
+	categoryIndex     int
+	adrOnly           bool
+	adrDocs           []mcp.DocSummary
+	adrTotal          int
+	adrLoaded         bool
+	adrTable          table.Model
+	overviewTable     table.Model
+	entries           []listEntry
+	totalMatched      int
+	selected          int
+	activeQuery       string
+	currentDoc        *mcp.ReadResult
+	searchInput       textinput.Model
+	viewport          viewport.Model
+	prompts           []mcp.PromptInfo
+	promptsLoaded     bool
+	skillSelected     int
+	skillFocus        string
+	skillEditing      bool
+	skillFocusInput   textinput.Model
+	currentPrompt     *mcp.PromptGetResult
+	skillViewport     viewport.Model
+	templateLoader    TemplateLoader
+	templateFormatIdx int
+	currentTemplate   *TemplateResult
+	progressLoader    ProgressLoader
+	progressStore     ProgressStore
+	progress          ProgressReport
+	progressLoaded    bool
+	progressUI        progressActionState
+	statusNotice      string
+	errMsg            string
+	loading           bool
 }
 
 // NewModel initializes a read-only Lore documentation browser backed by svc.
@@ -112,6 +115,12 @@ func NewModelWithProgress(svc mcp.Service, loader ProgressLoader) Model {
 func NewModelWithProgressStore(svc mcp.Service, store ProgressStore) Model {
 	m := NewModel(svc)
 	m.progressStore = store
+	return m
+}
+
+// WithTemplateLoader attaches an optional read-only CLI-backed skill template loader.
+func (m Model) WithTemplateLoader(loader TemplateLoader) Model {
+	m.templateLoader = loader
 	return m
 }
 
@@ -158,7 +167,9 @@ func (m *Model) applyTheme(dark bool) {
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
 	}
-	if m.currentPrompt != nil {
+	if m.activeTemplateFormat() != "" && m.currentTemplate != nil {
+		m.renderTemplateContent(*m.currentTemplate)
+	} else if m.currentPrompt != nil {
 		m.renderPromptContent(*m.currentPrompt)
 	}
 }
@@ -183,7 +194,9 @@ func (m *Model) layout() {
 	if m.currentDoc != nil {
 		m.renderDocContent(*m.currentDoc)
 	}
-	if m.currentPrompt != nil {
+	if m.activeTemplateFormat() != "" && m.currentTemplate != nil {
+		m.renderTemplateContent(*m.currentTemplate)
+	} else if m.currentPrompt != nil {
 		m.renderPromptContent(*m.currentPrompt)
 	}
 }
@@ -279,6 +292,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applyPromptsListed(msg)
 	case promptLoadedMsg:
 		return m.applyPromptLoaded(msg)
+	case templateLoadedMsg:
+		return m.applyTemplateLoaded(msg)
 	case progressLoadedMsg:
 		return m.applyProgressLoaded(msg)
 	case progressActionMsg:
@@ -370,6 +385,9 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			cmds := []tea.Cmd{m.loadPrompts(), m.spinner.Tick}
 			if m.hasProgressReader() {
 				cmds = append(cmds, m.loadProgress())
+			}
+			if m.activeTemplateFormat() != "" {
+				cmds = append(cmds, m.loadSkillTemplate())
 			}
 			return m, tea.Batch(cmds...)
 		}

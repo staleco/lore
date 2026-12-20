@@ -124,6 +124,8 @@ func (m Model) handleSkillFocusKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.skillFocus != "" {
 			m.skillFocus = ""
 			m.skillFocusInput.SetValue("")
+			m.templateFormatIdx = 0
+			m.currentTemplate = nil
 			m.loading = true
 			return m, tea.Batch(m.loadSelectedPrompt(), m.spinner.Tick)
 		}
@@ -133,6 +135,8 @@ func (m Model) handleSkillFocusKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.skillEditing = false
 		m.skillFocus = strings.TrimSpace(m.skillFocusInput.Value())
 		m.skillFocusInput.SetValue(m.skillFocus)
+		m.templateFormatIdx = 0
+		m.currentTemplate = nil
 		m.loading = true
 		return m, tea.Batch(m.loadSelectedPrompt(), m.spinner.Tick)
 	}
@@ -150,6 +154,8 @@ func (m Model) handleSkillKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "f":
 		m.skillEditing = true
 		return m, m.skillFocusInput.Focus()
+	case "e":
+		return m.cycleSkillTemplate()
 	case "p":
 		if m.selectedSkillName() == "learn" {
 			return m.startProgressRecord()
@@ -181,17 +187,31 @@ func (m Model) handleSkillKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "j", "down":
 		if m.skillSelected < len(m.prompts)-1 {
 			m.skillSelected++
+			m.currentPrompt = nil
+			m.currentTemplate = nil
 			m.loading = true
+			if m.activeTemplateFormat() != "" {
+				return m, tea.Batch(m.loadSkillTemplate(), m.spinner.Tick)
+			}
 			return m, tea.Batch(m.loadSelectedPrompt(), m.spinner.Tick)
 		}
 	case "k", "up":
 		if m.skillSelected > 0 {
 			m.skillSelected--
+			m.currentPrompt = nil
+			m.currentTemplate = nil
 			m.loading = true
+			if m.activeTemplateFormat() != "" {
+				return m, tea.Batch(m.loadSkillTemplate(), m.spinner.Tick)
+			}
 			return m, tea.Batch(m.loadSelectedPrompt(), m.spinner.Tick)
 		}
 	case "enter":
 		m.focus = paneReader
+		if m.activeTemplateFormat() != "" && m.currentTemplate == nil && len(m.prompts) > 0 {
+			m.loading = true
+			return m, tea.Batch(m.loadSkillTemplate(), m.spinner.Tick)
+		}
 		if m.currentPrompt == nil && len(m.prompts) > 0 {
 			m.loading = true
 			return m, tea.Batch(m.loadSelectedPrompt(), m.spinner.Tick)
@@ -246,12 +266,23 @@ func (m Model) renderSkillMeta(width int) string {
 	desc := Sanitize(prompt.Description, false)
 	pct := int(math.Round(m.skillViewport.ScrollPercent() * 100))
 	top := m.theme.DocTitle.Render(truncate("/"+name+" — "+desc, max(12, width-4)))
-	metaParts := []string{
-		m.theme.PillCobalt.Render("MCP prompt"),
-		m.theme.PillEmerald.Render("read-only"),
-	}
-	if m.skillFocus != "" {
-		metaParts = append(metaParts, m.theme.PillIris.Render("focus: "+truncate(Sanitize(m.skillFocus, false), 28)))
+	var metaParts []string
+	if format := m.activeTemplateFormat(); format != "" {
+		metaParts = append(metaParts,
+			m.theme.PillCobalt.Render("template: "+format),
+			m.theme.PillEmerald.Render("read-only"),
+		)
+		if m.currentTemplate != nil && m.currentTemplate.SuggestedFileName != "" {
+			metaParts = append(metaParts, m.theme.PillIris.Render("file: "+truncate(Sanitize(m.currentTemplate.SuggestedFileName, false), 32)))
+		}
+	} else {
+		metaParts = append(metaParts,
+			m.theme.PillCobalt.Render("MCP prompt"),
+			m.theme.PillEmerald.Render("read-only"),
+		)
+		if m.skillFocus != "" {
+			metaParts = append(metaParts, m.theme.PillIris.Render("focus: "+truncate(Sanitize(m.skillFocus, false), 28)))
+		}
 	}
 	if name == "learn" && len(m.progress.Entries) > 0 {
 		noun := "topics"
