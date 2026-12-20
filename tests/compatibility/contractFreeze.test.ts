@@ -84,6 +84,8 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['read', 'guide.md', '--workspace', atlas.base],
 			['adr', 'next', '--workspace', atlas.base],
 			['adr', 'template', 'Retry policy', '--workspace', atlas.base],
+			['policy', 'template'],
+			['policy', 'check', '--config', atlas.policyPath],
 			['skill', 'list'],
 			['skill', 'show', 'onboard', '--workspace', atlas.base],
 			['skill', 'template', 'review', '--workspace', atlas.base],
@@ -102,6 +104,8 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['version', '--json'],
 			['list', '--workspace', atlas.base, '--json'],
 			['adr', 'template', 'Retry policy', '--workspace', atlas.base, '--json'],
+			['policy', 'template', '--json'],
+			['policy', 'check', '--config', atlas.policyPath, '--json'],
 			['project', 'list', '--json'],
 			['skill', 'list', '--json'],
 			[
@@ -136,6 +140,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 		const exitOneCases = [
 			['read', 'missing.md', '--workspace', atlas.base],
 			['read', 'missing.md', '--workspace', atlas.base, '--json'],
+			['policy', 'check', '--config', join(home, 'missing.json'), '--json'],
 			['discover', '--workspace', atlas.base],
 			['project', 'show', 'unknown'],
 			['skill', 'template', 'review', '--project', 'unknown', '--json'],
@@ -156,6 +161,8 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['search', 'q'],
 			['project', 'add', 'Bad_ID', '--config', atlas.policyPath],
 			['discovery', 'set', 'invalid'],
+			['policy', 'template', '--flat', '--bucket-size', '25'],
+			['policy', 'check', '--config', 'relative.json'],
 			['skill', 'template', 'review', '--format', 'invalid'],
 			['skill', 'progress', 'record', '--project', 'atlas'],
 			['init', '--json'],
@@ -170,7 +177,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 			expect(res.stdout, argv.join(' ')).toBe('');
 			expect(res.stderr.trim(), argv.join(' ')).not.toBe('');
 		}
-	}, 45_000);
+	}, 90_000);
 
 	it('freezes MCP protocol negotiation and JSON-RPC error codes over stdio', async () => {
 		const atlas = syntheticProject('Atlas');

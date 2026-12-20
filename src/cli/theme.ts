@@ -124,7 +124,12 @@ export function formatCliStdout(text: string, argv: readonly string[], enabled: 
 	if (!enabled || !text) return text;
 	if (argv.includes('--json')) return text;
 	const [cmd, sub] = argv;
-	if (cmd === 'read' || (cmd === 'adr' && sub === 'read')) return text;
+	if (
+		cmd === 'read' ||
+		(cmd === 'adr' && sub === 'read') ||
+		(cmd === 'policy' && sub === 'template')
+	)
+		return text;
 	return text.split('\n').map(styleStdoutLine).join('\n');
 }
 

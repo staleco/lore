@@ -46,6 +46,7 @@ describe('formatCliStdout', () => {
 		const json = JSON.stringify({ name: 'lore', version: '0.0.0', status: 'PASS' }, null, 2);
 		expect(formatCliStdout(json, ['version', '--json'], true)).toBe(json);
 		expect(formatCliStdout(json, ['list', '--project', 'atlas', '--json'], true)).toBe(json);
+		expect(formatCliStdout(json, ['policy', 'template'], true)).toBe(json);
 	});
 });
 

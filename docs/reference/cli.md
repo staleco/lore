@@ -111,6 +111,34 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 `lore status --workspace PATH` or `lore status --project ID`. See
 [exit codes](#results-and-exit-status).
 
+## Policy commands
+
+Scaffold a starter `lore.config.json` to stdout or validate an existing project policy and its
+documentation root offline before registering a project. Neither command writes files, touches the
+developer registry or launches MCP probes.
+
+```sh
+lore policy template > /example/atlas/lore.config.json
+lore policy template --docs-root ./documentation --bucket-size 25
+lore policy template --json
+lore policy check --config /example/atlas/lore.config.json
+lore policy check --config /example/atlas/lore.config.json --root /example/atlas/docs --json
+```
+
+- **`policy template [--docs-root PATH] [--flat | --bucket-size N] [--json]`** prints a valid
+  starter `lore.config.json` document to stdout (defaulting to `--docs-root ./docs` and flat ADR
+  numbering `"bucketSize": null`). Pass `--bucket-size N` to generate a bucketed ADR configuration
+  with `"firstBucketStartsAtZero": true`. `--docs-root` must be a relative subdirectory path without
+  `..` or `.`-only segments so the policy stays outside the documentation root. With `--json`,
+  stdout emits `{ suggestedFileName: "lore.config.json", policy }`.
+- **`policy check --config PATH [--root PATH] [--json]`** verifies the policy file (existence,
+  regular file, 1 MiB cap, JSON syntax, schema, `docsRoot` confinement and optional `--root` match)
+  and inspects the documentation directory metadata read-only. Exit `0` reports sanitized policy
+  metadata (document counts, categories, ADR layout, next ADR prefix, conventions count and excluded
+  paths count) with zero workstation paths on stdout. Exit `1` leaves stdout empty and writes
+  sanitized recovery guidance to stderr. Relative paths, missing `--config` or unknown options exit
+  `2`.
+
 ## Skill commands
 
 Print portable, client-agnostic read-only developer enablement prompts
@@ -338,6 +366,8 @@ advice on stderr, while exit `2` usage errors and aborted runs keep stdout empty
 | `lore read ... --json`, `lore adr read ... --json` | `{ path, frontmatter, content, totalLines, startLine, endLine, bytes }`                                                    |
 | `lore adr next ... --json`                         | `{ highestNumber, nextNumber, bucketDirectory, suggestedPathPrefix }`                                                      |
 | `lore adr template TITLE ... --json`               | `{ number, slug, suggestedPath, bucketDirectory, title, date, status, content }`                                           |
+| `lore policy template ... --json`                  | `{ suggestedFileName, policy }` _(without `--json`, emits the formatted `lore.config.json` object directly)_               |
+| `lore policy check --config PATH ... --json`       | `{ valid, state, totalDocs, categories, adr, conventionsCount, allowedExtensions, excludedPathsCount }` _(no host paths)_  |
 | `lore discovery --json`                            | `{ discovery }`                                                                                                            |
 | `lore project list --json`                         | `{ projects: [{ id, readOnly, repositoryCount }] }` _(no workstation paths)_                                               |
 | `lore project show ID --json`                      | `{ id, policyPath, docsRoot, readOnly, repositories }`                                                                     |

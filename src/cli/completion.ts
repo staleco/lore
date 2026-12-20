@@ -25,6 +25,7 @@ const TOP_COMMANDS = [
 	'read',
 	'list',
 	'adr',
+	'policy',
 	'skill',
 	'tui',
 	'install',
@@ -39,6 +40,7 @@ const PLATFORMS = ['opencode', 'codex', 'claude-code', 'antigravity', 'cursor', 
 const DISCOVERY_MODES = ['explicit', 'assisted'] as const;
 const PROJECT_SUBS = ['add', 'list', 'show', 'remove'] as const;
 const ADR_SUBS = ['list', 'read', 'next', 'template'] as const;
+const POLICY_SUBS = ['template', 'check'] as const;
 const SKILL_SUBS = ['list', 'show', 'template', 'progress'] as const;
 const PROGRESS_SUBS = ['show', 'record', 'remove', 'clear'] as const;
 
@@ -88,6 +90,7 @@ _lore() {
     'read:Read a Markdown document read-only'
     'list:List visible documents read-only'
     'adr:List, read, or preview next ADR number'
+    'policy:Scaffold or validate a lore.config.json policy read-only'
     'skill:Render portable skills, templates, and opt-in progress'
     'tui:Launch optional interactive Charm TUI'
     'install:Preview or apply experimental client integration'
@@ -140,6 +143,11 @@ _lore() {
       elif [[ "$sub" == "list" ]]; then _values 'flag' --status --limit --workspace --project --json
       elif [[ "$sub" == "template" ]]; then _values 'flag' --slug --status --workspace --project --json
       else _values 'flag' --workspace --project --json
+      fi ;;
+    policy)
+      if (( CURRENT == 3 )); then _values 'subcommand' ${POLICY_SUBS.join(' ')}
+      elif [[ "$sub" == "template" ]]; then _values 'flag' --docs-root --flat --bucket-size --json
+      elif [[ "$sub" == "check" ]]; then _values 'flag' --config --root --json
       fi ;;
     skill)
       if (( CURRENT == 3 )); then _values 'subcommand' ${SKILL_SUBS.join(' ')}
@@ -233,6 +241,11 @@ _lore_completions() {
       elif [[ "$sub" == "template" ]]; then COMPREPLY=( $(compgen -W "--slug --status --workspace --project --json" -- "$cur") )
       else COMPREPLY=( $(compgen -W "--workspace --project --json" -- "$cur") )
       fi ;;
+    policy)
+      if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "${POLICY_SUBS.join(' ')}" -- "$cur") )
+      elif [[ "$sub" == "template" ]]; then COMPREPLY=( $(compgen -W "--docs-root --flat --bucket-size --json" -- "$cur") )
+      elif [[ "$sub" == "check" ]]; then COMPREPLY=( $(compgen -W "--config --root --json" -- "$cur") )
+      fi ;;
     skill)
       if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "${SKILL_SUBS.join(' ')}" -- "$cur") )
       elif [[ "$sub" == "list" ]]; then COMPREPLY=( $(compgen -W "--json" -- "$cur") )
@@ -288,6 +301,10 @@ function renderFish(): string {
 		`complete -c lore -f -n '__fish_seen_subcommand_from discovery; and __fish_seen_subcommand_from set' -a '${DISCOVERY_LIST}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from project; and not __fish_seen_subcommand_from ${PROJECT_SUBS.join(' ')}' -a '${PROJECT_SUBS.join(' ')}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from adr; and not __fish_seen_subcommand_from ${ADR_SUBS.join(' ')}' -a '${ADR_SUBS.join(' ')}'`,
+		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and not __fish_seen_subcommand_from ${POLICY_SUBS.join(' ')}' -a '${POLICY_SUBS.join(' ')}'`,
+		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l docs-root -r`,
+		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l flat`,
+		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l bucket-size -r`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and not __fish_seen_subcommand_from ${SKILL_SUBS.join(' ')}' -a '${SKILL_SUBS.join(' ')}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from show template' -a '${SKILLS_LIST}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from progress; and not __fish_seen_subcommand_from ${PROGRESS_SUBS.join(' ')}' -a '${PROGRESS_SUBS.join(' ')}'`,
@@ -297,11 +314,11 @@ function renderFish(): string {
 		`complete -c lore -f -n '__fish_seen_subcommand_from status doctor' -l platform -r -a '${PLATFORMS_LIST}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from template' -l format -r -a '${FORMATS_LIST}'`,
 		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from record' -l status -r -a '${STATUSES_LIST}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from version discovery project search read list adr skill status doctor' -l json -d 'Emit unstyled JSON'`,
+		`complete -c lore -f -n '__fish_seen_subcommand_from version discovery project search read list adr policy skill status doctor' -l json -d 'Emit unstyled JSON'`,
 		`complete -c lore -n '__fish_seen_subcommand_from search read list adr skill tui status discover' -l workspace -r -a '(__fish_complete_directories)'`,
 		`complete -c lore -n '__fish_seen_subcommand_from search read list adr skill tui status' -l project -r`,
-		`complete -c lore -n '__fish_seen_subcommand_from project tui status doctor' -l config -r`,
-		`complete -c lore -n '__fish_seen_subcommand_from project tui status doctor' -l root -r -a '(__fish_complete_directories)'`,
+		`complete -c lore -n '__fish_seen_subcommand_from project policy tui status doctor' -l config -r`,
+		`complete -c lore -n '__fish_seen_subcommand_from project policy tui status doctor' -l root -r -a '(__fish_complete_directories)'`,
 		`complete -c lore -n '__fish_seen_subcommand_from tui' -l debug -d 'Emit sanitized stderr debug logs'`,
 		`complete -c lore -n '__fish_seen_subcommand_from install' -l experimental -d 'Opt into experimental plugin'`,
 		`complete -c lore -n '__fish_seen_subcommand_from install restore clear' -l apply -d 'Apply changes'`,

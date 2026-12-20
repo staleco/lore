@@ -5,6 +5,7 @@ import { completionArguments, type CompletionCommand } from './completion.ts';
 import { discoverArguments, type DiscoverCommand } from './discover.ts';
 import { documentArguments, workspacePath, type DocumentCommand } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
+import { type PolicyCommand, policyArguments } from './policy.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
 import { skillArguments, type SkillCommand } from './skill.ts';
 import { tuiArguments, type TuiCommand } from './tuiArguments.ts';
@@ -30,6 +31,7 @@ export type Command =
 	| { name: 'document'; command: DocumentCommand }
 	| { name: 'registry'; command: RegistryCommand }
 	| { name: 'discover'; command: DiscoverCommand }
+	| { name: 'policy'; command: PolicyCommand }
 	| { name: 'skill'; command: SkillCommand }
 	| { name: 'tui'; command: TuiCommand }
 	| { name: 'status' | 'doctor'; target: DiagnosticTarget; json?: true };
@@ -118,6 +120,7 @@ export function parseCommand(argv: readonly string[]): Command {
 		return { name: 'client', command: clientArguments(name, args) };
 	if (name === 'tui') return { name: 'tui', command: tuiArguments(args) };
 	if (name === 'skill') return { name: 'skill', command: skillArguments(args) };
+	if (name === 'policy') return { name: 'policy', command: policyArguments(args) };
 	if (name === 'completion') return { name: 'completion', command: completionArguments(args) };
 	if (name === 'discover') return { name: 'discover', command: discoverArguments(args) };
 	if (
