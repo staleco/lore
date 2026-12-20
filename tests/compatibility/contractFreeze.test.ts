@@ -94,9 +94,26 @@ describe('Phase 7/8 stable contract freeze', () => {
 			expect(res.code, argv.join(' ')).toBe(0);
 		}
 
+		// Stable exit 0 with valid JSON stdout on opt-in --json read-only commands
+		const jsonZeroCases = [
+			['version', '--json'],
+			['list', '--workspace', atlas.base, '--json'],
+			['project', 'list', '--json'],
+			['skill', 'list', '--json'],
+			['skill', 'progress', 'show', '--workspace', atlas.base, '--json'],
+		];
+		for (const [argv, res] of await Promise.all(
+			jsonZeroCases.map(async (argv) => [argv, await cliProcess(home, argv)] as const),
+		)) {
+			expect(res.code, argv.join(' ')).toBe(0);
+			expect(res.stderr, argv.join(' ')).toBe('');
+			expect(() => JSON.parse(res.stdout), argv.join(' ')).not.toThrow();
+		}
+
 		// Stable exit 1 (operational / denial) with empty stdout
 		const exitOneCases = [
 			['read', 'missing.md', '--workspace', atlas.base],
+			['read', 'missing.md', '--workspace', atlas.base, '--json'],
 			['discover', '--workspace', atlas.base],
 			['project', 'show', 'unknown'],
 			['skill', 'progress', 'show', '--project', 'unknown'],
@@ -117,6 +134,8 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['project', 'add', 'Bad_ID', '--config', atlas.policyPath],
 			['discovery', 'set', 'invalid'],
 			['skill', 'progress', 'record', '--project', 'atlas'],
+			['init', '--json'],
+			['status', '--workspace', atlas.base, '--json'],
 			['tui', 'onboard', '--project', 'atlas'],
 		];
 		for (const [argv, res] of await Promise.all(

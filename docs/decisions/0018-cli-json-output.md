@@ -2,7 +2,7 @@
 number: '0018'
 title: Opt-in JSON output contract for read-only CLI commands
 date: '2026-12-19'
-status: proposed
+status: accepted
 ---
 
 # Opt-in JSON output contract for read-only CLI commands
@@ -16,7 +16,7 @@ without spawning a persistent stdio MCP session benefit from an opt-in `--json` 
 human-readable output must remain byte-for-byte unchanged under [ADR 0006](0006-mcp.md) and
 [ADR 0007](0007-releases.md).
 
-## Proposal
+## Decision
 
 Add an opt-in `--json` boolean flag exclusively to Lore's read-only data commands, preserving strict
 stdout/stderr separation, fail-closed exit codes (`0`/`1`/`2`) and zero ANSI coloring on stdout:
