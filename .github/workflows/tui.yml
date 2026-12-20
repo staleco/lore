@@ -7,12 +7,16 @@ on:
       - 'packages/lore-tui/**'
       - 'src/mcp/**'
       - 'src/skills/**'
+      - 'src/cli/tui*.ts'
+      - 'src/cli/skillProgress.ts'
       - '.github/workflows/tui.yml'
   pull_request:
     paths:
       - 'packages/lore-tui/**'
       - 'src/mcp/**'
       - 'src/skills/**'
+      - 'src/cli/tui*.ts'
+      - 'src/cli/skillProgress.ts'
       - '.github/workflows/tui.yml'
   workflow_dispatch:
 

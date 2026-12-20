@@ -44,10 +44,15 @@ Publish multi-architecture (`linux/amd64`, `linux/arm64`) OCI images to GitHub C
   [`.github/workflows/release.yml`](../../.github/workflows/release.yml) using `GITHUB_TOKEN` do not
   automatically trigger downstream `on: release` workflows; publish container images for those
   releases via manual `workflow_dispatch` (`dry_run: false`).
-- **Continuous verification:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) enforces
-  `.node-version` ↔ `Dockerfile` parity, workflow SHA pinning, dependency audits and repository
-  boundaries automatically, with an opt-in manual non-pushing container build + smoke test
-  (`workflow_dispatch`, `container: true`; also executed before publishing in `docker-publish.yml`).
+- **Continuous verification:**
+  [`.github/workflows/hygiene.yml`](../../.github/workflows/hygiene.yml) enforces `.node-version` ↔
+  `Dockerfile` parity and workflow SHA pinning,
+  [`.github/workflows/security-audit.yml`](../../.github/workflows/security-audit.yml) runs
+  dependency audits, [`.github/workflows/test.yml`](../../.github/workflows/test.yml) enforces
+  static checks and test suites including repository boundaries, and
+  [`.github/workflows/container-smoke.yml`](../../.github/workflows/container-smoke.yml) runs a
+  non-pushing container build + smoke test on Dockerfile/container script changes and manual
+  `workflow_dispatch` (also executed before publishing in `docker-publish.yml`).
 
 ## Alternatives considered
 
@@ -68,7 +73,8 @@ Publish multi-architecture (`linux/amd64`, `linux/arm64`) OCI images to GitHub C
   explicitly bridged.
 - Every Node.js pin update in [`.node-version`](../../.node-version) must update
   [`Dockerfile`](../../Dockerfile) in lockstep, enforced by
-  [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
+  [`.github/workflows/hygiene.yml`](../../.github/workflows/hygiene.yml) and
+  [`.github/workflows/container-smoke.yml`](../../.github/workflows/container-smoke.yml).
 - Acceptance requires verifying a clean container build and smoke run (`version`, `doctor` and
   fail-closed MCP startup under `--read-only`) in CI and a dry-run dispatch of `docker-publish.yml`
   before enabling public package visibility.

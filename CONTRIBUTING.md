@@ -62,16 +62,28 @@ for any client.
 4. Describe the change, evidence, compatibility impact and any recovery steps in the pull request.
    Include only synthetic inputs and sanitized output.
 
-The CI workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks pull requests,
-pushes to `main` and a weekly schedule: Linux and macOS `pnpm check`, Astro docs site build and
-smoke verification (`pnpm run docs:build` and `pnpm run docs:smoke`, read-only without deploying),
-PR Conventional Commits, workflow and composite-action SHA pinning, Node/Dockerfile and workspace
-version parity, relative documentation links and dependency audits, plus an opt-in manual container
-smoke test (`workflow_dispatch` with `container: true`). Changes under `packages/lore-tui/`,
-`src/mcp/` or `src/skills/` also trigger the Charm TUI workflow
-([`.github/workflows/tui.yml`](.github/workflows/tui.yml)), which verifies `gofmt`, runs
-`go test -v ./...` and cross-compiles smoke binaries for `darwin/amd64`, `darwin/arm64`,
-`linux/amd64` and `linux/arm64`. The static documentation site is deployed manually via
+Continuous integration is split into focused workflows:
+
+- [`.github/workflows/test.yml`](.github/workflows/test.yml) runs a Linux static gate
+  (`pnpm format:check`, `pnpm lint`, `pnpm typecheck`) followed by Linux and macOS `pnpm test` on
+  pushes to `main` and pull requests.
+- [`.github/workflows/hygiene.yml`](.github/workflows/hygiene.yml) checks workflow and
+  composite-action SHA pinning, Node/Dockerfile and workspace version parity, relative documentation
+  links and PR Conventional Commits.
+- [`.github/workflows/docs-check.yml`](.github/workflows/docs-check.yml) verifies the Astro docs
+  site (`pnpm run docs:build` and `pnpm run docs:smoke`, read-only without deploying) when docs or
+  site files change.
+- [`.github/workflows/security-audit.yml`](.github/workflows/security-audit.yml) runs dependency
+  audits when manifests or lockfiles change and on a weekly schedule.
+- [`.github/workflows/container-smoke.yml`](.github/workflows/container-smoke.yml) runs a
+  non-pushing container build and smoke test when container files change or via manual
+  `workflow_dispatch`.
+- [`.github/workflows/tui.yml`](.github/workflows/tui.yml) triggers on changes under
+  `packages/lore-tui/`, `src/mcp/`, `src/skills/`, `src/cli/tui*.ts` or `src/cli/skillProgress.ts`,
+  verifying `gofmt`, running `go test -v ./...` and cross-compiling smoke binaries for
+  `darwin/amd64`, `darwin/arm64`, `linux/amd64` and `linux/arm64`.
+
+The static documentation site is deployed manually via
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (see the
 [GitHub Pages guide](docs/guides/github-pages.md)). Use Conventional Commits (supported by Python
 Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history
