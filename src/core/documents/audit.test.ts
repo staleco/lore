@@ -19,7 +19,7 @@ describe('auditDocuments', () => {
 		);
 		project.seed(
 			'decisions/000-025/0001-start.md',
-			'---\nnumber: "0001"\ntitle: Start\nstatus: accepted\n---\nSee `not a [broken](missing.md) link`.\n\n```md\n[also skipped](missing-in-fence.md)\n```\n',
+			'---\nnumber: "0001"\ntitle: Start\nstatus: accepted\n---\n## Context\n\nSee `not a [broken](missing.md) link`.\n\n```md\n[also skipped](missing-in-fence.md)\n```\n',
 		);
 
 		const session = createProjectSession({ policyPath: project.policyPath });
@@ -138,5 +138,61 @@ describe('auditDocuments', () => {
 		expect(report.findings).toHaveLength(2);
 		expect(report.truncated).toBe(true);
 		expect(report.totals).toEqual({ errors: 3, warnings: 1 });
+	});
+
+	it('verifies same-file, cross-file, duplicate, and HTML anchors and reports broken anchors', () => {
+		const project = syntheticProject('Atlas');
+		project.seed(
+			'guides/README.md',
+			[
+				'# Guides',
+				'<a id="custom-anchor"></a>',
+				'## Overview',
+				'## Overview',
+				'```md',
+				'## Heading Inside Fence',
+				'```',
+			].join('\n'),
+		);
+		project.seed(
+			'guides/setup.md',
+			[
+				'# Setup Guide',
+				'## Install & Configure',
+				'Same-file ok: [install](#install--configure) and [collapsed](#install-configure).',
+				'Cross-file ok: [custom](./#custom-anchor), [dup](README.md#overview-1).',
+				'Same-file broken: [nope](#missing-local).',
+				'Cross-file broken: [fenced](README.md#heading-inside-fence).',
+				'Dir broken: [missing-sec](./#no-such-section).',
+			].join('\n'),
+		);
+
+		const session = createProjectSession({ policyPath: project.policyPath });
+		const report = auditDocuments(session);
+		expect(report.ok).toBe(false);
+		expect(report.totals).toEqual({ errors: 3, warnings: 0 });
+		expect(report.findings).toEqual([
+			expect.objectContaining({
+				severity: 'error',
+				code: 'broken-anchor',
+				path: 'guides/setup.md',
+				line: 5,
+				target: '#missing-local',
+			}),
+			expect.objectContaining({
+				severity: 'error',
+				code: 'broken-anchor',
+				path: 'guides/setup.md',
+				line: 6,
+				target: 'README.md#heading-inside-fence',
+			}),
+			expect.objectContaining({
+				severity: 'error',
+				code: 'broken-anchor',
+				path: 'guides/setup.md',
+				line: 7,
+				target: './#no-such-section',
+			}),
+		]);
 	});
 });

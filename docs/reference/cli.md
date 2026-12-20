@@ -108,13 +108,14 @@ lore docs check --config /example/atlas/lore.config.json --json
   runs a confined, read-only integrity audit across all visible Markdown documents inside `docsRoot`
   without writing files, probing outside `docsRoot`, or invoking Git. Checks unreadable/oversized
   files (`document-unreadable`), unclosed frontmatter (`unclosed-frontmatter`), broken internal
-  Markdown links (`broken-link`), out-of-root relative link warnings (`external-relative-link`),
-  duplicate ADR numbers (`duplicate-adr-number`), ADR frontmatter `number` mismatches
-  (`adr-frontmatter-mismatch`) and missing ADR `title`/`status` warnings (`adr-missing-metadata`).
-  Pass `--errors-only` to hide warning rows while keeping exact `totals.warnings`. Exits `0` when
-  zero errors are found (warnings allowed), `1` when errors are found (emitting the completed
-  sanitized text or JSON report to stdout alongside a summary on stderr) or when binding fails
-  (empty stdout), and `2` on usage errors.
+  Markdown links (`broken-link`), broken internal heading/HTML anchors (`broken-anchor`),
+  out-of-root relative link warnings (`external-relative-link`), duplicate ADR numbers
+  (`duplicate-adr-number`), ADR frontmatter `number` mismatches (`adr-frontmatter-mismatch`) and
+  missing ADR `title`/`status` warnings (`adr-missing-metadata`). Pass `--errors-only` to hide
+  warning rows while keeping exact `totals.warnings`. Exits `0` when zero errors are found (warnings
+  allowed), `1` when errors are found (emitting the completed sanitized text or JSON report to
+  stdout alongside a summary on stderr) or when binding fails (empty stdout), and `2` on usage
+  errors.
 
 All document commands open a fresh read-only session even for writable registrations. They do not
 read stdin. Missing, blank or option-like operands, conflicting `--workspace` and `--project`

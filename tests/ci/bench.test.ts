@@ -15,7 +15,8 @@ it('runs synthetic benchmarks with structured metrics and cleans up disposable t
 	expect(after.filter((entry) => !before.has(entry))).toEqual([]);
 	expect(report.docs).toBe(12);
 	expect(report.registryLinks).toBe(20);
-	expect(report.metrics.length).toBe(10);
+	expect(report.metrics.length).toBe(11);
+	expect(report.metrics.some((m) => m.name === 'audit_docs')).toBe(true);
 	for (const metric of report.metrics) {
 		expect(metric.medianMs).toBeGreaterThanOrEqual(0);
 		expect(metric.p95Ms).toBeGreaterThanOrEqual(metric.medianMs);
