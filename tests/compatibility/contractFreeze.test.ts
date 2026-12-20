@@ -83,6 +83,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 			['search', 'sentinel', '--workspace', atlas.base],
 			['read', 'guide.md', '--workspace', atlas.base],
 			['adr', 'next', '--workspace', atlas.base],
+			['adr', 'template', 'Retry policy', '--workspace', atlas.base],
 			['skill', 'list'],
 			['skill', 'show', 'onboard', '--workspace', atlas.base],
 			['skill', 'template', 'review', '--workspace', atlas.base],
@@ -100,6 +101,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 		const jsonZeroCases = [
 			['version', '--json'],
 			['list', '--workspace', atlas.base, '--json'],
+			['adr', 'template', 'Retry policy', '--workspace', atlas.base, '--json'],
 			['project', 'list', '--json'],
 			['skill', 'list', '--json'],
 			[

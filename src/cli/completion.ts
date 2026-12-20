@@ -38,7 +38,7 @@ const TOP_COMMANDS = [
 const PLATFORMS = ['opencode', 'codex', 'claude-code', 'antigravity', 'cursor', 'vscode'] as const;
 const DISCOVERY_MODES = ['explicit', 'assisted'] as const;
 const PROJECT_SUBS = ['add', 'list', 'show', 'remove'] as const;
-const ADR_SUBS = ['list', 'read', 'next'] as const;
+const ADR_SUBS = ['list', 'read', 'next', 'template'] as const;
 const SKILL_SUBS = ['list', 'show', 'template', 'progress'] as const;
 const PROGRESS_SUBS = ['show', 'record', 'remove', 'clear'] as const;
 
@@ -138,6 +138,7 @@ _lore() {
     adr)
       if (( CURRENT == 3 )); then _values 'subcommand' ${ADR_SUBS.join(' ')}
       elif [[ "$sub" == "list" ]]; then _values 'flag' --status --limit --workspace --project --json
+      elif [[ "$sub" == "template" ]]; then _values 'flag' --slug --status --workspace --project --json
       else _values 'flag' --workspace --project --json
       fi ;;
     skill)
@@ -229,6 +230,7 @@ _lore_completions() {
     adr)
       if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "${ADR_SUBS.join(' ')}" -- "$cur") )
       elif [[ "$sub" == "list" ]]; then COMPREPLY=( $(compgen -W "--status --limit --workspace --project --json" -- "$cur") )
+      elif [[ "$sub" == "template" ]]; then COMPREPLY=( $(compgen -W "--slug --status --workspace --project --json" -- "$cur") )
       else COMPREPLY=( $(compgen -W "--workspace --project --json" -- "$cur") )
       fi ;;
     skill)

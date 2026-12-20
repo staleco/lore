@@ -1,4 +1,5 @@
 import type { nextAdrNumber } from '../core/decisions/lookup.ts';
+import { renderAdrTemplate } from '../core/decisions/template.ts';
 import { createDocumentEngine } from '../core/documentEngine.ts';
 import type { listDocuments } from '../core/documents/list.ts';
 import type { searchDocuments } from '../core/documents/search.ts';
@@ -64,7 +65,7 @@ function failureMessage(action: DocumentCommand['action'], error: unknown) {
 		return 'Cannot search documents. Check file access, encoding and size limits.';
 	if (action === 'list' || action === 'adr-list')
 		return 'Cannot list documents. Check file access, encoding and size limits.';
-	if (action === 'adr-next') {
+	if (action === 'adr-next' || action === 'adr-template') {
 		return message === 'Decision number space exhausted.'
 			? 'Decision number space exhausted for this project.'
 			: 'Cannot preview next ADR number. Check project policy and directory access.';
@@ -111,6 +112,15 @@ function execute(command: DocumentCommand) {
 		case 'adr-next': {
 			const res = engine.nextAdrNumber();
 			return command.json ? formatJson(res) : nextAdrOutput(res);
+		}
+		case 'adr-template': {
+			const preview = engine.nextAdrNumber();
+			const rendered = renderAdrTemplate(preview, {
+				title: command.title,
+				slug: command.slug,
+				...(command.status !== undefined && { status: command.status }),
+			});
+			return command.json ? formatJson(rendered) : rendered.content;
 		}
 	}
 }
