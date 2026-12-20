@@ -10,9 +10,19 @@ edit `projects.json` directly.
 
 ## Register once
 
+Before registering a new project, you can scaffold and validate its policy file offline without
+touching the registry:
+
+```sh
+lore policy template --docs-root ./docs > /example/atlas/lore.config.json
+lore policy check --config /example/atlas/lore.config.json
+lore docs check --config /example/atlas/lore.config.json
+```
+
 If the [optional Charm TUI](../reference/cli.md#interactive-tui-command) is built, you can run
-`lore tui onboard` for a guided interactive wizard that previews the exact command and delegates
-writes to Lore's atomic CLI. Or run the non-interactive commands directly:
+`lore tui onboard` for a guided interactive wizard with live `lore policy check` validation that
+previews the exact command and delegates writes to Lore's atomic CLI. Or run the non-interactive
+commands directly:
 
 ```sh
 lore init

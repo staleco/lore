@@ -5,6 +5,7 @@ import { readDocument } from '../../filesystem/readFile.ts';
 import type { ProjectSession } from '../../projects/projectSession.ts';
 import { decisionNumber } from '../decisions/numbering.ts';
 import { parseFrontmatter } from '../frontmatter/parseFrontmatter.ts';
+import { collectAnchors } from './anchors.ts';
 
 export const MAX_AUDIT_FINDINGS = 500;
 
@@ -14,6 +15,7 @@ export type AuditCode =
 	| 'document-unreadable'
 	| 'unclosed-frontmatter'
 	| 'broken-link'
+	| 'broken-anchor'
 	| 'external-relative-link'
 	| 'duplicate-adr-number'
 	| 'adr-frontmatter-mismatch'
@@ -88,21 +90,38 @@ function stripInlineCode(line: string): string {
 	return line.replace(/(`+)[^`]*?\1/g, '');
 }
 
-function parseLinkTarget(raw: string): string | undefined {
+interface AnchorRef {
+	readonly path: string;
+	readonly line: number;
+	readonly rawTarget: string;
+	readonly targetDoc: string;
+	readonly anchor: string;
+}
+
+interface ParsedLinkRef {
+	readonly file?: string;
+	readonly anchor?: string;
+}
+
+function parseLinkRef(raw: string): ParsedLinkRef | undefined {
 	const trimmed = raw.trim();
 	if (!trimmed) return undefined;
 	const stripped = trimmed.startsWith('<')
 		? trimmed.slice(1, trimmed.indexOf('>') > 0 ? trimmed.indexOf('>') : trimmed.length)
 		: (trimmed.split(/\s+/)[0] ?? '');
-	const withoutHash = stripped.split('#')[0]?.split('?')[0]?.trim() ?? '';
-	if (
-		!withoutHash ||
-		withoutHash.startsWith('/') ||
-		/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(withoutHash)
-	) {
+	if (!stripped) return undefined;
+	const hashIndex = stripped.indexOf('#');
+	const beforeHash = hashIndex >= 0 ? stripped.slice(0, hashIndex) : stripped;
+	const rawAnchor = hashIndex >= 0 ? stripped.slice(hashIndex + 1).trim() : '';
+	const file = beforeHash.split('?')[0]?.trim() ?? '';
+	if (file.startsWith('/') || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(file)) {
 		return undefined;
 	}
-	return withoutHash;
+	if (!file && !rawAnchor) return undefined;
+	return {
+		...(file && { file }),
+		...(rawAnchor && { anchor: safeDecode(rawAnchor).toLowerCase() }),
+	};
 }
 
 function safeDecode(target: string): string {
@@ -120,6 +139,7 @@ function checkLinks(
 	bodyStart: number,
 	visibleSet: ReadonlySet<string>,
 	collector: Collector,
+	pendingAnchors: AnchorRef[],
 ): void {
 	let fenceChar = '';
 	let fenceLen = 0;
@@ -151,9 +171,23 @@ function checkLinks(
 		for (const match of scrubbed.matchAll(/(!?)\[[^\]]*\]\(([^)]+)\)/g)) {
 			if (match[1] === '!') continue;
 			const raw = match[2] ?? '';
-			const target = parseLinkTarget(raw);
-			if (!target) continue;
-			const decoded = safeDecode(target);
+			const parsed = parseLinkRef(raw);
+			if (!parsed) continue;
+
+			if (!parsed.file) {
+				if (parsed.anchor) {
+					pendingAnchors.push({
+						path,
+						line: i + 1,
+						rawTarget: `#${parsed.anchor}`,
+						targetDoc: path,
+						anchor: parsed.anchor,
+					});
+				}
+				continue;
+			}
+
+			const decoded = safeDecode(parsed.file);
 			const isDirLink = decoded.endsWith('/');
 			const resolved = posix.normalize(
 				sourceDir === '.' ? decoded : posix.join(sourceDir, decoded),
@@ -165,7 +199,7 @@ function checkLinks(
 					code: 'external-relative-link',
 					path,
 					line: i + 1,
-					target,
+					target: parsed.file,
 					message:
 						'Relative link resolves outside docsRoot and cannot be verified under confinement.',
 				});
@@ -181,22 +215,40 @@ function checkLinks(
 						code: 'broken-link',
 						path,
 						line: i + 1,
-						target,
+						target: parsed.file,
 						message: `Broken internal directory link (expected ${readme}).`,
+					});
+				} else if (parsed.anchor) {
+					pendingAnchors.push({
+						path,
+						line: i + 1,
+						rawTarget: `${parsed.file}#${parsed.anchor}`,
+						targetDoc: readme,
+						anchor: parsed.anchor,
 					});
 				}
 				continue;
 			}
 
-			if (isMarkdown(resolved, session.policy) && !visibleSet.has(resolved)) {
-				collector.add({
-					severity: 'error',
-					code: 'broken-link',
-					path,
-					line: i + 1,
-					target,
-					message: `Broken internal Markdown link to "${resolved}".`,
-				});
+			if (isMarkdown(resolved, session.policy)) {
+				if (!visibleSet.has(resolved)) {
+					collector.add({
+						severity: 'error',
+						code: 'broken-link',
+						path,
+						line: i + 1,
+						target: parsed.file,
+						message: `Broken internal Markdown link to "${resolved}".`,
+					});
+				} else if (parsed.anchor) {
+					pendingAnchors.push({
+						path,
+						line: i + 1,
+						rawTarget: `${parsed.file}#${parsed.anchor}`,
+						targetDoc: resolved,
+						anchor: parsed.anchor,
+					});
+				}
 			}
 		}
 	}
@@ -243,6 +295,8 @@ export function auditDocuments(
 	const visibleSet = new Set(paths);
 	const collector = createCollector(maxFindings);
 	const seenAdrs = new Map<number, string>();
+	const anchorsByPath = new Map<string, ReadonlySet<string>>();
+	const pendingAnchors: AnchorRef[] = [];
 
 	for (const path of paths) {
 		const adrNum = decisionNumber(path, session.policy.adr);
@@ -292,7 +346,22 @@ export function auditDocuments(
 		if (adrNum !== undefined) {
 			checkAdrMetadata(session, path, adrNum, normalized, collector);
 		}
-		checkLinks(session, path, lines, bodyStart, visibleSet, collector);
+		anchorsByPath.set(path, collectAnchors(lines, bodyStart));
+		checkLinks(session, path, lines, bodyStart, visibleSet, collector, pendingAnchors);
+	}
+
+	for (const ref of pendingAnchors) {
+		const anchors = anchorsByPath.get(ref.targetDoc);
+		if (anchors && !anchors.has(ref.anchor)) {
+			collector.add({
+				severity: 'error',
+				code: 'broken-anchor',
+				path: ref.path,
+				line: ref.line,
+				target: ref.rawTarget,
+				message: `Broken internal anchor "#${ref.anchor}" in "${ref.targetDoc}".`,
+			});
+		}
 	}
 
 	return collector.finish(paths.length);

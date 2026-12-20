@@ -76,6 +76,9 @@ lore adr read 0004 --workspace "$PWD"
 
 # Preview the highest number, next padded ID and filename prefix
 lore adr next --project atlas
+
+# Scaffold a policy-compliant ADR Markdown template to stdout (read-only)
+lore adr template "Use retry queue" --project atlas
 ```
 
 ### Bucketed vs. flat ADR paths
@@ -91,14 +94,31 @@ Projects control ADR layout in `lore.config.json`:
 `lore adr read NUMBER` resolves decisions by filename prefix in both layouts and rejects missing,
 over-width or duplicate numbers with exit `1`.
 
+## Audit documentation integrity
+
+Run a confined read-only integrity check across a project's visible Markdown documents without
+writing files or invoking Git:
+
+```sh
+lore docs check --project atlas
+lore docs check --workspace "$PWD" --errors-only
+lore docs check --config /example/atlas/lore.config.json --json
+```
+
+Lore checks unreadable/oversized files, unclosed frontmatter, broken internal Markdown links and
+`#anchor` targets, duplicate ADR numbers and ADR frontmatter consistency. Exits `0` when zero errors
+are found (warnings allowed) and `1` when errors are reported.
+
 ## Terminal styling and scripts
 
-When stdout is an interactive TTY and `NO_COLOR` is unset, `list`, `search` and `adr` apply subtle
-Lore terminal colors ([terminal theme](../plans/charm-tui.md#lore-terminal-theme)). When output is
-piped, redirected or run with `NO_COLOR=1`, Lore emits plain unstyled text:
+When stdout is an interactive TTY and `NO_COLOR` is unset, `list`, `search`, `adr` and `docs check`
+apply subtle Lore terminal colors ([terminal theme](../plans/charm-tui.md#lore-terminal-theme)).
+When output is piped, redirected or run with `NO_COLOR=1`, Lore emits plain unstyled text. Pass
+`--json` on supported read-only commands for unstyled UTF-8 JSON stdout:
 
 ```sh
 NO_COLOR=1 lore adr list --status accepted --project atlas
+lore list --project atlas --json
 lore read decisions/0004-ownership.md --project atlas | less
 ```
 

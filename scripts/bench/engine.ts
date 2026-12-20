@@ -254,6 +254,9 @@ export async function runBench(options: BenchOptions = {}): Promise<BenchReport>
 			measureSync('describe_docs', iterations, () => {
 				engine.describe();
 			}),
+			measureSync('audit_docs', iterations, () => {
+				engine.audit();
+			}),
 			measureSync('list_docs (unfiltered)', iterations, () => {
 				engine.list();
 			}),
