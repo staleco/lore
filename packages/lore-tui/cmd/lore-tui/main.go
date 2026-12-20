@@ -19,6 +19,7 @@ func main() {
 	var (
 		mode          string
 		cliScript     string
+		projectID     string
 		prefillAction string
 		prefillID     string
 		prefillConfig string
@@ -29,7 +30,8 @@ func main() {
 	flag.StringVar(&mode, "mode", "browse", "TUI mode: browse or onboard")
 	flag.StringVar(&opts.NodeBin, "node-bin", "node", "Path to Node.js executable")
 	flag.StringVar(&opts.ServerScript, "server-script", "", "Absolute path to Lore MCP server.ts")
-	flag.StringVar(&cliScript, "cli-script", "", "Absolute path to Lore CLI main.ts (onboard mode)")
+	flag.StringVar(&cliScript, "cli-script", "", "Absolute path to Lore CLI main.ts (onboard or read-only progress)")
+	flag.StringVar(&projectID, "project", "", "Optional registered project ID for read-only progress in browse mode")
 	flag.StringVar(&prefillAction, "prefill-action", "", "Optional onboard prefill action: add or link")
 	flag.StringVar(&prefillID, "prefill-id", "", "Optional onboard prefill project ID")
 	flag.StringVar(&prefillConfig, "prefill-config", "", "Optional onboard prefill policy path")
@@ -48,6 +50,10 @@ func main() {
 	hasPrefill := prefillAction != "" || prefillID != "" || prefillConfig != "" || prefillRepo != ""
 	if hasPrefill && mode != "onboard" {
 		fmt.Fprintln(os.Stderr, "Prefill flags are only supported with --mode onboard.")
+		os.Exit(2)
+	}
+	if projectID != "" && mode != "browse" {
+		fmt.Fprintln(os.Stderr, "--project is only supported with --mode browse.")
 		os.Exit(2)
 	}
 	if err := wizard.ValidatePrefillAction(prefillAction); err != nil {
@@ -91,7 +97,12 @@ func main() {
 			_ = client.Close()
 		}()
 
-		program := tea.NewProgram(ui.NewModel(client), tea.WithContext(ctx))
+		var progressLoader ui.ProgressLoader
+		if cliScript != "" && (opts.Workspace != "" || projectID != "") {
+			progressLoader = ui.NewCLIProgressLoader(opts.NodeBin, cliScript, opts.Workspace, projectID)
+		}
+
+		program := tea.NewProgram(ui.NewModelWithProgress(client, progressLoader), tea.WithContext(ctx))
 		if _, err := program.Run(); err != nil {
 			fmt.Fprintf(os.Stderr, "lore-tui: %v\n", err)
 			os.Exit(1)

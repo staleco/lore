@@ -71,14 +71,27 @@ export async function resolveOptionalTuiBinary(
 	}
 }
 
-function bindingArgs(command: TuiBrowseCommand, directory: string): readonly string[] {
+function bindingArgs(
+	command: TuiBrowseCommand,
+	directory: string,
+	cliScript: string,
+): readonly string[] {
 	if (command.workspace !== undefined) {
 		resolveProject(directory, command.workspace).bind(true);
-		return ['--workspace', command.workspace];
+		return ['--cli-script', cliScript, '--workspace', command.workspace];
 	}
 	if (command.project !== undefined) {
 		const target = resolveRegisteredBinding(directory, command.project).verify();
-		return ['--config', target.policyPath, '--root', target.docsRoot];
+		return [
+			'--cli-script',
+			cliScript,
+			'--project',
+			command.project,
+			'--config',
+			target.policyPath,
+			'--root',
+			target.docsRoot,
+		];
 	}
 	createProjectSession({
 		policyPath: command.config,
@@ -192,7 +205,7 @@ function prepareLaunch(
 		};
 	}
 	try {
-		const mcpBinding = bindingArgs(command, directory);
+		const mcpBinding = bindingArgs(command, directory, options.cliScript ?? CLI_ENTRYPOINT);
 		return {
 			kind: 'args',
 			args: [

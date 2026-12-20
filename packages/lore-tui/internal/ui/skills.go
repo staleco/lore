@@ -55,11 +55,23 @@ func (m Model) loadSelectedPrompt() tea.Cmd {
 	}
 }
 
+func (m Model) selectedSkillName() string {
+	if m.skillSelected < 0 || m.skillSelected >= len(m.prompts) {
+		return ""
+	}
+	return m.prompts[m.skillSelected].Name
+}
+
 func (m *Model) renderPromptContent(res mcp.PromptGetResult) {
 	var parts []string
 	for _, msg := range res.Messages {
 		if msg.Content.Text != "" {
 			parts = append(parts, Sanitize(msg.Content.Text, true))
+		}
+	}
+	if m.selectedSkillName() == "learn" {
+		if progressSection := formatProgressMarkdown(m.progress.Entries); progressSection != "" {
+			parts = append(parts, progressSection)
 		}
 	}
 	safe := strings.Join(parts, "\n\n")
@@ -228,6 +240,13 @@ func (m Model) renderSkillMeta(width int) string {
 	}
 	if m.skillFocus != "" {
 		metaParts = append(metaParts, m.theme.PillIris.Render("focus: "+truncate(Sanitize(m.skillFocus, false), 28)))
+	}
+	if name == "learn" && len(m.progress.Entries) > 0 {
+		noun := "topics"
+		if len(m.progress.Entries) == 1 {
+			noun = "topic"
+		}
+		metaParts = append(metaParts, m.theme.PillAmber.Render(fmt.Sprintf("progress: %d %s", len(m.progress.Entries), noun)))
 	}
 	metaParts = append(metaParts, m.theme.Muted.Render(fmt.Sprintf("%d%%", pct)))
 	divider := m.theme.Divider.Render(strings.Repeat("─", max(1, width-2)))

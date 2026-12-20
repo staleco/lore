@@ -120,6 +120,66 @@ func TestSkillsViewLoadsNavigatesAndAppliesFocus(t *testing.T) {
 	}
 }
 
+func TestSkillsViewDisplaysOptInProgressOnlyOnLearn(t *testing.T) {
+	svc := sampleSkillsService()
+	m := NewModelWithTheme(svc, NewTheme(true, true))
+	m.progressLoader = func() (ProgressReport, error) {
+		return ProgressReport{
+			ProjectID: "atlas",
+			Entries: []ProgressEntry{
+				{
+					Topic:     "idempotency\x1b[31m",
+					Status:    "completed",
+					UpdatedAt: "2026-12-19T18:00:00.000Z",
+					Notes:     "Verified retry test",
+				},
+			},
+		}, nil
+	}
+	next, _ := m.Update(tea.WindowSizeMsg{Width: 110, Height: 30})
+	m = next.(Model)
+
+	// Load prompts and progress.
+	listed, _ := svc.ListPrompts()
+	next, _ = m.Update(promptsListedMsg{prompts: listed.Prompts})
+	m = next.(Model)
+	next, _ = m.Update(m.loadProgress()())
+	m = next.(Model)
+
+	// Onboard (index 0) must NOT show learning progress or progress pill.
+	next, _ = m.Update(m.loadSelectedPrompt()())
+	m = next.(Model)
+	if strings.Contains(m.skillViewport.View(), "Saved learning progress") {
+		t.Fatal("onboard skill should not render learning progress")
+	}
+	if strings.Contains(m.renderSkillMeta(80), "progress:") {
+		t.Fatal("onboard skill should not show progress pill")
+	}
+
+	// Move to learn (index 1): should show sanitized progress section + pill.
+	m.skillSelected = 1
+	next, _ = m.Update(m.loadSelectedPrompt()())
+	m = next.(Model)
+	view := m.skillViewport.View()
+	if !strings.Contains(view, "Saved learning progress") || !strings.Contains(view, "idempotency") || !strings.Contains(view, "Verified retry") {
+		t.Fatalf("expected saved progress in learn viewport:\n%s", view)
+	}
+	if strings.Contains(m.skillViewport.View(), "\x1b[31m") {
+		t.Fatal("raw ANSI escape leaked into learn progress viewport")
+	}
+	if !strings.Contains(m.renderSkillMeta(80), "progress: 1 topic") {
+		t.Fatalf("expected progress pill in learn metadata:\n%s", m.renderSkillMeta(80))
+	}
+
+	// Non-fatal loader error leaves existing errMsg untouched.
+	m.errMsg = ""
+	next, _ = m.Update(progressLoadedMsg{err: errors.New("cli unavailable")})
+	m = next.(Model)
+	if m.errMsg != "" {
+		t.Fatalf("expected progress load error to stay non-fatal, got errMsg=%q", m.errMsg)
+	}
+}
+
 func TestSkillsViewSurfacesErrorsCleanly(t *testing.T) {
 	svc := sampleSkillsService()
 	svc.promptErr = errors.New("prompt error\x1b[31m")

@@ -86,6 +86,9 @@ type Model struct {
 	skillFocusInput textinput.Model
 	currentPrompt   *mcp.PromptGetResult
 	skillViewport   viewport.Model
+	progressLoader  ProgressLoader
+	progress        ProgressReport
+	progressLoaded  bool
 	errMsg          string
 	loading         bool
 }
@@ -93,6 +96,13 @@ type Model struct {
 // NewModel initializes a read-only Lore documentation browser backed by svc.
 func NewModel(svc mcp.Service) Model {
 	return NewModelWithTheme(svc, NewTheme(true, NoColorEnabled()))
+}
+
+// NewModelWithProgress initializes a read-only browser with an optional opt-in progress loader.
+func NewModelWithProgress(svc mcp.Service, loader ProgressLoader) Model {
+	m := NewModel(svc)
+	m.progressLoader = loader
+	return m
 }
 
 // NewModelWithTheme initializes a Model with an explicit Theme (useful in tests).
@@ -257,6 +267,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.applyPromptsListed(msg)
 	case promptLoadedMsg:
 		return m.applyPromptLoaded(msg)
+	case progressLoadedMsg:
+		return m.applyProgressLoaded(msg)
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	}
@@ -305,9 +317,16 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "4":
 		m.mode = modeSkills
 		m.focus = paneList
+		var cmds []tea.Cmd
 		if !m.promptsLoaded {
 			m.loading = true
-			return m, tea.Batch(m.loadPrompts(), m.spinner.Tick)
+			cmds = append(cmds, m.loadPrompts(), m.spinner.Tick)
+		}
+		if m.progressLoader != nil && !m.progressLoaded {
+			cmds = append(cmds, m.loadProgress())
+		}
+		if len(cmds) > 0 {
+			return m, tea.Batch(cmds...)
 		}
 		return m, nil
 	case "/":
@@ -330,7 +349,11 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m, tea.Batch(m.loadInitial(), m.spinner.Tick)
 		}
 		if m.mode == modeSkills {
-			return m, tea.Batch(m.loadPrompts(), m.spinner.Tick)
+			cmds := []tea.Cmd{m.loadPrompts(), m.spinner.Tick}
+			if m.progressLoader != nil {
+				cmds = append(cmds, m.loadProgress())
+			}
+			return m, tea.Batch(cmds...)
 		}
 		return m, tea.Batch(m.fetchDocs(m.activeQuery), m.spinner.Tick)
 	}

@@ -180,6 +180,83 @@ describe('runTui', () => {
 			'--debug',
 		]);
 		expect(receivedArgs).not.toContain('--read-write');
+		expect(receivedArgs).not.toContain('--cli-script');
+		expect(receivedArgs).not.toContain('--project');
+	});
+
+	it('forwards --cli-script and selector in registered --workspace and --project browse modes', async () => {
+		const { directory, home } = syntheticRegistry();
+		initializeRegistry(directory);
+		const atlas = syntheticPolicy(join(home, 'atlas'));
+		addProject(directory, {
+			id: 'atlas',
+			policyPath: atlas.policyPath,
+			repositories: [atlas.dir],
+		});
+
+		let workspaceArgs: readonly string[] = [];
+		const wsOut = await runTui(
+			{ mode: 'browse', debug: false, workspace: atlas.dir },
+			{
+				directory,
+				interactive: true,
+				nodeBin: '/example/node',
+				serverScript: '/example/src/mcp/server.ts',
+				cliScript: '/example/src/cli/main.ts',
+				resolveBinary: () => ({ path: '/example/lore-tui', source: 'local-build' }),
+				runner: (_bin, args) => {
+					workspaceArgs = args;
+					return 0;
+				},
+			},
+		);
+		expect(wsOut).toEqual({ code: 0, stdout: '', stderr: '' });
+		expect(workspaceArgs).toEqual([
+			'--mode',
+			'browse',
+			'--node-bin',
+			'/example/node',
+			'--server-script',
+			'/example/src/mcp/server.ts',
+			'--cli-script',
+			'/example/src/cli/main.ts',
+			'--workspace',
+			atlas.dir,
+		]);
+
+		let projectArgs: readonly string[] = [];
+		const projOut = await runTui(
+			{ mode: 'browse', debug: false, project: 'atlas' },
+			{
+				directory,
+				interactive: true,
+				nodeBin: '/example/node',
+				serverScript: '/example/src/mcp/server.ts',
+				cliScript: '/example/src/cli/main.ts',
+				resolveBinary: () => ({ path: '/example/lore-tui', source: 'local-build' }),
+				runner: (_bin, args) => {
+					projectArgs = args;
+					return 0;
+				},
+			},
+		);
+		expect(projOut).toEqual({ code: 0, stdout: '', stderr: '' });
+		expect(projectArgs).toEqual([
+			'--mode',
+			'browse',
+			'--node-bin',
+			'/example/node',
+			'--server-script',
+			'/example/src/mcp/server.ts',
+			'--cli-script',
+			'/example/src/cli/main.ts',
+			'--project',
+			'atlas',
+			'--config',
+			atlas.policyPath,
+			'--root',
+			atlas.docsRoot,
+		]);
 	});
 
 	it('launches onboard mode with explicit node and cli script', async () => {
