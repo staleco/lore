@@ -113,6 +113,14 @@ const toc = [
 				<span class="mono-label text-cobalt">ADRs</span>
 			</div>
 			<div class="ref-row">
+				<span class="mono-code text-ink">lore policy template / check --config PATH</span>
+				<span>
+					Scaffold a starter <code>lore.config.json</code> to stdout or validate a policy and its{' '}
+					<code>docsRoot</code> offline without touching the registry.
+				</span>
+				<span class="mono-label text-cobalt">Policy</span>
+			</div>
+			<div class="ref-row">
 				<span class="mono-code text-ink">lore skill list / show NAME</span>
 				<span>
 					Print portable read-only <code>onboard</code>, <code>learn</code>, or <code>review</code>{' '}
@@ -155,7 +163,7 @@ const toc = [
 					Print installed CLI and manifest version (<code>lore {LORE_VERSION}</code>). Pass{' '}
 					<code>--json</code> on any read-only data or diagnostic command (<code>version</code>,{' '}
 					<code>list</code>, <code>search</code>, <code>read</code>, <code>adr</code>,{' '}
-					<code>discovery</code>, <code>project list/show</code>,{' '}
+					<code>policy</code>, <code>discovery</code>, <code>project list/show</code>,{' '}
 					<code>skill list/show/template</code>, <code>skill progress show</code>,{' '}
 					<code>status</code>, <code>doctor</code>) for unstyled UTF-8 JSON stdout.
 				</span>

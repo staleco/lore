@@ -26,6 +26,10 @@ stdout/stderr separation, fail-closed exit codes (`0`/`1`/`2`) and zero ANSI col
   - `lore list ... --json`, `lore search ... --json`, `lore read ... --json`,
     `lore adr list|read|next|template ... --json` → exact `DocumentEngine` / ADR template result
     objects (matching the corresponding read-only MCP tool payloads)
+  - `lore policy template ... --json` → `{ suggestedFileName, policy }`;
+    `lore policy check --config PATH [--root PATH] --json` →
+    `{ valid, state, totalDocs, categories, adr, conventionsCount, allowedExtensions, excludedPathsCount }`
+    (never includes workstation paths)
   - `lore discovery --json` → `{ discovery }`
   - `lore project list --json` → `{ projects: [{ id, readOnly, repositoryCount }] }` (never includes
     workstation paths)

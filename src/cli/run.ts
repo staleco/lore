@@ -9,6 +9,7 @@ import { runDocument } from './documents.ts';
 import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
 import { formatJson, render, type Output } from './output.ts';
+import { runPolicy } from './policy.ts';
 import { runRegistry } from './registry.ts';
 import { runSkill } from './skill.ts';
 import { runTui } from './tui.ts';
@@ -37,6 +38,7 @@ export async function run(
 		if (command.name === 'discover') return await runDiscover(command.command, { stdin, signal });
 		if (command.name === 'client') return runClient(command.command);
 		if (command.name === 'document') return runDocument(command.command);
+		if (command.name === 'policy') return runPolicy(command.command);
 		if (command.name === 'skill') return runSkill(command.command);
 		if (command.name === 'tui') return await runTui(command.command);
 		const report = await collectStatus(command.target, stdin, signal);

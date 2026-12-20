@@ -167,6 +167,21 @@ describe('read-only CLI --json contract', () => {
 			status: 'proposed',
 		});
 
+		const policyTemplate = await execCli(['policy', 'template', '--json']);
+		expect(policyTemplate.code).toBe(0);
+		expect(JSON.parse(policyTemplate.stdout)).toMatchObject({
+			suggestedFileName: 'lore.config.json',
+		});
+
+		const policyCheck = await execCli(['policy', 'check', '--config', atlas.policyPath, '--json']);
+		expect(policyCheck.code).toBe(0);
+		expect(policyCheck.stdout).not.toContain(home);
+		expect(JSON.parse(policyCheck.stdout)).toMatchObject({
+			valid: true,
+			state: 'verified',
+			totalDocs: 2,
+		});
+
 		const skillList = await execCli(['skill', 'list', '--json']);
 		expect(skillList.code).toBe(0);
 		expect(
