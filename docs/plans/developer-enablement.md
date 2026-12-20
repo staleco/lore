@@ -2,12 +2,14 @@
 
 **Implemented for CLI, MCP Prompts, Charm TUI and opt-in local progress (local pre-1.0) ·
 [ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
-[ADR 0017](../decisions/0017-optional-learning-progress.md).** Run `lore skill list` or
+[ADR 0017](../decisions/0017-optional-learning-progress.md).** Run `lore skill list`,
 `lore skill show onboard|learn|review` (optionally with `--focus TEXT` and `--workspace PATH` or
-`--project ID`), call MCP `prompts/list` and `prompts/get` on any bound stdio server, press `4`
-inside `lore tui` to browse focused read-only prompts with verified project context, or opt in to
-per-project local learning progress via `lore skill progress show|record|remove|clear`.
-Client-specific slash-command installation (`/onboard`, `/learn`, `/review`) remains deferred.
+`--project ID`) or `lore skill template onboard|learn|review`
+(`--format agent-skill|slash-command|vscode-prompt`), call MCP `prompts/list` and `prompts/get` on
+any bound stdio server, press `4` inside `lore tui` to browse focused read-only prompts with
+verified project context, or opt in to per-project local learning progress via
+`lore skill progress show|record|remove|clear`. Direct client-specific slash-command installation
+remains deferred.
 
 ## Onboard: find a first contribution
 

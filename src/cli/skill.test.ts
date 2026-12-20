@@ -267,4 +267,109 @@ describe('runSkill', () => {
 		expect(learnMeridian.stdout).not.toContain('Saved learning progress');
 		expect(learnMeridian.stdout).not.toContain('idempotency');
 	});
+
+	it('parses and renders portable read-only skill templates without touching disk', () => {
+		expect(skillArguments(['template', 'onboard'])).toEqual({
+			action: 'template',
+			skill: 'onboard',
+			format: 'agent-skill',
+		});
+		expect(skillArguments(['template', 'review', '--format', 'slash-command', '--json'])).toEqual({
+			action: 'template',
+			skill: 'review',
+			format: 'slash-command',
+			json: true,
+		});
+		expect(() => skillArguments(['template', 'review', '--format', 'unknown'])).toThrow(
+			/Unknown --format/,
+		);
+		expect(() =>
+			skillArguments(['template', 'review', '--workspace', '/example/a', '--project', 'atlas']),
+		).toThrow(/at most one/);
+
+		const agentSkill = runSkill({
+			action: 'template',
+			skill: 'onboard',
+			format: 'agent-skill',
+		});
+		expect(agentSkill.code).toBe(0);
+		expect(agentSkill.stderr).toBe('');
+		expect(agentSkill.stdout).toContain('name: lore-onboard');
+		expect(agentSkill.stdout).toContain('description: "Orient a contributor');
+		expect(agentSkill.stdout).toContain('# Lore Skill: Developer Onboarding (/onboard)');
+
+		const slash = runSkill({
+			action: 'template',
+			skill: 'review',
+			format: 'slash-command',
+		});
+		expect(slash.code).toBe(0);
+		expect(slash.stdout).toContain('argument-hint:');
+		expect(slash.stdout).toContain('## Requested focus\n\n$ARGUMENTS');
+
+		const vscode = runSkill({
+			action: 'template',
+			skill: 'learn',
+			format: 'vscode-prompt',
+			json: true,
+		});
+		expect(vscode.code).toBe(0);
+		const parsed = JSON.parse(vscode.stdout) as {
+			name: string;
+			format: string;
+			suggestedFileName: string;
+			content: string;
+		};
+		expect(parsed.name).toBe('learn');
+		expect(parsed.format).toBe('vscode-prompt');
+		expect(parsed.suggestedFileName).toBe('lore-learn.prompt.md');
+		expect(parsed.content).toContain('agent: ask');
+		expect(parsed.content).toContain('${input:focus:');
+	});
+
+	it('binds optional read-only project context on skill template and fails closed when unlinked', () => {
+		const { directory, file, home } = syntheticRegistry();
+		initializeRegistry(directory);
+		const atlas = seedProject(join(home, 'atlas'), 'Atlas', 'Use Atlas queues.', 25);
+		const unlinked = join(home, 'unlinked');
+		mkdirSync(unlinked, { recursive: true });
+		addProject(directory, {
+			id: 'atlas',
+			policyPath: atlas.policyPath,
+			repositories: [atlas.base],
+		});
+		const before = readFileSync(file);
+
+		const bound = runSkill(
+			{
+				action: 'template',
+				skill: 'review',
+				format: 'slash-command',
+				workspace: atlas.base,
+			},
+			{ directory },
+		);
+		expect(bound.code).toBe(0);
+		expect(bound.stdout).toContain('Bound project context (read-only)');
+		expect(bound.stdout).toContain('Use Atlas queues.');
+		expect(bound.stdout).not.toContain('SECRET BODY SENTINEL');
+		expect(bound.stdout).not.toContain('EXCLUDED SENTINEL');
+		expect(bound.stdout).not.toContain(home);
+
+		const denied = runSkill(
+			{
+				action: 'template',
+				skill: 'review',
+				format: 'agent-skill',
+				workspace: unlinked,
+			},
+			{ directory },
+		);
+		expect(denied.code).toBe(1);
+		expect(denied.stdout).toBe('');
+		expect(denied.stderr).not.toBe('');
+
+		expect(readFileSync(file)).toEqual(before);
+		expect(existsSync(join(directory, 'progress'))).toBe(false);
+	});
 });

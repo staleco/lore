@@ -17,7 +17,7 @@ export function renderSkillList(skills: readonly SkillDefinition[]): string {
 }
 
 /** Render a bounded, sanitized project-context addendum derived strictly from describe() metadata. */
-function renderProjectContext(description: ProjectDescription): string {
+export function renderProjectContext(description: ProjectDescription): string {
 	const adrLayout =
 		description.adr.bucketSize === null ? 'flat' : `buckets of ${description.adr.bucketSize}`;
 	const lines: string[] = [
@@ -46,7 +46,7 @@ function renderProjectContext(description: ProjectDescription): string {
 }
 
 /** Render compact, sanitized local learning progress when the developer has opted in. */
-function renderLearningProgress(entries: readonly ProgressEntry[]): string {
+export function renderLearningProgress(entries: readonly ProgressEntry[]): string {
 	const lines = [
 		'## Saved learning progress (local, developer-owned)',
 		'',

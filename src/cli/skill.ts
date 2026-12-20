@@ -6,8 +6,19 @@ import { registryDirectory } from '../registry/location.ts';
 import { readRegistry } from '../registry/storage.ts';
 import { isSkillName, SKILL_LIST, SKILL_NAMES, SKILLS, type SkillName } from '../skills/catalog.ts';
 import { readProjectProgress } from '../skills/progressStorage.ts';
-import { ProgressError } from '../skills/progressTypes.ts';
-import { MAX_FOCUS_LENGTH, renderSkill, renderSkillList } from '../skills/render.ts';
+import { ProgressError, type ProgressEntry } from '../skills/progressTypes.ts';
+import {
+	MAX_FOCUS_LENGTH,
+	type ProjectDescription,
+	renderSkill,
+	renderSkillList,
+} from '../skills/render.ts';
+import {
+	isSkillTemplateFormat,
+	renderSkillTemplate,
+	SKILL_TEMPLATE_FORMATS,
+	type SkillTemplateFormat,
+} from '../skills/templates.ts';
 import { workspacePath } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import { formatJson, type Output } from './output.ts';
@@ -25,6 +36,13 @@ const SHOW_OPTIONS = {
 	json: { type: 'boolean' },
 } as const;
 
+const TEMPLATE_OPTIONS = {
+	format: { type: 'string' },
+	workspace: { type: 'string' },
+	project: { type: 'string' },
+	json: { type: 'boolean' },
+} as const;
+
 export type SkillCommand =
 	| { readonly action: 'list'; readonly json?: true }
 	| {
@@ -33,6 +51,14 @@ export type SkillCommand =
 			readonly workspace?: string;
 			readonly project?: string;
 			readonly focus?: string;
+			readonly json?: true;
+	  }
+	| {
+			readonly action: 'template';
+			readonly skill: SkillName;
+			readonly format: SkillTemplateFormat;
+			readonly workspace?: string;
+			readonly project?: string;
 			readonly json?: true;
 	  }
 	| { readonly action: 'progress'; readonly command: SkillProgressCommand };
@@ -52,6 +78,31 @@ function parseFocusFlag(raw: string): string {
 	return trimmed;
 }
 
+function parseSkillName(raw: string | undefined): SkillName {
+	if (!raw || raw.startsWith('-')) {
+		throw new UsageError(`Supply a skill name (${SKILL_NAMES.join(', ')}).`);
+	}
+	if (!isSkillName(raw)) {
+		throw new UsageError(`Unknown skill "${raw}". Choose ${SKILL_NAMES.join(', ')}.`);
+	}
+	return raw;
+}
+
+function parseOptionalSelector(values: { workspace?: string; project?: string }): {
+	readonly workspace?: string;
+	readonly project?: string;
+} {
+	if (values.workspace !== undefined && values.project !== undefined) {
+		throw new UsageError('Choose at most one of --workspace and --project.');
+	}
+	const workspace = values.workspace !== undefined ? workspacePath(values.workspace) : undefined;
+	const project = values.project !== undefined ? projectId(values.project) : undefined;
+	return {
+		...(workspace !== undefined && { workspace }),
+		...(project !== undefined && { project }),
+	};
+}
+
 /** Validate `lore skill` subcommands and optional read-only selector before any I/O. */
 export function skillArguments(args: string[]): SkillCommand {
 	const [subcommand, ...rest] = args;
@@ -61,50 +112,78 @@ export function skillArguments(args: string[]): SkillCommand {
 	}
 	if (subcommand === 'show') {
 		const [rawName, ...flagArgs] = rest;
-		if (!rawName || rawName.startsWith('-')) {
-			throw new UsageError(`Supply a skill name (${SKILL_NAMES.join(', ')}).`);
-		}
-		if (!isSkillName(rawName)) {
-			throw new UsageError(`Unknown skill "${rawName}". Choose ${SKILL_NAMES.join(', ')}.`);
-		}
+		const skill = parseSkillName(rawName);
 		const values = flags(flagArgs, SHOW_OPTIONS);
-		if (values.workspace !== undefined && values.project !== undefined) {
-			throw new UsageError('Choose at most one of --workspace and --project.');
-		}
-		const workspace = values.workspace !== undefined ? workspacePath(values.workspace) : undefined;
-		const project = values.project !== undefined ? projectId(values.project) : undefined;
 		const focus = values.focus !== undefined ? parseFocusFlag(values.focus) : undefined;
 		return {
 			action: 'show',
-			skill: rawName,
-			...(workspace !== undefined && { workspace }),
-			...(project !== undefined && { project }),
+			skill,
+			...parseOptionalSelector(values),
 			...(focus !== undefined && { focus }),
+			...(values.json && { json: true }),
+		};
+	}
+	if (subcommand === 'template') {
+		const [rawName, ...flagArgs] = rest;
+		const skill = parseSkillName(rawName);
+		const values = flags(flagArgs, TEMPLATE_OPTIONS);
+		const rawFormat = values.format ?? 'agent-skill';
+		if (!isSkillTemplateFormat(rawFormat)) {
+			throw new UsageError(
+				`Unknown --format "${rawFormat}". Choose ${SKILL_TEMPLATE_FORMATS.join(', ')}.`,
+			);
+		}
+		return {
+			action: 'template',
+			skill,
+			format: rawFormat,
+			...parseOptionalSelector(values),
 			...(values.json && { json: true }),
 		};
 	}
 	if (subcommand === 'progress') {
 		return { action: 'progress', command: skillProgressArguments(rest) };
 	}
-	throw new UsageError('Use lore skill list, lore skill show NAME or lore skill progress ...');
+	throw new UsageError(
+		'Use lore skill list, lore skill show NAME, lore skill template NAME or lore skill progress ...',
+	);
 }
 
 function bindReadOnlySession(
-	command: Extract<SkillCommand, { action: 'show' }>,
+	selector: { readonly workspace?: string; readonly project?: string },
 	directory: string,
 ) {
-	if (command.workspace !== undefined) {
-		const bound = resolveProject(directory, command.workspace).bind(true);
+	if (selector.workspace !== undefined) {
+		const bound = resolveProject(directory, selector.workspace).bind(true);
 		return { session: bound.session, projectId: bound.project.id };
 	}
-	if (command.project !== undefined) {
-		const project = findProject(readRegistry(directory), command.project);
+	if (selector.project !== undefined) {
+		const project = findProject(readRegistry(directory), selector.project);
 		return {
 			session: bindRegisteredProject(directory, project, true).session,
 			projectId: project.id,
 		};
 	}
 	return undefined;
+}
+
+function loadBoundContext(
+	skillName: SkillName,
+	selector: { readonly workspace?: string; readonly project?: string },
+	directory: string,
+): { readonly description?: ProjectDescription; readonly progress?: readonly ProgressEntry[] } {
+	if (selector.workspace === undefined && selector.project === undefined) {
+		return {};
+	}
+	const bound = bindReadOnlySession(selector, directory);
+	if (!bound) return {};
+	const description = createDocumentEngine(bound.session).describe();
+	const progress =
+		skillName === 'learn' ? readProjectProgress(directory, bound.projectId)?.entries : undefined;
+	return {
+		description,
+		...(progress !== undefined && { progress }),
+	};
 }
 
 /** Execute `lore skill` read-only (or opt-in local progress management for `skill progress`). */
@@ -120,8 +199,17 @@ export function runSkill(command: SkillCommand, options: SkillRunOptions = {}): 
 	}
 
 	const skill = SKILLS[command.skill];
-	const formatShow = (prompt: string) =>
-		command.json
+	const directory = options.directory ?? registryDirectory();
+
+	try {
+		const { description, progress } = loadBoundContext(skill.name, command, directory);
+		if (command.action === 'template') {
+			const rendered = renderSkillTemplate(skill, command.format, description, progress);
+			const stdout = command.json ? formatJson(rendered) : rendered.content;
+			return { code: 0, stdout, stderr: '' };
+		}
+		const prompt = renderSkill(skill, description, command.focus, progress);
+		const stdout = command.json
 			? formatJson({
 					name: skill.name,
 					summary: skill.summary,
@@ -129,33 +217,7 @@ export function runSkill(command: SkillCommand, options: SkillRunOptions = {}): 
 					prompt,
 				})
 			: prompt;
-
-	if (command.workspace === undefined && command.project === undefined) {
-		return {
-			code: 0,
-			stdout: formatShow(renderSkill(skill, undefined, command.focus)),
-			stderr: '',
-		};
-	}
-
-	const directory = options.directory ?? registryDirectory();
-	try {
-		const bound = bindReadOnlySession(command, directory);
-		if (!bound) {
-			return {
-				code: 0,
-				stdout: formatShow(renderSkill(skill, undefined, command.focus)),
-				stderr: '',
-			};
-		}
-		const description = createDocumentEngine(bound.session).describe();
-		const progress =
-			skill.name === 'learn' ? readProjectProgress(directory, bound.projectId)?.entries : undefined;
-		return {
-			code: 0,
-			stdout: formatShow(renderSkill(skill, description, command.focus, progress)),
-			stderr: '',
-		};
+		return { code: 0, stdout, stderr: '' };
 	} catch (error) {
 		if (error instanceof ProgressError) {
 			return { code: 1, stdout: '', stderr: `${error.message}\n` };
