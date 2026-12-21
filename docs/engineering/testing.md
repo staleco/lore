@@ -58,8 +58,10 @@ from an unrelated directory, probe a synthetic workspace and verify that repeate
 preserve unrelated files. Conflict cases include broken and replaced links, modified receipts,
 unsafe directories and abandoned locks. No workstation installation is required.
 
-- `pnpm test:cli` covers argument validation, usage, reports, exit codes, separate streams and
-  help/completion parity across zsh, bash and fish (including shell syntax checks).
+- `pnpm test:cli` covers argument validation, usage, reports, exit codes and separate streams.
+  [Command help tests](../../src/cli/help.test.ts) check equivalent forms, nested topics, examples
+  and side-effect-free dispatch. [Completion tests](../../src/cli/completion.test.ts) check help
+  coverage across zsh, bash and fish, including syntax checks for installed shells.
 - `pnpm test:diagnostics` checks binding failures, partial results and probe handling for malformed,
   oversized, interrupted or stalled processes.
 - `pnpm test:clients` checks registration selection using

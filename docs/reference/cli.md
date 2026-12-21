@@ -50,17 +50,41 @@ exclude a hostile process racing each operation.
 
 - `version` or `--version` prints `lore` and the package version, for example `lore 0.1.0`.
 - `completion (zsh | bash | fish)` prints a static read-only shell completion script to stdout
-  covering commands, subcommands, options, top-level `--version`/`--help` and synced enum choices
-  across all three shells without modifying shell profiles or requiring a registry (for example,
+  covering commands, subcommands, help topics, options and synced enum choices across all three
+  shells without modifying shell profiles or requiring a registry (for example,
   `source <(lore completion zsh)` or saving to your shell's completion directory).
 - `status` reports the running Node version, availability of this checkout's MCP entrypoint and
   evidence for the requested checks. With no options it inspects only the local installation.
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.
-- `help`, `--help` or no arguments prints usage.
+- `help`, `--help` or no arguments prints global usage. Use `help COMMAND` or `COMMAND --help` for a
+  specific command.
 
 Commands run without prompts, except `edit` (which opens `VISUAL` or `EDITOR`) and `tui` (which
 launches the optional interactive Charm TUI browser). Registry commands manage local mappings.
 Client changes require explicit consent.
+
+### Command help
+
+Use either form with a command group or an exact subcommand path. Each pair prints the same page:
+
+```sh
+lore help project
+lore project --help
+
+lore help project add
+lore project add --help
+
+lore help skill progress clear
+lore skill progress clear --help
+```
+
+Groups list their subcommands. Individual pages show usage, options, an example and related
+commands. Help prints human-readable text to stdout and exits `0` without running the command,
+reading stdin or requiring a project, registry or terminal.
+
+Supply only command names. Unknown topics, operands or additional flags (including `--json`) exit
+`2` with guidance on stderr and empty stdout. For example, use `lore project show --help` to see
+where the project ID belongs.
 
 ## Document commands
 
