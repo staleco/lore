@@ -34,8 +34,9 @@ macOS. Neither environment should require a client, a machine registry or a sibl
   [stabilization recovery](../../tests/compatibility/stabilization.test.ts),
   [CLI/registry/MCP contract freeze](../../tests/compatibility/contractFreeze.test.ts), the
   [CLI JSON contract](../../tests/compatibility/cliJsonContract.test.ts), the
-  [persisted format contract](../../tests/compatibility/persistedContract.test.ts) and the
-  [skill prompt contract](../../tests/compatibility/skillPromptContract.test.ts) against independent
+  [persisted format contract](../../tests/compatibility/persistedContract.test.ts), the
+  [skill prompt contract](../../tests/compatibility/skillPromptContract.test.ts) and the
+  [progress recovery suite](../../tests/compatibility/progressRecovery.test.ts) against independent
   expectations for read-only and writable projects. The
   [stabilization readiness ledger](../plans/stabilization.md) maps these suites to the Phase 7/8
   exit criteria and outstanding external evidence.

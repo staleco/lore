@@ -5,6 +5,7 @@ import { registryDirectory } from '../registry/location.ts';
 import { readRegistry } from '../registry/storage.ts';
 import {
 	clearProjectProgress,
+	inspectProjectProgress,
 	readProjectProgress,
 	recordProgressTopic,
 	removeProgressTopic,
@@ -170,8 +171,8 @@ function runClear(
 				error instanceof RegistryError &&
 				(error.problem === 'unknown' || error.problem === 'missing')
 			) {
-				const existing = readProjectProgress(directory, id);
-				if (!existing) throw error;
+				const state = inspectProjectProgress(directory, id);
+				if (state.state === 'absent') throw error;
 				targetId = id;
 			} else {
 				throw error;
@@ -179,12 +180,19 @@ function runClear(
 		}
 	}
 
-	const existing = readProjectProgress(directory, targetId);
-	if (!existing) {
+	const state = inspectProjectProgress(directory, targetId);
+	if (state.state === 'absent') {
 		return { code: 0, stdout: `No saved learning progress for ${targetId}.\n`, stderr: '' };
 	}
 	if (!command.apply) {
-		const count = existing.entries.length;
+		if (state.state === 'unreadable') {
+			return {
+				code: 0,
+				stdout: `Preview: remove unreadable saved learning progress for ${targetId}. Use --apply to confirm.\n`,
+				stderr: '',
+			};
+		}
+		const count = state.progress.entries.length;
 		const noun = count === 1 ? 'topic' : 'topics';
 		return {
 			code: 0,

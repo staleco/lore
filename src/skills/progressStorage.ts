@@ -40,12 +40,23 @@ import {
 	PROGRESS_SCHEMA_VERSION,
 	ProgressError,
 	type ProgressEntry,
+	type ProgressErrorCode,
 	type ProgressStatus,
 	type ProjectProgress,
 } from './progressTypes.ts';
 
 const PRIVATE_DIR = 0o700;
 const READ_FLAGS = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
+
+export type UnreadableProgressCode = Extract<
+	ProgressErrorCode,
+	'invalid' | 'unsupported' | 'oversized' | 'limit'
+>;
+
+export type ProjectProgressState =
+	| { readonly state: 'absent' }
+	| { readonly state: 'readable'; readonly progress: ProjectProgress }
+	| { readonly state: 'unreadable'; readonly code: UnreadableProgressCode };
 
 export interface RecordTopicInput {
 	readonly topic: string;
@@ -258,6 +269,33 @@ export function readProjectProgress(
 		return readSnapshot(location, progressDir, file, stats, projectId);
 	} catch (error) {
 		throw mapError(error);
+	}
+}
+
+function unreadableCode(code: ProgressErrorCode): UnreadableProgressCode | undefined {
+	switch (code) {
+		case 'invalid':
+		case 'unsupported':
+		case 'oversized':
+		case 'limit':
+			return code;
+		default:
+			return undefined;
+	}
+}
+
+/** Classify saved progress for one project without creating storage or hiding unsafe states. */
+export function inspectProjectProgress(directory: string, projectId: string): ProjectProgressState {
+	if (!validId(projectId)) throw new ProgressError('invalid');
+	try {
+		const progress = readProjectProgress(directory, projectId);
+		return progress ? { state: 'readable', progress } : { state: 'absent' };
+	} catch (error) {
+		if (error instanceof ProgressError) {
+			const code = unreadableCode(error.code);
+			if (code) return { state: 'unreadable', code };
+		}
+		throw error;
 	}
 }
 

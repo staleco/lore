@@ -14,6 +14,7 @@ import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { initializeRegistry } from '../registry/storage.ts';
 import {
 	clearProjectProgress,
+	inspectProjectProgress,
 	readProjectProgress,
 	recordProgressTopic,
 	removeProgressTopic,
@@ -245,5 +246,59 @@ describe('progressStorage', () => {
 		expect(() =>
 			recordProgressTopic(dir3, 'capped', { topic: 'overflow', status: 'in-progress' }, FIXED_TIME),
 		).toThrowError(expect.objectContaining({ code: 'limit' }));
+	});
+
+	it('classifies persisted progress state and permits clearing owned unreadable files', () => {
+		const { directory, home } = syntheticRegistry();
+		initializeRegistry(directory);
+		const progressDir = join(directory, 'progress');
+		const file = join(progressDir, 'atlas.json');
+
+		expect(inspectProjectProgress(directory, 'atlas')).toEqual({ state: 'absent' });
+		recordProgressTopic(directory, 'atlas', { topic: 'queues', status: 'in-progress' }, FIXED_TIME);
+		expect(inspectProjectProgress(directory, 'atlas')).toMatchObject({
+			state: 'readable',
+			progress: { schemaVersion: 1, projectId: 'atlas' },
+		});
+
+		const cases: [string, string][] = [
+			['{not-json', 'invalid'],
+			[JSON.stringify({ schemaVersion: 2, projectId: 'atlas', entries: [] }), 'unsupported'],
+			['x'.repeat(65 * 1024), 'oversized'],
+			[
+				JSON.stringify({
+					schemaVersion: 1,
+					projectId: 'atlas',
+					entries: Array.from({ length: MAX_PROGRESS_ENTRIES + 1 }, (_, index) => ({
+						topic: `topic-${index}`,
+						status: 'in-progress',
+						updatedAt: FIXED_TIME(),
+					})),
+				}),
+				'limit',
+			],
+		];
+		for (const [content, code] of cases) {
+			mkdirSync(progressDir, { recursive: true, mode: 0o700 });
+			chmodSync(progressDir, 0o700);
+			writeFileSync(file, content, { mode: 0o600 });
+			chmodSync(file, 0o600);
+			expect(inspectProjectProgress(directory, 'atlas')).toEqual({ state: 'unreadable', code });
+			expect(clearProjectProgress(directory, 'atlas')).toBe(true);
+			expect(existsSync(progressDir)).toBe(false);
+		}
+
+		mkdirSync(progressDir, { recursive: true, mode: 0o700 });
+		chmodSync(progressDir, 0o700);
+		const outside = join(home, 'outside.json');
+		writeFileSync(outside, '{}', { mode: 0o600 });
+		symlinkSync(outside, file);
+		expect(() => inspectProjectProgress(directory, 'atlas')).toThrowError(
+			expect.objectContaining({ code: 'unsafe' }),
+		);
+		expect(() => clearProjectProgress(directory, 'atlas')).toThrowError(
+			expect.objectContaining({ code: 'unsafe' }),
+		);
+		expect(existsSync(outside)).toBe(true);
 	});
 });

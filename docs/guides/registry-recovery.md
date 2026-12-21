@@ -30,6 +30,29 @@ or rebuild in a fresh private configuration directory using
 [explicit registrations](manage-projects.md). Verify the rebuilt entries before switching
 configuration locations. Keep unrelated settings intact.
 
+## Recover saved learning progress
+
+Saved learning progress lives outside `projects.json` under `progress/<projectId>.json` (see the
+[registry format](../reference/registry.md#optional-local-learning-progress)).
+`lore skill progress show`, `record` and `remove` fail closed when the file is corrupt, oversized or
+uses a newer schema version; they never rewrite it.
+
+1. Stop active Lore writers and confirm the intended project ID and configuration directory. An
+   active `.progress-<projectId>.lock` means another process is writing; Lore never expires locks by
+   age. Preserve a private copy if needed. Only the developer should move aside a confirmed
+   abandoned lock.
+2. Preview cleanup with `lore skill progress clear --project <id>`. Readable progress reports its
+   topic count; an owned unreadable, oversized or newer-schema file is reported as unreadable.
+3. Confirm removal with `lore skill progress clear --project <id> --apply`. Under the per-project
+   lock, Lore validates ownership, regular-file type, mode `0600` and a single link before deleting
+   only `<projectId>.json` and an empty `progress/` directory. It leaves `projects.json` and other
+   projects untouched. `--project ID --apply` also works for an orphaned progress file after
+   `lore project remove`.
+4. Symlinks, unsafe modes, hard links, foreign ownership and an active lock still fail closed. If
+   cleanup still fails because of permissions or links, verify ownership and file identity before
+   correcting them manually; never remove files by pattern. If uncertain, restore a known good
+   private copy instead.
+
 ## Missing or moved checkout
 
 Use `project show` to find the exact stored directory. `unlink --repo` accepts that path even if it
