@@ -47,7 +47,8 @@ JSON-RPC 2.0 with an 8 MiB per-frame cap.
 ## CLI and per-user setup
 
 The [CLI](cli.md) provides setup, direct read-only document access, registry management, diagnostics
-and gated client commands.
+and gated client commands. [Project initialization](cli.md#project-initialization) creates a missing
+`lore.config.json` and default `docs/` directory. Use `init --registry-only` to skip project files.
 
 | Capability                                  | Status              | Summary                                                                                                                                                                                                                                                                                           | Source of truth                                                                                                                                                                                         |
 | ------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -84,24 +84,36 @@ for full-screen docs, ADRs, audits, skills, and onboarding.
 
 ## Quick start
 
-Requires **Node.js 24** ([`.node-version`](.node-version)) and **pnpm**
-([`package.json`](package.json)). Try Lore against its own [`docs/`](docs/README.md):
+**macOS only.** Use **Node.js 24** ([`.node-version`](.node-version)) and **pnpm**
+([`package.json`](package.json)) from a trusted Lore checkout. The
+[npm package](docs/plans/npm-distribution.md) is planned. Install the local command once:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run install:cli --apply   # preview first without --apply
-lore init
-lore project add lore --config "$PWD/lore.config.json" --repo "$PWD"
-lore status --workspace "$PWD"
-lore search "0004-ownership.md" --workspace "$PWD"
 ```
+
+From the root of the project that owns your documentation, run:
+
+```sh
+lore init
+lore policy check --config "$PWD/lore.config.json"
+lore project add atlas --config "$PWD/lore.config.json" --repo "$PWD"
+lore status --workspace "$PWD"
+lore list --workspace "$PWD"
+```
+
+`lore init` creates `lore.config.json` and `docs/` if missing and initializes your private registry.
+Review the policy's exclusions before registering. Replace `atlas` with your project ID. To try
+Lore's own [docs](docs/README.md), stay in the Lore checkout and use `lore` as the ID. Existing
+files are preserved. Use `lore init --registry-only` for account setup from any directory.
 
 <details>
 <summary><strong>More workflows — multi-repo, skills, Charm TUI, and direct MCP</strong></summary>
 
 ```sh
-# Scaffold and validate a project policy or audit docs offline (read-only)
-lore policy template > /example/atlas/lore.config.json
+# Preview a custom policy or audit docs offline (read-only)
+lore policy template --docs-root ./manual --bucket-size 25
 lore policy check --config "$PWD/lore.config.json"
 lore docs check --config "$PWD/lore.config.json" --errors-only
 

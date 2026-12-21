@@ -114,7 +114,7 @@ function previewLines(result: DiscoveryResult, requestedId?: string): Output {
 					'Discovery: docs directory found without lore.config.json',
 					`Checkout: ${result.checkoutRoot}`,
 					`Docs: ${result.docsDir}`,
-					`Next: create lore.config.json and run lore project add, or link to an existing project with lore link ID --repo ${shellArg(result.checkoutRoot)}`,
+					`Next: run lore init in the checkout and then lore project add, or link to an existing project with lore link ID --repo ${shellArg(result.checkoutRoot)}`,
 				]
 					.join('\n')
 					.concat('\n'),
@@ -127,6 +127,7 @@ function previewLines(result: DiscoveryResult, requestedId?: string): Output {
 					'Discovery: no lore.config.json or docs directory found',
 					`Checkout: ${result.checkoutRoot}`,
 					'Checkout remains unlinked.',
+					'Next: run lore init in the checkout to create lore.config.json and docs/.',
 				]
 					.join('\n')
 					.concat('\n'),

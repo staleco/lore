@@ -49,6 +49,6 @@ it('reads legacy registries without a discovery field as explicit and writes the
 
 it('fails cleanly when the registry is missing', () => {
 	const { directory } = syntheticRegistry();
-	expect(() => getDiscoveryMode(directory)).toThrow('Run lore init first.');
-	expect(() => setDiscoveryMode(directory, 'assisted')).toThrow('Run lore init first.');
+	expect(() => getDiscoveryMode(directory)).toThrow('lore init --registry-only');
+	expect(() => setDiscoveryMode(directory, 'assisted')).toThrow('lore init --registry-only');
 });

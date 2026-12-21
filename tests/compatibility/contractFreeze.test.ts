@@ -50,7 +50,7 @@ describe('Phase 7/8 stable contract freeze', () => {
 		const ver = await cliProcess(home, ['version']);
 		expect(ver).toEqual({ code: 0, stdout: `lore ${manifest.version}\n`, stderr: '' });
 		expect((await cliProcess(home, ['--help'])).code).toBe(0);
-		expect((await cliProcess(home, ['init'])).code).toBe(0);
+		expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 		expect(
 			(
 				await cliProcess(home, [

@@ -47,7 +47,7 @@ function seedFlatProject(root: string) {
 it('recovers cleanly after removing an abandoned hard-linked init staging file (nlink === 2)', async () => {
 	const { home, directory, file } = syntheticRegistry();
 	const atlas = syntheticProject();
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	expect(
 		(await cliProcess(home, ['project', 'add', 'atlas', '--config', atlas.policyPath])).code,
 	).toBe(0);
@@ -73,7 +73,7 @@ it('keeps readers available during an abandoned projects.lock and restores write
 	const { home, directory, file } = syntheticRegistry();
 	const atlas = syntheticProject();
 	atlas.seed('guide.md', 'recovery sentinel');
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	expect(
 		(
 			await cliProcess(home, [
@@ -152,7 +152,7 @@ it('isolates offline or redirected checkouts and cleans up stale registrations s
 	mkdirSync(spare);
 	mkdirSync(otherTarget);
 
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	expect(
 		(
 			await cliProcess(home, [
@@ -205,7 +205,7 @@ it('runs bucketed and flat-ADR policies independently across CLI and concurrent 
 	bucketed.seed('decisions/0000-0024/0001-bucketed.md', '---\ntitle: Bucketed\n---\nBody.\n');
 	const flat = seedFlatProject(join(home, 'flat-project'));
 
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	expect(
 		(
 			await cliProcess(home, [

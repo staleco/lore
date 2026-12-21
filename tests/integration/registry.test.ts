@@ -13,7 +13,7 @@ it('registers and extends a project in batches without disclosing conflicting pa
 	const api = join(home, 'api');
 	mkdirSync(web);
 	mkdirSync(api);
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	const add = ['project', 'add', 'atlas', '--config', atlas.policyPath, '--repo', atlas.base];
 	const created = await cliProcess(home, [...add, `--repo=${web}`]);
 	expect(created).toMatchObject({ code: 0, stderr: '' });
@@ -52,12 +52,12 @@ it('persists a registration across CLI processes and unlinks only one checkout',
 		expect(result).toMatchObject({ code: 0, stderr: '' });
 		return result.stdout;
 	};
-	await run('init');
+	await run('init', '--registry-only');
 	await run('project', 'add', 'atlas', '--config', atlas.policyPath);
 	await run('link', 'atlas', '--repo', atlas.base);
 	await run('link', 'atlas', '--repo', dashboard.base);
 	const before = statSync(file).ino;
-	await run('init');
+	await run('init', '--registry-only');
 	await run('link', 'atlas', '--repo', dashboard.base);
 	expect(statSync(file).ino).toBe(before);
 	expect(await run('project', 'list')).toMatch(/atlas\s+read-only\s+2/);
@@ -81,12 +81,12 @@ it('distinguishes usage, initialization and recovery failures without leaking in
 	expect(missing.code).toBe(1);
 	expect(missing.stderr).toContain('lore init');
 	expect(existsSync(directory)).toBe(false);
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	const unknown = await cliProcess(home, ['status', '--project', 'atlas']);
 	expect(unknown.code).toBe(1);
 	expect(unknown.stderr).toContain('project list');
 	writeFileSync(file, '{"schemaVersion":99,"private":"sentinel"}');
-	const failed = await cliProcess(home, ['init']);
+	const failed = await cliProcess(home, ['init', '--registry-only']);
 	expect(failed).toMatchObject({ code: 1, stdout: '' });
 	expect(failed.stderr).toContain('Unsupported');
 	expect(failed.stderr).not.toContain('sentinel');
@@ -97,7 +97,7 @@ it('preserves every successful concurrent update and permits retry after lock co
 	const { home, directory } = syntheticRegistry();
 	const atlas = syntheticProject();
 	const other = syntheticProject('Meridian');
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	const commands = [
 		['project', 'add', 'atlas', '--config', atlas.policyPath],
 		['project', 'add', 'meridian', '--config', other.policyPath],

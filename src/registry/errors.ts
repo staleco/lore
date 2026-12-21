@@ -1,7 +1,7 @@
 import type { BindingProblem } from '../projects/verifyBinding.ts';
 
 const ADVICE = {
-	missing: 'Registry missing. Run lore init first.',
+	missing: 'Registry missing. Run lore init --registry-only first.',
 	invalid: 'Invalid registry. Check the schema or restore a known good copy.',
 	unsupported: 'Unsupported registry version. Use a compatible Lore version.',
 	oversized: 'Registry exceeds 1 MiB. Review its size before retrying.',

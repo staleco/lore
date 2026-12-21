@@ -226,7 +226,7 @@ func Execute(ctx context.Context, opts RunOptions, req Request) (string, error) 
 		return "", err
 	}
 	opts.Logger.Debug("wizard delegating init")
-	if _, err := runLoreCLI(ctx, opts, []string{"init"}); err != nil {
+	if _, err := runLoreCLI(ctx, opts, []string{"init", "--registry-only"}); err != nil {
 		opts.Logger.Error("wizard init failed")
 		return "", err
 	}

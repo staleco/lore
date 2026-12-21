@@ -35,7 +35,7 @@ it('freezes exact persisted registry schema v1 shape, ordering and permissions',
 	const meridian = syntheticProject('Meridian');
 	const extra = syntheticProject('Meridian');
 
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	const initial = { schemaVersion: 1, discovery: 'explicit', projects: [], repositories: [] };
 	expect(readFileSync(file, 'utf8')).toBe(`${JSON.stringify(initial, null, 2)}\n`);
 	expect(mode(directory)).toBe(0o700);
@@ -91,7 +91,7 @@ it('freezes exact persisted registry schema v1 shape, ordering and permissions',
 it('preserves legacy v1 registry omission and rejects unknown or future persisted schemas', async () => {
 	const { home, directory, file } = syntheticRegistry();
 	const atlas = syntheticProject('Atlas');
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 
 	const legacy = { schemaVersion: 1, projects: [], repositories: [] };
 	writeFileSync(file, `${JSON.stringify(legacy, null, 2)}\n`, { mode: 0o600 });
@@ -142,7 +142,7 @@ it('preserves legacy v1 registry omission and rejects unknown or future persiste
 it('freezes progress schema v1, zero-trace defaults and abandoned-lock recovery', async () => {
 	const { home, directory, file } = syntheticRegistry();
 	const atlas = syntheticProject('Atlas');
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	expect((await createProject(home, 'atlas', atlas)).code).toBe(0);
 	const registryBefore = readFileSync(file, 'utf8');
 

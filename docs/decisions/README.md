@@ -24,6 +24,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0017   | [Opt-in local learning progress storage](0017-optional-learning-progress.md)                     | Accepted |
 | 0018   | [Opt-in JSON output contract for read-only CLI commands](0018-cli-json-output.md)                | Accepted |
 | 0019   | [Opt-in JSON output for diagnostic commands (status and doctor)](0019-diagnostic-json-output.md) | Accepted |
+| 0020   | [macOS distribution through npm](0020-npm-distribution.md)                                       | Proposed |
 
 ## Recording a decision
 

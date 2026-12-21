@@ -1,9 +1,9 @@
 # Lore CLI
 
-**Implemented (local pre-1.0).** Use Node.js 24 and the [pinned pnpm](../../package.json). From the
-checkout root, run `pnpm lore` followed by the command. For direct execution from any directory, use
-`node /absolute/path/to/lore/src/cli/main.ts` or the installed `lore` command instead of
-`pnpm lore`.
+**Implemented (local pre-1.0, macOS only).** Use Node.js 24 and the
+[pinned pnpm](../../package.json). From the checkout root, run `pnpm lore` followed by the command.
+For direct execution from any directory, use `node /absolute/path/to/lore/src/cli/main.ts` or the
+installed `lore` command instead of `pnpm lore`.
 
 ```sh
 pnpm lore version
@@ -150,6 +150,35 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 `lore status --workspace PATH` or `lore status --project ID`. See
 [exit codes](#results-and-exit-status).
 
+## Project initialization
+
+Run `lore init` in the directory that should contain `lore.config.json`. It uses that exact
+directory without looking for a Git root. The directory must be separate from private registry
+storage. `pnpm lore init` from the Lore checkout targets Lore itself.
+
+```sh
+lore init
+lore policy check --config "$PWD/lore.config.json"
+lore project add atlas --config "$PWD/lore.config.json" --repo "$PWD"
+```
+
+- `init` creates or validates the [private registry](registry.md). It creates a missing policy using
+  the default `policy template` output and creates `docs/` for the default root (`./docs` or
+  `docs`). It preserves existing policies and documents. For a custom root, `init` checks the policy
+  fields but leaves directory creation and root verification to you and `policy check`.
+- Initialization runs without prompting or reading documents. Review `excludedPaths` before
+  registering. Only the explicit `project add` above grants read-only workspace access.
+- **Upgrading scripts:** replace bare `init` with `init --registry-only` for the previous
+  registry-only behavior and output. This form skips all project inspection and creation.
+- Exit `0` reports the result on stdout. Invalid options, including `--force` and `--json`, exit `2`
+  before I/O. Operational failures exit `1` with empty stdout and guidance on stderr. Check invalid
+  JSON, links, non-directory `docs` entries and permissions. Restore missing registered policies or
+  documentation roots from their original source rather than replacing them with defaults.
+- The registry, directory and policy are separate operations. A late failure can leave the registry
+  or empty `docs/` in place. Policy creation publishes a complete file exclusively; a competing file
+  wins. After interruption inspect the directory, preserve unfamiliar files and retry once the
+  conflict is resolved.
+
 ## Policy commands
 
 Print a starter [`lore.config.json`](lore-config.md) to stdout or validate an existing project
@@ -157,7 +186,7 @@ policy and its documentation root offline before registering a project. Neither 
 files, touches the developer registry or launches MCP probes.
 
 ```sh
-lore policy template > /example/atlas/lore.config.json
+lore policy template
 lore policy template --docs-root ./documentation --bucket-size 25
 lore policy template --json
 lore policy check --config /example/atlas/lore.config.json
@@ -293,7 +322,7 @@ and [support status](client-compatibility.md).
 
 | Command                                                                      | Behavior                                                                                         |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `init`                                                                       | Create private storage and an empty registry if missing. Validate an existing file.              |
+| `init [--registry-only]`                                                     | [Prepare a project](#project-initialization) or just create or validate the registry.            |
 | `edit`                                                                       | Open a staged copy of `projects.json` in `VISUAL` or `EDITOR`, validate and save safely.         |
 | `discovery [set explicit\|assisted]`                                         | Print or atomically update the opt-in assisted discovery preference (`explicit` by default).     |
 | `discover --workspace PATH [--prompt] [--id ID]`                             | When `discovery` is `assisted`, inspect an unlinked checkout read-only or prompt before linking. |
@@ -318,7 +347,7 @@ too many arguments exit `2`.
 invalid, or when `--prompt` is passed without an interactive TTY. Without `--prompt`, `discover`
 never writes to `projects.json`. With `--prompt`, only an explicit `y`/`yes` confirmation registers
 a read-only project or links the checkout and verifies the resulting binding; declining or
-interrupting leaves the registry untouched. For example, after `lore init`:
+interrupting leaves the registry untouched. For example, after `lore init` in `/example/atlas`:
 
 ```sh
 lore project add atlas --config /example/atlas/lore.config.json \

@@ -2,7 +2,7 @@ import { realpathSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { createProjectSession, type ProjectSession } from './projectSession.ts';
 
-const MAX_POLICY_BYTES = 1024 * 1024;
+export const MAX_POLICY_BYTES = 1024 * 1024;
 
 export interface PolicyBinding {
 	readonly policyPath: string;

@@ -100,7 +100,7 @@ it('removes only its own link and receipt, preserving registered projects and ot
 	const other = join(bin, 'other');
 	writeFileSync(other, 'unrelated');
 	expect(run('install', '--apply').code).toBe(0);
-	expect(run('lore', 'init').code).toBe(0);
+	expect(run('lore', 'init', '--registry-only').code).toBe(0);
 	expect(run('lore', 'project', 'add', 'atlas', '--config', atlas.policyPath).code).toBe(0);
 	expect(run('lore', 'link', 'atlas', '--repo', atlas.base).code).toBe(0);
 	const status = run('lore', 'status', '--workspace', atlas.base);

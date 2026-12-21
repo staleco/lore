@@ -8,7 +8,7 @@ const REPO_OPTION = { type: 'string', multiple: true } as const;
 const REPO_USAGE = 'Supply --repo with an absolute repository path.';
 
 export type RegistryCommand =
-	| { action: 'init' }
+	| { action: 'init'; registryOnly: boolean }
 	| { action: 'edit' }
 	| { action: 'list' | 'discovery-get'; json?: true }
 	| { action: 'discovery-set'; mode: DiscoveryMode }
@@ -79,7 +79,10 @@ function project(args: string[]): RegistryCommand {
 
 /** No implicit repository, project or write consent. */
 export function registryArguments(name: string, args: string[]): RegistryCommand {
-	if (name === 'init' && !args.length) return { action: 'init' };
+	if (name === 'init') {
+		const values = flags(args, { 'registry-only': { type: 'boolean' } });
+		return { action: 'init', registryOnly: values['registry-only'] ?? false };
+	}
 	if (name === 'edit' && !args.length) return { action: 'edit' };
 	if (name === 'discovery') {
 		if (!args.length) return { action: 'discovery-get' };

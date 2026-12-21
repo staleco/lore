@@ -336,7 +336,7 @@ func TestCLIProgressStoreEndToEndRoundTrip(t *testing.T) {
 			t.Fatalf("lore %v failed: %v\n%s", args, err, string(out))
 		}
 	}
-	runCLI("init")
+	runCLI("init", "--registry-only")
 	runCLI("project", "add", "atlas", "--config", policyPath, "--repo", projectDir)
 
 	store := NewCLIProgressStore("node", cliScript, projectDir, "")
