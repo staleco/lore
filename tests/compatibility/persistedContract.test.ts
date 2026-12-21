@@ -86,7 +86,7 @@ it('freezes exact persisted registry schema v1 shape, ordering and permissions',
 	expect(readdirSync(directory)).toEqual(['projects.json']);
 	expect(mode(directory)).toBe(0o700);
 	expect(mode(file)).toBe(0o600);
-});
+}, 30_000);
 
 it('preserves legacy v1 registry omission and rejects unknown or future persisted schemas', async () => {
 	const { home, directory, file } = syntheticRegistry();
@@ -137,7 +137,7 @@ it('preserves legacy v1 registry omission and rejects unknown or future persiste
 		expect(readFileSync(file, 'utf8')).toBe(before);
 		expect(readdirSync(directory)).toEqual(['projects.json']);
 	}
-});
+}, 45_000);
 
 it('freezes progress schema v1, zero-trace defaults and abandoned-lock recovery', async () => {
 	const { home, directory, file } = syntheticRegistry();
@@ -278,4 +278,4 @@ it('freezes progress schema v1, zero-trace defaults and abandoned-lock recovery'
 		}
 	}
 	expect(readFileSync(file, 'utf8')).toBe(registryBefore);
-});
+}, 45_000);

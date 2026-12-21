@@ -204,9 +204,11 @@ lore skill progress clear --project atlas --apply
 - **`skill progress remove TOPIC (--workspace PATH | --project ID)`** deletes one saved topic and
   removes `<projectId>.json` (and an empty `progress/` directory) when no topics remain.
 - **`skill progress clear [--apply] (--workspace PATH | --project ID)`** previews removal by default
-  and deletes `<projectId>.json` (and an empty `progress/` directory) only with `--apply`. With
-  `--project ID`, it can also clear an orphaned progress file after `lore project remove` without
-  disclosing other projects.
+  and deletes `<projectId>.json` (and an empty `progress/` directory) only with `--apply`. Owned
+  unreadable, oversized or newer-schema files are previewed as unreadable and can still be removed
+  for recovery with `--apply`; symlinks, unsafe permissions or links and an active lock still fail
+  closed. With `--project ID`, it can also clear an orphaned progress file after
+  `lore project remove` without disclosing other projects.
 
 ## Interactive TUI command
 

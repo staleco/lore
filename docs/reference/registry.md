@@ -89,7 +89,9 @@ file permissions, `O_NOFOLLOW` descriptor reads, per-project locking (`.progress
 atomic staging + rename publication, strict schema version `1` validation (`<= 64 KiB`, at most `64`
 topics, printable single-line strings) and zero cross-project sharing. Removing the last topic or
 running `lore skill progress clear --apply` deletes `<projectId>.json` and removes `progress/` when
-empty.
+empty. The same explicit `--apply` cleanup can remove an owned unreadable, oversized or newer-schema
+progress file for recovery; see
+[recover saved learning progress](../guides/registry-recovery.md#recover-saved-learning-progress).
 
 ## Workspace access
 

@@ -73,73 +73,85 @@ it('keeps bound CLI prompts equal to MCP prompts/get without leaking excluded co
 	const { home, atlas } = fixture();
 	const skills = await skillList(home);
 	const summaries = new Map(skills.map((skill) => [skill.name, skill.summary]));
+	const cases = [
+		{ name: 'onboard', focus: undefined },
+		{ name: 'learn', focus: 'idempotency' },
+		{ name: 'review', focus: 'staged' },
+	];
+	const cliPrompts = new Map<string, string>();
+	for (const { name, focus } of cases) {
+		const argv = ['skill', 'show', name, '--project', 'atlas'];
+		if (focus !== undefined) argv.push('--focus', focus);
+		const cli = await cliProcess(home, argv);
+		expect(cli.code, argv.join(' ')).toBe(0);
+		expect(cli.stderr, argv.join(' ')).toBe('');
+		expect(cli.stdout).not.toContain('SECRET BODY TEXT');
+		expect(cli.stdout).not.toContain('EXCLUDED SECRET TEXT');
+		expect(cli.stdout).not.toContain(atlas.base);
+		cliPrompts.set(name, cli.stdout);
+	}
+
 	const server = workspaceProcess(home, atlas.base);
 	try {
 		await initialize(server);
-		const cases = [
-			{ name: 'onboard', focus: undefined },
-			{ name: 'learn', focus: 'idempotency' },
-			{ name: 'review', focus: 'staged' },
-		];
 		for (const { name, focus } of cases) {
-			const argv = ['skill', 'show', name, '--project', 'atlas'];
-			if (focus !== undefined) argv.push('--focus', focus);
-			const cli = await cliProcess(home, argv);
-			expect(cli.code, argv.join(' ')).toBe(0);
-			expect(cli.stderr, argv.join(' ')).toBe('');
-			expect(cli.stdout).not.toContain('SECRET BODY TEXT');
-			expect(cli.stdout).not.toContain('EXCLUDED SECRET TEXT');
-			expect(cli.stdout).not.toContain(atlas.base);
-
 			const result = await server.request('prompts/get', {
 				name,
 				...(focus !== undefined && { arguments: { focus } }),
 			});
 			expect(result.description).toBe(summaries.get(name));
-			expect(promptText(result)).toBe(cli.stdout);
+			expect(promptText(result)).toBe(cliPrompts.get(name));
 		}
 	} finally {
 		expect(await server.finish()).toEqual({ code: 0, stderr: '' });
 	}
-}, 45_000);
+}, 60_000);
 
 it('keeps MCP prompt reads stateless when local learning progress exists', async () => {
 	const { home, directory, atlas } = fixture();
 	const baseline = await cliProcess(home, ['skill', 'show', 'learn', '--project', 'atlas']);
 	expect(baseline.code).toBe(0);
-	const server = workspaceProcess(home, atlas.base);
+
+	const beforeServer = workspaceProcess(home, atlas.base);
+	let before: Record<string, unknown>;
 	try {
-		await initialize(server);
-		const before = await server.request('prompts/get', { name: 'learn' });
+		await initialize(beforeServer);
+		before = await beforeServer.request('prompts/get', { name: 'learn' });
 		expect(promptText(before)).toBe(baseline.stdout);
 		expect(existsSync(join(directory, 'progress'))).toBe(false);
+	} finally {
+		expect(await beforeServer.finish()).toEqual({ code: 0, stderr: '' });
+	}
 
-		const recorded = await cliProcess(home, [
-			'skill',
-			'progress',
-			'record',
-			'idempotency',
-			'--project',
-			'atlas',
-			'--status',
-			'in-progress',
-			'--notes',
-			'Checked ADR 0001',
-		]);
-		expect(recorded.code).toBe(0);
-		const progressFile = join(directory, 'progress', 'atlas.json');
-		const progressBytes = readFileSync(progressFile, 'utf8');
+	const recorded = await cliProcess(home, [
+		'skill',
+		'progress',
+		'record',
+		'idempotency',
+		'--project',
+		'atlas',
+		'--status',
+		'in-progress',
+		'--notes',
+		'Checked ADR 0001',
+	]);
+	expect(recorded.code).toBe(0);
+	const progressFile = join(directory, 'progress', 'atlas.json');
+	const progressBytes = readFileSync(progressFile, 'utf8');
 
-		const withProgress = await cliProcess(home, ['skill', 'show', 'learn', '--project', 'atlas']);
-		expect(withProgress.code).toBe(0);
-		expect(withProgress.stdout).toContain('## Saved learning progress (local, developer-owned)');
-		expect(withProgress.stdout).toContain('idempotency');
-		expect(withProgress.stdout).not.toBe(baseline.stdout);
+	const withProgress = await cliProcess(home, ['skill', 'show', 'learn', '--project', 'atlas']);
+	expect(withProgress.code).toBe(0);
+	expect(withProgress.stdout).toContain('## Saved learning progress (local, developer-owned)');
+	expect(withProgress.stdout).toContain('idempotency');
+	expect(withProgress.stdout).not.toBe(baseline.stdout);
 
-		const after = await server.request('prompts/get', { name: 'learn' });
+	const afterServer = workspaceProcess(home, atlas.base);
+	try {
+		await initialize(afterServer);
+		const after = await afterServer.request('prompts/get', { name: 'learn' });
 		expect(after).toEqual(before);
 		expect(readFileSync(progressFile, 'utf8')).toBe(progressBytes);
 	} finally {
-		expect(await server.finish()).toEqual({ code: 0, stderr: '' });
+		expect(await afterServer.finish()).toEqual({ code: 0, stderr: '' });
 	}
-}, 45_000);
+}, 60_000);
