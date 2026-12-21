@@ -163,7 +163,7 @@ const base = import.meta.env.BASE_URL;
 				<div class="section-header">
 					<div class="card-topbar">
 						<span class="mono-label text-cobalt">03 / Quick start</span>
-						<span class="mono-label text-muted">Node.js 24.20.0 · pnpm 12.5.1</span>
+						<span class="mono-label text-muted">macOS · Node.js 24.20.0 · pnpm 12.5.1</span>
 					</div>
 					<h2 id="quickstart-heading">Install once. Link each checkout once.</h2>
 				</div>
@@ -174,15 +174,15 @@ const base = import.meta.env.BASE_URL;
 							<span class="mono-label text-cobalt">Step 01</span>
 							<span class="mono-label text-muted">Local only</span>
 						</div>
-						<h3 class="card-heading">Install CLI &amp; init registry</h3>
+						<h3 class="card-heading">Install the CLI on macOS</h3>
 						<p>
-							Link <code>~/.local/bin/lore</code> from your trusted checkout and create the private
-							mode-0600 registry.
+							Link <code>~/.local/bin/lore</code> from your trusted Lore checkout.
+							The npm package is planned.
 						</p>
 						<TerminalCard
 							title="Setup · Zsh"
-							code={`pnpm run install:cli --apply
-lore init
+							code={`pnpm install --frozen-lockfile
+pnpm run install:cli --apply
 lore version`}
 						/>
 					</article>
@@ -194,12 +194,14 @@ lore version`}
 						</div>
 						<h3 class="card-heading">Register &amp; link repositories</h3>
 						<p>
-							Pin a project policy once and link every checkout that shares its documentation in one
-							atomic update.
+							Run <code>lore init</code> in the documentation owner’s root. Review
+							<code>lore.config.json</code> before linking the checkouts.
 						</p>
 						<TerminalCard
 							title="Registry · Zsh"
-							code={`lore project add atlas \\
+							code={`cd /atlas
+lore init
+lore project add atlas \\
   --config /atlas/lore.config.json \\
   --repo /atlas --repo /dashboard`}
 						/>

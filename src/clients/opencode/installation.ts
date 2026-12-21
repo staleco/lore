@@ -45,7 +45,7 @@ export function changeAdapter(directory: string, action: AdapterAction, apply: b
 export function adapterFailure(error: unknown) {
 	if (error instanceof AdapterError) return error.message;
 	if (error instanceof RegistryError && error.problem === 'missing')
-		return 'Initialize the private Lore registry with lore init first.';
+		return 'Initialize the private Lore registry with lore init --registry-only first.';
 	if (error instanceof RegistryError && error.problem === 'locked') return error.message;
 	return 'Adapter change failed. Check storage, ownership and conflicts before retrying.';
 }

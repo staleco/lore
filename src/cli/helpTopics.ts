@@ -39,10 +39,12 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
 	},
 	{
 		name: 'init',
-		summary: 'Create a private registry if missing, or validate the existing one.',
-		usage: '',
+		summary:
+			'Initialize the private registry and scaffold lore.config.json and docs/ in the current directory.',
+		usage: '[--registry-only]',
+		options: { '--registry-only': 'Create or validate only the private registry.' },
 		example: 'init',
-		related: ['project add', 'edit'],
+		related: ['policy check', 'project add', 'edit'],
 	},
 	{
 		name: 'edit',

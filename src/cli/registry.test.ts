@@ -9,7 +9,7 @@ it('returns actionable, redacted operational errors without implicit initializat
 	expect(missing).toMatchObject({ code: 1, stdout: '' });
 	expect(missing.stderr).toContain('lore init');
 	expect(existsSync(directory)).toBe(false);
-	expect(runRegistry({ action: 'init' }, directory).code).toBe(0);
+	expect(runRegistry({ action: 'init', registryOnly: true }, directory).code).toBe(0);
 	const unknown = runRegistry({ action: 'show', id: 'atlas' }, directory);
 	expect(unknown.stderr).toContain('project list');
 	expect(unknown.stderr).toContain('lore project add ID --config PATH');
@@ -18,7 +18,7 @@ it('returns actionable, redacted operational errors without implicit initializat
 
 it('reads and updates the discovery preference through registry commands', () => {
 	const { directory } = syntheticRegistry();
-	expect(runRegistry({ action: 'init' }, directory).code).toBe(0);
+	expect(runRegistry({ action: 'init', registryOnly: true }, directory).code).toBe(0);
 	expect(runRegistry({ action: 'discovery-get' }, directory)).toEqual({
 		code: 0,
 		stdout: 'Discovery: explicit\n',

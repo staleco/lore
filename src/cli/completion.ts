@@ -88,6 +88,7 @@ ${helpCases('zsh')}
 
   case "$cmd" in
     version) _values 'flag' --json ;;
+    init) _values 'flag' --registry-only ;;
     discovery)
       if (( CURRENT == 3 )); then _values 'subcommand' set --json
       elif [[ "$sub" == "set" && CURRENT == 4 ]]; then _values 'mode' ${DISCOVERY_LIST}
@@ -200,6 +201,7 @@ ${helpCases('bash')}
 
   case "$cmd" in
     version) COMPREPLY=( $(compgen -W "--json" -- "$cur") ) ;;
+    init) COMPREPLY=( $(compgen -W "--registry-only" -- "$cur") ) ;;
     discovery)
       if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "set --json" -- "$cur") )
       elif [[ "$sub" == "set" && COMP_CWORD == 3 ]]; then COMPREPLY=( $(compgen -W "${DISCOVERY_LIST}" -- "$cur") )

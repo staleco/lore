@@ -17,7 +17,7 @@ async function setup() {
 	const { home, directory, file } = syntheticRegistry();
 	const atlas = syntheticProject('Atlas');
 	const meridian = syntheticProject('Meridian');
-	expect((await cliProcess(home, ['init'])).code).toBe(0);
+	expect((await cliProcess(home, ['init', '--registry-only'])).code).toBe(0);
 	for (const [id, project] of [
 		['atlas', atlas],
 		['meridian', meridian],

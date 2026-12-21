@@ -11,8 +11,8 @@ const base = import.meta.env.BASE_URL;
 const navGroups = buildFlagshipNav('/getting-started/');
 const toc = [
 	{ slug: 'install-cli', text: '01 Install the CLI' },
-	{ slug: 'init-registry', text: '02 Initialize registry' },
-	{ slug: 'define-policy', text: '03 Define lore.config.json' },
+	{ slug: 'init-registry', text: '02 Initialize project' },
+	{ slug: 'define-policy', text: '03 Review lore.config.json' },
 	{ slug: 'register-verify', text: '04 Register & verify' },
 	{ slug: 'expected-output', text: 'Expected output' },
 ];
@@ -39,7 +39,7 @@ const toc = [
 		</div>
 		<div class="kv-row">
 			<span class="text-muted">Platform</span>
-			<span class="mono-label text-ink">macOS / Linux</span>
+			<span class="mono-label text-ink">macOS only</span>
 		</div>
 		<div class="kv-row">
 			<span class="text-muted">Access</span>
@@ -77,8 +77,8 @@ const toc = [
 				<div class="bp-sub">~/.local/bin/lore</div>
 			</div>
 			<div>
-				<span class="mono-label text-iris">02 / Init Registry</span>
-				<div class="bp-sub">mode 0600 JSON</div>
+				<span class="mono-label text-iris">02 / Init Project</span>
+				<div class="bp-sub">Policy + registry</div>
 			</div>
 			<div>
 				<span class="mono-label text-rose">03 / Pin Policy</span>
@@ -118,16 +118,18 @@ lore version   # Expect: lore ${LORE_VERSION}`}
 	<section class="doc-section" id="init-registry">
 		<div class="doc-section-heading">
 			<span class="mono-label text-iris">Step 02</span>
-			<h2>Initialize your private registry</h2>
+			<h2>Initialize your project and private registry</h2>
 		</div>
 		<p>
-			Create <code>~/.config/lore/projects.json</code> (mode <code>0600</code>) outside every
-			repository. Re-running <code>lore init</code> checks an existing registry without overwriting
-			your links.
+			Run <code>lore init</code> in the project that owns your documentation. It creates a missing
+			<code>lore.config.json</code> and the default <code>docs/</code> directory, preserving existing
+			files. It also initializes <code>~/.config/lore/projects.json</code> (mode <code>0600</code>).
+			Use <code>lore init --registry-only</code> for account setup alone.
 		</p>
 		<TerminalCard
-			title="Any directory · Zsh"
-			code={`lore init
+			title="Atlas checkout · Zsh"
+			code={`cd /example/atlas
+lore init
 lore doctor   # Confirms CLI, Node 24.20.0, and local server entrypoint`}
 		/>
 	</section>
@@ -135,18 +137,18 @@ lore doctor   # Confirms CLI, Node 24.20.0, and local server entrypoint`}
 	<section class="doc-section" id="define-policy">
 		<div class="doc-section-heading">
 			<span class="mono-label text-rose">Step 03</span>
-			<h2>Define a project policy (lore.config.json)</h2>
+			<h2>Review your project policy (lore.config.json)</h2>
 		</div>
 		<p>
-			Create <code>docs/hello.md</code> with the text “Hello Atlas”. Place <code>lore.config.json</code>
-			beside the <code>docs/</code> directory using the starter command below or the bucketed ADR example.
+			Add <code>docs/hello.md</code> with “Hello Atlas” for the first read. Review exclusions before
+			registering. The starter uses flat ADR numbering and no exclusions. The example below shows
+			how to customize both.
 			See the <a href={withBase('/docs/reference/lore-config/', base)}>lore.config.json reference</a>
 			for each key and its accepted values.
 		</p>
 		<TerminalCard
-			title="Scaffold & check policy · Zsh"
-			code={`lore policy template --docs-root ./docs > /example/atlas/lore.config.json
-lore policy check --config /example/atlas/lore.config.json
+			title="Check policy · Zsh"
+			code={`lore policy check --config /example/atlas/lore.config.json
 lore docs check --config /example/atlas/lore.config.json`}
 		/>
 		<TerminalCard

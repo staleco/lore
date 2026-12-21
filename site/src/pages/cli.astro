@@ -203,8 +203,12 @@ const toc = [
 
 		<div class="ref-table">
 			<div class="ref-row">
-				<span class="mono-code text-ink">lore init</span>
-				<span>Create mode-0600 <code>projects.json</code> if missing; validate if present.</span>
+				<span class="mono-code text-ink">lore init [--registry-only]</span>
+				<span>
+					Create or validate the private registry. By default, also create missing
+					<code>lore.config.json</code> and <code>docs/</code> in the current directory.
+					Use <code>--registry-only</code> to skip project files.
+				</span>
 				<span class="mono-label text-iris">Safe</span>
 			</div>
 			<div class="ref-row">

@@ -3,18 +3,17 @@ import { registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
 import { addProject, listProjects, removeProject, showProject } from '../registry/projects.ts';
 import { linkRepository, unlinkRepository } from '../registry/repositories.ts';
-import { initializeRegistry } from '../registry/storage.ts';
 import { runEdit } from './edit.ts';
+import { runInit } from './init.ts';
 import { formatJson, type Output } from './output.ts';
 import { projectDetails, projectList } from './projects.ts';
 import type { RegistryCommand } from './registryArguments.ts';
 
-function execute(directory: string, command: Exclude<RegistryCommand, { action: 'edit' }>) {
+function execute(
+	directory: string,
+	command: Exclude<RegistryCommand, { action: 'edit' | 'init' }>,
+) {
 	switch (command.action) {
-		case 'init':
-			return `${
-				initializeRegistry(directory) ? 'Registry initialized.' : 'Registry already initialized.'
-			}\n`;
 		case 'discovery-get': {
 			const discovery = getDiscoveryMode(directory);
 			return command.json ? formatJson({ discovery }) : `Discovery: ${discovery}\n`;
@@ -91,7 +90,9 @@ export function runRegistry(command: RegistryCommand, directory?: string): Outpu
 		return runEdit(directory !== undefined ? { directory } : {});
 	}
 	try {
-		const stdout = execute(directory ?? registryDirectory(), command);
+		const storage = directory ?? registryDirectory();
+		if (command.action === 'init') return runInit(storage, command.registryOnly);
+		const stdout = execute(storage, command);
 		return { code: 0, stdout, stderr: '' };
 	} catch (error) {
 		return { code: 1, stdout: '', stderr: `${registryFailure(error).message}\n` };

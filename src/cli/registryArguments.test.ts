@@ -61,6 +61,8 @@ it('parses project remove and edit commands', () => {
 
 it.each([
 	['init', '--force'],
+	['init', '--registry-only', '--registry-only'],
+	['init', '--registry-only', 'atlas'],
 	['edit', '--force'],
 	['edit', 'atlas'],
 	['discovery', 'assisted'],

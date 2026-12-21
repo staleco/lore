@@ -1,5 +1,6 @@
 import { lstatSync, type Stats } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { DOCS_DIRNAME, POLICY_FILENAME } from '../policy/starter.ts';
 import { canonicalBinding } from '../registry/bindings.ts';
 import { RegistryError } from '../registry/errors.ts';
 import { separate } from '../registry/paths.ts';
@@ -13,8 +14,6 @@ import {
 	selectWorkspace,
 } from './workspace.ts';
 
-const POLICY_FILENAME = 'lore.config.json';
-const DOCS_DIRNAME = 'docs';
 const MAX_SUGGESTED_ATTEMPTS = 99;
 
 export type DiscoveryResult =

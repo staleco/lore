@@ -1,9 +1,11 @@
 # Registry format
 
-**Implemented (local pre-1.0).** `lore init` creates `projects.json` in `$XDG_CONFIG_HOME/lore` or
-`~/.config/lore` when `XDG_CONFIG_HOME` is unset or empty. Use an absolute location without `.`,
-`..` or `.git` components. Lore does not create a preferences file. See the
-[management commands](cli.md#registry-commands) and [walkthrough](../guides/manage-projects.md).
+**Implemented (local pre-1.0).** `lore init --registry-only` creates `projects.json` in
+`$XDG_CONFIG_HOME/lore` or `~/.config/lore` when `XDG_CONFIG_HOME` is unset or empty. Bare
+`lore init` also [prepares the current project](cli.md#project-initialization). Use an absolute
+registry location without `.`, `..` or `.git` components. Lore does not create a preferences file.
+See the [management commands](cli.md#registry-commands) and
+[walkthrough](../guides/manage-projects.md).
 
 ## Storage requirements
 

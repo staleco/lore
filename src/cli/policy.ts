@@ -1,11 +1,11 @@
 import { isAbsolute } from 'node:path';
 import { createDocumentEngine } from '../core/documentEngine.ts';
+import { buildStarterPolicy, DEFAULT_DOCS_ROOT, POLICY_FILENAME } from '../policy/starter.ts';
 import { type BindingProblem, checkSession } from '../projects/verifyBinding.ts';
 import { flags, UsageError } from './options.ts';
 import { formatJson, type Output } from './output.ts';
 
 const MAX_BUCKET_SIZE = 10 ** 15;
-const DEFAULT_DOCS_ROOT = './docs';
 
 const TEMPLATE_OPTIONS = {
 	'docs-root': { type: 'string' },
@@ -113,39 +113,6 @@ export function policyArguments(args: string[]): PolicyCommand {
 	throw new UsageError('Use lore policy template or lore policy check.');
 }
 
-function buildStarterPolicy(docsRoot: string, bucketSize: number | null) {
-	return {
-		docsRoot,
-		allowedExtensions: ['.md'],
-		excludedPaths: [] as string[],
-		limits: {
-			maxDocBytes: 131072,
-			defaultListLimit: 10,
-			maxListLimit: 100,
-			defaultSearchLimit: 5,
-			maxSearchLimit: 20,
-			defaultMatchesPerFile: 2,
-			maxMatchesPerFile: 5,
-			maxLineSnippetChars: 120,
-		},
-		adr:
-			bucketSize === null
-				? { directory: 'decisions', digits: 4, bucketSize: null }
-				: { directory: 'decisions', digits: 4, bucketSize, firstBucketStartsAtZero: true },
-		categories: {
-			architecture: 'System boundaries, components and data flow.',
-			decisions: 'Architecture decision records and their rationale.',
-			guides: 'Onboarding, setup and troubleshooting walkthroughs.',
-			reference: 'Contracts, schemas and operational references.',
-			root: 'Top-level documentation index.',
-		},
-		conventions: [
-			'Use relative Markdown links inside the documentation root.',
-			'Record significant architectural choices as numbered ADRs.',
-		],
-	};
-}
-
 function problemMessage(problem: BindingProblem): string {
 	switch (problem) {
 		case 'missing policy':
@@ -164,7 +131,7 @@ function problemMessage(problem: BindingProblem): string {
 function runTemplate(command: Extract<PolicyCommand, { action: 'template' }>): Output {
 	const policy = buildStarterPolicy(command.docsRoot, command.bucketSize);
 	const stdout = command.json
-		? formatJson({ suggestedFileName: 'lore.config.json', policy })
+		? formatJson({ suggestedFileName: POLICY_FILENAME, policy })
 		: formatJson(policy);
 	return { code: 0, stdout, stderr: '' };
 }

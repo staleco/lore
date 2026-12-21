@@ -98,6 +98,7 @@ export function renderFish(): string {
 			`-r -a '${STATUSES_LIST}'`,
 		),
 		flag('__fish_seen_subcommand_from version', 'json', "-d 'Emit unstyled JSON'"),
+		flag('__fish_seen_subcommand_from init', 'registry-only', "-d 'Skip project files'"),
 		flag(
 			'__fish_seen_subcommand_from discovery; and not __fish_seen_subcommand_from set',
 			'json',

@@ -103,8 +103,10 @@ The wizard walks through three steps:
 3. **Preview and confirm** — review the exact `lore` command that will run and choose **Apply** or
    **Cancel** (`Esc` or `Ctrl+C` aborts with zero registry changes).
 
-On confirmation, `lore-tui` delegates `lore init` and `lore project add` or `lore link` to Lore's
-Node CLI so `projects.lock`, schema validation and atomic `0600` publication stay in one place.
+On confirmation, `lore-tui` delegates `lore init --registry-only` and `lore project add` or
+`lore link` to Lore's Node CLI. The wizard never scaffolds files in its launch directory. For a new
+policy, run [lore init](manage-projects.md#register-once) in the project first. Rebuild the TUI
+after upgrading from a wizard that called bare `lore init`.
 
 ## Debug tracing (`--debug`)
 

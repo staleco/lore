@@ -29,6 +29,18 @@ longer release plan. No milestone automatically switches a client.
 adopter pilot results and distribution decisions remain outstanding; the ledger is preparation, not
 a 1.0 readiness claim.
 
+## Project setup and macOS distribution
+
+**Implemented locally:** [lore init](../reference/cli.md#project-initialization) prepares a project
+policy, default documentation directory and private registry. Use `lore init --registry-only` for
+scripts that only need developer storage. Registration and linking remain explicit.
+
+**Proposed:** [ADR 0020](../decisions/0020-npm-distribution.md) and the
+[npm distribution plan](npm-distribution.md) target a separately built CLI and MCP package for
+macOS. Verify the Intel tarball first; require native Apple Silicon evidence before adding it.
+Windows and Linux support wait for device testing. Keep the workspace private and require a separate
+publication decision under [ADR 0007](../decisions/0007-releases.md).
+
 ## Extraction and diagnostics
 
 Adapt reusable behavior in small steps, starting with the engine. Keep project-specific defaults,

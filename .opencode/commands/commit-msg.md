@@ -3,4 +3,5 @@ description: Draft a Conventional Commit message from git changes (use "/draft s
 agent: commit-drafter
 subagent: true
 ---
+
 Load the `draft` skill and draft a commit message. User arguments: "$ARGUMENTS"

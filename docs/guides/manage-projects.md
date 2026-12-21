@@ -1,20 +1,29 @@
 # Register a project and link repositories
 
-Use the [installed CLI](../reference/cli.md#cli-setup) or substitute `pnpm lore` from the Lore
-checkout. These examples use an Atlas project with a
-[policy and documentation directory](local-mcp-server.md#prepare-a-read-only-project) and a separate
-dashboard checkout. Substitute existing absolute paths. The commands update your private
-[registry](../reference/registry.md) outside those checkouts. See
-[understand and edit the registry](registry-design.md) for how the registry schema works and how to
-edit `projects.json` directly.
+Use the [installed CLI](../reference/cli.md#cli-setup) on macOS. These examples use an Atlas project
+and a separate dashboard checkout. Substitute existing absolute paths. The project owns the policy
+and documents. Your private [registry](../reference/registry.md) stores the mappings outside those
+checkouts. See [understand and edit the registry](registry-design.md) for how the registry schema
+works and how to edit `projects.json` directly.
 
 ## Register once
 
-Before registering a new project, you can scaffold and validate its
-[`lore.config.json`](../reference/lore-config.md) offline without touching the registry:
+Start in the **documentation owner's root**. `lore init` uses the current directory, even inside a
+larger checkout. It creates a starter [`lore.config.json`](../reference/lore-config.md), an empty
+`docs/` if needed and the private registry. Existing files stay intact. For an existing custom
+policy, create the configured directory yourself. To prepare only the registry from elsewhere, use
+`lore init --registry-only`.
 
 ```sh
-lore policy template --docs-root ./docs > /example/atlas/lore.config.json
+cd /example/atlas
+lore init
+```
+
+Review the policy before granting access. By default Lore includes visible Markdown under `docs/`
+with no project exclusions. Set `excludedPaths` for private subtrees. Use `lore policy template` to
+preview alternatives without writing anything. Then check the policy and documents:
+
+```sh
 lore policy check --config /example/atlas/lore.config.json
 lore docs check --config /example/atlas/lore.config.json
 ```
@@ -25,7 +34,6 @@ previews the exact command and delegates writes to Lore's atomic CLI. Or run the
 commands directly:
 
 ```sh
-lore init
 lore project add atlas --config /example/atlas/lore.config.json \
   --repo /example/atlas --repo /example/dashboard
 lore status --workspace /example/dashboard
