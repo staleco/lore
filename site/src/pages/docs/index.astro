@@ -11,6 +11,7 @@ import {
 import { buildDocsNav } from '../../lib/site-nav.ts';
 import { enhanceDocHtml } from '../../lib/enhance-doc-html.ts';
 import { withBase } from '../../lib/paths.ts';
+import { DOCS_BUILD } from '../../lib/version.ts';
 
 const entries = await getCollection('docs');
 const records = sortDocRecords(
@@ -21,7 +22,7 @@ const base = import.meta.env.BASE_URL;
 
 const indexEntry = entries.find((entry) => entry.id === 'README.md');
 const rawHtml = indexEntry?.rendered?.html ?? '';
-const html = enhanceDocHtml(rawHtml, 'README.md', publishedSet, base);
+const html = enhanceDocHtml(rawHtml, 'README.md', publishedSet, DOCS_BUILD);
 
 const navGroups = buildDocsNav(records, '/docs/', 'root');
 const toc = [

@@ -1,10 +1,8 @@
 import { defineConfig } from 'astro/config';
-
-const rawBase = process.env.ASTRO_BASE?.trim() || '/';
-const base = rawBase === '/' ? '/' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`;
+import { DOCS_BUILD } from './src/lib/version.ts';
 
 export default defineConfig({
-	base,
+	base: DOCS_BUILD.base,
 	trailingSlash: 'always',
 	markdown: {
 		shikiConfig: {

@@ -11,7 +11,8 @@ import {
 } from '../../lib/docs.ts';
 import { buildDocsNav } from '../../lib/site-nav.ts';
 import { enhanceDocHtml } from '../../lib/enhance-doc-html.ts';
-import { REPO_WEB_BASE } from '../../lib/rewrite-doc-links.ts';
+import { repoSourceUrl } from '../../lib/rewrite-doc-links.ts';
+import { DOCS_BUILD } from '../../lib/version.ts';
 
 interface StaticPathProps {
 	doc: DocRecord;
@@ -26,7 +27,6 @@ export async function getStaticPaths() {
 	const entries = await getCollection('docs');
 	const byId = new Map(entries.map((entry) => [entry.id, entry]));
 	const publishedSet = new Set(entries.map((entry) => entry.id));
-	const base = import.meta.env.BASE_URL;
 
 	const allRecords = sortDocRecords(
 		entries.map((entry) => buildDocRecord(entry.id, entry.body ?? '', entry.data)),
@@ -36,7 +36,7 @@ export async function getStaticPaths() {
 	return slugRecords.map((doc, idx) => {
 		const entry = byId.get(doc.docPath);
 		const rawHtml = entry?.rendered?.html ?? '';
-		const html = enhanceDocHtml(rawHtml, doc.docPath, publishedSet, base);
+		const html = enhanceDocHtml(rawHtml, doc.docPath, publishedSet, DOCS_BUILD);
 		const rawHeadings =
 			(entry?.rendered?.metadata?.headings as
 				| Array<{ depth: number; slug: string; text: string }>
@@ -62,7 +62,7 @@ export async function getStaticPaths() {
 const { doc, html, headings, allRecords, prev, next } = Astro.props as StaticPathProps;
 const catMeta = CATEGORY_META[doc.category];
 const navGroups = buildDocsNav(allRecords, doc.route, doc.category);
-const sourceUrl = `${REPO_WEB_BASE}docs/${doc.docPath}`;
+const sourceUrl = repoSourceUrl(`docs/${doc.docPath}`, DOCS_BUILD);
 ---
 
 <DocsLayout

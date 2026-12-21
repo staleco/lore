@@ -1,4 +1,5 @@
 import { rewriteDocLinksInHtml } from './rewrite-doc-links.ts';
+import type { DocsBuild } from './version.ts';
 
 /** Wrap rendered Markdown tables in a horizontal scroll container without altering code blocks. */
 export function wrapMarkdownTables(html: string): string {
@@ -12,7 +13,7 @@ export function enhanceDocHtml(
 	html: string,
 	sourceDocPath: string,
 	publishedDocs: ReadonlySet<string>,
-	baseUrl: string = '/',
+	build: DocsBuild,
 ): string {
-	return wrapMarkdownTables(rewriteDocLinksInHtml(html, sourceDocPath, publishedDocs, baseUrl));
+	return wrapMarkdownTables(rewriteDocLinksInHtml(html, sourceDocPath, publishedDocs, build));
 }

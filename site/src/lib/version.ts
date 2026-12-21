@@ -1,23 +1,46 @@
+import rootManifest from '../../../package.json' with { type: 'json' };
+import { siteBase, snapshotBase } from '../../../scripts/docs/snapshots/versions.ts';
 import siteManifest from '../../package.json' with { type: 'json' };
 
-const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
-
-/** Format the header release badge from a semver string. */
-export function formatReleaseBadge(version: string): string {
-	const match = SEMVER.exec(version.trim());
-	if (!match) return `v${version.trim()}`;
-	const major = Number(match[1]);
-	const minor = Number(match[2]);
-	const patch = Number(match[3]);
-	if (major === 0 && minor === 0 && patch === 0) {
-		return 'Unreleased · v0.0.0';
-	}
-	if (major === 0) {
-		return `Pre-1.0 · v${version.trim()}`;
-	}
-	return `v${version.trim()}`;
+export interface DocsBuild {
+	readonly base: string;
+	readonly label: string;
+	readonly sourceRef: string;
 }
 
-export const LORE_VERSION: string = siteManifest.version;
-export const LORE_VERSION_TAG = `v${LORE_VERSION}`;
-export const LORE_RELEASE_BADGE: string = formatReleaseBadge(LORE_VERSION);
+interface BuildInputs {
+	readonly base?: string | undefined;
+	readonly target?: string | undefined;
+	readonly version: string;
+	readonly siteVersion: string;
+}
+
+/** Only an explicit release tag can select release documentation. */
+export function resolveDocsBuild({ base, target, version, siteVersion }: BuildInputs): DocsBuild {
+	const prefix = siteBase(base);
+	const mount = target === undefined ? prefix : snapshotBase(prefix, target);
+	if (target === undefined || target === 'next') {
+		return {
+			base: mount,
+			label: 'Next · Unreleased',
+			sourceRef: 'main',
+		};
+	}
+	if (target !== `v${version}` || version !== siteVersion) {
+		throw new Error('Release tag must match both root and site package.json versions.');
+	}
+	return {
+		base: mount,
+		label: target.startsWith('v0.') ? `Pre-1.0 · ${target}` : target,
+		sourceRef: target,
+	};
+}
+
+// CLI and MCP examples report the software version, even in a development build.
+export const LORE_VERSION: string = rootManifest.version;
+export const DOCS_BUILD = resolveDocsBuild({
+	base: process.env.ASTRO_BASE,
+	target: process.env.LORE_DOCS_VERSION,
+	version: LORE_VERSION,
+	siteVersion: siteManifest.version,
+});

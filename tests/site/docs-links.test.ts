@@ -13,14 +13,18 @@ import {
 import { enhanceDocHtml, wrapMarkdownTables } from '../../site/src/lib/enhance-doc-html.ts';
 import { withBase } from '../../site/src/lib/paths.ts';
 import {
-	REPO_WEB_BASE,
 	docPathToRoute,
 	docPathToSlug,
+	repoSourceUrl,
 	rewriteDocHref,
 	rewriteDocLinksInHtml,
 } from '../../site/src/lib/rewrite-doc-links.ts';
+import { resolveDocsBuild } from '../../site/src/lib/version.ts';
 
 const tempDirs: string[] = [];
+const versions = { version: '1.2.3', siteVersion: '1.2.3' };
+const local = resolveDocsBuild(versions);
+const project = resolveDocsBuild({ ...versions, base: '/lore' });
 
 afterEach(() => {
 	while (tempDirs.length > 0) {
@@ -61,46 +65,72 @@ describe('site path and link helpers', () => {
 
 	it('rewrites relative Markdown links inside docs/ and honors base paths', () => {
 		expect(
-			rewriteDocHref('../reference/cli.md#cli-setup', 'guides/manage-projects.md', published, '/'),
+			rewriteDocHref(
+				'../reference/cli.md#cli-setup',
+				'guides/manage-projects.md',
+				published,
+				local,
+			),
 		).toBe('/docs/reference/cli/#cli-setup');
 
-		expect(rewriteDocHref('decisions/0004-ownership.md', 'README.md', published, '/lore')).toBe(
+		expect(rewriteDocHref('decisions/0004-ownership.md', 'README.md', published, project)).toBe(
 			'/lore/docs/decisions/0004-ownership/',
 		);
 
-		expect(rewriteDocHref('decisions/', 'README.md', published, '/lore')).toBe(
+		expect(rewriteDocHref('decisions/', 'README.md', published, project)).toBe(
 			'/lore/docs/decisions/',
 		);
 	});
 
 	it('resolves repo-level links outside docs/ cleanly and preserves external URLs', () => {
-		expect(rewriteDocHref('../README.md', 'README.md', published, '/')).toBe(
-			`${REPO_WEB_BASE}README.md`,
+		expect(rewriteDocHref('../README.md', 'README.md', published, local)).toBe(
+			'https://github.com/staleco/lore/blob/main/README.md',
 		);
 		expect(
 			rewriteDocHref(
 				'../../src/core/documentEngine.ts',
 				'architecture/overview.md',
 				published,
-				'/',
+				local,
 			),
-		).toBe(`${REPO_WEB_BASE}src/core/documentEngine.ts`);
+		).toBe('https://github.com/staleco/lore/blob/main/src/core/documentEngine.ts');
 		expect(
-			rewriteDocHref('../../site/index.html', 'guides/manage-projects.md', published, '/lore'),
+			rewriteDocHref('../../site/index.html', 'guides/manage-projects.md', published, project),
 		).toBe('/lore/');
 		expect(
-			rewriteDocHref('../../site/cli.html#tui', 'guides/manage-projects.md', published, '/lore'),
+			rewriteDocHref('../../site/cli.html#tui', 'guides/manage-projects.md', published, project),
 		).toBe('/lore/cli/#tui');
-		expect(rewriteDocHref('https://example.com/a.md', 'README.md', published, '/')).toBe(
+		expect(rewriteDocHref('https://example.com/a.md', 'README.md', published, local)).toBe(
 			'https://example.com/a.md',
 		);
-		expect(rewriteDocHref('#local-section', 'README.md', published, '/')).toBe('#local-section');
+		expect(rewriteDocHref('#local-section', 'README.md', published, local)).toBe('#local-section');
+	});
+
+	it.each([
+		['/', 'v1.2.3', '/v1.2.3/', 'v1.2.3'],
+		['/lore', 'v1.2.3', '/lore/v1.2.3/', 'v1.2.3'],
+		['/lore', 'next', '/lore/next/', 'main'],
+	])('keeps %s builds for %s on their own routes and revision', (base, target, path, ref) => {
+		const build = resolveDocsBuild({ ...versions, base, target });
+		const html = [
+			'<a href="../reference/cli.md#cli-setup">Setup</a>',
+			'<a href="../../site/cli.html#tui">TUI</a>',
+			'<a href="../../package.json#L2">Manifest</a>',
+		].join('');
+		const result = enhanceDocHtml(html, 'guides/manage-projects.md', published, build);
+		expect(result).toContain(`href="${path}docs/reference/cli/#cli-setup"`);
+		expect(result).toContain(`href="${path}cli/#tui"`);
+		expect(result).toContain(`href="https://github.com/staleco/lore/blob/${ref}/package.json#L2"`);
+		expect(repoSourceUrl('docs/reference/cli.md', build)).toBe(
+			`https://github.com/staleco/lore/blob/${ref}/docs/reference/cli.md`,
+		);
+		expect(withBase('/site.js', build.base)).toBe(`${path}site.js`);
 	});
 
 	it('rewrites anchor tags in rendered HTML', () => {
 		const html =
 			'<p>See <a href="../reference/cli.md#cli-setup">CLI</a> and <a href="https://example.com">web</a>.</p>';
-		expect(rewriteDocLinksInHtml(html, 'guides/manage-projects.md', published, '/lore')).toBe(
+		expect(rewriteDocLinksInHtml(html, 'guides/manage-projects.md', published, project)).toBe(
 			'<p>See <a href="/lore/docs/reference/cli/#cli-setup">CLI</a> and <a href="https://example.com">web</a>.</p>',
 		);
 	});
@@ -165,7 +195,7 @@ describe('markdown HTML enhancement and demo asset discovery', () => {
 	it('rewrites doc links and wraps tables together via enhanceDocHtml', () => {
 		const published = new Set(['README.md', 'reference/cli.md']);
 		const html = '<table><tr><td><a href="reference/cli.md">CLI</a></td></tr></table>';
-		expect(enhanceDocHtml(html, 'README.md', published, '/lore')).toBe(
+		expect(enhanceDocHtml(html, 'README.md', published, project)).toBe(
 			'<div class="table-wrap"><table><tr><td><a href="/lore/docs/reference/cli/">CLI</a></td></tr></table></div>',
 		);
 	});

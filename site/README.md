@@ -18,3 +18,77 @@ pnpm run docs:smoke    # Run local HTTP/HTML smoke checks on site/dist/
 Set `ASTRO_BASE=/lore` when building for a project subpath on GitHub Pages, then verify subpath
 links and assets with `node scripts/docs/smoke-site.ts --dist site/dist --base /lore`. For
 post-deploy checks against a live URL, pass `--url <https-url> --format markdown`.
+
+## Documentation versions
+
+`ASTRO_BASE` sets the parent path (default `/`). `LORE_DOCS_VERSION` selects a single build. With
+`ASTRO_BASE=/lore`, the choices are:
+
+| `LORE_DOCS_VERSION` | Served under    | Documentation label | Repository links |
+| ------------------- | --------------- | ------------------- | ---------------- |
+| Unset               | `/lore/`        | Next · Unreleased   | `main`           |
+| `next`              | `/lore/next/`   | Next · Unreleased   | `main`           |
+| `v1.2.3` (example)  | `/lore/v1.2.3/` | v1.2.3              | `v1.2.3`         |
+
+For example, build and check a development preview from the repository root:
+
+```sh
+ASTRO_BASE=/lore LORE_DOCS_VERSION=next pnpm run docs:build
+node scripts/docs/smoke-site.ts --dist site/dist --base /lore/next
+```
+
+Use the same environment for `docs:preview` as for `docs:build`. Pass the parent path only once: the
+build adds the target segment. CLI and MCP examples still report the root package version.
+
+A release target must be an exact `vX.Y.Z` tag matching both the [root](../package.json) and
+[site](package.json) manifests. `v0.0.0` is reserved for the unreleased baseline. Releases before
+1.0 display **Pre-1.0** alongside the tag. An empty or malformed value fails the build.
+
+Selecting a tag configures URLs and labels for the current checkout. It does not fetch or verify the
+Git revision. Each build writes one site to `site/dist/`; see the
+[rollout plan](../docs/plans/versioned-documentation.md) for snapshot retention and publication.
+
+## Retain and assemble local snapshots
+
+Use [assemble-site.ts](../scripts/docs/assemble-site.ts) from the repository root. Each input is a
+reviewed, smoke-tested build for **one** explicit target. Supply the same parent base used by Astro,
+the exact target and its full lowercase Git commit ID. Use a private workspace with no concurrent
+writers. Paths are relative to the working directory unless absolute. Output must be new, outside
+the input trees, with an existing parent.
+
+For example, given a `v1.2.3` build at `/lore/v1.2.3/` and its verified commit in `COMMIT`:
+
+```sh
+work=$(mktemp -d)
+node scripts/docs/assemble-site.ts create --dist site/dist --base /lore \
+  --version v1.2.3 --commit "$COMMIT" --out "$work/release"
+node scripts/docs/assemble-site.ts verify --snapshot "$work/release"
+node scripts/docs/assemble-site.ts assemble --initial \
+  --snapshot "$work/release" --out "$work/first"
+```
+
+`create` copies the build into `site/` inside the snapshot and writes `snapshot.json` last. The
+schema 1 manifest records the version, commit, parent base and sorted file paths, byte counts and
+SHA-256 digests. `verify` rebuilds the inventory from disk. Both commands print the identity and
+manifest digest as JSON. Pass `--sha256 <digest>` to `verify` to check against a separately trusted
+digest. An inventory alone cannot authenticate its source.
+
+Use `--initial` only for a first assembly. For every update, supply the unchanged `versions.json`
+from the last successful deployment and one `--snapshot` per retained version, including any
+preview. For example, after capturing a `next` build into `$work/preview`:
+
+```sh
+node scripts/docs/assemble-site.ts assemble --previous "$work/first/versions.json" \
+  --snapshot "$work/release" --snapshot "$work/preview" --out "$work/pages"
+```
+
+`assemble` prints and writes `versions.json` (schema 1): `base`, `latest` and `versions` with
+`version`, `commit` and manifest `sha256` per entry. Releases sort newest first by semantic version.
+Only `next` may change in place, and it never becomes `latest`. The output contains each version's
+files, `.nojekyll` and HTML copies from the newest release at unversioned paths. These copies
+preserve deep links and load assets from the versioned directory. Snapshot manifests stay outside
+the public tree.
+
+Exit codes: `0` success, `2` invalid arguments, `1` verification or filesystem failure. Treat
+interrupted output as incomplete and retry into a fresh directory. See
+[limits and recovery](../docs/plans/versioned-documentation.md#2-preserve-snapshots).

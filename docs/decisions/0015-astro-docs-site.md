@@ -48,6 +48,10 @@ to render both the five flagship documentation pages and the allowlisted reposit
   Project Pages and `/` locally), verify no symlinks exist in the artifact, write `.nojekyll`, and
   upload `site/dist`.
 
+[ADR 0021](0021-versioned-documentation.md) amends the publication source: dispatch still runs from
+`main`, but release documentation comes from the matching tag. Development content belongs in an
+unreleased preview. See the [rollout plan](../plans/versioned-documentation.md).
+
 ## Alternatives considered
 
 - **Keep five hand-authored HTML files in `site/`:** Preserves direct `file://` preview with zero
@@ -67,8 +71,8 @@ to render both the five flagship documentation pages and the allowlisted reposit
 - `pnpm-lock.yaml` includes Astro and its build-time dependencies under the `site/` workspace
   package, audited by CI (`pnpm audit --audit-level=high`). Root `@staleco/lore` runtime behavior,
   tests and container image (`.dockerignore` excludes `site`) remain unaffected.
-- Updating Markdown in `docs/` automatically updates the built web documentation on the next
-  authorized Pages publish.
+- Updating Markdown in `docs/` updates the next build from that revision. Under ADR 0021, a new
+  build of `main` does not change historical release snapshots.
 - Acceptance requires demonstrating:
   1. Root `@staleco/lore` remains zero-dependency and `pnpm test:boundaries` passes.
   2. `pnpm run docs:build` renders all five flagship pages and all allowlisted `docs/**/*.md` files
