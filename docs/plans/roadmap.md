@@ -44,10 +44,11 @@ publication decision under [ADR 0007](../decisions/0007-releases.md).
 ## Release-aligned documentation
 
 [ADR 0021](../decisions/0021-versioned-documentation.md) ties documentation to Lore releases. The
-[delivery plan](versioned-documentation.md) now covers version-aware builds and
-[local snapshot assembly](../../site/README.md#retain-and-assemble-local-snapshots). Version
-selection, release asset storage, publication checks and a `v0.1.0` backfill remain planned. The
-[Pages workflow](../guides/github-pages.md) still publishes a single build from `main`.
+[delivery plan](versioned-documentation.md) now covers version-aware builds,
+[local snapshot assembly](../../site/README.md#retain-and-assemble-local-snapshots) and
+[version selection](../../site/README.md#switch-versions). Release asset storage, publication checks
+and a `v0.1.0` backfill remain planned. The [Pages workflow](../guides/github-pages.md) still
+publishes a single build from `main`.
 
 ## Extraction and diagnostics
 

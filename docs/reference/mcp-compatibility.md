@@ -1,7 +1,11 @@
 # MCP compatibility contract
 
-**Implemented (local pre-1.0).** The [local server](../guides/local-mcp-server.md) requires either
-`--config PATH` or `--workspace PATH` and defaults to read-only.
+For client setup and a first read, see
+[connect Lore to your assistant](../guides/local-mcp-server.md). For a terminal-only test, use the
+[JSON-RPC walkthrough](../guides/local-mcp-server.md#prepare-a-read-only-project).
+
+**Implemented (local pre-1.0).** The local server requires either `--config PATH` or
+`--workspace PATH` and defaults to read-only.
 [Contract tests](../../tests/compatibility/mcpContract.test.ts) exercise both access modes on fresh
 synthetic trees.
 

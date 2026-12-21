@@ -6,12 +6,14 @@ Lore does not search for settings, run Claude Code, launch configured commands o
 
 ## Check a launch
 
-From the Lore checkout, substitute an absolute file path and a linked workspace:
+Use the
+[two standalone example files](../guides/local-mcp-server.md#two-standalone-claude-code-files). From
+the Lore checkout, compare Project 1's file with its frontend workspace:
 
 ```sh
 pnpm lore status --platform claude-code \
-  --client-config /example/dashboard/.mcp.json \
-  --server notes --workspace /example/dashboard
+  --client-config "$HOME/lore-mcp-examples/project-1.json" \
+  --server lore --workspace "$HOME/Code/project-1/frontend"
 ```
 
 `--client-config` is required. `--server` is optional and matches one exact, nonblank name. The
@@ -19,15 +21,20 @@ optional `--workspace` selects an independent read-only probe. `status` can inst
 `--project`; either command can take `--config` with an optional `--root`. Without a selector expect
 an unspecified binding and an untested probe, even when the file contains a valid workspace.
 
-This synthetic file assumes Lore is checked out at `/example/lore`:
+This equivalent example uses `node` on the client's `PATH` and an explicit `stdio` type. Replace
+`/Users/example` with your home path:
 
 ```json
 {
 	"mcpServers": {
-		"notes": {
+		"lore": {
 			"type": "stdio",
 			"command": "node",
-			"args": ["/example/lore/src/mcp/server.ts", "--workspace", "/example/dashboard"]
+			"args": [
+				"/Users/example/Code/lore/src/mcp/server.ts",
+				"--workspace",
+				"/Users/example/Code/project-1/frontend"
+			]
 		}
 	}
 }
@@ -66,9 +73,9 @@ five seconds. Supply only the initialization event, not a transcript or `claude 
 example, using the synthetic file above:
 
 ```sh
-printf '%s\n' '{"type":"system","subtype":"init","mcp_servers":[{"name":"notes","status":"connected"}]}' |
+printf '%s\n' '{"type":"system","subtype":"init","mcp_servers":[{"name":"lore","status":"connected"}]}' |
   node src/cli/main.ts doctor --platform claude-code \
-    --client-config /example/dashboard/.mcp.json --client-status-stdin
+    --client-config "$HOME/lore-mcp-examples/project-1.json" --client-status-stdin
 ```
 
 Lore checks `type`, `subtype` and the `mcp_servers` array. Each entry needs a unique nonblank

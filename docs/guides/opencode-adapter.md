@@ -16,17 +16,17 @@ Use the [per-user CLI](../../README.md#install-the-cli) from a trusted, stable c
 `~/.config` by default, or the absolute `XDG_CONFIG_HOME` when set. The `opencode/` directory must
 already exist and belong to you. No `opencode.json` or `opencode.jsonc` file is required.
 
-[Initialize the registry and link a synthetic project](manage-projects.md#register-once) before the
-first check. The example below uses the dashboard checkout linked to Atlas and its
-[hello.md](local-mcp-server.md#prepare-a-read-only-project). Substitute your absolute checkout path.
+[Set up the two example projects](manage-projects.md) before the first check. Start with Project 1's
+frontend and its shared `hello.md`. The [MCP walkthrough](local-mcp-server.md) explains how the
+client launches a separate server for each linked workspace.
 
 ```sh
-lore status --workspace /example/dashboard
+lore status --workspace "$HOME/Code/project-1/frontend"
 lore install opencode
 ```
 
-Check for `Project: atlas` and five read-only tools. The second command previews the global change
-without writing. Resolve any [conflict](#recover-a-conflict) first.
+Check for `Project: project-1` and five read-only tools. The second command previews the global
+change without writing. Resolve any [conflict](#recover-a-conflict) first.
 
 ## Install for your account
 
@@ -51,15 +51,19 @@ Installation confirms the files on disk. Only OpenCode can demonstrate that it l
 ## Check evidence
 
 ```sh
-lore status --platform opencode --workspace /example/dashboard
+lore status --platform opencode --workspace "$HOME/Code/project-1/frontend"
 ```
 
 Expect an installed adapter and eligible restoration. A missing static `mcp.servers` registration is
 normal because the plugin adds the server at runtime. A successful probe is independent of the
 [client connection](../reference/opencode.md#connection-evidence).
 
-From the linked dashboard checkout, start `opencode` normally. Use a fresh conversation and
-synthetic data only. OpenCode can load other settings, save history and send context to your model.
+From the linked frontend checkout, start `opencode` normally. Use a fresh conversation and synthetic
+data only. OpenCode can load other settings, save history and send context to your model.
+
+```sh
+cd "$HOME/Code/project-1/frontend" && opencode
+```
 
 1. In the new terminal, open `/mcps`. Look for one connected `lore_` server followed by 32 lowercase
    hexadecimal digits. If you just linked a previously unlinked checkout and Lore is missing,
@@ -77,7 +81,7 @@ synthetic data only. OpenCode can load other settings, save history and send con
    | Tool suffix    | Expected observation                        |
    | -------------- | ------------------------------------------- |
    | `_search_docs` | Query `hello.md` finds the path `hello.md`. |
-   | `_read_doc`    | Reading that path returns `Hello Atlas`.    |
+   | `_read_doc`    | The first line is `Hello from Project 1`.   |
 
 The query matches the path only. A plausible summary alone cannot verify the read. If asked, allow
 only the two intended reads for this turn. The [guard](../../src/clients/opencode/session.ts) checks
@@ -86,16 +90,25 @@ unexpected content or a failed call. Do not fall back to shell or file tools.
 
 ## Keep projects separate
 
-The plugin targets **a fresh conversation in each checkout**. For example, open Atlas in one
-terminal and Meridian in another. Start a new conversation in each. Concurrent reads
-([MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads)) and second-checkout,
-fresh-restart and live restoration checks
+The plugin targets **a fresh conversation in each checkout**. To use Project 2 alongside Project 1,
+open a second terminal:
+
+```sh
+cd "$HOME/Code/project-2/api" && opencode
+```
+
+Check `/mcps` and use `/new` in that location. Repeat the prompt above. Expect a different Lore
+server and `Hello from Project 2`. The frontend should still read `Hello from Project 1`. Opening
+Project 1's backend in its own session also returns Project 1's document.
+
+Concurrent reads ([MVP 6A](../reference/client-compatibility.md#mvp-6a-concurrent-reads)) and
+second-checkout, fresh-restart and live restoration checks
 ([MVP 6B](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration))
 succeeded; remaining Level 5 isolation checks are
 [delayed until upgraded hardware](../plans/roadmap.md#after-a-mac-upgrade).
 
 OpenCode 2.5.1 can keep earlier messages and instructions when you move a conversation or copy it
-into a fork. Even a checkout with no Lore access could then have Atlas content in its history.
+into a fork. Even a checkout with no Lore access could then have Project 1 content in its history.
 Disconnecting Lore cannot remove those messages.
 
 - **Changing projects?** Start a new conversation in the destination. Do not move, fork or resume

@@ -16,6 +16,7 @@ const toc = [
 	{ slug: 'register-verify', text: '04 Link repositories' },
 	{ slug: 'expected-output', text: 'Expected output' },
 	{ slug: 'switch-projects', text: '05 Switch projects' },
+	{ slug: 'connect-assistant', text: '06 Connect an assistant' },
 ];
 ---
 
@@ -293,12 +294,24 @@ lore read hello.md --workspace "$HOME/Code/project-2/api"`}
 		</p>
 	</section>
 
+	<section class="doc-section" id="connect-assistant">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">Step 06 · Optional</span>
+			<h2>Read the same docs in your AI assistant</h2>
+		</div>
+		<p>
+			Your client can start Lore through MCP and call its search and read tools.
+			Follow the <a href={withBase('/docs/guides/local-mcp-server/', base)}>MCP walkthrough</a>
+			to choose a setup and check which <code>hello.md</code> each conversation reads.
+		</p>
+	</section>
+
 	<div class="rail-card rail-card--twilight" slot="right-card">
 		<StatusBadge tone="cobalt">Level 4 · OpenCode</StatusBadge>
 		<h3 class="card-heading">Use Lore inside OpenCode</h3>
 		<p style="margin: 0; font-size: 0.8125rem;">
 			Install the experimental global plugin once for automatic read-only project selection.
 		</p>
-		<a class="mono-label text-cobalt" href={withBase('/clients/#plugin', base)}>OpenCode guide →</a>
+		<a class="mono-label text-cobalt" href={withBase('/docs/guides/opencode-adapter/', base)}>OpenCode guide →</a>
 	</div>
 </DocsLayout>

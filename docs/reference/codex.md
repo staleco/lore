@@ -10,8 +10,8 @@ example, from a linked checkout with a registration named `lore`, substitute abs
 
 ```sh
 codex mcp get lore --json |
-  node /example/lore/src/cli/main.ts status --platform codex \
-    --client-registration-stdin --server lore --workspace /example/dashboard
+  lore status --platform codex \
+    --client-registration-stdin --server lore --workspace "$HOME/Code/project-2/dashboard"
 ```
 
 The export can contain credentials. Pipe it directly and keep it out of logs. The optional
@@ -27,7 +27,9 @@ one, expect `Project binding: unspecified` and `MCP probe: untested` even for a 
 
 Supply one strict UTF-8 JSON object through EOF within five seconds, up to 1 MiB and 64 nesting
 levels. Duplicate keys, comments, trailing commas, lists and extra objects are invalid. This
-synthetic example assumes Lore is checked out at `/example/lore`:
+synthetic export assumes Lore is checked out at `/Users/example/Code/lore`. It illustrates the
+output of `codex mcp get`, not a configuration file. For the example folder layout, see the
+[MCP walkthrough](../guides/local-mcp-server.md).
 
 ```json
 {
@@ -36,7 +38,11 @@ synthetic example assumes Lore is checked out at `/example/lore`:
 	"transport": {
 		"type": "stdio",
 		"command": "node",
-		"args": ["/example/lore/src/mcp/server.ts", "--workspace", "/example/dashboard"]
+		"args": [
+			"/Users/example/Code/lore/src/mcp/server.ts",
+			"--workspace",
+			"/Users/example/Code/project-2/dashboard"
+		]
 	}
 }
 ```

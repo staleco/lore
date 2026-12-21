@@ -66,6 +66,8 @@ change that association permanently, [transfer its link](manage-projects.md#remo
 
 ## Switch in the terminal UI or an MCP client
 
+For first-time setup, [connect your assistant and verify both projects](local-mcp-server.md).
+
 - **[Charm TUI](charm-tui.md):** open `lore tui --project project-1`. Quit with `q`, then run
   `lore tui --project project-2`, or open the second browser in another terminal.
 - **Workspace-aware client:** open the linked folder for the other project and start a fresh session
@@ -77,11 +79,14 @@ change that association permanently, [transfer its link](manage-projects.md#remo
 
 ## Start a server
 
-From the Lore checkout, each line below is a separate read-only server launch. Use different
-terminals to run both:
+This is only for testing the server by hand. Your MCP client normally launches it for you. From the
+Lore checkout, run one command per terminal:
 
 ```sh
 node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"
+```
+
+```sh
 node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"
 ```
 

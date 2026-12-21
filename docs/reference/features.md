@@ -1,16 +1,17 @@
 # Features map
 
-**Current release: `v0.1.0` (local pre-1.0 · [personal MVP 2](../plans/personal-mvp.md) project
-onboarding).** This map summarizes Lore's implemented, experimental, planned and proposed
-capabilities in one place. Where a feature area is already underway, its planned, deferred and
-proposed parts are listed alongside the implemented behavior. Authoritative contracts live in the
-linked reference, architecture, decision and plan documents.
+**Latest local release: `v0.1.0`.** This map also covers the development checkout and
+[planned work](../plans/personal-mvp.md). Both the tag and a newer checkout can report `0.1.0`.
+Check the [CLI differences](#cli-and-per-user-setup) before following setup examples.
 
 ## Status legend
 
 | Status                  | Meaning                                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Implemented (local)** | Built, tagged in local pre-1.0 releases and covered by automated checks; public npm distribution remains separate.        |
+| **Implemented (local)** | Works in the documented checkout. This alone does not establish which release first included it.                          |
+| **Available since**     | The named release is the first confirmed to include this behavior.                                                        |
+| **Unreleased**          | Implemented in development but not included in the latest release.                                                        |
+| **Deprecated since**    | The named release first discouraged this behavior. Check the linked reference for the replacement.                        |
 | **Experimental**        | Available behind explicit opt-in (`--experimental --apply`), with partial live evidence and known limitations.            |
 | **Inspection only**     | Read-only configuration or registration inspection is implemented; installation and restoration are deferred.             |
 | **Planned / deferred**  | Tracked on the [personal MVP](../plans/personal-mvp.md) or [roadmap](../plans/roadmap.md) with explicit acceptance gates. |
@@ -46,9 +47,13 @@ JSON-RPC 2.0 with an 8 MiB per-frame cap.
 
 ## CLI and per-user setup
 
-The [CLI](cli.md) provides setup, direct read-only document access, registry management, diagnostics
-and gated client commands. [Project initialization](cli.md#project-initialization) creates a missing
+**Available since `v0.1.0`:** `lore init` initializes the private registry. On that tag, it does
+only that. [Create project files manually](../guides/registry-design.md#create-the-project-files)
+before registering a project.
+
+**Unreleased:** [project initialization](cli.md#project-initialization) also creates a missing
 `lore.config.json` and default `docs/` directory. Use `init --registry-only` to skip project files.
+The table below describes the checkout, including [other unreleased commands](cli.md#commands).
 
 | Capability                                  | Status              | Summary                                                                                                                                                                                                                                                                                           | Source of truth                                                                                                                                                                                         |
 | ------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

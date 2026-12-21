@@ -1,5 +1,8 @@
 # Diagnose a local Lore setup
 
+If the CLI works but your assistant cannot read a document, start with the
+[MCP connection checks](local-mcp-server.md#troubleshoot-the-connection).
+
 ## Command not found
 
 If Terminal says `command not found: lore`, check the installed command directly:
@@ -118,32 +121,36 @@ export cannot confirm a connection.
 
 ## 6. Check a Claude Code file
 
-Use `--platform claude-code --client-config /example/dashboard/.mcp.json` with an absolute path to a
-standalone MCP configuration. Select one entry with `--server` if several match. If the file looks
-correct but the server is unavailable, check approval, higher-priority definitions and `/mcp` in the
-intended session. A [system/init event](../reference/claude-code.md#connection-evidence) can show
-`pending` before a server finishes starting.
+Use `--platform claude-code --client-config "$HOME/lore-mcp-examples/project-1.json"` with an
+absolute path to a standalone MCP configuration. Select one entry with `--server` if several match.
+If the file looks correct but the server is unavailable, check approval, higher-priority definitions
+and `/mcp` in the intended session. A
+[system/init event](../reference/claude-code.md#connection-evidence) can show `pending` before a
+server finishes starting.
 
 ## 7. Check an Antigravity file
 
-Use `--platform antigravity --client-config /example/dashboard/.agents/mcp_config.json` with the
-absolute path to the intended file. For `ambiguous`, select the exact entry with `--server`. If the
-configured launch differs from the running server, check for a name collision across personal,
-workspace and plugin settings. Check **MCP Servers** or the CLI's `/mcp` panel for connection and
-tool visibility. A [file inspection](../reference/antigravity.md) cannot verify either.
+Use
+`--platform antigravity --client-config "$HOME/Code/project-2/dashboard/.agents/mcp_config.json"`
+with the absolute path to the intended file. For `ambiguous`, select the exact entry with
+`--server`. If the configured launch differs from the running server, check for a name collision
+across personal, workspace and plugin settings. Check **MCP Servers** or the CLI's `/mcp` panel for
+connection and tool visibility. A [file inspection](../reference/antigravity.md) cannot verify
+either.
 
 ## 8. Check a Cursor file
 
-Use `--platform cursor --client-config /example/dashboard/.cursor/mcp.json` with the absolute path
-to the intended file. If [Cursor inspection](../reference/cursor.md) reports `unknown`, check for
-`envFile` or substitutions such as `${workspaceFolder}`. Lore cannot verify the expanded launch.
-Check **Customize > MCPs** with the intended folder selected to confirm enablement and connection.
+Use `--platform cursor --client-config "$HOME/Code/project-2/dashboard/.cursor/mcp.json"` with the
+absolute path to the intended file. If [Cursor inspection](../reference/cursor.md) reports
+`unknown`, check for `envFile` or substitutions such as `${workspaceFolder}`. Lore cannot verify the
+expanded launch. Check **Customize > MCPs** with the intended folder selected to confirm enablement
+and connection.
 
 ## 9. Check a VS Code file
 
-Use `--platform vscode --client-config /example/dashboard/.mcp.json` with the absolute path to one
-[VS Code MCP file](../reference/vscode.md). For `invalid`, check for mixed `mcpServers` and
-`servers` keys or comments in portable JSON. For `unknown`, check for variable references or
+Use `--platform vscode --client-config "$HOME/Code/project-2/dashboard/.mcp.json"` with the absolute
+path to one [VS Code MCP file](../reference/vscode.md). For `invalid`, check for mixed `mcpServers`
+and `servers` keys or comments in portable JSON. For `unknown`, check for variable references or
 `envFile`. In **MCP: List Servers**, check the intended session, execution host and enabled tools.
 An editor entry may be forwarded to Copilot with different settings.
 

@@ -17,11 +17,12 @@ For example, inspect a portable file and compare it with a fresh read-only probe
 
 ```sh
 pnpm lore status --platform vscode \
-  --client-config /example/dashboard/.mcp.json --server lore \
-  --workspace /example/dashboard
+  --client-config "$HOME/Code/project-2/dashboard/.mcp.json" --server lore \
+  --workspace "$HOME/Code/project-2/dashboard"
 ```
 
-This synthetic file assumes a Lore checkout at `/example/lore`:
+This synthetic file assumes a Lore checkout at `/Users/example/Code/lore`. Use the
+[MCP walkthrough](../guides/local-mcp-server.md) to find your actual paths:
 
 ```json
 {
@@ -29,7 +30,11 @@ This synthetic file assumes a Lore checkout at `/example/lore`:
 		"lore": {
 			"type": "stdio",
 			"command": "node",
-			"args": ["/example/lore/src/mcp/server.ts", "--workspace", "/example/dashboard"],
+			"args": [
+				"/Users/example/Code/lore/src/mcp/server.ts",
+				"--workspace",
+				"/Users/example/Code/project-2/dashboard"
+			],
 			"tools": ["*"]
 		}
 	}
@@ -44,13 +49,30 @@ To inspect an editor file alone, run:
 
 ```sh
 pnpm lore doctor --platform vscode \
-  --client-config /example/dashboard/.vscode/mcp.json --server lore
+  --client-config "$HOME/Code/project-2/dashboard/.vscode/mcp.json" --server lore
 ```
 
-For the same launch under `servers` without `tools`, expect `editor-managed` and `configured`.
-Without a separate [CLI selector](cli.md#diagnostic-options), the probe is `untested`. Neither `cwd`
-nor the launch arguments select a project. Even a configured `--read-write` launch cannot enable
-writes in a probe.
+The equivalent editor-managed file uses `servers` without the portable `tools` field:
+
+```json
+{
+	"servers": {
+		"lore": {
+			"type": "stdio",
+			"command": "node",
+			"args": [
+				"/Users/example/Code/lore/src/mcp/server.ts",
+				"--workspace",
+				"/Users/example/Code/project-2/dashboard"
+			]
+		}
+	}
+}
+```
+
+Expect `editor-managed` and `configured`. Without a separate
+[CLI selector](cli.md#diagnostic-options), the probe is `untested`. Neither `cwd` nor the launch
+arguments select a project. Even a configured `--read-write` launch cannot enable writes in a probe.
 
 ## What Lore recognizes
 

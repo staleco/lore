@@ -49,6 +49,13 @@ exclude a hostile process racing each operation.
 
 ## Commands
 
+**Available since `v0.1.0`:** `lore --help` lists the commands in your checkout. Use it to check
+availability when a development checkout and a release report the same package version.
+
+**Unreleased:** per-command help, shell completions, `docs check`, `policy template`,
+`policy check`, `adr template`, `skill template` and `--json` for `status` and `doctor`. See also
+[changes to `init`](#project-initialization).
+
 - `version` or `--version` prints `lore` and the package version, for example `lore 0.1.0`.
 - `completion (zsh | bash | fish)` prints a static read-only shell completion script to stdout
   covering commands, subcommands, help topics, options and synced enum choices across all three
@@ -155,14 +162,15 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 
 ## Project initialization
 
-**Development checkout:** project file creation and `--registry-only` are unreleased. On the
-`v0.1.0` release tag, `lore init` only prepares the registry.
+**Available since `v0.1.0`:** `lore init` creates or validates the private registry. On that tag, it
+does not create project files.
 [Create project files manually](../guides/registry-design.md#create-the-project-files) before
 `project add` on that release.
 
-Run `lore init` in the directory that should contain `lore.config.json`. It uses that exact
-directory without looking for a Git root. The directory must be separate from private registry
-storage. `pnpm lore init` from the Lore checkout targets Lore itself.
+**Unreleased:** the development checkout adds project file creation and `--registry-only`. Run
+`lore init` in the directory that should contain `lore.config.json`. It uses that exact directory
+without looking for a Git root. The directory must be separate from private registry storage.
+`pnpm lore init` from the Lore checkout targets Lore itself.
 
 ```sh
 lore init
@@ -313,6 +321,9 @@ unchanged.
 
 ## Client commands
 
+**Experimental:** OpenCode plugin installation requires explicit opt-in. Installation does not
+establish verified client support.
+
 | Command                                   | Behavior                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------ |
 | `install opencode [--experimental]`       | Preview the global read-only plugin without writing.               |
@@ -390,6 +401,9 @@ retrying. See [project management](../guides/manage-projects.md) and the
 [registry reference](registry.md).
 
 ## Diagnostic options
+
+**Unreleased:** `status --json` and `doctor --json` print structured reports in the development
+checkout. On `v0.1.0`, omit `--json` for these two commands.
 
 | Option                        | Effect                                                                                        |
 | ----------------------------- | --------------------------------------------------------------------------------------------- |

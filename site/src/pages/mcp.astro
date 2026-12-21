@@ -4,21 +4,25 @@ import TerminalCard from '../components/TerminalCard.astro';
 import DocCallout from '../components/DocCallout.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import { buildFlagshipNav } from '../lib/site-nav.ts';
+import { withBase } from '../lib/paths.ts';
 
+const base = import.meta.env.BASE_URL;
+const walkthrough = withBase('/docs/guides/local-mcp-server/', base);
 const navGroups = buildFlagshipNav('/mcp/');
 const toc = [
+	{ slug: 'connect', text: 'Connect your assistant' },
 	{ slug: 'startup-modes', text: '01 Startup & modes' },
 	{ slug: 'read-tools', text: '02 Read-only tools (5)' },
 	{ slug: 'write-tools', text: '03 Mutation tools (2)' },
 	{ slug: 'confinement', text: 'Confinement rules' },
 	{ slug: 'prompts', text: '04 Read-only prompts (3)' },
-	{ slug: 'json-rpc', text: '05 JSON-RPC exchange' },
+	{ slug: 'json-rpc', text: '05 Advanced: JSON-RPC' },
 ];
 ---
 
 <DocsLayout
-	title="MCP Contract — Lore documentation"
-	description="Lore stdio JSON-RPC 2.0 MCP server contract: explicit startup binding, 5 read-only tools, dual-consent writes, and filesystem confinement."
+	title="Connect your AI assistant with MCP — Lore documentation"
+	description="Connect an assistant to Lore, verify the right project, and explore the local MCP tools, prompts and protocol."
 	active="mcp"
 	navGroups={navGroups}
 	toc={toc}
@@ -53,14 +57,15 @@ const toc = [
 
 		<div>
 			<h1 class="article-title">
-				MCP Contract
-				<span class="article-subtitle">confined tools, strict startup.</span>
+				MCP
+				<span class="article-subtitle">read project docs in your assistant.</span>
 			</h1>
 		</div>
 
 		<p class="lead">
-			Every Lore MCP process binds one project, one canonical <code>docsRoot</code>, and one access
-			mode before answering <code>initialize</code>. Protocol stdout carries JSON-RPC frames only.
+			The Model Context Protocol lets your assistant search and read shared Markdown through Lore.
+			Your client starts a local server for the selected project. You can leave the protocol
+			messages to the client.
 		</p>
 
 		<div class="margin-note" style="margin-left: 0;">
@@ -69,15 +74,56 @@ const toc = [
 		</div>
 	</header>
 
+	<section class="doc-section" id="connect">
+		<div class="doc-section-heading">
+			<span class="mono-label text-cobalt">Start here</span>
+			<h2>Connect your assistant</h2>
+		</div>
+		<p>
+			After <a href={withBase('/getting-started/', base)}>setting up the two projects</a>,
+			check the sample files in Terminal. Expect “Hello from Project 1” and “Hello from Project 2”.
+		</p>
+		<TerminalCard
+			title="Check Lore independently of your client"
+			code={`lore read hello.md --workspace "$HOME/Code/project-1/frontend"
+lore read hello.md --workspace "$HOME/Code/project-2/api"`}
+		/>
+		<ul>
+			<li>
+				<a href={withBase('/docs/guides/opencode-adapter/', base)}>OpenCode V2</a>: the experimental
+				read-only plugin selects a project from the folder you open.
+			</li>
+			<li>
+				<a href={`${walkthrough}#manual-configuration-on-macos`}>Manual setup on macOS</a>:
+				find your client’s settings and inspect two example launch files. A fixed path stays
+				fixed when you change folders.
+			</li>
+		</ul>
+		<p>
+			No client has verified support yet. In an authorized test, start a fresh conversation
+			in each workspace and ask:
+		</p>
+		<DocCallout tone="iris" label="Try the same question twice">
+			Use only Lore’s MCP tools. Search for hello.md, read it and quote the first line.
+			Cite the path. If Lore is unavailable, stop.
+		</DocCallout>
+		<p>
+			Check that <code>search_docs</code> and <code>read_doc</code> ran on the intended server
+			and returned the same lines as Terminal. A CLI check alone cannot confirm the client connection.
+			<a href={walkthrough}>Full walkthrough, everyday prompts and troubleshooting →</a>
+		</p>
+	</section>
+
 	<section class="doc-section" id="startup-modes">
 		<div class="doc-section-heading">
 			<span class="mono-label text-cobalt">01 /</span>
 			<h2>Session startup &amp; access modes</h2>
 		</div>
 		<p>
-			Select a project explicitly with either <code>--config PATH</code> or
-			<code>--workspace PATH</code>. Mixed selectors, missing roots, or unlinked workspaces fail
-			before initialization.
+			A server starts with one linked folder (<code>--workspace PATH</code>) or a policy file
+			(<code>--config PATH</code>, bypassing the registry). Both require absolute paths.
+			To switch projects, start a new connection and conversation in the destination workspace.
+			The CLI’s <code>--project</code> selector is unavailable to the server.
 		</p>
 
 		<div class="dual-grid" style="margin-top: 0;">
@@ -102,18 +148,6 @@ const toc = [
 			</article>
 		</div>
 
-		<p>
-			From the Lore checkout, run one launch per terminal. Each server waits for its client and
-			keeps the same project until exit. To switch, restart with the other workspace.
-		</p>
-		<TerminalCard
-			title="Project 1 · Read-only"
-			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"`}
-		/>
-		<TerminalCard
-			title="Project 2 · Read-only"
-			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"`}
-		/>
 	</section>
 
 	<section class="doc-section" id="read-tools">
@@ -176,8 +210,7 @@ const toc = [
 			<h2>Opt-in mutation tools (2 tools)</h2>
 		</div>
 		<p>
-			Advertised and accepted only in dual-consent writable sessions. Never available in restricted
-			or OpenCode preview sessions.
+			Available only in writable sessions. The OpenCode plugin always runs read-only.
 		</p>
 
 		<div class="ref-table">
@@ -252,20 +285,38 @@ const toc = [
 	<section class="doc-section" id="json-rpc">
 		<div class="doc-section-heading">
 			<span class="mono-label text-cobalt">05 /</span>
-			<h2>JSON-RPC 2.0 exchange</h2>
+			<h2>Advanced: test JSON-RPC without a client</h2>
 		</div>
 		<p>
-			Send one JSON object per line on stdin and wait for <code>initialize</code> before calling
-			tools. Close stdin (EOF) to exit cleanly with status <code>0</code>.
+			For a manual protocol test, run one command from the Lore checkout per terminal.
+			A blank line is normal: the server is waiting for your input.
 		</p>
-
 		<TerminalCard
-			title="JSON-RPC 2.0 · Read-only handshake"
-			code={`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
-{"jsonrpc":"2.0","method":"notifications/initialized"}
+			title="Project 1 · Read-only"
+			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"`}
+		/>
+		<TerminalCard
+			title="Project 2 · Read-only"
+			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"`}
+		/>
+		<p>In the same terminal, paste this line and press Return:</p>
+		<TerminalCard
+			title="Initialize"
+			code={`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}`}
+		/>
+		<p>Wait for response 1 identifying Lore in read-only mode. Then send one object per line:</p>
+		<TerminalCard
+			title="List tools and read hello.md"
+			code={`{"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"hello.md","endLine":1}}}`}
 		/>
+		<p>
+			The notification is silent. Response 2 lists five tools. In response 3, check
+			<code>result.content[0].text</code> for the selected project’s greeting. Press Ctrl-D on
+			an empty line to exit. See the
+			<a href={withBase('/docs/reference/mcp-compatibility/', base)}>full protocol reference</a>.
+		</p>
 	</section>
 
 	<div class="rail-card rail-card--twilight" slot="right-card">

@@ -38,9 +38,10 @@ export function resolveDocsBuild({ base, target, version, siteVersion }: BuildIn
 
 // CLI and MCP examples report the software version, even in a development build.
 export const LORE_VERSION: string = rootManifest.version;
+export const DOCS_TARGET = process.env.LORE_DOCS_VERSION;
 export const DOCS_BUILD = resolveDocsBuild({
 	base: process.env.ASTRO_BASE,
-	target: process.env.LORE_DOCS_VERSION,
+	target: DOCS_TARGET,
 	version: LORE_VERSION,
 	siteVersion: siteManifest.version,
 });

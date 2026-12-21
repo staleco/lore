@@ -6,23 +6,28 @@ runs a configured command, starts Antigravity or edits settings.
 
 ## Check a registration
 
-From the Lore checkout, substitute an existing file's absolute path:
+From the Lore checkout, substitute an existing file's absolute path. See the
+[MCP walkthrough](../guides/local-mcp-server.md) for the example folder layout.
 
 ```sh
 pnpm lore status --platform antigravity \
-  --client-config /example/dashboard/.agents/mcp_config.json --server notes
+  --client-config "$HOME/Code/project-2/dashboard/.agents/mcp_config.json" --server lore
 ```
 
-This synthetic example assumes Lore is checked out at `/example/lore`:
+This synthetic example assumes Lore is checked out at `/Users/example/Code/lore`:
 
 ```json
 {
 	"mcpServers": {
-		"notes": {
+		"lore": {
 			"command": "node",
-			"args": ["/example/lore/src/mcp/server.ts", "--workspace", "/example/dashboard"],
+			"args": [
+				"/Users/example/Code/lore/src/mcp/server.ts",
+				"--workspace",
+				"/Users/example/Code/project-2/dashboard"
+			],
 			"disabled": false,
-			"enabledTools": ["describe_docs"]
+			"enabledTools": ["describe_docs", "search_docs", "read_doc"]
 		}
 	}
 }
@@ -32,11 +37,11 @@ Expect `configured`, a configured mode of `read-only` and `MCP probe: untested`.
 workspace, available tools and connection are `unknown`. A file cannot confirm a running session.
 `--read-write` in a launch describes requested access only.
 
-To compare a launch with a fresh read-only probe, add `--workspace /example/dashboard` for a linked
-checkout. `status` also accepts `--project` instead. Either command accepts `--config` with an
-optional `--root`. Choose one selector. Lore compares literal workspace arguments or policy and root
-arguments, including any omitted root. A named project supplies both stored paths. Neither the file
-location nor `cwd` selects a project.
+To compare a launch with a fresh read-only probe, add `--workspace "$HOME/Code/project-2/dashboard"`
+for a linked checkout. `status` also accepts `--project` instead. Either command accepts `--config`
+with an optional `--root`. Choose one selector. Lore compares literal workspace arguments or policy
+and root arguments, including any omitted root. A named project supplies both stored paths. Neither
+the file location nor `cwd` selects a project.
 
 ## What Lore recognizes
 

@@ -1,8 +1,7 @@
 ---
 import BrandMark from './BrandMark.astro';
-import StatusBadge from './StatusBadge.astro';
+import VersionSelector from './VersionSelector.astro';
 import { withBase } from '../lib/paths.ts';
-import { DOCS_BUILD } from '../lib/version.ts';
 
 export type NavSection = 'home' | 'getting-started' | 'cli' | 'mcp' | 'clients' | 'docs';
 
@@ -47,7 +46,7 @@ const links: ReadonlyArray<{ id: NavSection; label: string; href: string }> = [
 		</nav>
 
 		<div class="header-utils">
-			<StatusBadge tone="experimental">{DOCS_BUILD.label}</StatusBadge>
+			<VersionSelector />
 			<button
 				type="button"
 				id="theme-toggle"
@@ -65,4 +64,5 @@ const links: ReadonlyArray<{ id: NavSection; label: string; href: string }> = [
 			</button>
 		</div>
 	</div>
+	<div class="container" id="version-status" role="status"></div>
 </header>

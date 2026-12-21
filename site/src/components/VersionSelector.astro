@@ -1,0 +1,109 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import { DOCS_BUILD, DOCS_TARGET } from '../lib/version.ts';
+---
+
+<div class="version-control" data-mount={DOCS_BUILD.base} data-version={DOCS_TARGET}>
+	<span id="version-badge">
+		<StatusBadge tone={DOCS_BUILD.sourceRef === 'main' ? 'experimental' : 'cobalt'}>
+			{DOCS_BUILD.label}
+		</StatusBadge>
+	</span>
+	<details id="version-selector" hidden>
+		<summary class="mono-code">
+			<span class="sr-only">Documentation version: </span>
+			{DOCS_BUILD.label}
+		</summary>
+		<div class="version-options"></div>
+	</details>
+</div>
+
+<script>
+	import {
+		loadNavigation,
+		switchDestination,
+		type VersionNavigation,
+	} from '../lib/version-navigation.ts';
+
+	function versionButton(version: string, nav: VersionNavigation) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'mono-code';
+		button.textContent = version === 'next' ? 'Next' : version;
+		if (version === nav.current) {
+			button.setAttribute('aria-current', 'true');
+			button.disabled = true;
+		}
+		if (version === nav.latest || version === 'next') {
+			const label = document.createElement('span');
+			label.className = 'mono-label';
+			label.textContent = version === 'next' ? 'Unreleased' : 'Latest';
+			button.append(label);
+		}
+		return button;
+	}
+
+	function bindDisclosure(menu: HTMLDetailsElement, summary: HTMLElement) {
+		menu.addEventListener('keydown', (event) => {
+			if (event.key !== 'Escape' || !menu.open) return;
+			menu.open = false;
+			summary.focus();
+		});
+		document.addEventListener('click', (event) => {
+			if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+		});
+		document.addEventListener('focusin', (event) => {
+			if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+		});
+	}
+
+	function switchHandler(nav: VersionNavigation, menu: HTMLDetailsElement, status: HTMLElement) {
+		let busy = false;
+		return async (target: string) => {
+			if (busy) return;
+			busy = true;
+			if (menu.open) {
+				menu.open = false;
+				menu.querySelector('summary')?.focus();
+			}
+			status.textContent = 'Checking the selected version…';
+			const destination = await switchDestination(nav, target, window.location);
+			busy = false;
+			status.textContent = destination ? '' : 'Could not check this version. Please try again.';
+			if (destination) window.location.assign(destination);
+		};
+	}
+
+	async function enhanceVersions() {
+		const control = document.querySelector<HTMLElement>('.version-control');
+		const menu = control?.querySelector<HTMLDetailsElement>('#version-selector');
+		const summary = menu?.querySelector('summary');
+		const options = menu?.querySelector('.version-options');
+		const badge = document.querySelector<HTMLElement>('#version-badge');
+		const status = document.querySelector<HTMLElement>('#version-status');
+		if (!control || !menu || !summary || !options || !badge || !status) return;
+		const nav = await loadNavigation(control.dataset.mount ?? '', control.dataset.version);
+		if (!nav || nav.versions.length < 2) return;
+
+		const change = switchHandler(nav, menu, status);
+		for (const version of nav.versions) {
+			const button = versionButton(version, nav);
+			button.addEventListener('click', () => void change(version));
+			options.append(button);
+		}
+		bindDisclosure(menu, summary);
+		badge.hidden = true;
+		menu.hidden = false;
+
+		const notice = document.querySelector<HTMLElement>('#version-notice');
+		const latest = notice?.querySelector<HTMLButtonElement>('button');
+		if (notice && latest && nav.current !== nav.latest) {
+			latest.textContent = `View latest (${nav.latest}) →`;
+			latest.addEventListener('click', () => void change(nav.latest));
+			latest.hidden = false;
+			notice.hidden = false;
+		}
+	}
+
+	void enhanceVersions();
+</script>

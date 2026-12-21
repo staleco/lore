@@ -4,9 +4,12 @@
 registration. Inspection reads local data only. It does not start OpenCode, contact an API, execute
 registered commands, expand substitutions or edit settings.
 
+For automatic selection, follow the [plugin guide](../guides/opencode-adapter.md). The static
+example here is for inspecting an existing configuration, not an extra step for plugin users.
+
 ```sh
 pnpm lore status --platform opencode
-pnpm lore doctor --platform opencode --client-config /example/opencode.jsonc --server atlas
+pnpm lore doctor --platform opencode --client-config /example/opencode.jsonc --server project-1
 ```
 
 ## Registration scope
@@ -29,19 +32,21 @@ The file must be a regular file, not a symlink at the final path. Lore accepts U
 optional `//` and `/* … */` comments and trailing commas. Both configuration and stdin are limited
 to 1 MiB each and 64 nesting levels. Duplicate object keys are rejected.
 
-This synthetic fragment illustrates the relevant fields:
+This synthetic file illustrates a fixed Project 1 launch. A fixed entry keeps serving the same
+workspace even if a client opens another folder.
 
 ```json
 {
+	"$schema": "https://opencode.ai/config.json",
 	"mcp": {
 		"servers": {
-			"atlas": {
+			"project-1": {
 				"type": "local",
 				"command": [
 					"node",
-					"/example/lore/src/mcp/server.ts",
-					"--config",
-					"/example/atlas/policy.json"
+					"/Users/example/Code/lore/src/mcp/server.ts",
+					"--workspace",
+					"/Users/example/Code/project-1/frontend"
 				]
 			}
 		}
@@ -52,9 +57,9 @@ This synthetic fragment illustrates the relevant fields:
 Recognition requires `node` or the CLI's exact Node executable path, the absolute path to **this
 checkout's** [server](../../src/mcp/server.ts) and valid
 [launch options](../guides/local-mcp-server.md). The example assumes Lore resides at
-`/example/lore`. The configured mode defaults to `read-only`; `--read-write` changes only the
-reported registration mode. `disabled: true` yields `disabled`. The comparison with `--config` and
-`--root` uses literal path arguments. Different spellings may refer to the same directory. Lore
+`/Users/example/Code/lore`. The configured mode defaults to `read-only`; `--read-write` changes only
+the reported registration mode. `disabled: true` yields `disabled`. The comparison with `--config`
+and `--root` uses literal path arguments. Different spellings may refer to the same directory. Lore
 never opens a policy just because it occurs in client settings. A `--workspace` command is compared
 literally with a supplied `status --workspace` selector. With `--expect-binding`, the comparison
 returns `unknown` even for the same path. Inspection never resolves the configured workspace or
@@ -84,8 +89,8 @@ location. Supply one UTF-8 JSON object without comments and close stdin within f
 example, with the synthetic registration above:
 
 ```sh
-printf '%s\n' '{"location":{"directory":"/example/atlas"},"data":[{"name":"atlas","status":{"status":"connected"}}]}' |
-  node src/cli/main.ts status --platform opencode --client-config /example/opencode.jsonc --server atlas --client-status-stdin
+printf '%s\n' '{"location":{"directory":"/Users/example/Code/project-1/frontend"},"data":[{"name":"project-1","status":{"status":"connected"}}]}' |
+  node src/cli/main.ts status --platform opencode --client-config /example/opencode.jsonc --server project-1 --client-status-stdin
 ```
 
 `location.directory` must be absolute. Each `data` entry has a unique nonempty `name`, a `status`

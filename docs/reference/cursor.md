@@ -7,14 +7,15 @@ configured command, contact a remote service or edit settings.
 
 ## Check a launch
 
-From the Lore checkout, substitute the path and name of an existing registration:
+From the Lore checkout, substitute the path and name of an existing registration. See the
+[MCP walkthrough](../guides/local-mcp-server.md) for how to find the executable and server paths.
 
 ```sh
 pnpm lore status --platform cursor \
-  --client-config /example/dashboard/.cursor/mcp.json --server lore
+  --client-config "$HOME/Code/project-2/dashboard/.cursor/mcp.json" --server lore
 ```
 
-This synthetic file assumes a Lore checkout at `/example/lore`:
+This synthetic file assumes a Lore checkout at `/Users/example/Code/lore`:
 
 ```json
 {
@@ -22,7 +23,11 @@ This synthetic file assumes a Lore checkout at `/example/lore`:
 		"lore": {
 			"type": "stdio",
 			"command": "node",
-			"args": ["/example/lore/src/mcp/server.ts", "--workspace", "/example/dashboard"]
+			"args": [
+				"/Users/example/Code/lore/src/mcp/server.ts",
+				"--workspace",
+				"/Users/example/Code/project-2/dashboard"
+			]
 		}
 	}
 }
@@ -32,9 +37,10 @@ Expect `configured`, a configured mode of `read-only` and `MCP probe: untested`.
 workspace, available tools and connection remain `unknown`. The file cannot confirm whether Cursor
 enabled this registration or loaded a different one.
 
-To compare the launch with a fresh read-only probe, add `--workspace /example/dashboard` to `status`
-for a [linked checkout](../guides/workspace-selection.md). Alternatively, use `status --project ID`
-or supply `--config PATH` with an optional `--root PATH` to either command. Lore compares literal
+To compare the launch with a fresh read-only probe, add
+`--workspace "$HOME/Code/project-2/dashboard"` to `status` for a
+[linked checkout](../guides/workspace-selection.md). Alternatively, use `status --project ID` or
+supply `--config PATH` with an optional `--root PATH` to either command. Lore compares literal
 workspace arguments or policy and root paths. A named project supplies both stored paths. A launch
 requesting `--read-write` cannot change probe access.
 

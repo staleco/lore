@@ -147,8 +147,13 @@ Expect `Project: project-1` and `Hello from Project 1`. From anywhere,
 `lore project add lore --config "$PWD/lore.config.json" --repo "$PWD"` and
 `lore read README.md --project lore`.
 
+### 4. Connect an AI assistant (optional)
+
+Follow the [MCP walkthrough](docs/guides/local-mcp-server.md) to choose a client setup and verify
+which project's `hello.md` your assistant reads. The client starts Lore for you.
+
 <details>
-<summary><strong>More workflows — multi-repo, skills, Charm TUI, and direct MCP</strong></summary>
+<summary><strong>More workflows — multi-repo, skills, and Charm TUI</strong></summary>
 
 ```sh
 # Preview a custom policy or audit docs offline (read-only)
@@ -172,14 +177,11 @@ lore skill template review --format slash-command
 pnpm run build:tui
 lore tui --project project-1   # views: 1 Docs · 2 ADRs · 3 Overview · 4 Skills
 lore tui onboard
-
-# Direct stdio MCP server (read-only by default)
-node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"
 ```
 
 See [Manage projects](docs/guides/manage-projects.md),
 [Browse & read](docs/guides/browse-and-read-docs.md), [Charm TUI](docs/guides/charm-tui.md), and
-[Local MCP server](docs/guides/local-mcp-server.md).
+[manual MCP protocol test](docs/guides/local-mcp-server.md#prepare-a-read-only-project).
 
 </details>
 

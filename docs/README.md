@@ -8,7 +8,8 @@
    complete `projects.json` example.
 3. [Switch projects or use both at once](guides/workspace-selection.md) from Terminal, the TUI or an
    MCP client.
-4. [Browse and search](guides/browse-and-read-docs.md) or
+4. [Connect Lore to your AI assistant](guides/local-mcp-server.md) and verify both projects.
+5. [Browse and search](guides/browse-and-read-docs.md) or
    [troubleshoot setup](guides/troubleshooting.md).
 
 ## Find a guide or reference
@@ -42,7 +43,8 @@
 | How does the global registry work?                 | [Understand and edit the registry](guides/registry-design.md)                                 |
 | Which project owns a workspace?                    | [Select a workspace](guides/workspace-selection.md)                                           |
 | How are mappings protected?                        | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
-| How do I try a local server?                       | [Local MCP walkthrough](guides/local-mcp-server.md)                                           |
+| How do I connect an AI assistant?                  | [MCP setup and first read](guides/local-mcp-server.md)                                        |
+| How do I test MCP without a client?                | [Manual protocol walkthrough](guides/local-mcp-server.md#prepare-a-read-only-project)         |
 | How does a request reach the engine?               | [MCP server](architecture/mcp-server.md)                                                      |
 | How do I use the internal engine?                  | [Document engine](architecture/document-engine.md)                                            |
 | Who chooses the project and policy?                | [Configuration and ownership](architecture/configuration.md)                                  |

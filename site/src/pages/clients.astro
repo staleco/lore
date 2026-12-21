@@ -4,6 +4,7 @@ import TerminalCard from '../components/TerminalCard.astro';
 import DocCallout from '../components/DocCallout.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import { buildFlagshipNav } from '../lib/site-nav.ts';
+import { withBase } from '../lib/paths.ts';
 import { DOCS_BUILD } from '../lib/version.ts';
 
 const navGroups = buildFlagshipNav('/clients/');
@@ -118,7 +119,8 @@ const toc = [
 		</div>
 		<p>
 			Lore inspects configuration files and snapshots read-only for six clients without executing
-			configured commands.
+			configured commands. The <a href={withBase('/docs/guides/local-mcp-server/', import.meta.env.BASE_URL)}>MCP walkthrough</a>
+			shows where to find settings and how to check a read in your client.
 		</p>
 
 		<div class="ref-table">
@@ -229,17 +231,28 @@ const toc = [
 			<h2>Global plugin install &amp; restore</h2>
 		</div>
 		<p>
-			Install once for your account with explicit experimental consent. Restoration removes only
-			Lore’s unchanged loader and receipt, leaving settings and <code>projects.json</code> intact.
+			The experimental read-only plugin can activate in every eligible linked workspace.
+			Review the <a href={withBase('/docs/guides/opencode-adapter/', import.meta.env.BASE_URL)}>OpenCode setup guide</a>
+			and preview the change first.
 		</p>
 
 		<TerminalCard
-			title="OpenCode V2 global plugin · Zsh"
-			code={`lore install opencode                        # Read-only preview
-lore install opencode --experimental --apply # Creates loader + receipt
-lore status --platform opencode --workspace "$PWD"
-lore restore opencode --apply                # Reversible ownership-checked removal`}
+			title="Preview only"
+			code="lore install opencode"
 		/>
+		<TerminalCard
+			title="Install once with explicit consent"
+			code="lore install opencode --experimental --apply"
+		/>
+		<TerminalCard
+			title="Check the plugin and probe Project 1"
+			code={`lore status --platform opencode --workspace "$HOME/Code/project-1/frontend"`}
+		/>
+		<p>
+			Use <code>/mcps</code> in the linked workspace to check the actual client connection.
+			To remove the plugin later, preview with <code>lore restore opencode</code>. After review,
+			<code>lore restore opencode --apply</code> removes only the unchanged loader and receipt.
+		</p>
 
 		<DocCallout
 			tone="rose"

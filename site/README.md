@@ -48,6 +48,18 @@ Selecting a tag configures URLs and labels for the current checkout. It does not
 Git revision. Each build writes one site to `site/dist/`; see the
 [rollout plan](../docs/plans/versioned-documentation.md) for snapshot retention and publication.
 
+### Switch versions
+
+On an assembled site, open the version label in the header and select a release or **Next**. Use Tab
+to reach a version, Enter to select it or Escape to close the list. Older releases and previews
+offer a shortcut to the latest release. The preview warning also appears without JavaScript.
+
+The selector reads `versions.json` from the parent base. A standalone build, an unavailable or
+invalid index, or a single version leaves the static badge in place. Switching checks the equivalent
+page with a same-origin `HEAD` request. A match keeps the page and fragment. A missing page opens
+the selected version's homepage. If the check times out or fails, stay on the current page and
+retry.
+
 ## Retain and assemble local snapshots
 
 Use [assemble-site.ts](../scripts/docs/assemble-site.ts) from the repository root. Each input is a

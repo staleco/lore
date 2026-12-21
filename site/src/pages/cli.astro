@@ -108,8 +108,8 @@ const toc = [
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore adr list / read N / next / template</span>
 				<span>
-					Browse decisions, read one ADR, preview the next number, or scaffold a numbered ADR
-					template to stdout.
+					Browse decisions, read an ADR or preview the next number.
+					<strong>Unreleased:</strong> <code>template</code> prints a numbered ADR draft.
 				</span>
 				<span class="mono-label text-cobalt">ADRs</span>
 			</div>
@@ -120,7 +120,7 @@ const toc = [
 					<code>docsRoot</code> read-only (supports <code>--errors-only</code> and{' '}
 					<code>--json</code>).
 				</span>
-				<span class="mono-label text-cobalt">Audit</span>
+				<span class="mono-label text-iris">Unreleased</span>
 			</div>
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore policy template / check --config PATH</span>
@@ -129,7 +129,7 @@ const toc = [
 					<a href={withBase('/docs/reference/lore-config/', import.meta.env.BASE_URL)}>lore.config.json</a>
 					{' '}or validate a policy and its <code>docsRoot</code> offline without touching the registry.
 				</span>
-				<span class="mono-label text-cobalt">Policy</span>
+				<span class="mono-label text-iris">Unreleased</span>
 			</div>
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore skill list / show NAME</span>
@@ -147,7 +147,7 @@ const toc = [
 					<code>slash-command</code> (<code>$ARGUMENTS</code>), or <code>vscode-prompt</code>{' '}
 					templates to stdout without touching client configs.
 				</span>
-				<span class="mono-label text-cobalt">Templates</span>
+				<span class="mono-label text-iris">Unreleased</span>
 			</div>
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore skill progress show / record / remove / clear</span>
@@ -171,13 +171,10 @@ const toc = [
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore version [--json]</span>
 				<span>
-					Print installed CLI and manifest version (<code>lore {LORE_VERSION}</code>). Pass{' '}
-					<code>--json</code> on any read-only data or diagnostic command (<code>version</code>,{' '}
-					<code>list</code>, <code>search</code>, <code>read</code>, <code>adr</code>,{' '}
-					<code>docs check</code>, <code>policy</code>, <code>discovery</code>,{' '}
-					<code>project list/show</code>,{' '}
-					<code>skill list/show/template</code>, <code>skill progress show</code>,{' '}
-					<code>status</code>, <code>doctor</code>) for unstyled UTF-8 JSON stdout.
+					Print the package version (<code>lore {LORE_VERSION}</code>). Use <code>--json</code> for
+					unstyled UTF-8 JSON from version, list, search, read, ADR, discovery, project list/show,
+					skill list/show and skill progress show. <strong>Unreleased:</strong> JSON for templates,
+					<code>docs check</code>, policy commands, <code>status</code> and <code>doctor</code>.
 				</span>
 				<span class="mono-label text-cobalt">JSON opt-in</span>
 			</div>
@@ -186,7 +183,7 @@ const toc = [
 				<span>
 					Print static read-only shell completion scripts to stdout without modifying shell profiles.
 				</span>
-				<span class="mono-label text-cobalt">Shell</span>
+				<span class="mono-label text-iris">Unreleased</span>
 			</div>
 		</div>
 	</section>
@@ -205,11 +202,11 @@ const toc = [
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore init [--registry-only]</span>
 				<span>
-					Create or validate the private registry. By default, also create missing
-					<code>lore.config.json</code> and <code>docs/</code> in the current directory.
-					Use <code>--registry-only</code> to skip project files. Tagged v0.1.0: bare <code>init</code> only prepares the registry.
+					<strong>Available since v0.1.0:</strong> initialize the private registry. That release stops there.
+					<strong>Unreleased:</strong> also create missing <code>lore.config.json</code> and <code>docs/</code>
+					in the current directory. Use <code>--registry-only</code> to skip project files.
 				</span>
-				<span class="mono-label text-iris">Safe</span>
+				<a class="mono-label text-iris" href={withBase('/docs/reference/cli/#project-initialization', import.meta.env.BASE_URL)}>Setup details →</a>
 			</div>
 			<div class="ref-row">
 				<span class="mono-code text-ink">lore edit</span>
@@ -408,7 +405,7 @@ pnpm run demos:record -- --site   # Renders captures directly into site/public/d
 	</section>
 
 	<div class="rail-card" slot="right-card">
-		<span class="mono-label text-rose">Client plugin commands</span>
+		<span class="mono-label text-rose">Experimental · Client plugin commands</span>
 		<div class="mono-code text-ink">
 			lore install opencode
 			<br />

@@ -1,0 +1,47 @@
+---
+import { DOCS_BUILD } from '../lib/version.ts';
+
+const preview = DOCS_BUILD.sourceRef === 'main';
+---
+
+<aside id="version-notice" aria-label="Documentation version" hidden={!preview}>
+	<div class="container">
+		{preview ? (
+			<span><strong>Unreleased.</strong> Some features may be unavailable in your installed version.</span>
+		) : (
+			<span>You’re reading documentation for <strong>{DOCS_BUILD.sourceRef}</strong>, an older release.</span>
+		)}
+		<button type="button" hidden></button>
+	</div>
+</aside>
+
+<style>
+	aside {
+		font-size: 0.875rem;
+		color: var(--lore-ink);
+		background: var(--lore-amber-bg);
+		border-bottom: 1px solid var(--lore-line);
+	}
+
+	.container {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		justify-content: center;
+		padding-block: 0.625rem;
+	}
+
+	button {
+		padding: 0;
+		border: 0;
+		color: var(--lore-cobalt);
+		background: none;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	button:hover {
+		text-decoration: underline;
+	}
+</style>

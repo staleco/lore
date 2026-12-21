@@ -48,10 +48,16 @@ archive paths, entry types and expanded sizes before extraction.
 
 ## 3. Let readers switch versions
 
-Use the version index for the header selector and older-version notice. Preserve the equivalent page
-when available and fall back to the selected version's index otherwise. Verify both cases, including
-a page introduced after an older release. Check availability labels against release history and keep
-planned work distinct from shipped behavior.
+**Implemented locally:** the [header selector](../../site/README.md#switch-versions) reads the
+shared index, including from unversioned aliases. The
+[navigation tests](../../tests/site/version-navigation.test.ts) cover matching pages, missing pages,
+failed requests and invalid indexes. The [features map](../reference/features.md#status-legend)
+distinguishes release availability from local implementation. Check each **Unreleased** label
+against the release candidate before tagging.
+
+Before rollout, verify the selector in a browser on an assembled site at `/` and `/lore`. Check
+keyboard use, small screens, both themes, the older-release notice and the static fallback without
+JavaScript. The `v0.1.0` backfill needs the navigation controls alongside its original content.
 
 ## 4. Connect release and publication
 
