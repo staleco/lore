@@ -32,8 +32,10 @@ macOS. Neither environment should require a client, a machine registry or a sibl
   directory and checks stdout, stderr, failure handling and shutdown.
 - `pnpm test:compatibility` checks [tool contracts](../../tests/compatibility/mcpContract.test.ts),
   [stabilization recovery](../../tests/compatibility/stabilization.test.ts),
-  [CLI/registry/MCP contract freeze](../../tests/compatibility/contractFreeze.test.ts) and the
-  [CLI JSON contract](../../tests/compatibility/cliJsonContract.test.ts) against independent
+  [CLI/registry/MCP contract freeze](../../tests/compatibility/contractFreeze.test.ts), the
+  [CLI JSON contract](../../tests/compatibility/cliJsonContract.test.ts), the
+  [persisted format contract](../../tests/compatibility/persistedContract.test.ts) and the
+  [skill prompt contract](../../tests/compatibility/skillPromptContract.test.ts) against independent
   expectations for read-only and writable projects. The
   [stabilization readiness ledger](../plans/stabilization.md) maps these suites to the Phase 7/8
   exit criteria and outstanding external evidence.
