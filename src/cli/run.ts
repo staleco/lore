@@ -7,7 +7,7 @@ import { runCompletion } from './completion.ts';
 import { runDiscover } from './discover.ts';
 import { runDocs } from './docsCheck.ts';
 import { runDocument } from './documents.ts';
-import { HELP } from './help.ts';
+import { renderHelp } from './help.ts';
 import { UsageError } from './options.ts';
 import { formatJson, render, type Output } from './output.ts';
 import { runPolicy } from './policy.ts';
@@ -23,7 +23,8 @@ export async function run(
 ): Promise<Output> {
 	try {
 		const command = parseCommand(argv);
-		if (command.name === 'help') return { code: 0, stdout: `${HELP}\n`, stderr: '' };
+		if (command.name === 'help')
+			return { code: 0, stdout: `${renderHelp(command.topic)}\n`, stderr: '' };
 		if (command.name === 'completion') return runCompletion(command.command);
 		if (command.name === 'version') {
 			return {

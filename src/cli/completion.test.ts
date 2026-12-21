@@ -10,8 +10,13 @@ import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
 import { run } from './run.ts';
 
-function checkShellSyntax(bin: 'bash' | 'zsh', script: string): void {
-	const check = spawnSync(bin, ['-n'], { input: script, encoding: 'utf8' });
+function checkShell(bin: string, args: string[], input: string): string | undefined {
+	const check = spawnSync(bin, args, {
+		input,
+		encoding: 'utf8',
+		timeout: 5000,
+		env: { PATH: process.env.PATH },
+	});
 	if (
 		check.error &&
 		'code' in check.error &&
@@ -19,7 +24,8 @@ function checkShellSyntax(bin: 'bash' | 'zsh', script: string): void {
 	) {
 		return;
 	}
-	expect(check.status, `${bin} -n failed:\n${check.stderr}`).toBe(0);
+	expect(check.status, `${bin} ${args.join(' ')} failed:\n${check.stderr}`).toBe(0);
+	return check.stdout;
 }
 
 describe('lore completion', () => {
@@ -112,8 +118,60 @@ describe('lore completion', () => {
 		}
 	});
 
-	it('produces syntactically valid bash and zsh scripts', () => {
-		checkShellSyntax('bash', runCompletion({ shell: 'bash' }).stdout);
-		checkShellSyntax('zsh', runCompletion({ shell: 'zsh' }).stdout);
+	it.each(['bash', 'zsh'] as const)(
+		'completes nested help paths and standalone --help in %s',
+		(shell) => {
+			const script = runCompletion({ shell }).stdout;
+			const bash = `
+complete_help() {
+  COMP_WORDS=(lore "$@" "")
+  COMP_CWORD=$(( \${#COMP_WORDS[@]} - 1 ))
+  _lore_completions
+  echo "\${COMPREPLY[*]}"
+}`;
+			// Capture candidates without loading an interactive zsh completion environment.
+			const zsh = `
+compdef() { :; }
+compadd() { shift; echo "$*"; }
+_values() { :; }
+complete_help() {
+  words=(lore "$@" "")
+  CURRENT=\${#words}
+  _lore
+}`;
+			const calls = `
+complete_help help skill progress
+complete_help skill progress clear
+complete_help help project add
+complete_help project add atlas
+`;
+			const args = shell === 'bash' ? ['--noprofile', '--norc'] : ['-f'];
+			const output = checkShell(
+				shell,
+				args,
+				`${shell === 'bash' ? bash : zsh}\n${script}\n${calls}`,
+			);
+			if (output === undefined) return;
+			const [actions, flags, leaf, operand] = output.split('\n');
+			expect(actions?.split(' ')).toEqual(['show', 'record', 'remove', 'clear']);
+			expect(flags?.split(' ')).toContain('--help');
+			expect(leaf ?? '').toBe('');
+			expect(operand ?? '').not.toContain('--help');
+		},
+	);
+
+	it('scopes fish help suggestions to exact paths', () => {
+		const script = runCompletion({ shell: 'fish' }).stdout;
+		expect(script).toContain(`"lore help skill progress"' -a 'show record remove clear'`);
+		const help = script.split('\n').find((line) => line.includes(' -l help '));
+		expect(help).toContain('"lore project add"');
+		expect(help).toContain('"lore skill progress clear"');
+		expect(script).toContain('not contains -- help (commandline -opc)[2]; and ');
+	});
+
+	it('produces syntactically valid scripts for available shells', () => {
+		for (const shell of COMPLETION_SHELLS) {
+			checkShell(shell, ['-n'], runCompletion({ shell }).stdout);
+		}
 	});
 });

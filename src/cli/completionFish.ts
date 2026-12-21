@@ -2,6 +2,7 @@ import {
 	ADR_SUBS,
 	DISCOVERY_LIST,
 	FORMATS_LIST,
+	HELP_GROUPS,
 	PLATFORMS_LIST,
 	POLICY_SUBS,
 	PROGRESS_SUBS,
@@ -13,20 +14,39 @@ import {
 	TOP_COMMANDS,
 	TOP_OPTIONS,
 } from './completionData.ts';
+import { HELP_PATHS } from './help.ts';
+
+function complete(condition: string, spec: string): string {
+	return `complete -c lore -f -n '${condition}' ${spec}`;
+}
+
+// Keep ordinary operand and flag suggestions out of `lore help ...`.
+const COMMAND = 'not contains -- help (commandline -opc)[2]; and ';
 
 function flag(condition: string, name: string, extra = ''): string {
-	return `complete -c lore -f -n '${condition}' -l ${name}${extra ? ` ${extra}` : ''}`;
+	return complete(COMMAND + condition, `-l ${name}${extra ? ` ${extra}` : ''}`);
 }
 
 function option(condition: string, name: string): string {
-	return `complete -c lore -f -n '${condition}' -a '${name}'`;
+	return complete(COMMAND + condition, `-a '${name}'`);
+}
+
+function helpLines(): string[] {
+	const path = '(string join " " (commandline -opc))';
+	const topics = HELP_PATHS.map((name) => `"lore ${name}"`).join(' ');
+	return [
+		...HELP_GROUPS.map(({ prefix, choices }) =>
+			complete(`test ${path} = "lore ${prefix}"`, `-a '${choices}'`),
+		),
+		complete(`contains -- ${path} ${topics}`, "-l help -d 'Show command help'"),
+	];
 }
 
 /** Render static read-only fish completions without invoking commands at completion time. */
 export function renderFish(): string {
 	const topLines = [
-		...TOP_COMMANDS.map((cmd) => option('__fish_use_subcommand', cmd)),
-		...TOP_OPTIONS.map((opt) => option('__fish_use_subcommand', opt)),
+		...TOP_COMMANDS.map((cmd) => complete('__fish_use_subcommand', `-a '${cmd}'`)),
+		...TOP_OPTIONS.map((opt) => complete('__fish_use_subcommand', `-l ${opt.slice(2)}`)),
 	];
 	const subLines = [
 		option('__fish_seen_subcommand_from discovery; and not __fish_seen_subcommand_from set', 'set'),
@@ -169,11 +189,7 @@ export function renderFish(): string {
 			'experimental',
 			"-d 'Opt into experimental plugin'",
 		),
-		flag(
-			'__fish_seen_subcommand_from install restore; or __fish_seen_subcommand_from clear',
-			'apply',
-			"-d 'Apply changes'",
-		),
+		flag('__fish_seen_subcommand_from install restore clear', 'apply', "-d 'Apply changes'"),
 		flag('__fish_seen_subcommand_from status doctor', 'server', '-r'),
 		flag('__fish_seen_subcommand_from status doctor', 'client-config', '-r'),
 		flag('__fish_seen_subcommand_from status doctor', 'client-status-stdin'),
@@ -184,6 +200,7 @@ export function renderFish(): string {
 		'# Never modifies shell profiles or invokes external commands at completion time.',
 		'',
 		...topLines,
+		...helpLines(),
 		...subLines,
 		'',
 	].join('\n');

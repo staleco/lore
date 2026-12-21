@@ -5,6 +5,8 @@ import { completionArguments, type CompletionCommand } from './completion.ts';
 import { discoverArguments, type DiscoverCommand } from './discover.ts';
 import { type DocsCommand, docsArguments } from './docsCheck.ts';
 import { documentArguments, workspacePath, type DocumentCommand } from './documentArguments.ts';
+import { helpTopic } from './help.ts';
+import type { HelpTopic } from './helpTopics.ts';
 import { flags, UsageError } from './options.ts';
 import { type PolicyCommand, policyArguments } from './policy.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
@@ -26,7 +28,7 @@ const OPTIONS = {
 
 export type Command =
 	| { name: 'version'; json?: true }
-	| { name: 'help' }
+	| { name: 'help'; topic?: HelpTopic }
 	| { name: 'completion'; command: CompletionCommand }
 	| { name: 'client'; command: ClientCommand }
 	| { name: 'document'; command: DocumentCommand }
@@ -115,6 +117,10 @@ function parseDiagnostic(
 /** Validate the entire command before any target or client discovery. */
 export function parseCommand(argv: readonly string[]): Command {
 	const [name, ...args] = argv;
+	if (!argv.length || (!args.length && (name === 'help' || name === '--help')))
+		return { name: 'help' };
+	if (argv.at(-1) === '--help') return { name: 'help', topic: helpTopic(argv.slice(0, -1)) };
+	if (name === 'help') return { name: 'help', topic: helpTopic(args) };
 	if (name === 'status' || name === 'doctor') return parseDiagnostic(name, args);
 	if (name === 'search' || name === 'read' || name === 'list' || name === 'adr')
 		return { name: 'document', command: documentArguments(name, args) };
@@ -140,7 +146,5 @@ export function parseCommand(argv: readonly string[]): Command {
 		if (!args.length) return { name: 'version' };
 		if (args.length === 1 && args[0] === '--json') return { name: 'version', json: true };
 	}
-	if (!args.length && (name === 'help' || name === '--help' || !argv.length))
-		return { name: 'help' };
 	throw new UsageError('Unknown command or unexpected arguments.');
 }
