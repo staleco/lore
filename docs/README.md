@@ -10,6 +10,7 @@ separate milestones.
 | What features exist or are planned?                | [Features map](reference/features.md)                                                         |
 | What belongs in each module?                       | [Architecture overview](architecture/overview.md)                                             |
 | How do I install or remove the CLI?                | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
+| What does each key in `lore.config.json` do?       | [Project policy reference](reference/lore-config.md)                                          |
 | How do I check my installation?                    | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
 | How do I browse and read docs in CLI?              | [Browse, search and read docs](guides/browse-and-read-docs.md)                                |
 | How do I use the interactive TUI?                  | [Use the interactive Charm TUI](guides/charm-tui.md)                                          |

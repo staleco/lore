@@ -32,11 +32,9 @@ cannot supply or change the probe's binding.
 
 ## Example policy
 
-This synthetic policy sits alongside the `docs/` directory. All fields shown are required unless
-using flat decision directories. Limits must be positive safe integers and defaults cannot exceed
-their maxima. Only the `.md` extension is supported. `adr.directory` is a visible top-level name;
-`digits` is between 1 and 15. For flat decision directories without numbered range folders, set
-`"bucketSize": null` and omit `firstBucketStartsAtZero`.
+This synthetic policy sits alongside the `docs/` directory and groups decisions in folders of 25.
+See the [`lore.config.json` reference](../reference/lore-config.md) for each key, validation rules
+and a flat layout without numbered folders.
 
 ```json
 {

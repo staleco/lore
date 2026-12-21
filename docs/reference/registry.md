@@ -40,18 +40,18 @@ All fields except `discovery` are required. `lore init` creates an empty registr
 }
 ```
 
-| Field           | Contract                                                                                                                |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | Integer `1`, independent of the software version.                                                                       |
-| `discovery`     | Optional global preference: `"explicit"` (default) or `"assisted"` (opt-in CLI discovery).                              |
-| `projects`      | Up to 1,024 records. IDs and canonical policy paths must each be unique.                                                |
-| `id`            | 1–64 lowercase ASCII letters, digits or internal hyphens.                                                               |
-| `policyPath`    | Canonical absolute path to a [project policy](../architecture/configuration.md#example-policy) outside its served tree. |
-| `docsRoot`      | Canonical absolute directory resolved from the policy at registration, required to match on use.                        |
-| `readOnly`      | Boolean access preference. New entries default to `true`. Diagnostic probes always run read-only.                       |
-| `repositories`  | Up to 4,096 mappings, one per canonical directory path.                                                                 |
-| `path`          | Canonical absolute repository directory, supplied explicitly at link time.                                              |
-| `projectId`     | Exact ID of an existing project.                                                                                        |
+| Field           | Contract                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | Integer `1`, independent of the software version.                                                 |
+| `discovery`     | Optional global preference: `"explicit"` (default) or `"assisted"` (opt-in CLI discovery).        |
+| `projects`      | Up to 1,024 records. IDs and canonical policy paths must each be unique.                          |
+| `id`            | 1–64 lowercase ASCII letters, digits or internal hyphens.                                         |
+| `policyPath`    | Canonical absolute path to a [project policy](lore-config.md) outside its served tree.            |
+| `docsRoot`      | Canonical absolute directory resolved from the policy at registration, required to match on use.  |
+| `readOnly`      | Boolean access preference. New entries default to `true`. Diagnostic probes always run read-only. |
+| `repositories`  | Up to 4,096 mappings, one per canonical directory path.                                           |
+| `path`          | Canonical absolute repository directory, supplied explicitly at link time.                        |
+| `projectId`     | Exact ID of an existing project.                                                                  |
 
 Stored paths must be normalized, well-formed strings without control, formatting or line separator
 characters. Registry storage cannot overlap a registered root, policy or mapped directory. Lore

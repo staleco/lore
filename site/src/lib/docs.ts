@@ -38,7 +38,8 @@ export const CATEGORY_META: Record<DocCategory, CategoryMeta> = {
 		id: 'reference',
 		label: 'Reference',
 		code: '02',
-		description: 'CLI, registry, MCP compatibility and client inspection contracts.',
+		description:
+			'Project policy, CLI, registry, MCP compatibility and client inspection contracts.',
 		tone: 'iris',
 	},
 	architecture: {
