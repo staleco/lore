@@ -6,6 +6,7 @@ import { PROGRESS_STATUSES } from '../skills/progressTypes.ts';
 import { SKILL_TEMPLATE_FORMATS } from '../skills/templates.ts';
 import { parseCommand } from './arguments.ts';
 import { COMPLETION_SHELLS, completionArguments, runCompletion } from './completion.ts';
+import { HELP } from './help.ts';
 import { UsageError } from './options.ts';
 import { run } from './run.ts';
 
@@ -70,6 +71,45 @@ describe('lore completion', () => {
 		expect(runCompletion({ shell: 'fish' }).stdout).toContain(
 			"complete -c lore -f -n '__fish_use_subcommand'",
 		);
+	});
+
+	it('keeps every shell completion aligned with help flags and documented tokens', () => {
+		const flags = [...new Set(HELP.match(/--[a-z][a-z0-9-]*/g) ?? [])].sort();
+		expect(flags.length).toBeGreaterThan(30);
+		const tokens = [
+			'add',
+			'list',
+			'show',
+			'remove',
+			'set',
+			'read',
+			'next',
+			'template',
+			'check',
+			'progress',
+			'record',
+			'clear',
+			'apply',
+			'onboard',
+			'opencode',
+			'claude-code',
+			'codex',
+			'cursor',
+			'explicit',
+			'assisted',
+			'zsh',
+			'bash',
+			'fish',
+		];
+		for (const shell of COMPLETION_SHELLS) {
+			const script = runCompletion({ shell }).stdout;
+			for (const flag of flags) {
+				const present =
+					script.includes(flag) || (shell === 'fish' && script.includes(`-l ${flag.slice(2)}`));
+				expect(present, `${shell} missing ${flag}`).toBe(true);
+			}
+			for (const token of tokens) expect(script, `${shell} missing ${token}`).toContain(token);
+		}
 	});
 
 	it('produces syntactically valid bash and zsh scripts', () => {

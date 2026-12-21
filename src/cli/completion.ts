@@ -1,57 +1,29 @@
-import { SKILL_NAMES } from '../skills/catalog.ts';
-import { PROGRESS_STATUSES } from '../skills/progressTypes.ts';
-import { SKILL_TEMPLATE_FORMATS } from '../skills/templates.ts';
+import {
+	ADR_SUBS,
+	COMPLETION_SHELLS,
+	type CompletionShell,
+	DISCOVERY_LIST,
+	FORMATS_LIST,
+	PLATFORMS_LIST,
+	POLICY_SUBS,
+	PROGRESS_SUBS,
+	PROJECT_SUBS,
+	SHELLS_LIST,
+	SKILLS_LIST,
+	SKILL_SUBS,
+	STATUSES_LIST,
+	TOP_LIST,
+} from './completionData.ts';
+import { renderFish } from './completionFish.ts';
 import { UsageError } from './options.ts';
 import type { Output } from './output.ts';
 
-export const COMPLETION_SHELLS = ['zsh', 'bash', 'fish'] as const;
-
-export type CompletionShell = (typeof COMPLETION_SHELLS)[number];
+export { COMPLETION_SHELLS } from './completionData.ts';
+export type { CompletionShell } from './completionData.ts';
 
 export interface CompletionCommand {
 	readonly shell: CompletionShell;
 }
-
-const TOP_COMMANDS = [
-	'version',
-	'init',
-	'edit',
-	'discovery',
-	'discover',
-	'project',
-	'link',
-	'unlink',
-	'search',
-	'read',
-	'list',
-	'adr',
-	'docs',
-	'policy',
-	'skill',
-	'tui',
-	'install',
-	'restore',
-	'status',
-	'doctor',
-	'completion',
-	'help',
-] as const;
-
-const PLATFORMS = ['opencode', 'codex', 'claude-code', 'antigravity', 'cursor', 'vscode'] as const;
-const DISCOVERY_MODES = ['explicit', 'assisted'] as const;
-const PROJECT_SUBS = ['add', 'list', 'show', 'remove'] as const;
-const ADR_SUBS = ['list', 'read', 'next', 'template'] as const;
-const POLICY_SUBS = ['template', 'check'] as const;
-const SKILL_SUBS = ['list', 'show', 'template', 'progress'] as const;
-const PROGRESS_SUBS = ['show', 'record', 'remove', 'clear'] as const;
-
-const TOP_LIST = TOP_COMMANDS.join(' ');
-const PLATFORMS_LIST = PLATFORMS.join(' ');
-const DISCOVERY_LIST = DISCOVERY_MODES.join(' ');
-const SKILLS_LIST = SKILL_NAMES.join(' ');
-const FORMATS_LIST = SKILL_TEMPLATE_FORMATS.join(' ');
-const STATUSES_LIST = PROGRESS_STATUSES.join(' ');
-const SHELLS_LIST = COMPLETION_SHELLS.join(' ');
 
 function isCompletionShell(value: string): value is CompletionShell {
 	return (COMPLETION_SHELLS as readonly string[]).includes(value);
@@ -101,6 +73,8 @@ _lore() {
     'doctor:Run PASS/WARN/FAIL diagnostic checks'
     'completion:Print static shell completion script'
     'help:Print Lore CLI usage'
+    '--version:Print Lore CLI version'
+    '--help:Print Lore CLI usage'
   )
 
   if (( CURRENT == 2 )); then
@@ -300,49 +274,6 @@ _lore_completions() {
 
 complete -F _lore_completions lore
 `;
-}
-
-function renderFish(): string {
-	const topLines = TOP_COMMANDS.map(
-		(cmd) => `complete -c lore -f -n '__fish_use_subcommand' -a '${cmd}'`,
-	);
-	const subLines = [
-		`complete -c lore -f -n '__fish_seen_subcommand_from discovery; and not __fish_seen_subcommand_from set' -a 'set'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from discovery; and __fish_seen_subcommand_from set' -a '${DISCOVERY_LIST}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from project; and not __fish_seen_subcommand_from ${PROJECT_SUBS.join(' ')}' -a '${PROJECT_SUBS.join(' ')}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from adr; and not __fish_seen_subcommand_from ${ADR_SUBS.join(' ')}' -a '${ADR_SUBS.join(' ')}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and not __fish_seen_subcommand_from ${POLICY_SUBS.join(' ')}' -a '${POLICY_SUBS.join(' ')}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from docs; and not __fish_seen_subcommand_from check' -a 'check'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from docs; and __fish_seen_subcommand_from check' -l errors-only -d 'Show only error findings'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l docs-root -r`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l flat`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from policy; and __fish_seen_subcommand_from template' -l bucket-size -r`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and not __fish_seen_subcommand_from ${SKILL_SUBS.join(' ')}' -a '${SKILL_SUBS.join(' ')}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from show template' -a '${SKILLS_LIST}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from progress; and not __fish_seen_subcommand_from ${PROGRESS_SUBS.join(' ')}' -a '${PROGRESS_SUBS.join(' ')}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from tui; and not __fish_seen_subcommand_from onboard' -a 'onboard'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from install restore' -a 'opencode'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from completion' -a '${SHELLS_LIST}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from status doctor' -l platform -r -a '${PLATFORMS_LIST}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from template' -l format -r -a '${FORMATS_LIST}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from skill; and __fish_seen_subcommand_from record' -l status -r -a '${STATUSES_LIST}'`,
-		`complete -c lore -f -n '__fish_seen_subcommand_from version discovery project search read list adr docs policy skill status doctor' -l json -d 'Emit unstyled JSON'`,
-		`complete -c lore -n '__fish_seen_subcommand_from search read list adr docs skill tui status discover' -l workspace -r -a '(__fish_complete_directories)'`,
-		`complete -c lore -n '__fish_seen_subcommand_from search read list adr docs skill tui status' -l project -r`,
-		`complete -c lore -n '__fish_seen_subcommand_from project docs policy tui status doctor' -l config -r`,
-		`complete -c lore -n '__fish_seen_subcommand_from project docs policy tui status doctor' -l root -r -a '(__fish_complete_directories)'`,
-		`complete -c lore -n '__fish_seen_subcommand_from tui' -l debug -d 'Emit sanitized stderr debug logs'`,
-		`complete -c lore -n '__fish_seen_subcommand_from install' -l experimental -d 'Opt into experimental plugin'`,
-		`complete -c lore -n '__fish_seen_subcommand_from install restore clear' -l apply -d 'Apply changes'`,
-	];
-	return [
-		'# Static read-only fish completions for Lore (generated by `lore completion fish`).',
-		'# Never modifies shell profiles or invokes external commands at completion time.',
-		'',
-		...topLines,
-		...subLines,
-		'',
-	].join('\n');
 }
 
 /** Render a static read-only completion script for the requested shell. */
