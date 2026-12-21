@@ -152,9 +152,9 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 
 ## Policy commands
 
-Scaffold a starter `lore.config.json` to stdout or validate an existing project policy and its
-documentation root offline before registering a project. Neither command writes files, touches the
-developer registry or launches MCP probes.
+Print a starter [`lore.config.json`](lore-config.md) to stdout or validate an existing project
+policy and its documentation root offline before registering a project. Neither command writes
+files, touches the developer registry or launches MCP probes.
 
 ```sh
 lore policy template > /example/atlas/lore.config.json

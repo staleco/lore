@@ -21,6 +21,7 @@ export function buildFlagshipNav(currentPath: string): NavGroup[] {
 			heading: 'Reference',
 			items: [
 				{ label: 'CLI commands', href: '/cli/', active: currentPath === '/cli/' },
+				{ label: 'lore.config.json', href: '/docs/reference/lore-config/' },
 				{ label: 'MCP contract', href: '/mcp/', active: currentPath === '/mcp/' },
 				{ label: 'Client compatibility', href: '/clients/', active: currentPath === '/clients/' },
 				{ label: 'All Markdown docs', href: '/docs/', active: currentPath === '/docs/' },

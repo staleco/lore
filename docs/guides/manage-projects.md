@@ -10,8 +10,8 @@ edit `projects.json` directly.
 
 ## Register once
 
-Before registering a new project, you can scaffold and validate its policy file offline without
-touching the registry:
+Before registering a new project, you can scaffold and validate its
+[`lore.config.json`](../reference/lore-config.md) offline without touching the registry:
 
 ```sh
 lore policy template --docs-root ./docs > /example/atlas/lore.config.json
