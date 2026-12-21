@@ -381,9 +381,9 @@ advice on stderr, while exit `2` usage errors and aborted runs keep stdout empty
 | Command                                            | JSON payload shape                                                                                                             |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `lore version --json`                              | `{ name, version }`                                                                                                            |
-| `lore list ... --json`, `lore adr list ... --json` | `{ docs, returned, totalMatched, truncated, appliedLimit }`                                                                    |
-| `lore search ... --json`                           | `{ query, results, returnedFiles, totalMatchedFiles, truncated, appliedLimit, appliedMaxMatchesPerFile }`                      |
-| `lore read ... --json`, `lore adr read ... --json` | `{ path, frontmatter, content, totalLines, startLine, endLine, bytes }`                                                        |
+| `lore list ... --json`, `lore adr list ... --json` | `{ docs, returned, totalMatched }`                                                                                             |
+| `lore search ... --json`                           | `{ query, results, totalMatchedFiles }`                                                                                        |
+| `lore read ... --json`, `lore adr read ... --json` | `{ path, category, frontmatter, content, totalLines, startLine, endLine }`                                                     |
 | `lore adr next ... --json`                         | `{ highestNumber, nextNumber, bucketDirectory, suggestedPathPrefix }`                                                          |
 | `lore adr template TITLE ... --json`               | `{ number, slug, suggestedPath, bucketDirectory, title, date, status, content }`                                               |
 | `lore docs check ... --json`                       | `{ ok, totalDocs, findings, truncated, totals: { errors, warnings } }` _(emitted on exit 0/1 completed audits; no host paths)_ |
