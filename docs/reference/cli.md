@@ -50,7 +50,8 @@ exclude a hostile process racing each operation.
 
 - `version` or `--version` prints `lore` and the package version, for example `lore 0.1.0`.
 - `completion (zsh | bash | fish)` prints a static read-only shell completion script to stdout
-  without modifying shell profiles or requiring a registry (for example,
+  covering commands, subcommands, options, top-level `--version`/`--help` and synced enum choices
+  across all three shells without modifying shell profiles or requiring a registry (for example,
   `source <(lore completion zsh)` or saving to your shell's completion directory).
 - `status` reports the running Node version, availability of this checkout's MCP entrypoint and
   evidence for the requested checks. With no options it inspects only the local installation.
