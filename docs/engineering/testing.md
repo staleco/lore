@@ -31,9 +31,12 @@ macOS. Neither environment should require a client, a machine registry or a sibl
 - `pnpm test:integration` runs the [Node entrypoint](../../src/mcp/server.ts) from an unrelated
   directory and checks stdout, stderr, failure handling and shutdown.
 - `pnpm test:compatibility` checks [tool contracts](../../tests/compatibility/mcpContract.test.ts),
-  [stabilization recovery](../../tests/compatibility/stabilization.test.ts) and
-  [CLI/registry/MCP contract freeze](../../tests/compatibility/contractFreeze.test.ts) against
-  independent expectations for read-only and writable projects.
+  [stabilization recovery](../../tests/compatibility/stabilization.test.ts),
+  [CLI/registry/MCP contract freeze](../../tests/compatibility/contractFreeze.test.ts) and the
+  [CLI JSON contract](../../tests/compatibility/cliJsonContract.test.ts) against independent
+  expectations for read-only and writable projects. The
+  [stabilization readiness ledger](../plans/stabilization.md) maps these suites to the Phase 7/8
+  exit criteria and outstanding external evidence.
 - `node tests/verification/mcp/dualConsentWrite.ts --synthetic` runs a standalone disposable
   dual-consent `write_doc` / `edit_doc` and read-only denial check with sanitized JSON output.
 - `pnpm test:isolation` includes the engine suite and

@@ -5,47 +5,48 @@ locally, or read any Markdown file here directly. See the [repository overview](
 what runs today. The design below describes the approved direction. Implementation and adoption have
 separate milestones.
 
-| Question                              | Read                                                                                          |
-| ------------------------------------- | --------------------------------------------------------------------------------------------- |
-| What features exist or are planned?   | [Features map](reference/features.md)                                                         |
-| What belongs in each module?          | [Architecture overview](architecture/overview.md)                                             |
-| How do I install or remove the CLI?   | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
-| How do I check my installation?       | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
-| How do I browse and read docs in CLI? | [Browse, search and read docs](guides/browse-and-read-docs.md)                                |
-| How do I use the interactive TUI?     | [Use the interactive Charm TUI](guides/charm-tui.md)                                          |
-| Can I try two projects without setup? | [Disposable CLI walkthrough](guides/manual-opencode.md)                                       |
-| What can a probe verify?              | [Diagnostic evidence](architecture/diagnostics.md)                                            |
-| How do I inspect a registration?      | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
-| How do I check a Claude Code file?    | [Claude Code registration and connection](reference/claude-code.md)                           |
-| How do I check Antigravity settings?  | [Antigravity registration](reference/antigravity.md)                                          |
-| How do I check a Cursor file?         | [Cursor registration](reference/cursor.md)                                                    |
-| How do I check a VS Code file?        | [Portable and editor-managed registrations](reference/vscode.md)                              |
-| Which clients can I install?          | [Client compatibility](reference/client-compatibility.md)                                     |
-| How is client readiness assessed?     | [Verification plan and evidence record](plans/client-verification.md)                         |
-| How can I try Lore in OpenCode?       | [Experimental global installation](guides/opencode-adapter.md)                                |
-| What blocks automated verification?   | [OpenCode isolation on Intel macOS](plans/opencode-isolation.md)                              |
-| What would a live OpenCode run test?  | [Planned OpenCode verification](guides/verify-opencode.md)                                    |
-| How do I preview or restore?          | [OpenCode adapter](guides/opencode-adapter.md)                                                |
-| How does the plugin select a project? | [Client integrations](architecture/client-integrations.md)                                    |
-| How do I link repositories?           | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
-| How does the global registry work?    | [Understand and edit the registry](guides/registry-design.md)                                 |
-| Which project owns a workspace?       | [Select a workspace](guides/workspace-selection.md)                                           |
-| How are mappings protected?           | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
-| How do I try a local server?          | [Local MCP walkthrough](guides/local-mcp-server.md)                                           |
-| How does a request reach the engine?  | [MCP server](architecture/mcp-server.md)                                                      |
-| How do I use the internal engine?     | [Document engine](architecture/document-engine.md)                                            |
-| Who chooses the project and policy?   | [Configuration and ownership](architecture/configuration.md)                                  |
-| When must access be denied?           | [Security and isolation](architecture/security-and-isolation.md)                              |
-| Why did we choose this design?        | [Architecture decision records](decisions/README.md)                                          |
-| How do I change the code?             | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
-| How do GitHub Actions workflows work? | [GitHub Actions workflows](guides/github-workflows.md)                                        |
-| How do I publish the docs site?       | [Publish with GitHub Pages](guides/github-pages.md)                                           |
-| How do I demonstrate correctness?     | [Testing](engineering/testing.md) and [performance baselines](engineering/performance.md)     |
-| Which methods and tools can I call?   | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
-| What is the personal MVP?             | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                            |
-| What skills could Lore offer?         | [Onboarding, learning and code review proposal](plans/developer-enablement.md)                |
-| How does the Charm TUI work?          | [Charm TUI and terminal design plan](plans/charm-tui.md)                                      |
-| What comes next?                      | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                  |
+| Question                                           | Read                                                                                          |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| What features exist or are planned?                | [Features map](reference/features.md)                                                         |
+| What belongs in each module?                       | [Architecture overview](architecture/overview.md)                                             |
+| How do I install or remove the CLI?                | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
+| How do I check my installation?                    | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
+| How do I browse and read docs in CLI?              | [Browse, search and read docs](guides/browse-and-read-docs.md)                                |
+| How do I use the interactive TUI?                  | [Use the interactive Charm TUI](guides/charm-tui.md)                                          |
+| Can I try two projects without setup?              | [Disposable CLI walkthrough](guides/manual-opencode.md)                                       |
+| What can a probe verify?                           | [Diagnostic evidence](architecture/diagnostics.md)                                            |
+| How do I inspect a registration?                   | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
+| How do I check a Claude Code file?                 | [Claude Code registration and connection](reference/claude-code.md)                           |
+| How do I check Antigravity settings?               | [Antigravity registration](reference/antigravity.md)                                          |
+| How do I check a Cursor file?                      | [Cursor registration](reference/cursor.md)                                                    |
+| How do I check a VS Code file?                     | [Portable and editor-managed registrations](reference/vscode.md)                              |
+| Which clients can I install?                       | [Client compatibility](reference/client-compatibility.md)                                     |
+| How is client readiness assessed?                  | [Verification plan and evidence record](plans/client-verification.md)                         |
+| How can I try Lore in OpenCode?                    | [Experimental global installation](guides/opencode-adapter.md)                                |
+| What blocks automated verification?                | [OpenCode isolation on Intel macOS](plans/opencode-isolation.md)                              |
+| What would a live OpenCode run test?               | [Planned OpenCode verification](guides/verify-opencode.md)                                    |
+| How do I preview or restore?                       | [OpenCode adapter](guides/opencode-adapter.md)                                                |
+| How does the plugin select a project?              | [Client integrations](architecture/client-integrations.md)                                    |
+| How do I link repositories?                        | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
+| How does the global registry work?                 | [Understand and edit the registry](guides/registry-design.md)                                 |
+| Which project owns a workspace?                    | [Select a workspace](guides/workspace-selection.md)                                           |
+| How are mappings protected?                        | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
+| How do I try a local server?                       | [Local MCP walkthrough](guides/local-mcp-server.md)                                           |
+| How does a request reach the engine?               | [MCP server](architecture/mcp-server.md)                                                      |
+| How do I use the internal engine?                  | [Document engine](architecture/document-engine.md)                                            |
+| Who chooses the project and policy?                | [Configuration and ownership](architecture/configuration.md)                                  |
+| When must access be denied?                        | [Security and isolation](architecture/security-and-isolation.md)                              |
+| Why did we choose this design?                     | [Architecture decision records](decisions/README.md)                                          |
+| How do I change the code?                          | [Contributing](../CONTRIBUTING.md) and [engineering standards](engineering/standards.md)      |
+| How do GitHub Actions workflows work?              | [GitHub Actions workflows](guides/github-workflows.md)                                        |
+| How do I publish the docs site?                    | [Publish with GitHub Pages](guides/github-pages.md)                                           |
+| How do I demonstrate correctness?                  | [Testing](engineering/testing.md) and [performance baselines](engineering/performance.md)     |
+| Which methods and tools can I call?                | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
+| What is the personal MVP?                          | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                            |
+| What skills could Lore offer?                      | [Onboarding, learning and code review proposal](plans/developer-enablement.md)                |
+| How does the Charm TUI work?                       | [Charm TUI and terminal design plan](plans/charm-tui.md)                                      |
+| What comes next?                                   | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                  |
+| What evidence is needed for stabilization and 1.0? | [Stabilization and 1.0 readiness](plans/stabilization.md)                                     |
 
 ## Maintaining these docs
 
