@@ -97,6 +97,11 @@ specific explicit authorization. The Git restrictions below always apply.
 
 ### Draft a commit message
 
+- When a user message begins with `draft` (such as `draft`, `draft staged`, or `draft focus on auth`), do not inspect git or write the message yourself. Immediately delegate the full prompt to the `commit-drafter` subagent.
+- If subagents aren't available continue to When Subagents aren't available instructions
+
+### When Subagents aren't available
+
 When the message begins with `draft`, inspect `git status`, `git diff` and `git diff --cached`.
 Account for relevant untracked files. Treat additional text as context. Return the draft in one
 copyable code block, with no commit command:
