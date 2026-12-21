@@ -9,7 +9,7 @@ installed `lore` command instead of `pnpm lore`.
 pnpm lore version
 pnpm lore status
 pnpm lore status --platform opencode
-pnpm lore doctor --config /absolute/path/to/atlas/lore.config.json
+pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 ```
 
 ## CLI setup
@@ -18,7 +18,8 @@ From the trusted checkout root, run `pnpm run install:cli` or `pnpm run uninstal
 read-only preview. Append `--apply` once to make the change. These scripts run without prompts. They
 exit `0` on success (including an already satisfied request), `1` on conflict or operational failure
 and `2` on extra arguments, duplicate or unknown flags. See the
-[first-run example](../../README.md#install-the-cli).
+[first-run example](../../README.md#install-the-cli) and the
+[Mac home folder layout](../guides/registry-design.md#find-your-home-folder).
 
 - **Install:** create missing `.local` and `bin` directories under `HOME`, then link
   `~/.local/bin/lore` to this checkout's executable `src/cli/main.ts`. Keep a private
@@ -91,18 +92,20 @@ where the project ID belongs.
 Search, list or read a [linked project's documentation](../guides/workspace-selection.md) or ADRs
 directly from the terminal. Every document command requires **exactly one** selector:
 `--workspace PATH` (an absolute directory in a linked checkout) or `--project ID` (a registered
-project ID).
+project ID). [Switch projects](../guides/workspace-selection.md) by changing that selector on the
+next command. Substitute documents and decision numbers that exist in your project.
 
 ```sh
-lore search "authentication" --workspace /example/dashboard
-lore read architecture/overview.md --workspace /example/dashboard
-lore list --category decisions --status accepted --project atlas
-lore adr list --status accepted --workspace /example/dashboard
-lore adr read 4 --project atlas
-lore adr next --project atlas
-lore adr template "Use retry queue" --project atlas
-lore docs check --workspace /example/dashboard
-lore docs check --config /example/atlas/lore.config.json --json
+lore search "authentication" --workspace "$HOME/Code/project-1/frontend"
+lore read hello.md --workspace "$HOME/Code/project-1/backend"
+lore read hello.md --project project-2
+lore list --category decisions --status accepted --project project-1
+lore adr list --status accepted --workspace "$HOME/Code/project-1/frontend"
+lore adr read 4 --project project-1
+lore adr next --project project-1
+lore adr template "Use retry queue" --project project-1
+lore docs check --workspace "$HOME/Code/project-1/frontend"
+lore docs check --config "$HOME/Code/project-1/documentation/lore.config.json" --json
 ```
 
 - **`search QUERY`** matches a case-insensitive literal substring in relative paths and lines,
@@ -112,8 +115,8 @@ lore docs check --config /example/atlas/lore.config.json --json
   reports how many it showed out of the total. `No matches.` is a successful result.
 - **`read DOCUMENT`** prints the Markdown including frontmatter. Use a path from search or list,
   relative to the documentation root, not the workspace. Omit the root directory itself. For
-  example, if the root is `/example/atlas/docs`, the example reads
-  `/example/atlas/docs/architecture/overview.md`. CRLF becomes LF. Lore preserves tabs and line
+  example, the backend read above opens `~/Code/project-1/documentation/docs/hello.md` in the
+  [example layout](../guides/manage-projects.md). CRLF becomes LF. Lore preserves tabs and line
   breaks in Markdown and replaces terminal control characters in displayed text.
 - **`list [--category NAME] [--status VALUE] [--limit N]`** lists visible Markdown documents with
   optional case-insensitive category and frontmatter status filters. Each line prints the relative
@@ -152,6 +155,11 @@ exhausted ADR sequence or file over the policy byte limit exits `1` with empty s
 
 ## Project initialization
 
+**Development checkout:** project file creation and `--registry-only` are unreleased. On the
+`v0.1.0` release tag, `lore init` only prepares the registry.
+[Create project files manually](../guides/registry-design.md#create-the-project-files) before
+`project add` on that release.
+
 Run `lore init` in the directory that should contain `lore.config.json`. It uses that exact
 directory without looking for a Git root. The directory must be separate from private registry
 storage. `pnpm lore init` from the Lore checkout targets Lore itself.
@@ -159,7 +167,7 @@ storage. `pnpm lore init` from the Lore checkout targets Lore itself.
 ```sh
 lore init
 lore policy check --config "$PWD/lore.config.json"
-lore project add atlas --config "$PWD/lore.config.json" --repo "$PWD"
+lore project add project-1 --config "$PWD/lore.config.json" --repo "$PWD"
 ```
 
 - `init` creates or validates the [private registry](registry.md). It creates a missing policy using
@@ -189,8 +197,9 @@ files, touches the developer registry or launches MCP probes.
 lore policy template
 lore policy template --docs-root ./documentation --bucket-size 25
 lore policy template --json
-lore policy check --config /example/atlas/lore.config.json
-lore policy check --config /example/atlas/lore.config.json --root /example/atlas/docs --json
+lore policy check --config "$HOME/Code/project-1/documentation/lore.config.json"
+lore policy check --config "$HOME/Code/project-1/documentation/lore.config.json" \
+  --root "$HOME/Code/project-1/documentation/docs" --json
 ```
 
 - **`policy template [--docs-root PATH] [--flat | --bucket-size N] [--json]`** prints a valid
@@ -218,14 +227,14 @@ progress under developer-owned storage
 ```sh
 lore skill list
 lore skill show onboard
-lore skill show learn --project atlas --focus idempotency
-lore skill show review --workspace /example/dashboard --focus staged
+lore skill show learn --project project-1 --focus idempotency
+lore skill show review --workspace "$HOME/Code/project-1/frontend" --focus staged
 lore skill template review --format slash-command
-lore skill template onboard --format agent-skill --project atlas --json
-lore skill progress show --project atlas
-lore skill progress record idempotency --status in-progress --notes "Reviewed ADR 0004" --project atlas
-lore skill progress remove idempotency --project atlas
-lore skill progress clear --project atlas --apply
+lore skill template onboard --format agent-skill --project project-1 --json
+lore skill progress show --project project-1
+lore skill progress record idempotency --status in-progress --notes "Reviewed ADR 0004" --project project-1
+lore skill progress remove idempotency --project project-1
+lore skill progress clear --project project-1 --apply
 ```
 
 - **`skill list`** lists available built-in skills (`onboard`, `learn`, `review`) with one-line
@@ -273,11 +282,11 @@ logging.
 
 ```sh
 pnpm run build:tui
-lore tui --workspace /example/dashboard
-lore tui --project atlas
-lore tui --config /example/atlas/lore.config.json
+lore tui --workspace "$HOME/Code/project-2/dashboard"
+lore tui --project project-1
+lore tui --config "$HOME/Code/project-1/documentation/lore.config.json"
 lore tui onboard
-lore tui onboard --workspace /example/dashboard
+lore tui onboard --workspace "$HOME/Code/project-2/dashboard"
 ```
 
 - **Browse mode** requires **exactly one** selector (`--workspace PATH`, `--project ID` or
@@ -347,11 +356,13 @@ too many arguments exit `2`.
 invalid, or when `--prompt` is passed without an interactive TTY. Without `--prompt`, `discover`
 never writes to `projects.json`. With `--prompt`, only an explicit `y`/`yes` confirmation registers
 a read-only project or links the checkout and verifies the resulting binding; declining or
-interrupting leaves the registry untouched. For example, after `lore init` in `/example/atlas`:
+interrupting leaves the registry untouched.
+
+For explicit registration after `lore init` in `~/Code/project-1/documentation`:
 
 ```sh
-lore project add atlas --config /example/atlas/lore.config.json \
-  --repo /example/atlas --repo /example/dashboard
+lore project add project-1 --config "$HOME/Code/project-1/documentation/lore.config.json" \
+  --repo "$HOME/Code/project-1/documentation" --repo "$HOME/Code/project-1/frontend"
 ```
 
 Both paths must exist. On success, `lore project list` shows two links for a new project. Aliases of
@@ -408,16 +419,16 @@ Diagnostics check for a regular policy file of at most 1 MiB before binding. Rel
 values resolve from the canonical policy file. A missing or conflicting root prevents the probe.
 Choose at most one of `--config`, `--project` and `--workspace`. Without a selector, the binding is
 `unspecified` and the probe is `untested`, even when an inspected registration specifies a policy.
-`pnpm lore status --project atlas` rechecks the stored policy and root. If either is unavailable or
-has changed location, the command exits `1` without a probe. It can also inspect one client. The
+`pnpm lore status --project project-1` rechecks the stored policy and root. If either is unavailable
+or has changed location, the command exits `1` without a probe. It can also inspect one client. The
 stored preference, client command arguments and observed probe access are separate facts.
 
-`pnpm lore status --workspace /example/dashboard/src` checks a linked checkout or nested directory
-using the [resolution rules](../architecture/configuration.md#resolution-contract). Relative paths,
-`..` or `.git` components and mixed selectors are usage errors. Missing directories, ambiguous links
-and failed verification exit `1` without probing or reporting an inferred ID. A successful binding
-reports the project ID and registered mode. The probe itself is always read-only. See
-[workspace troubleshooting](../guides/workspace-selection.md#resolve-a-failure).
+`pnpm lore status --workspace "$HOME/Code/project-2/dashboard/src"` checks a linked checkout or
+nested directory using the [resolution rules](../architecture/configuration.md#resolution-contract).
+Relative paths, `..` or `.git` components and mixed selectors are usage errors. Missing directories,
+ambiguous links and failed verification exit `1` without probing or reporting an inferred ID. A
+successful binding reports the project ID and registered mode. The probe itself is always read-only.
+See [workspace troubleshooting](../guides/workspace-selection.md#resolve-a-failure).
 
 ## Results and exit status
 
@@ -465,7 +476,7 @@ Mutating, interactive and shell-script commands (`init`, `edit`, `discovery set`
 | `1`  | Operational failure or failed check. Any completed checks remain visible in the report.        |
 | `2`  | Invalid command or options. Usage guidance goes to stderr before any target inspection.        |
 
-For example, `pnpm lore status --root /example/atlas/docs` exits `2`. Supply `--config` as well to
-assert that root. A valid probe reports `MCP probe: available`, five tools and
+For example, `pnpm lore status --root "$HOME/Code/project-1/documentation/docs"` exits `2`. Supply
+`--config` as well to assert that root. A valid probe reports `MCP probe: available`, five tools and
 `Probe mode: read-only`. An observed version mismatch fails the command even if the process
 responded. See [troubleshooting](../guides/troubleshooting.md) for partial results and timeouts.

@@ -7,7 +7,7 @@ unexpectedly empty registry can mean a different configuration directory.
 ## Interrupted or conflicting update
 
 1. Let any active writer finish. `projects.lock` is exclusive. Lore never expires it based on age.
-2. Run `pnpm lore project list` and `pnpm lore project show atlas` with the intended ID. Readers can
+2. Run `lore project list` and `lore project show project-1` with the intended ID. Readers can
    inspect a valid registry even while a lock exists. A failure during cleanup can occur after
    publication; inspect the result before retrying.
 3. If a lock persists, establish that no process is writing and verify ownership. Preserve a private
@@ -19,7 +19,7 @@ unexpectedly empty registry can mean a different configuration directory.
    before removing only the confirmed abandoned staging name. If uncertain, restore a known good
    private copy instead.
 5. Retry the original operation, then inspect the selected record and run
-   `pnpm lore status --project atlas`.
+   `lore status --project project-1`.
 
 ## Invalid, unsafe or newer registry
 

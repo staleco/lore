@@ -15,14 +15,14 @@
 
 		<div class="bp-row">
 			<div class="bp-node">
-				<span class="mono-label text-muted">Checkout 01</span>
-				<span class="mono-code text-ink">lore/</span>
-				<span class="bp-sub">Owns docs/ + lore.config.json</span>
+				<span class="mono-label text-muted">Project 1</span>
+				<span class="mono-code text-ink">frontend/</span>
+				<span class="bp-sub">Shares docs with backend/ and mobile/</span>
 			</div>
 			<div class="bp-node bp-node--iris">
-				<span class="mono-label text-iris">Checkout 02 + 03</span>
-				<span class="mono-code text-ink">atlas/ + dashboard/</span>
-				<span class="bp-sub">2 repos → 1 Atlas policy</span>
+				<span class="mono-label text-iris">Project 2</span>
+				<span class="mono-code text-ink">api/</span>
+				<span class="bp-sub">Shares docs with website/ and dashboard/</span>
 			</div>
 		</div>
 
@@ -43,7 +43,7 @@
 			</div>
 			<span class="mono-code text-ink">~/.config/lore/projects.json</span>
 			<span class="bp-sub">
-				Pins policyPath + canonical docsRoot; rechecked on every session start.
+				Each linked folder selects one project’s policy and docs.
 			</span>
 		</div>
 
@@ -63,12 +63,12 @@
 					Session A · Read-only
 				</span>
 				<span class="mono-code">lore_&lt;a1f8&gt;</span>
-				<span class="bp-sub">5 tools → Lore docs</span>
+				<span class="bp-sub">5 tools → Project 1 docs</span>
 			</div>
 			<div class="bp-node bp-node--dark-iris">
 				<span class="mono-label text-rose">Session B · Read-only</span>
 				<span class="mono-code">lore_&lt;9c2e&gt;</span>
-				<span class="bp-sub">5 tools → Atlas docs</span>
+				<span class="bp-sub">5 tools → Project 2 docs</span>
 			</div>
 		</div>
 	</div>

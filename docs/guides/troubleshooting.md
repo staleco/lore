@@ -1,7 +1,50 @@
 # Diagnose a local Lore setup
 
-Start from the Lore checkout with the [pinned tools](../../CONTRIBUTING.md#local-setup). Run the
-checks separately to see which step failed. They require no running client and make no repairs.
+## Command not found
+
+If Terminal says `command not found: lore`, check the installed command directly:
+
+```sh
+command -v node
+command -v lore
+ls -l "$HOME/.local/bin/lore"
+"$HOME/.local/bin/lore" version
+```
+
+If the last command works but `lore version` fails or runs another copy, check aliases and try this
+in the current Terminal window:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+command -v lore
+lore version
+```
+
+Expect the path inside your home folder's `.local/bin`. To keep that PATH in new interactive zsh
+windows, add the `export` line once to `~/.zshrc` in your editor and open a new window. The
+installer doesn't edit shell settings. For a missing link,
+[install the CLI](../../README.md#quick-start). If the link points to a moved checkout, see
+[setup recovery](../reference/cli.md#cli-setup).
+
+## Missing files or permissions
+
+- **`lore init` didn't create project files:** the tagged `v0.1.0` release only initializes
+  `projects.json`. [Create the policy and docs](registry-design.md#create-the-project-files). On the
+  development checkout check `pwd` and whether you used `--registry-only`.
+- **Missing or empty registry:** run `echo "${XDG_CONFIG_HOME:-$HOME/.config}/lore"` in each
+  terminal. Confirm both use the same directory before creating anything.
+- **Unsafe registry:**
+  [check ownership and permissions](registry-design.md#verify-permissions-and-links). The private
+  folder needs `0700`, its file `0600`. Check for symlinks or an enclosing checkout. Preserve an
+  existing registry and follow [recovery](registry-recovery.md) before retrying.
+- **Unexpected project:** run `lore status --workspace "$PWD"`. Compare the result with
+  `lore project show project-1` and `lore project show project-2`.
+  [Switch by ID](workspace-selection.md) for a one-off read. Only change the link if the folder
+  itself belongs to the wrong group.
+
+For deeper checks, start from the Lore checkout with the
+[pinned tools](../../CONTRIBUTING.md#local-setup). Run the checks separately to see which step
+failed. They require no running client and make no repairs.
 
 ## 1. Check the checkout
 
@@ -17,11 +60,10 @@ and an untested probe are expected at this step.
 
 ## 2. Test the project independently
 
-Prepare the [synthetic Atlas project](local-mcp-server.md#prepare-a-read-only-project) or use a
-trusted policy. Substitute its absolute path:
+Prepare [Project 1](manage-projects.md) or use a trusted policy. Substitute its absolute path:
 
 ```sh
-pnpm lore doctor --config /absolute/path/to/atlas/lore.config.json
+pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 ```
 
 Look for the responding `lore` version, matching versions, five tools, read-only mode and zero
@@ -31,7 +73,7 @@ failures. Read the first failed check alongside its stderr guidance:
   [required fields](../architecture/configuration.md#example-policy) and the directory relative to
   the policy. A supplied `--root` must identify the same directory.
 - **Launch or exit:** check the entrypoint, policy and root again. They must still be available when
-  the child starts. Retry with the small Atlas fixture to isolate a project-specific failure.
+  the child starts. Retry with the small example project to isolate a project-specific failure.
 - **Timeout or output limit:** the child has been stopped. Check local disk responsiveness and the
   size of the project's catalog and conventions against the
   [probe limits](../architecture/diagnostics.md#probe-lifecycle).
@@ -43,8 +85,8 @@ failures. Read the first failed check alongside its stderr guidance:
 
 ## 3. Check a named project
 
-If a direct probe works but `pnpm lore status --project atlas` fails, check the intended home,
-`pnpm lore project list` and `pnpm lore project show atlas`. Compare both stored paths with the
+If a direct probe works but `pnpm lore status --project project-1` fails, check the intended home,
+`pnpm lore project list` and `pnpm lore project show project-1`. Compare both stored paths with the
 policy you tested. A stale binding cannot silently follow a new root. See
 [registry recovery](registry-recovery.md) for missing directories, conflicts or interrupted writes.
 

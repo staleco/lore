@@ -9,9 +9,11 @@ directory, outside the tree it serves. Repository mappings and `readOnly` belong
 
 ## Complete example
 
-For a project with an existing `atlas/docs/` directory, save this as `atlas/lore.config.json`. It
-uses the starter limits, excludes two paths and keeps architecture decision records (ADRs) in one
-directory.
+For [the two-project walkthrough](../guides/manage-projects.md), save this as
+`~/Code/project-1/documentation/lore.config.json` and
+`~/Code/project-2/documentation/lore.config.json` when creating new policies by hand. Each owner
+needs its own `docs/` directory. This example uses the starter limits, excludes two paths and keeps
+architecture decision records (ADRs) in one directory. Customize each policy independently.
 
 ```json
 {
@@ -49,7 +51,8 @@ comments or trailing commas. Lore trims string values and rejects blank values a
 
 **String.** The existing directory containing the documents. Lore resolves relative paths from the
 real location of the policy file, regardless of where you run the command. In the example, `./docs`
-means `atlas/docs/`, and the document path `guides/start.md` refers to `atlas/docs/guides/start.md`.
+means `~/Code/project-1/documentation/docs/` for Project 1. Reading `hello.md` through Project 2
+instead opens `~/Code/project-2/documentation/docs/hello.md`.
 
 The loader also accepts an absolute directory, but a relative path keeps the policy portable.
 `lore policy template --docs-root` accepts only a relative subdirectory. A registered root or an

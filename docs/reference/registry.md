@@ -1,11 +1,11 @@
 # Registry format
 
-**Implemented (local pre-1.0).** `lore init --registry-only` creates `projects.json` in
+**Development checkout.** `lore init --registry-only` creates `projects.json` in
 `$XDG_CONFIG_HOME/lore` or `~/.config/lore` when `XDG_CONFIG_HOME` is unset or empty. Bare
 `lore init` also [prepares the current project](cli.md#project-initialization). Use an absolute
 registry location without `.`, `..` or `.git` components. Lore does not create a preferences file.
-See the [management commands](cli.md#registry-commands) and
-[walkthrough](../guides/manage-projects.md).
+On the `v0.1.0` release tag, bare `lore init` initializes only the registry. See the
+[management commands](cli.md#registry-commands) and [walkthrough](../guides/manage-projects.md).
 
 ## Storage requirements
 
@@ -21,7 +21,11 @@ See the [management commands](cli.md#registry-commands) and
 ## Schema version 1
 
 All fields except `discovery` are required. `lore init` creates an empty registry with
-`"discovery": "explicit"` and empty `projects` and `repositories` arrays.
+`"discovery": "explicit"` and empty `projects` and `repositories` arrays. Here is a single project
+with two links. For the
+[complete two-project example](../guides/registry-design.md#complete-two-project-registry), keep
+both projects and all their links in the same file. Replace `/Users/example` with your actual home
+path.
 
 ```json
 {
@@ -29,15 +33,15 @@ All fields except `discovery` are required. `lore init` creates an empty registr
 	"discovery": "explicit",
 	"projects": [
 		{
-			"id": "atlas",
-			"policyPath": "/example/atlas/lore.config.json",
-			"docsRoot": "/example/atlas/docs",
+			"id": "project-1",
+			"policyPath": "/Users/example/Code/project-1/documentation/lore.config.json",
+			"docsRoot": "/Users/example/Code/project-1/documentation/docs",
 			"readOnly": true
 		}
 	],
 	"repositories": [
-		{ "path": "/example/atlas", "projectId": "atlas" },
-		{ "path": "/example/dashboard", "projectId": "atlas" }
+		{ "path": "/Users/example/Code/project-1/documentation", "projectId": "project-1" },
+		{ "path": "/Users/example/Code/project-1/frontend", "projectId": "project-1" }
 	]
 }
 ```

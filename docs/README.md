@@ -1,9 +1,17 @@
 # Lore documentation
 
-Run `pnpm run docs:dev` (see the [documentation site](../site/README.md)) to browse rendered docs
-locally, or read any Markdown file here directly. See the [repository overview](../README.md) for
-what runs today. The design below describes the approved direction. Implementation and adoption have
-separate milestones.
+## Start here on macOS
+
+1. [Install the CLI and verify your first read](../README.md#quick-start).
+2. [Set up Project 1 and Project 2](guides/manage-projects.md). Give each group of repositories its
+   own shared docs. Prefer an editor? [Create the files by hand](guides/registry-design.md) with a
+   complete `projects.json` example.
+3. [Switch projects or use both at once](guides/workspace-selection.md) from Terminal, the TUI or an
+   MCP client.
+4. [Browse and search](guides/browse-and-read-docs.md) or
+   [troubleshoot setup](guides/troubleshooting.md).
+
+## Find a guide or reference
 
 | Question                                           | Read                                                                                          |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -52,6 +60,9 @@ separate milestones.
 | What evidence is needed for stabilization and 1.0? | [Stabilization and 1.0 readiness](plans/stabilization.md)                                     |
 
 ## Maintaining these docs
+
+Run `pnpm run docs:dev` (see the [documentation site](../site/README.md)) to browse rendered docs
+locally, or read any Markdown file here directly.
 
 The [Astro documentation site](../site/README.md) (`@staleco/lore-site`) renders the five flagship
 pages (`index`, `getting-started`, `cli`, `mcp` and `clients`) alongside the allowlisted Markdown

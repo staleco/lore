@@ -31,13 +31,12 @@ const base = import.meta.env.BASE_URL;
 				<div class="hero-grid">
 					<div>
 						<h1 id="hero-heading" class="hero-title">
-							One knowledge base
-							<em>across every checkout.</em>
+							One set of docs
+							<em>per project.</em>
 						</h1>
 						<p class="lead">
-							Lore lets developers and coding assistants consult the same project Markdown from
-							multiple repositories. Documentation stays in the checkout that owns it — with
-							automatic project selection, confined reads, and zero manual switching.
+							Share Markdown across a project’s repositories. Keep other projects separate on
+							the same Mac. Choose a project by name or use the folder you’re working in.
 						</p>
 						<div class="cta-row">
 							<a class="btn btn--primary" href={withBase('/getting-started/', base)}>Get started →</a>
@@ -77,12 +76,12 @@ const base = import.meta.env.BASE_URL;
 				<div class="section-header">
 					<div class="card-topbar">
 						<span class="mono-label text-cobalt">02 / Concurrent workspaces</span>
-						<span class="mono-label text-muted">Verified in OpenCode v2.5.1 · MVP 6A</span>
+						<a class="mono-label text-muted" href={withBase('/clients/#evidence', base)}>OpenCode v2.5.1 evidence · MVP 6A</a>
 					</div>
 					<h2 id="concurrent-heading">Two open projects. Zero manual switching.</h2>
 				</div>
 				<p class="lead">
-					Open two ordinary terminals in different linked checkouts at the same time. Both query the
+					In this example, two terminals in different linked checkouts query the
 					exact same path (<code>decisions/0004-ownership.md</code>) through Lore’s account-wide
 					plugin — each returns only its own project’s decision.
 				</p>
@@ -91,8 +90,8 @@ const base = import.meta.env.BASE_URL;
 					<article class="surface-card">
 						<div class="card-topbar">
 							<div>
-								<h3 class="card-heading">Terminal 01 — Lore</h3>
-								<span class="mono-label text-muted">Workspace: /example/lore</span>
+								<h3 class="card-heading">Terminal 01 — Project 1</h3>
+								<span class="mono-label text-muted">Workspace: ~/Code/project-1/frontend</span>
 							</div>
 							<StatusBadge tone="verified">lore_&lt;a1f8&gt; · Connected</StatusBadge>
 						</div>
@@ -125,8 +124,8 @@ const base = import.meta.env.BASE_URL;
 					<article class="surface-card surface-card--iris">
 						<div class="card-topbar">
 							<div>
-								<h3 class="card-heading">Terminal 02 — Atlas (synthetic)</h3>
-								<span class="mono-label text-muted">Workspace: /example/atlas</span>
+								<h3 class="card-heading">Terminal 02 — Project 2</h3>
+								<span class="mono-label text-muted">Workspace: ~/Code/project-2/api</span>
 							</div>
 							<StatusBadge tone="iris">lore_&lt;9c2e&gt; · Connected</StatusBadge>
 						</div>
@@ -149,7 +148,7 @@ const base = import.meta.env.BASE_URL;
 							<h4>ADR 0004 — Map ownership</h4>
 							<p>
 								The cartography team owns the base map and its layer schemas. Repeat reads in
-								Terminal 01 stayed bound to Lore.
+								Terminal 01 still return Project 1’s decision.
 							</p>
 						</div>
 					</article>
@@ -166,6 +165,7 @@ const base = import.meta.env.BASE_URL;
 						<span class="mono-label text-muted">macOS · Node.js 24.20.0 · pnpm 12.5.1</span>
 					</div>
 					<h2 id="quickstart-heading">Install once. Link each checkout once.</h2>
+					<a href={withBase('/getting-started/', base)}>Follow the two-project walkthrough →</a>
 				</div>
 
 				<div class="steps-grid">
@@ -176,14 +176,13 @@ const base = import.meta.env.BASE_URL;
 						</div>
 						<h3 class="card-heading">Install the CLI on macOS</h3>
 						<p>
-							Link <code>~/.local/bin/lore</code> from your trusted Lore checkout.
-							The npm package is planned.
+							From your trusted development checkout, install dependencies and preview the link.
+							Review it, then run <code>pnpm run install:cli --apply</code>.
 						</p>
 						<TerminalCard
 							title="Setup · Zsh"
 							code={`pnpm install --frozen-lockfile
-pnpm run install:cli --apply
-lore version`}
+pnpm run install:cli`}
 						/>
 					</article>
 
@@ -192,18 +191,15 @@ lore version`}
 							<span class="mono-label text-iris">Step 02</span>
 							<span class="mono-label text-muted">Local only</span>
 						</div>
-						<h3 class="card-heading">Register &amp; link repositories</h3>
+						<h3 class="card-heading">Prepare Project 1</h3>
 						<p>
-							Run <code>lore init</code> in the documentation owner’s root. Review
-							<code>lore.config.json</code> before linking the checkouts.
+							Create a practice folder and review the generated policy. On the tagged
+							<code>v0.1.0</code> release, <a href={withBase('/docs/guides/registry-design/', base)}>create the files manually</a>.
 						</p>
 						<TerminalCard
 							title="Registry · Zsh"
-							code={`cd /atlas
-lore init
-lore project add atlas \\
-  --config /atlas/lore.config.json \\
-  --repo /atlas --repo /dashboard`}
+							code={`mkdir -p "$HOME/Code/project-1/documentation"
+cd "$HOME/Code/project-1/documentation" && lore init`}
 						/>
 					</article>
 
@@ -212,17 +208,16 @@ lore project add atlas \\
 							<span class="mono-label text-rose">Step 03</span>
 							<span class="mono-label text-muted">Local only</span>
 						</div>
-						<h3 class="card-heading">Verify &amp; open OpenCode</h3>
+						<h3 class="card-heading">Register &amp; verify</h3>
 						<p>
-							Probe any workspace read-only from the CLI or opt into the experimental global
-							OpenCode plugin.
+							In <code>documentation/</code>, register the owner. Expect <code>Project: project-1</code>.
+							Next, <a href={withBase('/docs/guides/manage-projects/', base)}>link other repositories and Project 2</a>.
 						</p>
 						<TerminalCard
 							title="Verify · Zsh"
-							code={`lore status --workspace /dashboard
-lore install opencode --experimental \\
-  --apply
-lore search "ownership" --workspace "$PWD"`}
+							code={`lore project add project-1 \\
+  --config "$PWD/lore.config.json" --repo "$PWD"
+lore status --workspace "$PWD"`}
 						/>
 					</article>
 				</div>
@@ -294,7 +289,7 @@ lore search "ownership" --workspace "$PWD"`}
 					<div class="stack">
 						<TerminalCard
 							title="Stdio MCP · JSON-RPC 2.0"
-							code={`$ node src/mcp/server.ts --workspace /example/dashboard
+							code={`$ node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"
 
 → {"method":"initialize","params":{"protocolVersion":"2025-06-18"}}
 ← serverInfo: { name: "lore", version: "${LORE_VERSION}" }

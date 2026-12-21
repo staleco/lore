@@ -1,31 +1,93 @@
-# Select a project from a workspace
+# Switch between projects
 
-Use a checkout directory or an existing directory inside it to select the project's documentation.
-The developer or launcher supplies the absolute path. Lore does not infer it from the terminal, the
-client's launch directory or a status snapshot.
+After [registering both projects](manage-projects.md), choose the docs you want for each command.
+There is no global active project. **Switching does not require editing `projects.json`, unlinking a
+repository or running `init` again.**
+
+## Choose by name from anywhere
+
+```sh
+lore project list
+lore read hello.md --project project-1
+lore read hello.md --project project-2
+```
+
+The first read prints `Hello from Project 1`; the second prints `Hello from Project 2`. This also
+works from an unlinked folder. For example, while working in Project 1's frontend you can consult
+Project 2's docs with `lore list --project project-2` without changing the frontend's link.
+
+## Choose by folder
+
+In one Terminal tab:
+
+```sh
+cd "$HOME/Code/project-1/frontend"
+lore status --workspace "$PWD"
+lore read hello.md --workspace "$PWD"
+```
+
+In a second tab, or in the same tab to switch:
+
+```sh
+cd "$HOME/Code/project-2/api"
+lore status --workspace "$PWD"
+lore read hello.md --workspace "$PWD"
+```
+
+`cd` changes the shell's directory. `--workspace "$PWD"` passes that directory to Lore explicitly.
+The first tab can keep reading Project 1 while the second reads Project 2. For `list`, `search` and
+`read`, use exactly one of `--workspace` and `--project`. A bare `lore status` checks only the
+installation.
 
 ## Verify a link
 
-First [register Atlas and link the dashboard](manage-projects.md). From the Lore checkout,
-substitute the absolute path to an existing dashboard directory:
+You can also pass an absolute path without changing directories:
 
 ```sh
-pnpm lore status --workspace /example/dashboard/src
+lore status --workspace "$HOME/Code/project-1/backend"
 ```
 
-Expect `Project: atlas`, `Registry binding: verified`, five tools and `Probe mode: read-only`. The
-command checks the stored policy and documentation root. It does not change the mapping or the
+Expect `Project: project-1`, `Registry binding: verified`, five tools and `Probe mode: read-only`.
+The command checks the stored policy and documentation root. It does not change the mapping or the
 client's active project.
+
+## Use different folders in one repository
+
+For a monorepo with these two existing app folders, leave `~/Code/monorepo` and `apps/` unlinked:
+
+```sh
+lore link project-1 --repo "$HOME/Code/monorepo/apps/frontend"
+lore link project-2 --repo "$HOME/Code/monorepo/apps/website"
+```
+
+Open the relevant app folder as your workspace. Within the same checkout, a parent link to a
+different project makes selection ambiguous. A single folder can belong to only one project. To
+change that association permanently, [transfer its link](manage-projects.md#remove-one-association).
+
+## Switch in the terminal UI or an MCP client
+
+- **[Charm TUI](charm-tui.md):** open `lore tui --project project-1`. Quit with `q`, then run
+  `lore tui --project project-2`, or open the second browser in another terminal.
+- **Workspace-aware client:** open the linked folder for the other project and start a fresh session
+  there. For the experimental OpenCode plugin, follow
+  [keep projects separate](opencode-adapter.md#keep-projects-separate).
+- **Fixed MCP launch:** change the launcher's `--workspace` path (or its explicit `--config` policy)
+  and restart the server. A running server stays with the project it started with; changing
+  directories or running a CLI probe cannot redirect it.
 
 ## Start a server
 
+From the Lore checkout, each line below is a separate read-only server launch. Use different
+terminals to run both:
+
 ```sh
-node src/mcp/server.ts --workspace /example/dashboard/src
+node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"
+node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"
 ```
 
-The server waits silently for [stdio messages](local-mcp-server.md#exchange-messages). It serves the
-documentation tree registered for Atlas, even if the dashboard has its own `docs/` directory. An
-alias can identify the same checkout. Each separate worktree needs its own link.
+Each server waits silently for [stdio messages](local-mcp-server.md#exchange-messages). The first
+serves Project 1's registered docs, even if the frontend has its own `docs/` directory. An alias can
+identify the same checkout. Each separate worktree needs its own link.
 
 Workspace sessions start read-only. Only a project registered with `project add --read-write` can
 also accept `--read-write` at launch. Edits then affect the registered documentation checkout. Stop

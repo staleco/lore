@@ -16,11 +16,19 @@ every document command:
 
 - **`--workspace PATH`** resolves an absolute directory inside a linked checkout (for example
   `--workspace "$PWD"` from your shell). Useful when working inside a shared or secondary checkout
-  such as `/example/dashboard`.
+  such as `~/Code/project-2/dashboard`.
 - **`--project ID`** selects a registered project directly by ID from anywhere on your machine,
   without needing to sit inside a linked repository.
 
-Supplying neither selector or both together exits `2` before reading the registry.
+Supplying neither selector or both together exits `2` before reading the registry. Try the same
+filename in both [example projects](manage-projects.md#check-both-projects):
+
+```sh
+lore read hello.md --project project-1
+lore read hello.md --project project-2
+```
+
+For the examples below, substitute paths and ADR numbers that exist in your own docs.
 
 ## Search and read Markdown
 
@@ -29,7 +37,7 @@ lines:
 
 ```sh
 lore search "authentication" --workspace "$PWD"
-lore search "retry" --project atlas
+lore search "retry" --project project-1
 ```
 
 Lore prints each matching relative path with one-based line numbers and clamped snippets, bounded by
@@ -40,7 +48,7 @@ Read a document by its path relative to the project's `docsRoot` (omit the `docs
 
 ```sh
 lore read architecture/overview.md --workspace "$PWD"
-lore read guides/setup.md --project atlas
+lore read guides/setup.md --project project-1
 ```
 
 Line endings are normalized to LF and terminal control characters are replaced before display.
@@ -50,8 +58,8 @@ Line endings are normalized to LF and terminal control characters are replaced b
 Browse a project's accessible documents without knowing exact filenames:
 
 ```sh
-lore list --project atlas
-lore list --category decisions --status accepted --project atlas
+lore list --project project-1
+lore list --category decisions --status accepted --project project-1
 lore list --status proposed --limit 20 --workspace "$PWD"
 ```
 
@@ -67,18 +75,18 @@ whether it uses numbered bucket subdirectories or flat files.
 
 ```sh
 # List ADRs in the project's configured ADR directory
-lore adr list --project atlas
+lore adr list --project project-1
 lore adr list --status accepted --workspace "$PWD"
 
 # Read a single ADR by short or zero-padded number
-lore adr read 4 --project atlas
+lore adr read 4 --project project-1
 lore adr read 0004 --workspace "$PWD"
 
 # Preview the highest number, next padded ID and filename prefix
-lore adr next --project atlas
+lore adr next --project project-1
 
 # Scaffold a policy-compliant ADR Markdown template to stdout (read-only)
-lore adr template "Use retry queue" --project atlas
+lore adr template "Use retry queue" --project project-1
 ```
 
 ### Bucketed vs. flat ADR paths
@@ -100,9 +108,9 @@ Run a confined read-only integrity check across a project's visible Markdown doc
 writing files or invoking Git:
 
 ```sh
-lore docs check --project atlas
+lore docs check --project project-1
 lore docs check --workspace "$PWD" --errors-only
-lore docs check --config /example/atlas/lore.config.json --json
+lore docs check --config "$HOME/Code/project-1/documentation/lore.config.json" --json
 ```
 
 Lore checks unreadable/oversized files, unclosed frontmatter, broken internal Markdown links and
@@ -117,9 +125,9 @@ When output is piped, redirected or run with `NO_COLOR=1`, Lore emits plain unst
 `--json` on supported read-only commands for unstyled UTF-8 JSON stdout:
 
 ```sh
-NO_COLOR=1 lore adr list --status accepted --project atlas
-lore list --project atlas --json
-lore read decisions/0004-ownership.md --project atlas | less
+NO_COLOR=1 lore adr list --status accepted --project project-1
+lore list --project project-1 --json
+lore read decisions/0004-ownership.md --project project-1 | less
 ```
 
 ## Common errors and recovery

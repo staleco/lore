@@ -39,15 +39,18 @@ Launch the browser with **one explicit selector** in an interactive terminal:
 lore tui --workspace "$PWD"
 
 # By registered project ID from anywhere
-lore tui --project atlas
+lore tui --project project-1
 
 # Directly against a policy file (with optional root assertion)
-lore tui --config /example/atlas/lore.config.json
-lore tui --config /example/atlas/lore.config.json --root /example/atlas/docs
+lore tui --config "$HOME/Code/project-1/documentation/lore.config.json"
+lore tui --config "$HOME/Code/project-1/documentation/lore.config.json" \
+  --root "$HOME/Code/project-1/documentation/docs"
 ```
 
 Lore verifies the read-only binding before spawning `lore-tui`. An unlinked checkout, ambiguous
-mapping or invalid policy fails closed with exit `1`.
+mapping or invalid policy fails closed with exit `1`. To [switch projects](workspace-selection.md),
+quit with `q` and launch `lore tui --project project-2`. For side-by-side reading, keep the first
+browser open and launch the other in a separate terminal.
 
 ### Keybindings
 
@@ -82,7 +85,7 @@ To register a new project or link checkouts without memorizing CLI flags, run:
 
 ```sh
 lore tui onboard
-lore tui onboard --workspace /example/dashboard
+lore tui onboard --workspace "$HOME/Code/project-2/dashboard"
 ```
 
 When `--workspace PATH` is supplied and opt-in assisted discovery is enabled
@@ -114,7 +117,7 @@ Append `--debug` to either mode to emit sanitized Charm `Log` diagnostics (MCP l
 tool names, durations and wizard step status) to stderr:
 
 ```sh
-lore tui --project atlas --debug 2>/tmp/lore-tui-debug.log
+lore tui --project project-1 --debug 2>/tmp/lore-tui-debug.log
 lore tui onboard --debug 2>/tmp/lore-tui-debug.log
 ```
 

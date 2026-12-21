@@ -95,17 +95,24 @@ const toc = [
 				<StatusBadge tone="rose">7 tools · Opt-in</StatusBadge>
 				<h3 class="card-heading">Read-write (Dual Consent)</h3>
 				<ul class="card-list">
-					<li>Requires <code>readOnly: false</code> in <code>projects.json</code>.</li>
+					<li>Workspace launches require <code>readOnly: false</code> in <code>projects.json</code>.</li>
 					<li>Also requires explicit <code>--read-write</code> flag at start.</li>
 					<li>Writes directly to source tree; never invokes Git.</li>
 				</ul>
 			</article>
 		</div>
 
+		<p>
+			From the Lore checkout, run one launch per terminal. Each server waits for its client and
+			keeps the same project until exit. To switch, restart with the other workspace.
+		</p>
 		<TerminalCard
-			title="Stdio entrypoint · Node 24"
-			code={`node src/mcp/server.ts --workspace /example/dashboard
-node src/mcp/server.ts --config /example/atlas/lore.config.json --read-write`}
+			title="Project 1 · Read-only"
+			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"`}
+		/>
+		<TerminalCard
+			title="Project 2 · Read-only"
+			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"`}
 		/>
 	</section>
 

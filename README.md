@@ -19,9 +19,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-141726?style=for-the-badge)](LICENSE)
 
 <p>
-	<strong
-		>Search, read, and maintain one project's Markdown docs and ADRs across every checkout</strong
-	><br>
+	<strong>Share each project's Markdown docs and ADRs across its repositories</strong><br>
 	without cloud sync, copied files, background daemons, or manual MCP switching.
 </p>
 
@@ -84,29 +82,70 @@ for full-screen docs, ADRs, audits, skills, and onboarding.
 
 ## Quick start
 
-**macOS only.** Use **Node.js 24** ([`.node-version`](.node-version)) and **pnpm**
-([`package.json`](package.json)) from a trusted Lore checkout. The
-[npm package](docs/plans/npm-distribution.md) is planned. Install the local command once:
+Install Lore **once per Mac account**. Register each set of docs once, then link the repositories
+that use it. Your private `~/.config/lore/projects.json` remembers which folders belong to which
+project. The policy and Markdown stay in the repository that owns them.
+
+### 1. Install the command
+
+On macOS, clone this repository to a permanent folder such as `~/Code/lore` if you haven't already.
+Open Terminal there. The installer links to this checkout. Use [Node.js 24.20.0](.node-version) and
+[pnpm 12.5.1](package.json). The [npm package](docs/plans/npm-distribution.md) is planned.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm run install:cli --apply   # preview first without --apply
+pnpm run install:cli
 ```
 
-From the root of the project that owns your documentation, run:
+Review the preview, then install and check the command:
 
 ```sh
-lore init
-lore policy check --config "$PWD/lore.config.json"
-lore project add atlas --config "$PWD/lore.config.json" --repo "$PWD"
-lore status --workspace "$PWD"
-lore list --workspace "$PWD"
+pnpm run install:cli --apply
+command -v lore
+lore version
 ```
 
-`lore init` creates `lore.config.json` and `docs/` if missing and initializes your private registry.
-Review the policy's exclusions before registering. Replace `atlas` with your project ID. To try
-Lore's own [docs](docs/README.md), stay in the Lore checkout and use `lore` as the ID. Existing
-files are preserved. Use `lore init --registry-only` for account setup from any directory.
+Expect the path to `~/.local/bin/lore` and the package version. If your shell can't find it,
+[check your PATH](docs/guides/troubleshooting.md#command-not-found).
+
+### 2. Set up your first project
+
+Already have several repositories? Go straight to the
+[two-project walkthrough](docs/guides/manage-projects.md) or
+[create the files by hand](docs/guides/registry-design.md). For a first read from a new folder, use
+the development checkout:
+
+```sh
+mkdir -p "$HOME/Code/project-1/documentation"
+cd "$HOME/Code/project-1/documentation" && lore init
+```
+
+Check that you're in `documentation/`. `lore init` creates a missing `lore.config.json`, `docs/` and
+your private registry. Review `excludedPaths` in the policy. Create `docs/hello.md` in a text editor
+with the line `Hello from Project 1`.
+
+**Tagged `v0.1.0`:** `lore init` only initializes the registry.
+[Create the project files manually](docs/guides/registry-design.md#create-the-project-files) and
+skip `lore policy check`. Both checkouts can report `0.1.0`.
+
+### 3. Register and read
+
+From `project-1/documentation/`, run:
+
+```sh
+lore policy check --config "$PWD/lore.config.json"
+lore project add project-1 --config "$PWD/lore.config.json" --repo "$PWD"
+lore status --workspace "$PWD"
+lore read hello.md --workspace "$PWD"
+```
+
+Expect `Project: project-1` and `Hello from Project 1`. From anywhere,
+`lore read hello.md --project project-1` reads the same file. Next,
+[add the other repositories and Project 2](docs/guides/manage-projects.md) and
+[switch between them](docs/guides/workspace-selection.md). You can also try Lore's own
+[docs](docs/README.md): from the Lore checkout run
+`lore project add lore --config "$PWD/lore.config.json" --repo "$PWD"` and
+`lore read README.md --project lore`.
 
 <details>
 <summary><strong>More workflows — multi-repo, skills, Charm TUI, and direct MCP</strong></summary>
@@ -118,10 +157,9 @@ lore policy check --config "$PWD/lore.config.json"
 lore docs check --config "$PWD/lore.config.json" --errors-only
 
 # Link multiple checkouts to one project policy
-lore project add atlas --config /example/atlas/lore.config.json \
-  --repo /example/atlas --repo /example/dashboard
-lore adr list --status accepted --project atlas
-lore adr template "Use retry queue" --project atlas
+lore link project-1 --repo "$HOME/Code/project-1/frontend" --repo "$HOME/Code/project-1/backend"
+lore adr list --status accepted --project project-1
+lore adr template "Use retry queue" --project project-1
 
 # Static shell completions (zsh, bash, fish)
 source <(lore completion zsh)
@@ -130,13 +168,13 @@ source <(lore completion zsh)
 lore skill show review --workspace "$PWD" --focus staged
 lore skill template review --format slash-command
 
-# Optional Go Charm v2 TUI (requires Go 1.26+)
+# From the Lore checkout: optional Go Charm v2 TUI (requires Go 1.26+)
 pnpm run build:tui
-lore tui --workspace "$PWD"    # views: 1 Docs · 2 ADRs · 3 Overview · 4 Skills
+lore tui --project project-1   # views: 1 Docs · 2 ADRs · 3 Overview · 4 Skills
 lore tui onboard
 
 # Direct stdio MCP server (read-only by default)
-node src/mcp/server.ts --workspace /example/dashboard
+node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"
 ```
 
 See [Manage projects](docs/guides/manage-projects.md),

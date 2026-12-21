@@ -76,8 +76,8 @@ const toc = [
 			<h2>Document &amp; diagnostic commands</h2>
 		</div>
 		<p>
-			Search and read Markdown directly from any linked checkout read-only, or inspect bindings and
-			client registrations.
+			Read by name with <code>lore list --project project-1</code> or by linked folder with
+			<code>lore list --workspace "$PWD"</code>. <a href={withBase('/docs/guides/workspace-selection/', import.meta.env.BASE_URL)}>Switch projects</a> on the next command.
 		</p>
 
 		<div class="ref-table">
@@ -197,8 +197,8 @@ const toc = [
 			<h2>Registry management</h2>
 		</div>
 		<p>
-			Register policies once and link multiple checkouts atomically. Repeat <code>--repo</code> to
-			add several repositories in one update.
+			<a href={withBase('/docs/guides/manage-projects/', import.meta.env.BASE_URL)}>Register each group once</a>.
+			Repeat <code>--repo</code> to add several repositories in one update.
 		</p>
 
 		<div class="ref-table">
@@ -207,7 +207,7 @@ const toc = [
 				<span>
 					Create or validate the private registry. By default, also create missing
 					<code>lore.config.json</code> and <code>docs/</code> in the current directory.
-					Use <code>--registry-only</code> to skip project files.
+					Use <code>--registry-only</code> to skip project files. Tagged v0.1.0: bare <code>init</code> only prepares the registry.
 				</span>
 				<span class="mono-label text-iris">Safe</span>
 			</div>
@@ -266,11 +266,10 @@ const toc = [
 
 		<TerminalCard
 			title="Multi-checkout linking · Zsh"
-			code={`lore link atlas --repo /example/atlas-web --repo /example/atlas-api
-lore project show atlas
-lore unlink --repo /example/atlas-api   # Documents stay untouched
-lore project remove atlas --unlink      # Atomically removes project + links
-lore edit                               # Validated $EDITOR save (mode 0600)`}
+			code={`lore link project-1 --repo "$HOME/Code/project-1/frontend" --repo "$HOME/Code/project-1/backend"
+lore link project-2 --repo "$HOME/Code/project-2/website" --repo "$HOME/Code/project-2/api"
+lore project list
+lore project show project-1`}
 		/>
 	</section>
 
@@ -280,8 +279,8 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 			<h2>Inside ~/.config/lore/projects.json</h2>
 		</div>
 		<p>
-			The registry is a normalized two-table JSON file stored outside your repositories so local
-			paths never leak into Git and one directory can belong to at most one project.
+			One private file lists all your projects and their folders.
+			<a href={withBase('/docs/guides/registry-design/', import.meta.env.BASE_URL)}>Create it manually on macOS with the complete two-project example.</a>
 		</p>
 
 		<div class="schema-blueprint">
@@ -295,7 +294,7 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 					<span class="mono-label text-muted">Unique: id &amp; policyPath</span>
 					<div class="schema-field">
 						<span class="mono-code text-ink">id</span>
-						<span class="bp-sub">Stable lowercase project slug (e.g. “atlas”)</span>
+						<span class="bp-sub">Stable lowercase project ID (e.g. “project-1”)</span>
 					</div>
 					<div class="schema-field">
 						<span class="mono-code text-ink">policyPath</span>
@@ -353,7 +352,7 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 			id="monorepo-linking"
 		>
 			Unambiguous automatic selection requires one project per workspace. In a monorepo, link app
-			subdirectories (<code>/example/monorepo/apps/atlas</code>) individually and leave the parent
+			subdirectories (<code>~/Code/monorepo/apps/frontend</code>) individually and leave the parent
 			unlinked so ancestors never conflict.
 		</DocCallout>
 	</section>
@@ -398,9 +397,9 @@ lore edit                               # Validated $EDITOR save (mode 0600)`}
 		<TerminalCard
 			title="Optional Charm TUI · Build & launch"
 			code={`pnpm run build:tui
-lore tui --project atlas     # Keys: 1-4 views (Docs/ADRs/Overview/Skills) · j/k move · / search · n ADR template · d audit findings · f focus · e template · p/d/X progress · t theme · ? help · q quit
+lore tui --project project-1  # Press q to quit, then run lore tui --project project-2
 lore tui onboard             # Guided Huh wizard with live policy check, preview and explicit confirmation
-lore tui onboard --workspace /example/dashboard  # Prefill from opt-in assisted discovery
+lore tui onboard --workspace "$HOME/Code/project-2/dashboard"  # Prefill from opt-in assisted discovery
 pnpm run demos:record -- --dry-run
 pnpm run demos:record -- --site   # Renders captures directly into site/public/demos/ (requires vhs + freeze)`}
 		/>

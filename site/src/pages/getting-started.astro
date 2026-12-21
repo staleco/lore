@@ -11,16 +11,17 @@ const base = import.meta.env.BASE_URL;
 const navGroups = buildFlagshipNav('/getting-started/');
 const toc = [
 	{ slug: 'install-cli', text: '01 Install the CLI' },
-	{ slug: 'init-registry', text: '02 Initialize project' },
-	{ slug: 'define-policy', text: '03 Review lore.config.json' },
-	{ slug: 'register-verify', text: '04 Register & verify' },
+	{ slug: 'init-registry', text: '02 Prepare two projects' },
+	{ slug: 'define-policy', text: '03 Create sample docs' },
+	{ slug: 'register-verify', text: '04 Link repositories' },
 	{ slug: 'expected-output', text: 'Expected output' },
+	{ slug: 'switch-projects', text: '05 Switch projects' },
 ];
 ---
 
 <DocsLayout
 	title="Getting Started — Lore documentation"
-	description="Install the Lore CLI, initialize your private local registry, define lore.config.json, and verify your first read-only project."
+	description="Install Lore on macOS, share docs across repositories, create your private registry and switch between two projects."
 	active="getting-started"
 	navGroups={navGroups}
 	toc={toc}
@@ -50,20 +51,20 @@ const toc = [
 	<header class="article-header">
 		<div class="coord-strip" style="margin-bottom: 0;">
 			<span class="mono-label text-cobalt">02 // Guide / Getting started</span>
-			<span class="mono-label text-muted">Est. 5 min · Local checkout only</span>
+			<span class="mono-label text-muted">macOS · Local checkout</span>
 		</div>
 
 		<div>
 			<h1 class="article-title">
 				Getting started
-				<span class="article-subtitle">from checkout to verified read.</span>
+				<span class="article-subtitle">one Mac, two shared projects.</span>
 			</h1>
 		</div>
 
 		<p class="lead">
-			Set up the pinned toolchain, initialize your private local registry, and verify your first
-			read-only project in under five minutes. Everything stays inside your repositories and home
-			directory.
+			Project 1 shares one set of docs across its frontend, backend and mobile app. Project 2
+			shares another across its website, API and dashboard. Install Lore once and choose which
+			docs to read by project name or folder.
 		</p>
 
 		<div class="margin-note" style="margin-left: 0;">
@@ -77,16 +78,16 @@ const toc = [
 				<div class="bp-sub">~/.local/bin/lore</div>
 			</div>
 			<div>
-				<span class="mono-label text-iris">02 / Init Project</span>
-				<div class="bp-sub">Policy + registry</div>
+				<span class="mono-label text-iris">02 / Prepare</span>
+				<div class="bp-sub">One private registry</div>
 			</div>
 			<div>
-				<span class="mono-label text-rose">03 / Pin Policy</span>
-				<div class="bp-sub">lore.config.json</div>
+				<span class="mono-label text-rose">03 / Add docs</span>
+				<div class="bp-sub">One policy per project</div>
 			</div>
 			<div>
-				<span class="mono-label text-emerald">04 / Verify Read</span>
-				<div class="bp-sub">5 tools · 3 prompts</div>
+				<span class="mono-label text-emerald">04–05 / Link &amp; read</span>
+				<div class="bp-sub">Two independent groups</div>
 			</div>
 		</div>
 	</header>
@@ -97,16 +98,27 @@ const toc = [
 			<h2>Install the CLI for your account</h2>
 		</div>
 		<p>
-			From a trusted, stable Lore checkout using Node.js 24.20.0 and pnpm 12.5.1, install
-			dependencies, preview the symlink destination, and apply it once.
+			Open Terminal in your trusted Lore checkout, for example <code>~/Code/lore</code>.
+			Check for Node.js 24.20.0 and pnpm 12.5.1, then install dependencies and preview the link.
 		</p>
 		<TerminalCard
 			title="Lore checkout · Zsh"
-			code={`pnpm install --frozen-lockfile
-pnpm run install:cli
-pnpm run install:cli --apply
-lore version   # Expect: lore ${LORE_VERSION}`}
+			code={`node --version
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm run install:cli`}
 		/>
+		<p>Check the destination, then apply the change once from the same folder.</p>
+		<TerminalCard
+			title="Install and verify · Zsh"
+			code={`pnpm run install:cli --apply
+command -v lore
+lore version`}
+		/>
+		<p>
+			Expect the path to <code>~/.local/bin/lore</code> and <code>lore {LORE_VERSION}</code>.
+			If Terminal can’t find the command, <a href={withBase('/docs/guides/troubleshooting/#command-not-found', base)}>check your PATH</a>.
+		</p>
 		<DocCallout tone="cobalt" label="Note · Preview by default & safe removal">
 			<code>install:cli</code> never writes without <code>--apply</code>. Setup links
 			<code>~/.local/bin/lore</code>, stores a private receipt, and leaves shell profiles and client
@@ -118,87 +130,100 @@ lore version   # Expect: lore ${LORE_VERSION}`}
 	<section class="doc-section" id="init-registry">
 		<div class="doc-section-heading">
 			<span class="mono-label text-iris">Step 02</span>
-			<h2>Initialize your project and private registry</h2>
+			<h2>Prepare two groups of repositories</h2>
 		</div>
 		<p>
-			Run <code>lore init</code> in the project that owns your documentation. It creates a missing
-			<code>lore.config.json</code> and the default <code>docs/</code> directory, preserving existing
-			files. It also initializes <code>~/.config/lore/projects.json</code> (mode <code>0600</code>).
-			Use <code>lore init --registry-only</code> for account setup alone.
+			<code>~</code> and <code>$HOME</code> refer to your Mac home folder. Press Shift-Command-H
+			in Finder to open it. Your private list of projects lives in
+			<code>~/.config/lore/projects.json</code> by default. Prefer a text editor?
+			<a href={withBase('/docs/guides/registry-design/', base)}>Create the files by hand</a>
+			instead, then skip to <a href="#switch-projects">switching projects</a>.
+		</p>
+		<DocCallout tone="iris" label="Check your checkout">
+			These commands use the development checkout. On the tagged <code>v0.1.0</code> release,
+			<code>lore init</code> creates only the registry. Use the manual guide above for that
+			release. Both checkouts can report <code>0.1.0</code>.
+		</DocCallout>
+		<p>
+			For a practice run, use unused folder names and project IDs. Ordinary folders work.
+			If you already have repositories, skip the mkdir commands and use their actual paths below.
 		</p>
 		<TerminalCard
-			title="Atlas checkout · Zsh"
-			code={`cd /example/atlas
-lore init
-lore doctor   # Confirms CLI, Node 24.20.0, and local server entrypoint`}
+			title="Example folders · Zsh"
+			code={`mkdir -p "$HOME/Code/project-1"/{documentation,frontend,backend,mobile}
+mkdir -p "$HOME/Code/project-2"/{documentation,website,api,dashboard}`}
+		/>
+		<p>
+			Run <code>lore init</code> only in each documentation owner. It prepares the private registry
+			and creates a missing <code>lore.config.json</code> and default <code>docs/</code> folder
+			there. Existing files are preserved.
+		</p>
+		<TerminalCard
+			title="Initialize the two owners · Zsh"
+			code={`cd "$HOME/Code/project-1/documentation" && lore init
+cd "$HOME/Code/project-2/documentation" && lore init`}
 		/>
 	</section>
 
 	<section class="doc-section" id="define-policy">
 		<div class="doc-section-heading">
 			<span class="mono-label text-rose">Step 03</span>
-			<h2>Review your project policy (lore.config.json)</h2>
+			<h2>Create a different hello.md in each project</h2>
 		</div>
 		<p>
-			Add <code>docs/hello.md</code> with “Hello Atlas” for the first read. Review exclusions before
-			registering. The starter uses flat ADR numbering and no exclusions. The example below shows
-			how to customize both.
-			See the <a href={withBase('/docs/reference/lore-config/', base)}>lore.config.json reference</a>
-			for each key and its accepted values.
+			Save these two plain-text files in your editor. Using the same filename makes it easy to see
+			which project Lore reads.
+		</p>
+		<ul>
+			<li><code>~/Code/project-1/documentation/docs/hello.md</code>: Hello from Project 1</li>
+			<li><code>~/Code/project-2/documentation/docs/hello.md</code>: Hello from Project 2</li>
+		</ul>
+		<p>
+			Review each <a href={withBase('/docs/reference/lore-config/', base)}>lore.config.json</a>.
+			The starter serves visible Markdown under <code>./docs</code>. Add any private subfolders to
+			<code>excludedPaths</code> before registering. Resolve any errors from these checks:
 		</p>
 		<TerminalCard
-			title="Check policy · Zsh"
-			code={`lore policy check --config /example/atlas/lore.config.json
-lore docs check --config /example/atlas/lore.config.json`}
-		/>
-		<TerminalCard
-			title="/example/atlas/lore.config.json"
-			meta="Policy outside docsRoot · JSON"
-			twilight
-			code={`{
-  "docsRoot": "./docs",
-  "allowedExtensions": [".md"],
-  "excludedPaths": ["private", "notes/scratch"],
-  "limits": {
-    "maxDocBytes": 65536,
-    "defaultListLimit": 10,
-    "maxListLimit": 25,
-    "defaultSearchLimit": 5,
-    "maxSearchLimit": 20,
-    "defaultMatchesPerFile": 2,
-    "maxMatchesPerFile": 5,
-    "maxLineSnippetChars": 120
-  },
-  "adr": {
-    "directory": "decisions",
-    "digits": 4,
-    "bucketSize": 25,
-    "firstBucketStartsAtZero": true
-  },
-  "categories": { "decisions": "Atlas design decisions" },
-  "conventions": ["Record the alternatives considered."]
-}`}
+			title="Check policies · Zsh"
+			code={`lore policy check --config "$HOME/Code/project-1/documentation/lore.config.json"
+lore policy check --config "$HOME/Code/project-2/documentation/lore.config.json"`}
 		/>
 	</section>
 
 	<section class="doc-section" id="register-verify">
 		<div class="doc-section-heading">
 			<span class="mono-label text-cobalt">Step 04</span>
-			<h2>Register checkouts &amp; verify a read</h2>
+			<h2>Link each repository to its shared docs</h2>
 		</div>
 		<p>
-			Register Atlas and link both checkouts in one atomic command. Then verify the binding from the
-			dashboard checkout and run a direct read-only query.
+			Use one <code>project add</code> per group. The policy goes after <code>--config</code>.
+			Give each existing folder that needs access its own <code>--repo</code>, including the
+			documentation owner if you want to work there too.
 		</p>
 		<TerminalCard
-			title="Register & verify · Zsh"
-			code={`lore project add atlas --config /example/atlas/lore.config.json \\
-  --repo /example/atlas --repo /example/dashboard
-lore status --workspace /example/dashboard
-lore docs check --workspace /example/dashboard
-lore read hello.md --workspace /example/dashboard
-lore skill show onboard --workspace /example/dashboard`}
+			title="Project 1 · Zsh"
+			code={`lore project add project-1 \\
+  --config "$HOME/Code/project-1/documentation/lore.config.json" \\
+  --repo "$HOME/Code/project-1/documentation" \\
+  --repo "$HOME/Code/project-1/frontend" \\
+  --repo "$HOME/Code/project-1/backend" \\
+  --repo "$HOME/Code/project-1/mobile"`}
 		/>
+		<TerminalCard
+			title="Project 2 · Zsh"
+			code={`lore project add project-2 \\
+  --config "$HOME/Code/project-2/documentation/lore.config.json" \\
+  --repo "$HOME/Code/project-2/documentation" \\
+  --repo "$HOME/Code/project-2/website" \\
+  --repo "$HOME/Code/project-2/api" \\
+  --repo "$HOME/Code/project-2/dashboard"`}
+		/>
+		<TerminalCard
+			title="Check the groups and the frontend · Zsh"
+			code={`lore project list
+lore status --workspace "$HOME/Code/project-1/frontend"`}
+		/>
+		<p>Look for four links per project. The frontend status should show Project 1:</p>
 
 		<div class="surface-card" id="expected-output">
 			<div class="card-topbar">
@@ -209,7 +234,7 @@ lore skill show onboard --workspace /example/dashboard`}
 				<div class="stack" style="gap: 0.5rem;">
 					<div class="kv-row">
 						<span class="text-muted">Project</span>
-						<span class="mono-code text-ink">atlas</span>
+						<span class="mono-code text-ink">project-1</span>
 					</div>
 					<div class="kv-row">
 						<span class="text-muted">Registered mode</span>
@@ -242,6 +267,30 @@ lore skill show onboard --workspace /example/dashboard`}
 			rejects the entire update without saving partial links. Inspect with
 			<code>lore project list</code>, fix the path, and retry.
 		</DocCallout>
+	</section>
+
+	<section class="doc-section" id="switch-projects">
+		<div class="doc-section-heading">
+			<span class="mono-label text-emerald">Step 05</span>
+			<h2>Switch projects without changing links</h2>
+		</div>
+		<p>
+			Choose by name from anywhere with <code>--project</code>, or pass a linked folder with
+			<code>--workspace</code>. Each command makes its own selection.
+		</p>
+		<TerminalCard
+			title="Read the same filename · Zsh"
+			code={`lore read hello.md --project project-1
+lore read hello.md --project project-2
+lore read hello.md --workspace "$HOME/Code/project-1/backend"
+lore read hello.md --workspace "$HOME/Code/project-2/api"`}
+		/>
+		<p>
+			Expect “Hello from Project 1”, then “Hello from Project 2”, twice in that order.
+			Inside a linked folder, use <code>lore list --workspace "$PWD"</code>.
+			See how to <a href={withBase('/docs/guides/workspace-selection/', base)}>use both projects at once</a>
+			or <a href={withBase('/docs/guides/manage-projects/#link-two-checkouts', base)}>link more repositories</a>.
+		</p>
 	</section>
 
 	<div class="rail-card rail-card--twilight" slot="right-card">
