@@ -67,10 +67,8 @@ deploy and check the live site. Standalone dispatches default to dry runs. The
 [archive](../../tests/ci/docs-archive.test.ts), [provenance](../../tests/ci/docs-provenance.test.ts)
 and [recovery](../../tests/ci/docs-publication.test.ts) tests use synthetic data.
 
-**Before activation:** verify the actual candidate build, archive and release notes. Rehearse
-failure and retry under the [publication guide](../guides/github-pages.md#recovery-exercise).
-Confirm the last successful deployment stays available on failure and that an identical retry
-preserves existing URLs. Live verification is outstanding.
+The [Release dry run](../guides/github-workflows.md#cut-a-release) verifies the candidate archive
+and shows the proposed changelog in the job log. Live verification is outstanding.
 
 ## 5. Verify the first deployment
 

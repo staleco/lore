@@ -29,7 +29,6 @@ function handoff() {
 		GITHUB_SHA: 'b'.repeat(40),
 		GITHUB_RUN_ATTEMPT: '1',
 		DRY_RUN: 'false',
-		DOCS_READY: 'true',
 		INCREMENT: 'MINOR',
 		RELEASE_TAG: version,
 		TESTED_COMMIT: snapshot.commit,
@@ -85,7 +84,7 @@ it('refuses publication even with an intact artifact when dispatch checks fail',
 		{ GITHUB_SHA: 'f'.repeat(40) },
 		{ INCREMENT: 'AUTO' },
 		{ DRY_RUN_CODE: '' },
-		{ DOCS_READY: 'false' },
+		{ GITHUB_RUN_ATTEMPT: '' },
 		{ GITHUB_RUN_ATTEMPT: '2' },
 	]) {
 		expect(() => verifyHandoff(target, { ...env, ...change })).toThrow();

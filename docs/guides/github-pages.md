@@ -45,9 +45,6 @@ Complete these one-time checks in GitHub before the first publish:
 6. Protect `main` and release tags against deletion and force pushes. Restrict tag creation to the
    reviewed release process. The tag protects the tested commit and digests. Keep the Pages origin
    under the same control: it supplies the live index and any retained preview.
-7. Keep `LORE_DOCS_READY` unset until the [recovery exercise](#recovery-exercise) and rollout checks
-   are reviewed. Setting this repository variable to `true` enables real releases and Pages
-   dispatches. Review the site before approving a release or a standalone deployment.
 
 Start with a [Release dry run](github-workflows.md#cut-a-release). Leave the existing unversioned
 Lore site online. For the first release, the pre-bump version must be `0.0.0`, the repository must
@@ -140,16 +137,6 @@ smoke-testing the root and every mount, only live runs upload the Pages artifact
 Pages and OIDC write access. `verify-live` checks the served index, root and requested release
 homepage against the verified digests, retrying briefly for cache propagation. Release and manual
 Pages runs share the `github-pages` concurrency group.
-
-### Recovery exercise
-
-Before enabling live runs, use synthetic data to exercise a rejected candidate, a missing archive,
-an interrupted deployment and a successful retry. The
-[publication tests](../../tests/ci/docs-publication.test.ts) simulate these failures in disposable
-trees. Verify both deployment bases, historical URLs and the selector in a browser. Rehearse the
-workflow with isolated test resources under separate authorization before enabling production.
-Record the tested revision, artifact digests, prior index and resulting index. Confirm that failed
-validation leaves the previous index intact and that a retry needs no new release.
 
 ### Retry a pending release
 

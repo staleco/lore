@@ -32,7 +32,7 @@ deployments are never interrupted.
 
 | Workflow                                                                             | Name                   | Triggers and inputs                                                                   | Branch / safety guard                                                             |
 | ------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`.github/workflows/release.yml`](../../.github/workflows/release.yml)               | `Release`              | `workflow_dispatch` (`dry_run`, `increment`, `dry_run_code`, `publish_docker`)        | Dry run on any branch; release needs `main`, a dry-run code and the recovery gate |
+| [`.github/workflows/release.yml`](../../.github/workflows/release.yml)               | `Release`              | `workflow_dispatch` (`dry_run`, `increment`, `dry_run_code`, `publish_docker`)        | Dry run on any branch; release requires a fresh `main` dispatch and matching code |
 | [`.github/workflows/publish-docker.yml`](../../.github/workflows/publish-docker.yml) | `Publish Docker image` | `workflow_call` from Release or `workflow_dispatch` (`dry_run` default `true`, `tag`) | Dry runs on any branch; publishing requires `main` and a stable release tag       |
 | [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)                   | `Publish Lore docs`    | `workflow_call` from Release or `workflow_dispatch` for checks, retries and previews  | Release dry runs on any branch; manual checks and deployments require `main`      |
 

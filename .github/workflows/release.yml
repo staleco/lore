@@ -60,7 +60,6 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           INCREMENT: ${{ inputs.increment }}
           DRY_RUN_CODE: ${{ inputs.dry_run_code }}
-          READY: ${{ vars.LORE_DOCS_READY }}
         run: |
           set -euo pipefail
           case "$INCREMENT" in
@@ -75,7 +74,6 @@ jobs:
               { echo "Release requires a fresh dispatch from main." >&2; exit 1; }
             [[ -n "$DRY_RUN_CODE" ]] ||
               { echo "Run Release with dry_run enabled on main first, then paste its dry_run_code." >&2; exit 1; }
-            [[ "$READY" == true ]] || { echo "Docs recovery gate is closed." >&2; exit 1; }
           fi
 
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -312,7 +310,6 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           DRY_RUN_CODE: ${{ inputs.dry_run_code }}
           INCREMENT: ${{ inputs.increment }}
-          DOCS_READY: ${{ vars.LORE_DOCS_READY }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"

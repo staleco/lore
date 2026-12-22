@@ -103,7 +103,7 @@ function setup(base = '/lore', initialRoot?: () => Response) {
 	return { ...repo, older, latest, run, deploy, smoke };
 }
 
-it('requires a fresh main dispatch, explicit booleans and recovery evidence for live writes', () => {
+it('allows live publication on a fresh main dispatch with explicit flags', () => {
 	const env = {
 		GITHUB_REF: 'refs/heads/main',
 		DOCS_TAG: request.tag,
@@ -113,19 +113,19 @@ it('requires a fresh main dispatch, explicit booleans and recovery evidence for 
 		GITHUB_RUN_ATTEMPT: '1',
 	};
 	expect(publicationRequest(env).publish).toBe(false);
-	expect(() => publicationRequest({ ...env, DRY_RUN: 'false' })).toThrow('approval');
-	const ready = { ...env, DRY_RUN: 'false', DOCS_READY: 'true' };
-	expect(publicationRequest(ready)).toEqual(request);
+	const live = { ...env, DRY_RUN: 'false' };
+	expect(publicationRequest(live)).toEqual(request);
 	for (const change of [
 		{ GITHUB_REF: 'refs/heads/topic' },
 		{ DOCS_TAG: 'next' },
 		{ DRY_RUN: '' },
+		{ REFRESH_PREVIEW: '' },
 		{ ASTRO_BASE: '/other' },
 		{ GITHUB_RUN_ATTEMPT: '2' },
 		{ EXPECTED_INDEX: 'missing' },
 		{ EXPECTED_INDEX: 'a'.repeat(64), REFRESH_PREVIEW: 'true' },
 	]) {
-		expect(() => publicationRequest({ ...ready, ...change })).toThrow();
+		expect(() => publicationRequest({ ...live, ...change })).toThrow();
 	}
 });
 

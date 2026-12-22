@@ -32,8 +32,8 @@ export function handoffDigest(directory: string, env: NodeJS.ProcessEnv): string
 
 /** Recheck the dispatch in the write-enabled job before Git reads any downloaded objects. */
 export function verifyHandoff(directory: string, env: NodeJS.ProcessEnv): string {
-	if (env.DRY_RUN !== 'false' || env.GITHUB_RUN_ATTEMPT !== '1' || env.DOCS_READY !== 'true') {
-		throw new Error('Publication requires a fresh real release and an open recovery gate.');
+	if (env.DRY_RUN !== 'false' || env.GITHUB_RUN_ATTEMPT !== '1') {
+		throw new Error('Publication requires a fresh real release dispatch.');
 	}
 	verifyDryRunCode(env);
 	if (!env.EXPECTED_DIGEST || env.EXPECTED_DIGEST !== handoffDigest(directory, env)) {

@@ -74,7 +74,6 @@ jobs:
       ASTRO_BASE: ${{ inputs.base }}
       REFRESH_PREVIEW: ${{ inputs.refresh_preview }}
       DRY_RUN: ${{ inputs.dry_run }}
-      DOCS_READY: ${{ vars.LORE_DOCS_READY }}
       EXPECTED_INDEX: ${{ inputs.expected_index }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

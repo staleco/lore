@@ -96,7 +96,7 @@ Releases are triggered manually via **Actions → Release → Run workflow**
 which can run on any branch). Every dry run checks the assembled Pages site and builds and
 smoke-tests the candidate Docker image on AMD64 and ARM64. For a real release, copy the
 [dry-run confirmation code](docs/guides/github-workflows.md#cut-a-release) from a successful `main`
-run. Use the same revision and increment with the recovery gate open.
+run. Start a fresh dispatch with the same revision and increment.
 
 For approved GHCR distribution, enable `publish_docker` on a real release or dispatch
 [Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact

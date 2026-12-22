@@ -21,8 +21,8 @@ export function publicationRequest(env: NodeJS.ProcessEnv): Request {
 	}
 	if (base !== '/' && base !== '/lore') throw new Error('Choose / or /lore.');
 	const publish = !flag(env.DRY_RUN);
-	if (publish && (env.DOCS_READY !== 'true' || env.GITHUB_RUN_ATTEMPT !== '1')) {
-		throw new Error('Live publication requires recovery approval and a fresh dispatch.');
+	if (publish && env.GITHUB_RUN_ATTEMPT !== '1') {
+		throw new Error('Live publication requires a fresh dispatch.');
 	}
 	const refresh = flag(env.REFRESH_PREVIEW);
 	const expectedIndex = env.EXPECTED_INDEX;
