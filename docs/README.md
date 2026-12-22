@@ -1,89 +1,98 @@
-# Lore documentation
+# Developer documentation
 
-## Start here on macOS
+**Repository-only.** Start here to change Lore, review a design or plan a release. For help using
+Lore, see the [public documentation](../packages/docs-public/README.md). The
+[Astro site](../site/README.md) reads only `packages/docs-public/`. Links from the site to developer
+material open the source in the repository.
 
-1. [Install the CLI and verify your first read](../README.md#quick-start).
-2. [Set up Project 1 and Project 2](guides/manage-projects.md). Give each group of repositories its
-   own shared docs. Prefer an editor? [Create the files by hand](guides/registry-design.md) with a
-   complete `projects.json` example.
-3. [Switch projects or use both at once](guides/workspace-selection.md) from Terminal, the TUI or an
-   MCP client.
-4. [Connect Lore to your AI assistant](guides/local-mcp-server.md) and verify both projects.
-5. [Browse and search](guides/browse-and-read-docs.md) or
-   [troubleshoot setup](guides/troubleshooting.md).
+## Contributor guides
 
-## Find a guide or reference
+- [GitHub Actions workflows](guides/github-workflows.md)
+- [Publish and recover the docs site with GitHub Pages](guides/github-pages.md)
+- [OpenCode verification](guides/verify-opencode.md) — synthetic harness only
 
-| Question                                     | Read                                                                                          |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| What features exist or are planned?          | [Features map](reference/features.md)                                                         |
-| What belongs in each module?                 | [Architecture overview](architecture/overview.md)                                             |
-| How do I install or remove the CLI?          | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
-| How do I initialize a project?               | [Create a starter policy](reference/cli.md#project-initialization)                            |
-| What does each key in `lore.config.json` do? | [Project policy reference](reference/lore-config.md)                                          |
-| How do I check my installation?              | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
-| How do I browse and read docs in CLI?        | [Browse, search and read docs](guides/browse-and-read-docs.md)                                |
-| How do I use the interactive TUI?            | [Use the interactive Charm TUI](guides/charm-tui.md)                                          |
-| Can I try two projects without setup?        | [Disposable CLI walkthrough](guides/manual-opencode.md)                                       |
-| What can a probe verify?                     | [Diagnostic evidence](architecture/diagnostics.md)                                            |
-| How do I inspect a registration?             | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
-| How do I check a Claude Code file?           | [Claude Code registration and connection](reference/claude-code.md)                           |
-| How do I check Antigravity settings?         | [Antigravity registration](reference/antigravity.md)                                          |
-| How do I check a Cursor file?                | [Cursor registration](reference/cursor.md)                                                    |
-| How do I check a VS Code file?               | [Portable and editor-managed registrations](reference/vscode.md)                              |
-| Which clients can I install?                 | [Client compatibility](reference/client-compatibility.md)                                     |
-| How can I try Lore in OpenCode?              | [Experimental global installation](guides/opencode-adapter.md)                                |
-| What would a live OpenCode run test?         | [Planned OpenCode verification](guides/verify-opencode.md)                                    |
-| How do I preview or restore?                 | [OpenCode adapter](guides/opencode-adapter.md)                                                |
-| How does the plugin select a project?        | [Client integrations](architecture/client-integrations.md)                                    |
-| How do I link repositories?                  | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
-| How does the global registry work?           | [Understand and edit the registry](guides/registry-design.md)                                 |
-| Which project owns a workspace?              | [Select a workspace](guides/workspace-selection.md)                                           |
-| How are mappings protected?                  | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
-| How do I connect an AI assistant?            | [MCP setup and first read](guides/local-mcp-server.md)                                        |
-| How do I test MCP without a client?          | [Manual protocol walkthrough](guides/local-mcp-server.md#prepare-a-read-only-project)         |
-| How does a request reach the engine?         | [MCP server](architecture/mcp-server.md)                                                      |
-| How do I use the internal engine?            | [Document engine](architecture/document-engine.md)                                            |
-| Who chooses the project and policy?          | [Configuration and ownership](architecture/configuration.md)                                  |
-| When must access be denied?                  | [Security and isolation](architecture/security-and-isolation.md)                              |
-| How do I change the code?                    | [Contributing](../CONTRIBUTING.md)                                                            |
-| How do GitHub Actions workflows work?        | [GitHub Actions workflows](guides/github-workflows.md)                                        |
-| How do I publish the docs site?              | [Publish with GitHub Pages](guides/github-pages.md)                                           |
-| Which methods and tools can I call?          | [MCP compatibility contract](reference/mcp-compatibility.md)                                  |
-| What comes next?                             | [Changelog](../CHANGELOG.md)                                                                  |
+## Decisions
 
-## Maintaining these docs
+Architecture decision records live in `decisions/`. Each records design choices, alternatives and
+consequences. Acceptance establishes a constraint; it does not mean the feature has shipped. Track
+delivery in the [roadmap](plans/roadmap.md).
 
-Run `pnpm run docs:dev` (see the [documentation site](../site/README.md)) to browse rendered docs
-locally, or read any Markdown file here directly.
+The [developer policy](../lore.config.json) sets `adr.directory` to `decisions` with four digits and
+`"bucketSize": null`, so `next_adr_number` suggests `decisions/<number>-` with
+`bucketDirectory: null`.
 
-The [Astro documentation site](../site/README.md) (`@staleco/lore-site`) renders the five flagship
-pages (`index`, `getting-started`, `cli`, `mcp` and `clients`) alongside `docs/README.md`,
-`docs/assets/` and the public Markdown categories (`architecture`, `guides` and `reference`) using
-the shared [stylesheet](../site/src/styles/global.css) and [client script](../site/public/site.js).
-Decisions, engineering standards and plans live under [developer/](developer/README.md) and are not
-routed on the site; a public page that links there resolves to its repository source URL. Keep
-flagship examples aligned with the [CLI reference](reference/cli.md),
-[MCP contract](reference/mcp-compatibility.md),
-[client compatibility](reference/client-compatibility.md) and
-[example policy](architecture/configuration.md#example-policy). Review site components and public
-Markdown as public content. The [Pages workflow](../.github/workflows/pages.yml) assembles verified
-release snapshots automatically after a successful release. A manual dispatch can retry publication
-or refresh an approved unreleased preview.
+| Number | Decision                                                                                                     | Status   |
+| ------ | ------------------------------------------------------------------------------------------------------------ | -------- |
+| 0001   | [Independent, local-first platform](decisions/0001-local-first.md)                                           | Accepted |
+| 0002   | [Single package and module boundaries](decisions/0002-modules.md)                                            | Accepted |
+| 0003   | [Node.js, native TypeScript and dependencies](decisions/0003-runtime.md)                                     | Accepted |
+| 0004   | [Project and developer ownership](decisions/0004-ownership.md)                                               | Accepted |
+| 0005   | [Session isolation and filesystem confinement](decisions/0005-isolation.md)                                  | Accepted |
+| 0006   | [MCP transport and compatibility](decisions/0006-mcp.md)                                                     | Accepted |
+| 0007   | [Independent versioning and local distribution](decisions/0007-releases.md)                                  | Accepted |
+| 0008   | [Developer-owned project registry](decisions/0008-project-registry.md)                                       | Accepted |
+| 0009   | [Workspace selection](decisions/0009-workspace-selection.md)                                                 | Accepted |
+| 0010   | [Client integrations](decisions/0010-client-integrations.md)                                                 | Proposed |
+| 0011   | [Supervised OpenCode session](decisions/0011-supervised-opencode.md)                                         | Proposed |
+| 0012   | [Open-core licensing under Apache-2.0](decisions/0012-open-core-licensing.md)                                | Accepted |
+| 0013   | [Container distribution via GHCR](decisions/0013-container-distribution.md)                                  | Proposed |
+| 0014   | [Optional Charm TUI companion via pnpm workspace](decisions/0014-charm-tui-package.md)                       | Accepted |
+| 0015   | [Astro documentation site workspace package](decisions/0015-astro-docs-site.md)                              | Accepted |
+| 0016   | [Portable read-only developer enablement skills](decisions/0016-developer-enablement-skills.md)              | Accepted |
+| 0017   | [Opt-in local learning progress storage](decisions/0017-optional-learning-progress.md)                       | Accepted |
+| 0018   | [Opt-in JSON output contract for read-only CLI commands](decisions/0018-cli-json-output.md)                  | Accepted |
+| 0019   | [Opt-in JSON output for diagnostic commands (status and doctor)](decisions/0019-diagnostic-json-output.md)   | Accepted |
+| 0020   | [macOS distribution through npm](decisions/0020-npm-distribution.md)                                         | Accepted |
+| 0021   | [Release-aligned, versioned documentation](decisions/0021-versioned-documentation.md)                        | Accepted |
+| 0022   | [Verify the complete site and publish Pages with Release](decisions/0022-release-pages.md)                   | Accepted |
+| 0023   | [Restore Pages history from releases and the live site](decisions/0023-pages-history.md)                     | Accepted |
+| 0024   | [Publish the first version over unversioned Lore docs](decisions/0024-unversioned-pages.md)                  | Accepted |
+| 0025   | [Separate public and developer documentation](decisions/0025-public-and-developer-documentation.md)          | Accepted |
+| 0026   | [Separate documentation roots and host the public site on Cloudflare](decisions/0026-documentation-roots.md) | Proposed |
 
-Follow the [GitHub Pages publishing guide](guides/github-pages.md) for repository setup, manual
-workflow dispatch, allowlist updates and troubleshooting.
+### Recording a decision
 
-Use relative Markdown links and examples invented for Lore. Keep architecture descriptions aligned
-with implementation, labeling designs that are still targets. Record rationale in
-[decisions](developer/README.md), planned work in [plans](developer/README.md) and observable
-behavior in reference pages. Add task guides and release notes when their workflows are available.
-Link new pages from this index, the [developer index](developer/README.md) or the relevant section
-index.
+Use the next unused four-digit number in Lore's sequence, followed by a short kebab-case slug. Keep
+the number quoted in YAML, add a title, ISO date and status, and link the record here. Explain the
+problem, choice, alternatives and consequences. Include a verification criterion when possible.
 
-## Use Lore to read these docs
+Start as `proposed`. A maintainer can accept or reject the proposal. For a later reversal, write a
+new decision, mark the prior record `superseded` and link both directions. Preserve the original
+rationale and never reuse a number.
 
-[Register the Lore checkout](../README.md#try-lore-on-its-own-docs) to search and read this
-directory with the CLI. The [policy](../lore.config.json) resolves `./docs` from the repository
-root, so the `developer/` tree is searchable locally but stays off the public site. For example,
-`README.md` refers to this index. Automated tests still use isolated synthetic projects.
+## Engineering
+
+- [Engineering standards](engineering/standards.md)
+- [Testing strategy](engineering/testing.md)
+- [Performance baselines](engineering/performance.md)
+- [Contributing](../CONTRIBUTING.md)
+
+## Plans and roadmap
+
+| Question                                           | Read                                                                                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| When can I install Lore from npm?                  | [macOS package and verification plan](plans/npm-distribution.md)                                           |
+| How is client readiness assessed?                  | [Verification plan and evidence record](plans/client-verification.md)                                      |
+| What blocks automated verification?                | [OpenCode isolation on Intel macOS](plans/opencode-isolation.md)                                           |
+| What is the personal MVP?                          | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                                         |
+| What skills could Lore offer?                      | [Onboarding, learning and code review proposal](plans/developer-enablement.md)                             |
+| How does the Charm TUI work internally?            | [Charm TUI and terminal design plan](plans/charm-tui.md)                                                   |
+| What comes next?                                   | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                               |
+| What evidence is needed for stabilization and 1.0? | [Stabilization and 1.0 readiness](plans/stabilization.md)                                                  |
+| How are docs snapshots retained and published?     | [Versioned documentation plan](plans/versioned-documentation.md) and [Pages guide](guides/github-pages.md) |
+| How would we set up GitHub Enterprise?             | [Setup checklist](enterprise-github-checklist.md) — deferred, not scheduled                                |
+
+## Maintaining the split
+
+- Put user-facing setup, contracts and architecture in `packages/docs-public/`. Link new pages from
+  the [public index](../packages/docs-public/README.md). Preview them with `pnpm run docs:dev`.
+- Put decisions, engineering practice, contributor guides and plans under `docs/`. Link them here.
+- Each policy binds one root. Use `lore.config.json` for `docs/` and
+  [lore.public.config.json](../lore.public.config.json) for `packages/docs-public/`. Existing
+  registrations using `lore.config.json` now see developer docs only. Restart bound sessions to pick
+  up the new categories.
+- Use relative Markdown links so the same file works in an editor, through Lore and on the site.
+- When moving a page, update the public index, this index,
+  `.codex/content/INFORMATION_ARCHITECTURE.md` and any affected ADR links. Keep decision numbers
+  stable.
+- Never publish credentials, developer registrations or private tool responses in either tree.

@@ -4,6 +4,8 @@ import { isBuiltin } from 'node:module';
 import ts from 'typescript';
 import { expect, it } from 'vitest';
 import manifest from '../../package.json' with { type: 'json' };
+import { PUBLIC_DOC_PATTERNS, PUBLIC_DOCS_ROOT } from '../../site/src/lib/public-docs.ts';
+import { loadPolicy } from '../../src/policy/loadPolicy.ts';
 
 const root = resolve(import.meta.dirname, '../..');
 const entries = globSync(
@@ -57,6 +59,21 @@ it('keeps Lore private and independently installable with only pinned developmen
 it('keeps source, scripts, tests, examples and documentation in the checkout', () => {
 	const links = entries.filter((entry) => entry.isSymbolicLink());
 	expect(links).toEqual([]);
+});
+
+it('keeps the site collection and developer decisions in separate policy roots', () => {
+	const developer = loadPolicy(resolve(root, 'lore.config.json'));
+	const publicDocs = loadPolicy(resolve(root, 'lore.public.config.json'));
+	expect(developer.docsRoot).toBe(resolve(root, 'docs'));
+	expect(publicDocs.docsRoot).toBe(resolve(root, 'packages/docs-public'));
+	expect(resolve(root, PUBLIC_DOCS_ROOT)).toBe(publicDocs.docsRoot);
+	const decisions = globSync(`${developer.policy.adr.directory}/*.md`, { cwd: developer.docsRoot });
+	expect(decisions.length).toBeGreaterThan(0);
+	const pages = globSync(PUBLIC_DOC_PATTERNS, { cwd: publicDocs.docsRoot });
+	expect(pages).toContain('README.md');
+	expect(pages).toContain('reference/cli.md');
+	expect(pages).not.toContain('guides/github-pages.md');
+	expect(pages.sort()).toEqual(globSync('**/*.md', { cwd: publicDocs.docsRoot }).sort());
 });
 
 it('allows only local imports and Node built-ins at runtime, plus declared tooling in tests', () => {

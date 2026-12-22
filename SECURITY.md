@@ -2,7 +2,8 @@
 
 Lore's planned local process runs with the developer's filesystem privileges. A client must receive
 only the access granted to its bound documentation root. See the
-[isolation model](docs/architecture/security-and-isolation.md) for the required checks.
+[isolation model](packages/docs-public/architecture/security-and-isolation.md) for the required
+checks.
 
 ## Report a concern privately
 

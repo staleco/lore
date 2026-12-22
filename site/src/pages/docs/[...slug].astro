@@ -11,6 +11,7 @@ import {
 } from '../../lib/docs.ts';
 import { buildDocsNav } from '../../lib/site-nav.ts';
 import { enhanceDocHtml } from '../../lib/enhance-doc-html.ts';
+import { PUBLIC_DOCS_ROOT } from '../../lib/public-docs.ts';
 import { repoSourceUrl } from '../../lib/rewrite-doc-links.ts';
 import { DOCS_BUILD } from '../../lib/version.ts';
 
@@ -62,7 +63,8 @@ export async function getStaticPaths() {
 const { doc, html, headings, allRecords, prev, next } = Astro.props as StaticPathProps;
 const catMeta = CATEGORY_META[doc.category];
 const navGroups = buildDocsNav(allRecords, doc.route, doc.category);
-const sourceUrl = repoSourceUrl(`docs/${doc.docPath}`, DOCS_BUILD);
+const sourcePath = `${PUBLIC_DOCS_ROOT}/${doc.docPath}`;
+const sourceUrl = repoSourceUrl(sourcePath, DOCS_BUILD);
 ---
 
 <DocsLayout
@@ -82,7 +84,7 @@ const sourceUrl = repoSourceUrl(`docs/${doc.docPath}`, DOCS_BUILD);
 		</div>
 		<div class="kv-row">
 			<span class="text-muted">Source</span>
-			<span class="mono-code text-ink" style="font-size: 0.72rem;">docs/{doc.docPath}</span>
+			<span class="mono-code text-ink" style="font-size: 0.72rem; overflow-wrap: anywhere;">{sourcePath}</span>
 		</div>
 		{doc.adrNumber && (
 			<div class="kv-row">
@@ -114,7 +116,7 @@ const sourceUrl = repoSourceUrl(`docs/${doc.docPath}`, DOCS_BUILD);
 					{doc.adrNumber ? `ADR ${doc.adrNumber} · ${doc.status}` : doc.status}
 				</StatusBadge>
 			) : (
-				<span class="mono-label text-muted">Source: docs/{doc.docPath}</span>
+				<span class="mono-label text-muted">Source: {sourcePath}</span>
 			)}
 		</div>
 
@@ -127,7 +129,7 @@ const sourceUrl = repoSourceUrl(`docs/${doc.docPath}`, DOCS_BUILD);
 		{doc.date && (
 			<div class="margin-note" style="margin-left: 0;">
 				<span class="mono-label text-rose" aria-hidden="true">←</span>
-				<span class="note-hand">recorded {doc.date} · plain Markdown in docs/{doc.docPath}</span>
+				<span class="note-hand">recorded {doc.date} · plain Markdown in {sourcePath}</span>
 			</div>
 		)}
 	</header>
@@ -139,7 +141,7 @@ const sourceUrl = repoSourceUrl(`docs/${doc.docPath}`, DOCS_BUILD);
 	<div class="rail-card rail-card--twilight" slot="right-card">
 		<span class="mono-label text-cobalt">Plain Markdown source</span>
 		<p style="margin: 0; font-size: 0.8125rem;">
-			This page is rendered directly from <code>docs/{doc.docPath}</code>.
+			This page is rendered directly from <code>{sourcePath}</code>.
 		</p>
 		<a class="mono-label text-cobalt" href={sourceUrl} rel="noreferrer">View on GitHub →</a>
 	</div>

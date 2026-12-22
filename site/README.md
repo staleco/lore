@@ -2,7 +2,9 @@
 
 Astro static documentation site for Lore (`@staleco/lore-site`), built in the **Illuminated
 Twilight** design system and rendering the repository's public Markdown documentation from
-[`../docs/`](../docs/README.md). Developer material under `../docs/developer/` is not routed.
+[`packages/docs-public/`](../packages/docs-public/README.md). The
+[collection](src/content.config.ts) loads the index and [public categories](src/lib/public-docs.ts)
+under `/docs/`. Developer material in [`docs/`](../docs/README.md) stays in the repository.
 
 ## Commands
 
@@ -46,8 +48,7 @@ A release target must be an exact `vX.Y.Z` tag matching both the [root](../packa
 
 Selecting a tag configures URLs and labels for the current checkout. It does not fetch or verify the
 Git revision. Each build writes one site to `site/dist/`; see the
-[rollout plan](../docs/developer/plans/versioned-documentation.md) for snapshot retention and
-publication.
+[rollout plan](../docs/plans/versioned-documentation.md) for snapshot retention and publication.
 
 ### Switch versions
 
@@ -104,7 +105,7 @@ lists the public files needed to restore `next/`. Snapshot manifests stay outsid
 
 Exit codes: `0` success, `2` invalid arguments, `1` verification or filesystem failure. Treat
 interrupted output as incomplete and retry into a fresh directory. See
-[limits and recovery](../docs/developer/plans/versioned-documentation.md#2-preserve-snapshots).
+[limits and recovery](../docs/plans/versioned-documentation.md#2-preserve-snapshots).
 
 ## Release archives and publication
 

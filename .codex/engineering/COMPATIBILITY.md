@@ -1,8 +1,8 @@
 # Reviewing compatibility and migration
 
-Start with the [MCP target](../../docs/reference/mcp-compatibility.md) and
-[adoption sequence](../../docs/developer/plans/roadmap.md). Identify what a caller or project could
-observe before changing a contract. Distinguish stable behavior from implementation details.
+Start with the [MCP target](../../packages/docs-public/reference/mcp-compatibility.md) and
+[adoption sequence](../../docs/plans/roadmap.md). Identify what a caller or project could observe
+before changing a contract. Distinguish stable behavior from implementation details.
 
 ## Compare like for like
 

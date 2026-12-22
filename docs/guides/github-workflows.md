@@ -42,9 +42,10 @@ are never interrupted.
 Path-filtered workflows only run on pushes and pull requests when matching files change (all of them
 also support manual `workflow_dispatch` on demand):
 
-- **`docs-check.yml`**: `site/**`, `docs/**`, `lore.config.json`, `scripts/docs/**`,
-  `src/core/documents/audit.ts`, `src/cli/docsCheck.ts`, `src/cli/policy.ts`, `package.json`,
-  `pnpm-lock.yaml`, `.node-version`, `.github/workflows/docs-check.yml`.
+- **`docs-check.yml`**: `site/**`, `docs/**`, `packages/docs-public/**`, `lore.config.json`,
+  `lore.public.config.json`, `scripts/docs/**`, `src/core/documents/audit.ts`,
+  `src/cli/docsCheck.ts`, `src/cli/policy.ts`, `package.json`, `pnpm-lock.yaml`, `.node-version`,
+  `.github/workflows/docs-check.yml`.
 - **`security-audit.yml`**: `package.json`, `packages/*/package.json`, `site/package.json`,
   `pnpm-lock.yaml`, `.github/workflows/security-audit.yml` (plus weekly Monday 06:00 UTC schedule).
 - **`container-smoke.yml`**: `Dockerfile`, `.dockerignore`, `.node-version`, `scripts/container/**`,
@@ -123,7 +124,8 @@ Release runs its own checks and explicitly calls the selected publication workfl
 - [`scripts/ci/check-hygiene.ts`](../../scripts/ci/check-hygiene.ts): Enforces top-level workflow
   `permissions`, 40-char SHA pinning across `.github/workflows/` and `.github/actions/`,
   `.node-version` ↔ `Dockerfile` parity, workspace manifest version parity and relative Markdown
-  links across root docs and `docs/`. Supports `--only sha|node-parity|version-parity|links`.
+  links across root docs, `docs/` and `packages/docs-public/`. Supports
+  `--only sha|node-parity|version-parity|links`.
 - [`scripts/ci/check-commits.ts`](../../scripts/ci/check-commits.ts): Validates Conventional Commit
   subjects on pull requests.
 - [`scripts/release/sync-workspace-versions.ts`](../../scripts/release/sync-workspace-versions.ts)
@@ -240,7 +242,7 @@ For `v0.1.2`, the image gets `0.1.2` and `sha-<full-commit>`. Only the highest s
 `0.1` series gets `0.1`; only the highest stable tag overall gets `latest`. Keep release tags
 protected and use this workflow as the only writer. If the tag inventory cannot be verified within
 ten pages of 100 entries, the workflow stops before publishing. See
-[ADR 0013](../developer/0013-container-distribution.md).
+[ADR 0013](../decisions/0013-container-distribution.md).
 
 ### Publish the npm package
 
@@ -278,11 +280,11 @@ release and registry lookups and issues no code.
 
 2. Review the summary and seven-day tarball artifact. On `macos-26-intel` the workflow runs a frozen
    install, `pnpm check` and the
-   [native smoke checks](../developer/plans/npm-distribution.md#3-verify-the-installed-artifact). It
-   validates the annotated tag, commit, workspace versions and GitHub Release. It rejects an already
-   published version or a downgrade. If the public package is absent, complete setup and repeat the
-   dry run. An eligible result shows a 16-character npm code in the summary, notice and log. It
-   binds the tag, commit and tarball integrity; it does not prove npm permissions.
+   [native smoke checks](../plans/npm-distribution.md#3-verify-the-installed-artifact). It validates
+   the annotated tag, commit, workspace versions and GitHub Release. It rejects an already published
+   version or a downgrade. If the public package is absent, complete setup and repeat the dry run.
+   An eligible result shows a 16-character npm code in the summary, notice and log. It binds the
+   tag, commit and tarball integrity; it does not prove npm permissions.
 3. For an authorized publication, start a **fresh** dispatch with the same ref and tag, uncheck
    **Dry run** and paste the npm code. Review the `npm` environment deployment. Verification runs
    again. The publish job downloads the exact tested artifact, checks its SHA-512 integrity and
@@ -291,9 +293,8 @@ release and registry lookups and issues no code.
 4. Confirm the public version, `latest` and integrity in the summary. Review provenance on npm. If
    publication or the final check fails, inspect the registry first: the version may already be
    public. Never retry an existing version. For an unpublished version, correct the failure and
-   start a fresh dry run. See
-   [rollback](../developer/plans/npm-distribution.md#4-publish-and-recover) for restoring an earlier
-   installation.
+   start a fresh dry run. See [rollback](../plans/npm-distribution.md#4-publish-and-recover) for
+   restoring an earlier installation.
 
 ### Branch protection status checks
 
@@ -311,5 +312,5 @@ paths are untouched and should not be marked as globally required checks.
 
 - [Contributing guide](../../CONTRIBUTING.md)
 - [Publish with GitHub Pages](github-pages.md)
-- [ADR 0007: Independent versioning and local distribution](../developer/0007-releases.md)
-- [ADR 0013: Container distribution](../developer/0013-container-distribution.md)
+- [ADR 0007: Independent versioning and local distribution](../decisions/0007-releases.md)
+- [ADR 0013: Container distribution](../decisions/0013-container-distribution.md)

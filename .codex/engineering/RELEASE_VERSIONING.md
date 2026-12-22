@@ -1,9 +1,9 @@
 # Reviewing Lore versions and releases
 
-Follow [ADR 0007](../../docs/developer/0007-releases.md). The private [manifest](../../package.json)
+Follow [ADR 0007](../../docs/decisions/0007-releases.md). The private [manifest](../../package.json)
 owns Lore's version (`0.0.0` marked the initial unreleased baseline; releases are tracked in
-[`CHANGELOG.md`](../../CHANGELOG.md)). The [roadmap](../../docs/developer/plans/roadmap.md)
-describes intended milestones, not a release history.
+[`CHANGELOG.md`](../../CHANGELOG.md)). The [roadmap](../../docs/plans/roadmap.md) describes intended
+milestones, not a release history.
 
 ## For an approved release preparation
 
@@ -22,12 +22,12 @@ describes intended milestones, not a release history.
    `dry_run: true` by default on any branch) or local `cz bump` for preparation only. For a real
    release, use the `dry_run_code` from a successful `main` dry run. Repeat the dry run if the
    revision, increment or proposed version changes. A real Release run verifies the assembled site
-   and automatically deploys Pages under [ADR 0022](../../docs/developer/0022-release-pages.md).
+   and automatically deploys Pages under [ADR 0022](../../docs/decisions/0022-release-pages.md).
    GHCR publication is opt-in (`publish_docker: false` by default). For independent verification or
    retries, dispatch
    [`.github/workflows/publish-docker.yml`](../../.github/workflows/publish-docker.yml) on `main`
    with the published tag and `dry_run: true` first. See
-   [proposed ADR 0013](../../docs/developer/0013-container-distribution.md) and the
+   [proposed ADR 0013](../../docs/decisions/0013-container-distribution.md) and the
    [GitHub Actions workflows guide](../../docs/guides/github-workflows.md) for how release and
    publication workflows connect. Review the generated changelog, affected references, upgrade path
    and recovery steps during release preparation. Distinguish a tested local checkout from public

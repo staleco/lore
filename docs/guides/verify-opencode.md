@@ -2,7 +2,7 @@
 
 The disposable harness exercises the adapter without starting OpenCode. For experimental global
 installation and a conversation in the ordinary terminal, use the
-[adapter guide](opencode-adapter.md).
+[adapter guide](../../packages/docs-public/guides/opencode-adapter.md).
 
 ## Run the synthetic check
 
@@ -35,8 +35,9 @@ ten-second lifetime and a 128 KiB output budget. Any stderr fails the run. The o
 
 If closure, restoration or cleanup fails, inspect the private `lore-verification-` directory for
 that run under the system temporary directory. Confirm ownership and process closure before
-following [conflict recovery](opencode-adapter.md#recover-a-conflict). Never delete by prefix.
-Paths, child output and configuration are excluded from the report.
+following
+[conflict recovery](../../packages/docs-public/guides/opencode-adapter.md#recover-a-conflict). Never
+delete by prefix. Paths, child output and configuration are excluded from the report.
 
 ## Check the native boundary
 
@@ -44,7 +45,8 @@ Paths, child output and configuration are excluded from the report.
 [preflight](../../tests/verification/opencode/native.ts) tests a candidate macOS sandbox with a
 small Node program. It cannot launch OpenCode or publish an adapter. The
 [automated tests](../../tests/verification/opencode/native.test.ts) simulate the launcher and
-listener. In the [seven native runs](../reference/client-compatibility.md#mvp-3a-node-preflight),
+listener. In the
+[seven native runs](../../packages/docs-public/reference/client-compatibility.md#mvp-3a-node-preflight),
 only the [combined experiment](#test-entrypoint-resolution) passed. The command below still selects
 the original baseline. Each new run requires its own authorization.
 
@@ -87,9 +89,10 @@ separately. `not run` means no observation.
 
 ### Test the root directory exception
 
-The [fifth baseline run](../reference/client-compatibility.md#mvp-3a-node-preflight) reported
-`runtime-loop` during silent JavaScript startup. On macOS, libuv can open `/` read-only to reserve a
-file descriptor for event loop notifications. The baseline profile denies that read.
+The
+[fifth baseline run](../../packages/docs-public/reference/client-compatibility.md#mvp-3a-node-preflight)
+reported `runtime-loop` during silent JavaScript startup. On macOS, libuv can open `/` read-only to
+reserve a file descriptor for event loop notifications. The baseline profile denies that read.
 
 **Separate authorization required.** The experiment adds one rule to all six launches:
 `(allow file-read-data (literal "/"))`. It may expose top-level entry names to the child. The rule
@@ -113,10 +116,10 @@ The runner never switches profiles on failure or saves the selection. Share only
 
 ### Test entrypoint resolution
 
-The [sixth run](../reference/client-compatibility.md#mvp-3a-node-preflight) reached `typescript`
-with the root directory exception and reported `node-permission`. Node normally resolves the main
-script's real path. That can require inspecting ancestor directories outside the disposable home.
-The earlier result does not identify the denied operation.
+The [sixth run](../../packages/docs-public/reference/client-compatibility.md#mvp-3a-node-preflight)
+reached `typescript` with the root directory exception and reported `node-permission`. Node normally
+resolves the main script's real path. That can require inspecting ancestor directories outside the
+disposable home. The earlier result does not identify the denied operation.
 
 **Separate authorization required.** Review the
 [root directory exception](#test-the-root-directory-exception) and its exposure of top-level names.
@@ -200,7 +203,7 @@ isolation of allowed descendants, or compatibility with an existing background s
 ## Test a private Node service
 
 **MVP 3B.3 · Separate authorization required.** Review the
-[isolation plan](../developer/plans/opencode-isolation.md),
+[isolation plan](../plans/opencode-isolation.md),
 [runner](../../tests/verification/opencode/boundary.ts) and
 [staged probe](../../tests/verification/opencode/serviceProbe.ts). Use a clean external terminal on
 the reviewed Intel Mac with Node.js 24.20.0 and the
@@ -277,7 +280,7 @@ either output pipe or reporting its identity. This trial tests recovery, not wor
 
 A pass covers controlled host loss **after** independent observation. A crash before observation
 finishes can leave an unidentified child. See the
-[remaining isolation requirements](../developer/plans/opencode-isolation.md#stop-before-live-execution).
+[remaining isolation requirements](../plans/opencode-isolation.md#stop-before-live-execution).
 
 ## Interpret shutdown failures
 
@@ -304,9 +307,8 @@ authorization. A new run cannot confirm closure for a previous run.
 **MVP 3B.3c · Separate authorization required.** Use the
 [private Node service prerequisites](#test-a-private-node-service) and a regular account with
 matching real and effective user IDs. Review the
-[connection checks](../developer/plans/opencode-isolation.md#verify-the-private-connection).
-Authorize this exact command and its temporary effects before running it in a clean external
-terminal:
+[connection checks](../plans/opencode-isolation.md#verify-the-private-connection). Authorize this
+exact command and its temporary effects before running it in a clean external terminal:
 
 ```sh
 node tests/verification/opencode/boundary.ts --native-boundary --listener-ownership-experiment
@@ -333,8 +335,8 @@ helper output.
 
 **MVP 3B.3d · Separate authorization required.** Use the
 [private Node service prerequisites](#test-a-private-node-service). Review the
-[storage boundary](../developer/plans/opencode-isolation.md#isolate-private-storage) and authorize
-this exact command and its temporary effects before running it in a clean external terminal:
+[storage boundary](../plans/opencode-isolation.md#isolate-private-storage) and authorize this exact
+command and its temporary effects before running it in a clean external terminal:
 
 ```sh
 node tests/verification/opencode/boundary.ts --native-boundary --private-storage-experiment
@@ -363,8 +365,8 @@ does not run SQLite or OpenCode. `live` remains `"blocked"`.
 
 **MVP 3B.3e · Separate authorization required.** Use the
 [private Node service prerequisites](#test-a-private-node-service). Review the
-[allowed files](../developer/plans/opencode-isolation.md#check-adapter-and-registry-access) and keep
-the trusted checkout idle during the trial. Authorize this exact command and its temporary effects
+[allowed files](../plans/opencode-isolation.md#check-adapter-and-registry-access) and keep the
+trusted checkout idle during the trial. Authorize this exact command and its temporary effects
 before running it in a clean external terminal:
 
 ```sh
@@ -394,7 +396,8 @@ retry.
 
 ### Diagnose checkout failures
 
-**MVP 3B.3f.** The [first trial](../reference/client-compatibility.md#mvp-3b3e-checkout-access)
+**MVP 3B.3f.** The
+[first trial](../../packages/docs-public/reference/client-compatibility.md#mvp-3b3e-checkout-access)
 reported `checkout: "imports"`. That label covered five stages. A separately authorized rerun uses
 the same command and permissions and reports the last stage entered in `steps.checkout`:
 
@@ -421,10 +424,10 @@ files.
 ### Test an empty working directory
 
 **MVP 3B.3g · Separate authorization required.** The
-[diagnostic rerun](../reference/client-compatibility.md#mvp-3b3f-checkout-diagnostics) reported
-`EPERM` from `uv_cwd` before either import. Review the
-[working directory exception](../developer/plans/opencode-isolation.md#isolate-the-working-directory)
-and use the [checkout prerequisites](#verify-checkout-access). Authorize this exact command and its
+[diagnostic rerun](../../packages/docs-public/reference/client-compatibility.md#mvp-3b3f-checkout-diagnostics)
+reported `EPERM` from `uv_cwd` before either import. Review the
+[working directory exception](../plans/opencode-isolation.md#isolate-the-working-directory) and use
+the [checkout prerequisites](#verify-checkout-access). Authorize this exact command and its
 temporary effects before running it in a clean external terminal:
 
 ```sh
@@ -446,9 +449,9 @@ its own fixtures.
 
 **MVP 3B.3h · Separate authorization required.** Use the
 [checkout prerequisites](#verify-checkout-access) and review the
-[two sandbox profiles](../developer/plans/opencode-isolation.md#isolate-two-mcp-sessions). Keep the
-trusted checkout idle. Authorize this exact command and its temporary effects before running it in a
-clean external terminal:
+[two sandbox profiles](../plans/opencode-isolation.md#isolate-two-mcp-sessions). Keep the trusted
+checkout idle. Authorize this exact command and its temporary effects before running it in a clean
+external terminal:
 
 ```sh
 node tests/verification/opencode/boundary.ts --native-boundary --mcp-sessions-experiment
@@ -481,40 +484,39 @@ fixtures for [manual recovery](#run-the-synthetic-check).
 ## Plan a live run
 
 **Automated live verification remains blocked.** Start with the
-[first read](../developer/plans/client-verification.md#first-opencode-read): one fresh Atlas
-conversation, one unlinked control and restoration. The
-[passing MCP trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) used two
-direct children. The
-[2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification) would own their
-launches. There is no live switch. Use the
-[readiness review](../developer/plans/opencode-isolation.md#live-readiness-review) in this order:
+[first read](../plans/client-verification.md#first-opencode-read): one fresh Atlas conversation, one
+unlinked control and restoration. The
+[passing MCP trial](../../packages/docs-public/reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions)
+used two direct children. The
+[2.5.1 candidate](../../packages/docs-public/reference/client-compatibility.md#mvp-3b-live-verification)
+would own their launches. There is no live switch. Use the
+[readiness review](../plans/opencode-isolation.md#live-readiness-review) in this order:
 
 1. **Check feasibility first.** Identify how to track the child before the host can disappear,
    enforce separate child permissions and observe negotiation on the client-launched connection. If
    any is unavailable on the existing account, record the gap and stop before building a driver.
 2. **Prove the boundary on disposable fixtures.** Test
-   [host loss during spawn](../developer/plans/opencode-isolation.md#account-for-detached-children),
-   [private storage](../developer/plans/opencode-isolation.md#minimize-private-storage) and
-   [workspace launches](../developer/plans/opencode-isolation.md#limit-host-and-child-access)
-   together. Require the same denial checks for the host and its children, including unrelated TCP,
-   Unix and macOS services. Confirm every exit before cleanup. Native trials need separate
-   authorization.
+   [host loss during spawn](../plans/opencode-isolation.md#account-for-detached-children),
+   [private storage](../plans/opencode-isolation.md#minimize-private-storage) and
+   [workspace launches](../plans/opencode-isolation.md#limit-host-and-child-access) together.
+   Require the same denial checks for the host and its children, including unrelated TCP, Unix and
+   macOS services. Confirm every exit before cleanup. Native trials need separate authorization.
 3. **Review one exact exercise.** Once those checks pass, review a directly supervised private
    server, the executable digest, fixed loopback port, fresh credential, bounded output, time and
    storage limits, and restoration procedure. [Verify ownership](#verify-listener-ownership) on
    every connection before authentication. Require separate authorization before starting OpenCode
    or publishing the disposable plugin.
 
-Use the [verification record](../developer/plans/client-verification.md#verification-record) for one
-exact OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
+Use the [verification record](../plans/client-verification.md#verification-record) for one exact
+OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
 unobservable requirements `blocked`. At any unexpected access, disclosure, uncontrolled process or
 deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
 
 ## Establish the baseline
 
 1. Confirm the
-   [harness requirements](../developer/plans/client-verification.md#disposable-harness-requirements)
-   and authorization, including cleanup. Use a fresh private home with separate configuration, data,
+   [harness requirements](../plans/client-verification.md#disposable-harness-requirements) and
+   authorization, including cleanup. Use a fresh private home with separate configuration, data,
    cache, state, runtime and temporary directories. Isolate `HOME`, all corresponding XDG locations
    and the client database. Exclude inherited service endpoints, credentials, configuration
    overrides and unrelated plugins. Check ancestor configuration discovery before launch.
@@ -526,7 +528,8 @@ deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
 3. Prepare a harmless unrelated registration and a known client configuration. Keep a private
    baseline of settings bytes, plugin directory entries, registry, policies, project files and
    active registrations. Confirm the loader and receipt are absent. Verify the two linked targets
-   independently with [workspace diagnostics](workspace-selection.md#verify-a-link).
+   independently with
+   [workspace diagnostics](../../packages/docs-public/guides/workspace-selection.md#verify-a-link).
 4. Supervise the private server directly in `serve --stdio` mode with the reviewed address and port.
    The CLI's `--standalone` mode requests a dynamic port and does not isolate storage. Confirm the
    server belongs to this run and that observations target it. Do not use automatic shared-service
@@ -549,8 +552,9 @@ deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
    server paths, the disposable `XDG_CONFIG_HOME`, `--read-only`, `--expect-binding`, `pool: false`,
    `codemode: false` and `protocol: "legacy"`. Verify the assertion matches the fixture and survives
    retries without recording its value. Observe a classic `initialize` exchange and acceptance of a
-   [supported revision](../reference/mcp-compatibility.md#session-and-transport). A
-   [snapshot by name](../reference/opencode.md#connection-evidence) alone is insufficient.
+   [supported revision](../../packages/docs-public/reference/mcp-compatibility.md#session-and-transport).
+   A [snapshot by name](../../packages/docs-public/reference/opencode.md#connection-evidence) alone
+   is insufficient.
 
 ## Exercise routing and access
 
@@ -566,11 +570,11 @@ that server, record the gap. Do not switch to a workstation service.
   Each location must return only its own sentinel.
 - **Project metadata:** compare `describe_docs`, instructions, category counts and decision previews
   with the expected policy. Neither location may see the other's metadata.
-- **Read-only access:** check the [five read tools](../reference/mcp-compatibility.md#tool-behavior)
-  in the underlying MCP catalog, even for Atlas. Check how OpenCode groups or filters them. Neither
+- **Read-only access:** check the
+  [five read tools](../../packages/docs-public/reference/mcp-compatibility.md#tool-behavior) in the
+  underlying MCP catalog, even for Atlas. Check how OpenCode groups or filters them. Neither
   mutation may be exposed. Confirm direct mutation denial on disposable data and unchanged bytes.
-  Record a
-  [client-side refusal](../developer/plans/opencode-isolation.md#what-the-client-can-establish)
+  Record a [client-side refusal](../plans/opencode-isolation.md#what-the-client-can-establish)
   separately from a rejection returned by Lore.
 - **Denied locations:** on fresh setup, the unrelated directory, unlinked nested checkout, ambiguous
   mapping and stale policy must get no Lore registration or metadata. A location with `workspaceID`
@@ -588,13 +592,12 @@ that server, record the gap. Do not switch to a workstation service.
 Use separate fixtures for conflicting settings, stale policies and registry changes. After changing
 a synthetic link, verify that an existing process keeps its original authority until closed. End it
 and require a new process to resolve the current link. See the
-[session boundary](../architecture/security-and-isolation.md#checks-by-operation).
+[session boundary](../../packages/docs-public/architecture/security-and-isolation.md#checks-by-operation).
 
-**After the MVP**, before supporting
-[live switching](../developer/plans/roadmap.md#live-project-switching), exercise idle and queued
-moves, forks, archives and resumes between linked and unlinked locations. Check that the host blocks
-transfer or starts clean, including instructions, history and pending replies. Record these checks
-as deferred, never as a pass for the fresh conversation workflow.
+**After the MVP**, before supporting [live switching](../plans/roadmap.md#live-project-switching),
+exercise idle and queued moves, forks, archives and resumes between linked and unlinked locations.
+Check that the host blocks transfer or starts clean, including instructions, history and pending
+replies. Record these checks as deferred, never as a pass for the fresh conversation workflow.
 
 ## Restore and check closure
 
@@ -608,9 +611,10 @@ as deferred, never as a pass for the fresh conversation workflow.
    Restart only the disposable host and verify Lore stays absent.
 3. In a separate disposable trial, interrupt the exercise and check recovery. A replaced loader,
    incomplete pair or uncertain lock must stop automatic restoration. Follow
-   [conflict recovery](opencode-adapter.md#recover-a-conflict); never reconstruct ownership or
-   overwrite newer files. Record any unresolved state as a failure.
+   [conflict recovery](../../packages/docs-public/guides/opencode-adapter.md#recover-a-conflict);
+   never reconstruct ownership or overwrite newer files. Record any unresolved state as a failure.
 4. On every exit, stop only processes owned by the run within the shutdown deadline. If normal
    restoration would be unsafe, contain the private host first and preserve conflicting state.
    Remove only confirmed disposable artifacts after checking recovery. Submit sanitized outcomes
-   against the [verification gate](../reference/client-compatibility.md#opencode-verification-gate).
+   against the
+   [verification gate](../../packages/docs-public/reference/client-compatibility.md#opencode-verification-gate).

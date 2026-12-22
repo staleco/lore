@@ -95,11 +95,12 @@ export function checkVersionParity(root: string): string[] {
 	return failures;
 }
 
-/** Verify repository-relative Markdown links across root guides and docs/. */
+/** Verify repository-relative Markdown links across root guides and both documentation trees. */
 export function checkMarkdownLinks(root: string): string[] {
 	const files = [
 		...ROOT_DOCS.filter((file) => existsSync(resolve(root, file))),
 		...globSync('docs/**/*.md', { cwd: root }).sort(),
+		...globSync('packages/docs-public/**/*.md', { cwd: root }).sort(),
 	];
 	const failures: string[] = [];
 	for (const file of files) {

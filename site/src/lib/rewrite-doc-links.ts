@@ -1,5 +1,6 @@
 import { posix } from 'node:path';
 import { withBase } from './paths.ts';
+import { PUBLIC_DOCS_ROOT } from './public-docs.ts';
 import type { DocsBuild } from './version.ts';
 
 /** Use the same revision for page sources and repository links in Markdown. */
@@ -21,7 +22,7 @@ export function docPathToRoute(docPath: string): string {
 	return slug ? `/docs/${slug}/` : '/docs/';
 }
 
-/** Rewrite a single Markdown href found inside `sourceDocPath` (relative to `docs/`). */
+/** Rewrite a Markdown href relative to its source within the public collection. */
 export function rewriteDocHref(
 	rawHref: string,
 	sourceDocPath: string,
@@ -42,20 +43,20 @@ export function rewriteDocHref(
 	const sourceDir = posix.dirname(sourceDocPath);
 	const resolvedFromDocs = posix.normalize(posix.join(sourceDir, pathPart));
 
-	// Target stays inside docs/
+	// Only documents in this build have site routes.
 	if (!resolvedFromDocs.startsWith('../') && resolvedFromDocs !== '..') {
 		if (publishedDocs.has(resolvedFromDocs)) {
 			return `${withBase(docPathToRoute(resolvedFromDocs), build.base)}${hashPart}`;
 		}
-		// Directory link like "decisions/" or "decisions" pointing to a folder README
+		// Directory link pointing to a folder README.
 		const asReadme = posix.join(resolvedFromDocs, 'README.md');
 		if (publishedDocs.has(asReadme)) {
 			return `${withBase(docPathToRoute(asReadme), build.base)}${hashPart}`;
 		}
 	}
 
-	// Target resolves outside docs/ (e.g. ../README.md, ../../src/..., ../../site/...)
-	const resolvedFromRepo = posix.normalize(posix.join('docs', resolvedFromDocs));
+	// Other files, including developer guides, link to the same revision in the repository.
+	const resolvedFromRepo = posix.join(PUBLIC_DOCS_ROOT, resolvedFromDocs);
 	if (!resolvedFromRepo.startsWith('../') && resolvedFromRepo !== '..') {
 		if (resolvedFromRepo === 'site/index.html') {
 			return `${withBase('/', build.base)}${hashPart}`;

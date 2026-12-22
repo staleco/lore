@@ -6,18 +6,18 @@ ownership. Use relative links.
 
 ## Start here
 
-The current stage is **[personal MVP 2](docs/developer/plans/personal-mvp.md): project onboarding
-(`v0.1.0`, local pre-1.0)**. Test [setup](docs/reference/cli.md#cli-setup) only in disposable homes.
-Installing or removing the workstation command requires separate explicit authorization. All six
-clients support registration inspection. The [OpenCode harness](docs/guides/verify-opencode.md) is
-synthetic only. Live client verification exercises (remaining OpenCode MVP 6 live checks) are
+The current stage is **[personal MVP 2](docs/plans/personal-mvp.md): project onboarding (`v0.1.0`,
+local pre-1.0)**. Test [setup](packages/docs-public/reference/cli.md#cli-setup) only in disposable
+homes. Installing or removing the workstation command requires separate explicit authorization. All
+six clients support registration inspection. The [OpenCode harness](docs/guides/verify-opencode.md)
+is synthetic only. Live client verification exercises (remaining OpenCode MVP 6 live checks) are
 **delayed until upgraded hardware** (see
-[after a Mac upgrade](docs/developer/plans/roadmap.md#after-a-mac-upgrade))—do not propose them as
-the next phase until the developer brings them up after upgrading. The
-[verification plan](docs/developer/plans/client-verification.md) still requires separate
-authorization for any future live exercises. MCP requires an explicit policy or trusted workspace.
-Verify the stage against the [README](README.md), [roadmap](docs/developer/plans/roadmap.md) and
-actual files before starting work. A milestone is not permission to begin its implementation.
+[after a Mac upgrade](docs/plans/roadmap.md#after-a-mac-upgrade))—do not propose them as the next
+phase until the developer brings them up after upgrading. The
+[verification plan](docs/plans/client-verification.md) still requires separate authorization for any
+future live exercises. MCP requires an explicit policy or trusted workspace. Verify the stage
+against the [README](README.md), [roadmap](docs/plans/roadmap.md) and actual files before starting
+work. A milestone is not permission to begin its implementation.
 
 1. Identify the stage, requested work and affected boundaries.
 2. Inspect `git status`, staged and unstaged diffs, and relevant untracked files. Preserve user
@@ -32,13 +32,13 @@ only the relevant guidance and combine routes for work that crosses boundaries.
 
 ## Sources of truth
 
-- [Architecture](docs/architecture/overview.md) describes module responsibilities and target
-  boundaries. [Decisions](docs/developer/README.md) record accepted choices and their rationale.
-- [Engineering standards](docs/developer/engineering/standards.md) and
-  [testing](docs/developer/engineering/testing.md) apply to all contributors.
-  [Contributing](CONTRIBUTING.md) lists repository commands.
-- The [documentation index](docs/README.md) leads to product knowledge. The roadmap owns sequencing
-  and acceptance criteria. Source, tests and manifests establish what actually works today.
+- [Architecture](packages/docs-public/architecture/overview.md) describes module responsibilities
+  and target boundaries. [Decisions](docs/README.md) record accepted choices and their rationale.
+- [Engineering standards](docs/engineering/standards.md) and [testing](docs/engineering/testing.md)
+  apply to all contributors. [Contributing](CONTRIBUTING.md) lists repository commands.
+- The [documentation index](packages/docs-public/README.md) leads to product knowledge. The roadmap
+  owns sequencing and acceptance criteria. Source, tests and manifests establish what actually works
+  today.
 - This file governs agent operations, approvals and command permissions. `.codex/` contains focused
   instructions for applying those rules. Keep product decisions in `docs/`, not in agent files.
 
@@ -177,23 +177,23 @@ shortcuts. Do not leave a TODO in place of a design.
   packages, submodules, adopter policies or workstation registrations. Use only synthetic examples
   and fixtures. Never copy private documentation, excerpts, tool responses or logs into Lore.
 - Keep project-owned policy separate from developer-owned mappings and client configuration. Follow
-  the [binding contract](docs/architecture/configuration.md) before discovery, metadata or tool
-  advertisement. No default project or request-driven switch of session authority.
-- Enforce [filesystem confinement](docs/architecture/security-and-isolation.md) for every document
-  operation. Respect Markdown restrictions, exclusions, byte limits and edit or overwrite consent.
-  Default new registrations to read-only. Hide and reject both mutations in restricted sessions.
+  the [binding contract](packages/docs-public/architecture/configuration.md) before discovery,
+  metadata or tool advertisement. No default project or request-driven switch of session authority.
+- Enforce [filesystem confinement](packages/docs-public/architecture/security-and-isolation.md) for
+  every document operation. Respect Markdown restrictions, exclusions, byte limits and edit or
+  overwrite consent. Default new registrations to read-only. Hide and reject both mutations in
+  restricted sessions.
 - Document operations never invoke Git or a shell. Leave edits in the source working tree. Tests
   must never mutate real documents, home directories, registries or client settings.
 
 ### Interfaces and migration
 
 - Keep document operations independent of MCP, CLI and client adapters. Preserve the
-  [MCP contract](docs/reference/mcp-compatibility.md). Reserve protocol stdout for JSON-RPC frames;
-  separate CLI output and sanitize diagnostics.
+  [MCP contract](packages/docs-public/reference/mcp-compatibility.md). Reserve protocol stdout for
+  JSON-RPC frames; separate CLI output and sanitize diagnostics.
 - Preserve the existing StaleHub server, policy, release safeguards and registrations throughout
   migration. It remains the rollback target. A compatibility check, release or successful probe does
-  not authorize a pilot, adoption or retirement. Follow the
-  [roadmap](docs/developer/plans/roadmap.md).
+  not authorize a pilot, adoption or retirement. Follow the [roadmap](docs/plans/roadmap.md).
 - Implement generic capabilities in Lore. Project-specific workflows, governance and feedback
   records stay with their owners.
 

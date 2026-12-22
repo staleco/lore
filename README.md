@@ -1,11 +1,17 @@
 <div align="center">
 
 <picture>
-	<source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-banner-dark.svg">
-	<source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-banner-light.svg">
+	<source
+		media="(prefers-color-scheme: dark)"
+		srcset="packages/docs-public/assets/readme-banner-dark.svg"
+	>
+	<source
+		media="(prefers-color-scheme: light)"
+		srcset="packages/docs-public/assets/readme-banner-light.svg"
+	>
 	<img
 		alt="Lore — One local-first knowledge base across every repository"
-		src="docs/assets/readme-banner-light.svg"
+		src="packages/docs-public/assets/readme-banner-light.svg"
 		width="960"
 	>
 </picture>
@@ -14,8 +20,8 @@
 
 [![Release history](https://img.shields.io/badge/releases-changelog-2653d6?style=for-the-badge)](CHANGELOG.md)
 [![Node.js 24 · Zero Deps](https://img.shields.io/badge/node_24-zero_deps-1d7a52?style=for-the-badge&logo=nodedotjs&logoColor=white)](package.json)
-[![MCP 2025-06-18](https://img.shields.io/badge/MCP-2025--06--18-7a56b8?style=for-the-badge)](docs/reference/mcp-compatibility.md)
-[![Charm TUI · Go 1.26](https://img.shields.io/badge/Charm_TUI-Go_1.26-d65c8a?style=for-the-badge&logo=go&logoColor=white)](docs/guides/charm-tui.md)
+[![MCP 2025-06-18](https://img.shields.io/badge/MCP-2025--06--18-7a56b8?style=for-the-badge)](packages/docs-public/reference/mcp-compatibility.md)
+[![Charm TUI · Go 1.26](https://img.shields.io/badge/Charm_TUI-Go_1.26-d65c8a?style=for-the-badge&logo=go&logoColor=white)](packages/docs-public/guides/charm-tui.md)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-141726?style=for-the-badge)](LICENSE)
 
 <p>
@@ -28,8 +34,8 @@
 	<a href="#highlights">Highlights</a> ·
 	<a href="#architecture">Architecture</a> ·
 	<a href="#client-compatibility">Clients</a> ·
-	<a href="docs/README.md">Docs</a> ·
-	<a href="docs/developer/plans/roadmap.md">Roadmap</a>
+	<a href="packages/docs-public/README.md">Docs</a> ·
+	<a href="docs/plans/roadmap.md">Roadmap</a>
 </p>
 
 </div>
@@ -91,8 +97,8 @@ project. The policy and Markdown stay in the repository that owns them.
 On macOS, clone this repository to a permanent folder such as `~/Code/lore` if you haven't already.
 Open Terminal there. The installer links to this checkout. Use [Node.js 24.20.0](.node-version) and
 [pnpm 12.5.1](package.json). Contributors can
-[build a local npm package](docs/developer/plans/npm-distribution.md) for testing. Lore is not yet
-published on npm.
+[build a local npm package](docs/plans/npm-distribution.md) for testing. Lore is not yet published
+on npm.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -108,13 +114,14 @@ lore version
 ```
 
 Expect the path to `~/.local/bin/lore` and the package version. If your shell can't find it,
-[check your PATH](docs/guides/troubleshooting.md#command-not-found).
+[check your PATH](packages/docs-public/guides/troubleshooting.md#command-not-found).
 
 ### 2. Set up your first project
 
 Already have several repositories? Go straight to the
-[two-project walkthrough](docs/guides/manage-projects.md) or
-[create the files by hand](docs/guides/registry-design.md). For a first read from a new folder:
+[two-project walkthrough](packages/docs-public/guides/manage-projects.md) or
+[create the files by hand](packages/docs-public/guides/registry-design.md). For a first read from a
+new folder:
 
 ```sh
 mkdir -p "$HOME/Code/project-1/documentation"
@@ -138,16 +145,17 @@ lore read hello.md --workspace "$PWD"
 
 Expect `Project: project-1` and `Hello from Project 1`. From anywhere,
 `lore read hello.md --project project-1` reads the same file. Next,
-[add the other repositories and Project 2](docs/guides/manage-projects.md) and
-[switch between them](docs/guides/workspace-selection.md). You can also try Lore's own
-[docs](docs/README.md): from the Lore checkout run
-`lore project add lore --config "$PWD/lore.config.json" --repo "$PWD"` and
-`lore read README.md --project lore`.
+[add the other repositories and Project 2](packages/docs-public/guides/manage-projects.md) and
+[switch between them](packages/docs-public/guides/workspace-selection.md). You can also try Lore's
+own [docs](packages/docs-public/README.md): from the Lore checkout run
+`lore project add lore-public --config "$PWD/lore.public.config.json"` and
+`lore read README.md --project lore-public`. The separate [developer docs](docs/README.md) use
+`lore.config.json`.
 
 ### 4. Connect an AI assistant (optional)
 
-Follow the [MCP walkthrough](docs/guides/local-mcp-server.md) to choose a client setup and verify
-which project's `hello.md` your assistant reads. The client starts Lore for you.
+Follow the [MCP walkthrough](packages/docs-public/guides/local-mcp-server.md) to choose a client
+setup and verify which project's `hello.md` your assistant reads. The client starts Lore for you.
 
 <details>
 <summary><strong>More workflows — multi-repo, skills, and Charm TUI</strong></summary>
@@ -176,9 +184,10 @@ lore tui --project project-1   # views: 1 Docs · 2 ADRs · 3 Overview · 4 Skil
 lore tui onboard
 ```
 
-See [Manage projects](docs/guides/manage-projects.md),
-[Browse & read](docs/guides/browse-and-read-docs.md), [Charm TUI](docs/guides/charm-tui.md), and
-[manual MCP protocol test](docs/guides/local-mcp-server.md#prepare-a-read-only-project).
+See [Manage projects](packages/docs-public/guides/manage-projects.md),
+[Browse & read](packages/docs-public/guides/browse-and-read-docs.md),
+[Charm TUI](packages/docs-public/guides/charm-tui.md), and
+[manual MCP protocol test](packages/docs-public/guides/local-mcp-server.md#prepare-a-read-only-project).
 
 </details>
 
@@ -186,14 +195,17 @@ See [Manage projects](docs/guides/manage-projects.md),
 
 <div align="center">
 	<picture>
-		<source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-architecture-dark.svg">
+		<source
+			media="(prefers-color-scheme: dark)"
+			srcset="packages/docs-public/assets/readme-architecture-dark.svg"
+		>
 		<source
 			media="(prefers-color-scheme: light)"
-			srcset="docs/assets/readme-architecture-light.svg"
+			srcset="packages/docs-public/assets/readme-architecture-light.svg"
 		>
 		<img
 			alt="Lore architecture: CLI, Charm TUI, and MCP clients connect to an immutable bound stdio session and confined filesystem over source-repo Markdown"
-			src="docs/assets/readme-architecture-light.svg"
+			src="packages/docs-public/assets/readme-architecture-light.svg"
 			width="960"
 		>
 	</picture>
@@ -202,22 +214,22 @@ See [Manage projects](docs/guides/manage-projects.md),
 <br>
 
 One local process per command or MCP session—no daemon, database, or shared project state. See
-[Architecture overview](docs/architecture/overview.md),
-[Configuration & ownership](docs/architecture/configuration.md),
-[Security & isolation](docs/architecture/security-and-isolation.md), and
-[ADRs](docs/developer/README.md).
+[Architecture overview](packages/docs-public/architecture/overview.md),
+[Configuration & ownership](packages/docs-public/architecture/configuration.md),
+[Security & isolation](packages/docs-public/architecture/security-and-isolation.md), and
+[ADRs](docs/README.md).
 
 ## Client compatibility
 
 > **No client has verified support yet.** Diagnostics report installation, registration, independent
 > read-only probes, and confirmed client connections separately. See
-> [Client compatibility](docs/reference/client-compatibility.md) and the
-> [OpenCode guide](docs/guides/opencode-adapter.md).
+> [Client compatibility](packages/docs-public/reference/client-compatibility.md) and the
+> [OpenCode guide](packages/docs-public/guides/opencode-adapter.md).
 
-| Client                                                                                                                                                                                                        | Readiness                                                                                   | Surface                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [OpenCode V2](docs/reference/opencode.md)                                                                                                                                                                     | ![Experimental](https://img.shields.io/badge/Level_4-Experimental-c9831a?style=flat-square) | Global read-only plugin (`lore install opencode --experimental --apply`) |
-| [Codex CLI](docs/reference/codex.md) · [Claude Code](docs/reference/claude-code.md) · [Antigravity](docs/reference/antigravity.md) · [Cursor](docs/reference/cursor.md) · [VS Code](docs/reference/vscode.md) | ![Inspection](https://img.shields.io/badge/Level_2-Inspection-2653d6?style=flat-square)     | Read-only registration inspection via `lore status --platform <name>`    |
+| Client                                                                                                                                                                                                                                                                                        | Readiness                                                                                   | Surface                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [OpenCode V2](packages/docs-public/reference/opencode.md)                                                                                                                                                                                                                                     | ![Experimental](https://img.shields.io/badge/Level_4-Experimental-c9831a?style=flat-square) | Global read-only plugin (`lore install opencode --experimental --apply`) |
+| [Codex CLI](packages/docs-public/reference/codex.md) · [Claude Code](packages/docs-public/reference/claude-code.md) · [Antigravity](packages/docs-public/reference/antigravity.md) · [Cursor](packages/docs-public/reference/cursor.md) · [VS Code](packages/docs-public/reference/vscode.md) | ![Inspection](https://img.shields.io/badge/Level_2-Inspection-2653d6?style=flat-square)     | Read-only registration inspection via `lore status --platform <name>`    |
 
 ---
 
@@ -226,13 +238,13 @@ One local process per command or MCP session—no daemon, database, or shared pr
 Run `pnpm check` and `pnpm run test:go` locally against disposable synthetic fixtures—no real docs
 or workstation registrations required.
 
-[Docs Index](docs/README.md) · [Features Map](docs/reference/features.md) ·
-[Astro Site](site/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
-[Changelog](CHANGELOG.md)
+[Docs Index](packages/docs-public/README.md) ·
+[Features Map](packages/docs-public/reference/features.md) · [Astro Site](site/README.md) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 <sub>Copyright © 2026 Stale Co. · Local core licensed under <a href="LICENSE">Apache-2.0</a>
-(<a href="NOTICE">NOTICE</a>, <a href="docs/developer/0012-open-core-licensing.md">ADR 0012</a>) ·
+(<a href="NOTICE">NOTICE</a>, <a href="docs/decisions/0012-open-core-licensing.md">ADR 0012</a>) ·
 <code>@staleco/lore</code> remains <code>"private": true</code> under
-<a href="docs/developer/0007-releases.md">ADR 0007</a>.</sub>
+<a href="docs/decisions/0007-releases.md">ADR 0007</a>.</sub>
 
 </div>

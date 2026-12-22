@@ -1,7 +1,8 @@
 # Editing Lore documentation
 
-Use the [documentation index](../../docs/README.md) to find the authoritative page. For changes that
-affect placement or ownership, start with [information architecture](INFORMATION_ARCHITECTURE.md).
+Use the [documentation index](../../packages/docs-public/README.md) to find the authoritative page.
+For changes that affect placement or ownership, start with
+[information architecture](INFORMATION_ARCHITECTURE.md).
 
 ## Write for a developer with only Lore installed
 
@@ -18,16 +19,15 @@ affect placement or ownership, start with [information architecture](INFORMATION
 
 ## Choose the audience
 
-Publish setup, contracts and architecture that a Lore user needs under `docs/`. Keep decisions,
-engineering practice, plans and other maintenance material in `docs/developer/`. The site routes
-only the public categories; see
-[ADR 0025](../../docs/developer/0025-public-and-developer-documentation.md).
+Publish setup, contracts and architecture that a Lore user needs under `packages/docs-public/`. Keep
+decisions, engineering practice, plans and contributor guides in `docs/`. See the
+[developer index](../../docs/README.md#maintaining-the-split).
 
 ## Match the document type
 
-Follow [Lore's ADR format](../../docs/developer/README.md) for decisions. Other pages use their
-existing conventions; do not impose an adopting project's metadata requirements. Keep `docs/`
-readable without an agent, a special renderer or an MCP connection.
+Follow [Lore's ADR format](../../docs/README.md) for decisions. Other pages use their existing
+conventions; do not impose an adopting project's metadata requirements. Keep `docs/` readable
+without an agent, a special renderer or an MCP connection.
 
 For reference pages use [API documentation style](API_DOCUMENTATION_STYLE.md). For architecture and
 migration documents use [architecture guidance](../engineering/ARCHITECTURE_DOCUMENTATION.md).

@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { PUBLIC_DOCS_ROOT } from '../../../site/src/lib/public-docs.ts';
 import type { GitHint, GitRunner, PayloadPeak, SmokeFinding, TimingEntry } from './types.ts';
 
 function defaultRunGit(args: readonly string[], cwd: string): string | null {
@@ -46,10 +47,11 @@ export function candidateSourcePaths(rawUrl: string, base: string): string[] {
 	if (trimmed.startsWith('_astro/')) {
 		return ['site/src/styles/global.css', 'site/src/layouts/BaseLayout.astro'];
 	}
-	if (trimmed === 'docs') return ['site/src/pages/docs/index.astro', 'docs/README.md'];
+	if (trimmed === 'docs')
+		return ['site/src/pages/docs/index.astro', `${PUBLIC_DOCS_ROOT}/README.md`];
 	if (trimmed.startsWith('docs/')) {
-		const slug = trimmed.slice('docs/'.length);
-		return [`docs/${slug}.md`, `docs/${slug}/README.md`, 'site/src/pages/docs/[...slug].astro'];
+		const source = `${PUBLIC_DOCS_ROOT}/${trimmed.slice('docs/'.length)}`;
+		return [`${source}.md`, `${source}/README.md`, 'site/src/pages/docs/[...slug].astro'];
 	}
 	if (['getting-started', 'cli', 'mcp', 'clients'].includes(trimmed)) {
 		return [`site/src/pages/${trimmed}.astro`, 'site/src/layouts/DocsLayout.astro'];

@@ -10,15 +10,15 @@ The repository uses a `pnpm` workspace ([`pnpm-workspace.yaml`](pnpm-workspace.y
 required to work on the Node.js core, CLI, registry or MCP server.
 
 If you are working on or running the optional Go Charm TUI companion (`packages/lore-tui`,
-[ADR 0014](docs/developer/0014-charm-tui-package.md)), also install Go matching
+[ADR 0014](docs/decisions/0014-charm-tui-package.md)), also install Go matching
 [`packages/lore-tui/go.mod`](packages/lore-tui/go.mod) (`1.26.0` or newer) and run
 `pnpm run build:tui` to compile the local binary. See the
-[Charm TUI guide](docs/guides/charm-tui.md).
+[Charm TUI guide](packages/docs-public/guides/charm-tui.md).
 
-For optional [per-user CLI setup](docs/reference/cli.md#cli-setup), preview `pnpm run install:cli`
-from a stable checkout. Use `pnpm run uninstall:cli` to preview removal. Both require `--apply` to
-write. For development, `pnpm lore` runs directly from the checkout. Test setup with
-`pnpm exec vitest run tests/installation/ --no-file-parallelism` using disposable homes.
+For optional [per-user CLI setup](packages/docs-public/reference/cli.md#cli-setup), preview
+`pnpm run install:cli` from a stable checkout. Use `pnpm run uninstall:cli` to preview removal. Both
+require `--apply` to write. For development, `pnpm lore` runs directly from the checkout. Test setup
+with `pnpm exec vitest run tests/installation/ --no-file-parallelism` using disposable homes.
 
 | Command                    | Purpose                                                                |
 | -------------------------- | ---------------------------------------------------------------------- |
@@ -50,17 +50,20 @@ write. For development, `pnpm lore` runs directly from the checkout. Test setup 
 ## Propose a change
 
 Client tests use synthetic homes and a simulated host. Run the
-[OpenCode harness checks](docs/developer/engineering/testing.md#opencode-adapter-checks) when
-changing publication, supervision or cleanup. Review the
-[client verification requirements](docs/reference/client-compatibility.md) before proposing support
-for any client.
+[OpenCode harness checks](docs/engineering/testing.md#opencode-adapter-checks) when changing
+publication, supervision or cleanup. Review the
+[client verification requirements](packages/docs-public/reference/client-compatibility.md) before
+proposing support for any client.
 
-1. Check [accepted decisions](docs/developer/README.md) and the
-   [roadmap](docs/developer/plans/roadmap.md). For changes to ownership, isolation, distribution or
-   compatibility, explain the trade-off in an ADR before implementing the new contract.
+Keep contributor guides, decisions, plans and engineering standards in [docs/](docs/README.md). Edit
+user-facing Markdown in [packages/docs-public/](packages/docs-public/README.md). CI checks each tree
+with its own policy; only the public tree feeds Astro.
+
+1. Check [accepted decisions](docs/README.md) and the [roadmap](docs/plans/roadmap.md). For changes
+   to ownership, isolation, distribution or compatibility, explain the trade-off in an ADR before
+   implementing the new contract.
 2. Keep the change small enough to review with its tests and documentation. Follow the
-   [standards](docs/developer/engineering/standards.md) and
-   [test strategy](docs/developer/engineering/testing.md).
+   [standards](docs/engineering/standards.md) and [test strategy](docs/engineering/testing.md).
 3. Run `pnpm check`. For tooling changes, also verify a frozen install in a clean checkout.
 4. Describe the change, evidence, compatibility impact and any recovery steps in the pull request.
    Include only synthetic inputs and sanitized output.
@@ -104,8 +107,8 @@ For approved GHCR distribution, enable `publish_docker` on a real release or dis
 [Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact
 published tag. Both paths test the release commit on AMD64 and ARM64 before pushing. See
 [Docker verification and retries](docs/guides/github-workflows.md#publish-a-docker-image),
-[versioning and distribution](docs/developer/0007-releases.md) and
-[container distribution](docs/developer/0013-container-distribution.md).
+[versioning and distribution](docs/decisions/0007-releases.md) and
+[container distribution](docs/decisions/0013-container-distribution.md).
 
 For npm, run [Publish npm package](.github/workflows/publish-npm.yml) separately. Start with a
 branch dry run or check a published tag at the release commit. Follow the

@@ -134,9 +134,11 @@ describe('check-hygiene', () => {
 				'```',
 			].join('\n'),
 			'docs/guide.md': 'Broken [ref](missing.md) and [mail](mailto:dev@example.com).\n',
+			'packages/docs-public/README.md': '[Developer](../../docs/guide.md) and [guide](missing.md)',
 		});
 		expect(checkMarkdownLinks(root)).toEqual([
 			'Broken relative Markdown link: docs/guide.md -> missing.md',
+			'Broken relative Markdown link: packages/docs-public/README.md -> missing.md',
 		]);
 	});
 });

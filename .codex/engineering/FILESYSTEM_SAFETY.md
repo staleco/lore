@@ -1,8 +1,9 @@
 # Reviewing filesystem changes
 
-Apply the [isolation requirements](../../docs/architecture/security-and-isolation.md) throughout
-discovery, direct access, decision lookup and mutation. Keep document I/O behind one confinement
-boundary. Registry and client configuration have separate ownership and write rules.
+Apply the
+[isolation requirements](../../packages/docs-public/architecture/security-and-isolation.md)
+throughout discovery, direct access, decision lookup and mutation. Keep document I/O behind one
+confinement boundary. Registry and client configuration have separate ownership and write rules.
 
 ## Resolve and confine
 

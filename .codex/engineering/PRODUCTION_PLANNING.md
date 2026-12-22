@@ -1,7 +1,7 @@
 # Planning a Lore milestone
 
-Use the [roadmap](../../docs/developer/plans/roadmap.md) to identify the next supported increment.
-Follow the [approval workflow](../../AGENTS.md) before making changes.
+Use the [roadmap](../../docs/plans/roadmap.md) to identify the next supported increment. Follow the
+[approval workflow](../../AGENTS.md) before making changes.
 
 1. State the user outcome and current evidence. Distinguish what exists, what is approved and what
    remains a proposal. Preserve milestone order unless a change is explicitly approved.

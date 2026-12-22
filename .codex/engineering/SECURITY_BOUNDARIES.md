@@ -1,8 +1,8 @@
 # Reviewing project authority
 
-Use [configuration ownership](../../docs/architecture/configuration.md) and the
-[isolation model](../../docs/architecture/security-and-isolation.md) as the design contract. Trace
-the entire request path, including initialization, errors and diagnostics.
+Use [configuration ownership](../../packages/docs-public/architecture/configuration.md) and the
+[isolation model](../../packages/docs-public/architecture/security-and-isolation.md) as the design
+contract. Trace the entire request path, including initialization, errors and diagnostics.
 
 ## Follow the authority
 

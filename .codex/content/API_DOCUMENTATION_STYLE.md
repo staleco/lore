@@ -17,8 +17,8 @@ when it is specified but not implemented. Never infer support from a roadmap ent
 ## Choose the right details
 
 - **MCP:** match names, schemas, result fields, tool errors and mode visibility to the
-  [compatibility contract](../../docs/reference/mcp-compatibility.md). Distinguish the transport
-  envelope from the tool's payload.
+  [compatibility contract](../../packages/docs-public/reference/mcp-compatibility.md). Distinguish
+  the transport envelope from the tool's payload.
 - **CLI:** specify arguments, streams, exit status, confirmation requirements and noninteractive
   behavior. Identify whether output is for people or programs.
 - **Configuration:** identify the owner, file location, validation rules and conflict handling.

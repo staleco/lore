@@ -1,7 +1,11 @@
 # Publish the docs site with GitHub Pages
 
+This guide describes the current workflow. The
+[Cloudflare migration](../plans/versioned-documentation.md#6-move-the-public-site-to-cloudflare) is
+planned. Changing `LORE_DOCS_URL` alone does not change the deployment target.
+
 Lore's documentation site lives in [`site/`](../../site/README.md) (`@staleco/lore-site`, built with
-Astro under [ADR 0015](../developer/0015-astro-docs-site.md)) and is published through
+Astro under [ADR 0015](../decisions/0015-astro-docs-site.md)) and is published through
 [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). Approving a real **Release**
 also approves deployment of that release's documentation. Ordinary pushes and merges do not deploy.
 Use **Publish Lore docs** directly for verification, recovery or a reviewed preview. See the
@@ -10,7 +14,7 @@ relate to the rest of CI and release automation.
 
 ## What gets published
 
-Under [ADR 0021](../developer/0021-versioned-documentation.md), Pages serves the newest published
+Under [ADR 0021](../decisions/0021-versioned-documentation.md), Pages serves the newest published
 stable release at the site root, permanent snapshots at `vX.Y.Z/` and an optional **Unreleased**
 preview at `next/`. The [release workflow](github-workflows.md#cut-a-release) builds each published
 snapshot from the bumped commit. A manual Pages dispatch builds from `main` only for a requested
@@ -18,10 +22,10 @@ preview refresh. Each build includes:
 
 - Five flagship Astro pages (`index`, `getting-started`, `cli`, `mcp`, `clients`) matching Lore's
   Illuminated Twilight Figma design system.
-- An explicit allowlist of public Markdown loaded from `docs/` via
+- An explicit allowlist of public Markdown loaded from `packages/docs-public/` via
   [`site/src/content.config.ts`](../../site/src/content.config.ts) (`README.md` plus
-  `architecture/`, `guides/` and `reference/`). Developer material under `docs/developer/` is not
-  published; see [ADR 0025](../developer/0025-public-and-developer-documentation.md).
+  `architecture/`, `guides/` and `reference/`). Developer material under `docs/` is not published;
+  see [Maintaining the split](../README.md#maintaining-the-split).
 - Static assets under `site/public/` (such as [`site/public/site.js`](../../site/public/site.js)).
 
 The [assembler](../../site/README.md#retain-and-assemble-local-snapshots) rejects links and
@@ -50,7 +54,7 @@ Complete these one-time checks in GitHub before the first publish:
 Start with a [Release dry run](github-workflows.md#cut-a-release). Leave the existing unversioned
 Lore site online. For the first release, the pre-bump version must be `0.0.0`, the repository must
 have no stable tags and `versions.json` must return HTTP 404. The root can return HTTP 404 or serve
-the [original Lore homepage](../developer/0024-unversioned-pages.md) at the configured base.
+the [original Lore homepage](../decisions/0024-unversioned-pages.md) at the configured base.
 
 Pages can then publish or retry the sole stable tag. The first deployment replaces the unversioned
 site. If the root is unexpected or already shows versioned docs, check `LORE_DOCS_URL` and
@@ -85,12 +89,13 @@ node scripts/docs/smoke-site.ts --url https://example.github.io/lore/ --format m
 
 Before merging site edits to `main`:
 
-1. Keep commands, tool counts and examples aligned with the [CLI reference](../reference/cli.md),
-   [MCP contract](../reference/mcp-compatibility.md),
-   [client compatibility](../reference/client-compatibility.md) and
-   [example policy](../architecture/configuration.md#example-policy).
-2. Review all site templates, CSS, scripts and allowlisted `docs/` Markdown as public content—never
-   include private paths, internal excerpts or developer registrations.
+1. Keep commands, tool counts and examples aligned with the
+   [CLI reference](../../packages/docs-public/reference/cli.md),
+   [MCP contract](../../packages/docs-public/reference/mcp-compatibility.md),
+   [client compatibility](../../packages/docs-public/reference/client-compatibility.md) and
+   [example policy](../../packages/docs-public/architecture/configuration.md#example-policy).
+2. Review all site templates, CSS, scripts and `packages/docs-public/` Markdown as public
+   content—never include private paths, internal excerpts or developer registrations.
 3. Run the local Biome checks, boundary tests and site smoke check from the repository root (also
    enforced read-only in
    [`.github/workflows/docs-check.yml`](../../.github/workflows/docs-check.yml) on docs and site
@@ -154,16 +159,16 @@ Pages runs share the `github-pages` concurrency group.
 
 ## Add or remove site files
 
-- **Adding a public Markdown doc:** Place it in an allowlisted `docs/` category (`architecture/`,
-  `guides/` or `reference/`). Astro picks it up automatically on build and adds it to `/docs/`.
-- **Adding a developer doc:** Place it under `docs/developer/`. Link it from the
-  [developer index](../developer/README.md); it stays off the site and public links fall back to its
+- **Adding a public Markdown doc:** Place it in an allowlisted `packages/docs-public/` category
+  (`architecture/`, `guides/` or `reference/`). Astro picks it up automatically on build and adds it
+  to `/docs/`.
+- **Adding a developer doc:** Place it under `docs/`. Link it from the
+  [developer index](../README.md); it stays off the site and public links fall back to its
   repository source URL.
-- **Adding a new public `docs/` category:** Update the explicit `pattern` allowlist in
-  [`site/src/content.config.ts`](../../site/src/content.config.ts) and `ALLOWED_DOC_CATEGORIES` in
-  [`site/src/lib/docs.ts`](../../site/src/lib/docs.ts).
+- **Adding a public category:** Update [the shared allowlist](../../site/src/lib/public-docs.ts),
+  [category metadata](../../site/src/lib/docs.ts) and the
+  [public policy](../../lore.public.config.json).
 - **Adding static assets:** Place reviewed public files under `site/public/` (never symlinks).
-- **Custom domain:** Configure the domain, release URL and matching base before the first snapshot.
 
 ## Troubleshooting
 

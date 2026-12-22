@@ -1,6 +1,7 @@
+import { ALLOWED_DOC_CATEGORIES } from './public-docs.ts';
 import { docPathToRoute, docPathToSlug } from './rewrite-doc-links.ts';
 
-export const ALLOWED_DOC_CATEGORIES = ['guides', 'reference', 'architecture'] as const;
+export { ALLOWED_DOC_CATEGORIES };
 
 export type DocCategory = (typeof ALLOWED_DOC_CATEGORIES)[number] | 'root';
 
@@ -17,7 +18,7 @@ export const CATEGORY_META: Record<DocCategory, CategoryMeta> = {
 		id: 'root',
 		label: 'Overview',
 		code: '00',
-		description: 'Lore documentation index and repository maintenance guide.',
+		description: 'Lore documentation index and setup guides.',
 		tone: 'cobalt',
 	},
 	guides: {

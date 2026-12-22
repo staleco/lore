@@ -1,9 +1,9 @@
 # Writing and reviewing Lore code
 
-Start with [engineering standards](../../docs/developer/engineering/standards.md), the
-[module map](../../docs/architecture/overview.md) and the applicable decisions. Use this checklist
-for implementation, refactors and code review. Apply the [agent workflow](../../AGENTS.md) for
-approval and command permissions.
+Start with [engineering standards](../../docs/engineering/standards.md), the
+[module map](../../packages/docs-public/architecture/overview.md) and the applicable decisions. Use
+this checklist for implementation, refactors and code review. Apply the
+[agent workflow](../../AGENTS.md) for approval and command permissions.
 
 ## Before editing
 

@@ -1,7 +1,7 @@
 # Choosing tests for Lore
 
-Follow [Lore's testing strategy](../../docs/developer/engineering/testing.md) for suite locations
-and [AGENTS.md](../../AGENTS.md) for verification permissions. Test the smallest boundary that would
+Follow [Lore's testing strategy](../../docs/engineering/testing.md) for suite locations and
+[AGENTS.md](../../AGENTS.md) for verification permissions. Test the smallest boundary that would
 detect a meaningful regression.
 
 ## Pick cases by risk
