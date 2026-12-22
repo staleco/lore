@@ -1,9 +1,8 @@
 # Release-aligned documentation
 
 **[ADR 0021](../decisions/0021-versioned-documentation.md) accepted.** A reader should be able to
-use the version reported by `lore version` to find matching instructions. The
-[Pages workflow](../../.github/workflows/pages.yml) currently builds one checkout from `main`.
-Publishing that output would replace the whole site.
+use the version reported by `lore version` to find matching instructions. Each
+[Pages deployment](../guides/github-pages.md) must include the complete published history.
 
 ## 1. Identify each build
 
@@ -27,12 +26,10 @@ HTML aliases keep bookmarks working without duplicating release assets. The publ
 last. The [snapshot tests](../../tests/ci/docs-snapshots.test.ts) and
 [assembly tests](../../tests/ci/assemble-site.test.ts) use disposable trees.
 
-**Durable storage target for Phase 4:** attach `lore-docs-vX.Y.Z.tar.gz` containing `snapshot.json`
-and `site/` to the matching GitHub Release. Keep a trusted copy of the last successful index and the
-approved preview separately. Preserve the release manifest digest with the verified commit. Do not
-rely on expiring workflow artifacts for history. Local tools operate on directories; archive
-handling, Git provenance checks and remote transfers belong to the publication workflow. Validate
-archive paths, entry types and expanded sizes before extraction.
+**Durable storage:** the matching GitHub Release holds `lore-docs-vX.Y.Z.tar.gz` containing
+`snapshot.json` and `site/`. The protected `docs-publication-state` branch holds the last successful
+index and approved preview separately from any pending candidate. Expiring workflow artifacts are
+only for handoff and short-term recovery.
 
 ### Limits and recovery
 
@@ -61,14 +58,18 @@ JavaScript. The `v0.1.0` backfill needs the navigation controls alongside its or
 
 ## 4. Connect release and publication
 
-In the [release workflow](../../.github/workflows/release.yml), build and smoke-test the bumped
-candidate before tagging. Link release notes to the permanent snapshot. Keep Pages publication
-manual: verify that the requested release tag resolves to the tested commit and that the artifact
-matches it. Reject a different commit even if both manifests match. A dry run must never publish.
+**Implemented locally:** the [release workflow](../../.github/workflows/release.yml) tests the
+bumped commit before tagging, pins the manifest and archive digests in the tag and links the
+permanent snapshot in release notes. The [Pages workflow](../../.github/workflows/pages.yml)
+verifies that commit and the retained history, then checks the assembled site. Both workflows
+default to dry runs. The [archive](../../tests/ci/docs-archive.test.ts),
+[provenance](../../tests/ci/docs-provenance.test.ts) and
+[recovery](../../tests/ci/docs-publication.test.ts) tests use synthetic data.
 
-Verify the assembled site before deployment. If publication fails, report the pending snapshot, keep
-the previous site available and retry the same release. Exercise recovery with a failed candidate
-and a successful retry before enabling the workflow.
+**Before activation:** verify the actual candidate build, archive and release notes. Rehearse
+failure and retry under the [publication guide](../guides/github-pages.md#recovery-exercise).
+Confirm the last successful deployment stays available on failure and that an identical retry
+preserves existing URLs. Live verification and the historical backfill are outstanding.
 
 ## 5. Backfill and verify
 

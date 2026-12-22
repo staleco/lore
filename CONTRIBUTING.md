@@ -85,15 +85,16 @@ connection diagram and release runbook):
   verifying `gofmt`, running `go test -v ./...` and cross-compiling smoke binaries for
   `darwin/amd64`, `darwin/arm64`, `linux/amd64` and `linux/arm64`.
 
-The static documentation site is deployed manually via
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) (see the
-[GitHub Pages guide](docs/guides/github-pages.md)). Use Conventional Commits (supported by Python
-Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is generated from commit history
-on version bumps rather than hand-written during ordinary work. Releases are triggered manually via
-**Actions → Release → Run workflow**
-([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`,
-which can run on any branch; non-dry-run releases require `main`) and never run automatically on
-push or merge. Container images are built and published to GHCR via
+Each release includes a verified documentation archive. Publish it separately through
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) with the exact release tag, dry run
+first. See the [GitHub Pages guide](docs/guides/github-pages.md) for setup and recovery. Use
+Conventional Commits (supported by Python Commitizen in [`.cz.toml`](.cz.toml));
+[CHANGELOG.md](CHANGELOG.md) is generated from commit history on version bumps rather than
+hand-written during ordinary work. Releases are triggered manually via **Actions → Release → Run
+workflow** ([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to
+`dry_run: true`, which can run on any branch; real releases require a
+[reviewed `main` revision](docs/guides/github-workflows.md#cut-a-release) and the recovery gate).
+Container images are built and published to GHCR via
 [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) on published GitHub
 Releases or manual `workflow_dispatch` (defaulting to `dry_run: true`; releases cut via
 `release.yml` use `GITHUB_TOKEN` and do not auto-trigger downstream `on: release` workflows, so run

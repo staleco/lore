@@ -18,14 +18,28 @@ export const MAX_FILE_BYTES = 16 * MIB;
 export const MAX_SNAPSHOT_BYTES = 64 * MIB;
 export const MAX_SITE_BYTES = 768 * MIB;
 export const MAX_SITE_FILES = 50_000;
-const MAX_ENTRIES = 2048;
-const MAX_FILES = 1024;
+export const MAX_ENTRIES = 2048;
+export const MAX_FILES = 1024;
 const MAX_DEPTH = 16;
 const MAX_PATH = 240;
 const ASSET = /\.(?:html|css|m?js|svg|png|jpe?g|webp|ico|gif|woff2?|txt|xml)$/;
 
 function safeName(name: string): boolean {
 	return /^[\w-][\w.-]*$/.test(name) && !name.endsWith('.');
+}
+
+/** Validate an archive inventory path before joining it to a private output root. */
+export function payloadSegments(path: string): string[] {
+	const parts = path.split('/');
+	if (
+		path.length > MAX_PATH ||
+		parts.length > MAX_DEPTH ||
+		!parts.every(safeName) ||
+		!ASSET.test(path)
+	) {
+		throw new Error('Unsafe snapshot payload path.');
+	}
+	return parts;
 }
 
 /** Resolve caller paths once. macOS exposes its temporary directories through system aliases. */

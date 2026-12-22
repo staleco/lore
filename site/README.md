@@ -104,3 +104,17 @@ the public tree.
 Exit codes: `0` success, `2` invalid arguments, `1` verification or filesystem failure. Treat
 interrupted output as incomplete and retry into a fresh directory. See
 [limits and recovery](../docs/plans/versioned-documentation.md#2-preserve-snapshots).
+
+## Release archives and publication
+
+The [release candidate helper](../scripts/docs/release-candidate.ts) packages the tested snapshot as
+`lore-docs-vX.Y.Z.tar.gz`. The [archive format](../scripts/docs/snapshots/archive.ts) is a
+restricted gzip-compressed ustar stream: `snapshot.json` first, then regular files under `site/` in
+inventory order. Names must fit a 100-byte name field and optional 155-byte directory prefix. The
+reader bounds both compressed and expanded bytes, checks each header against the pinned inventory
+and verifies file digests before writing. Generic tar archives are not interchangeable.
+
+The [publication helper](../scripts/docs/publish-site.ts) reads the requested release and protected
+checkpoint. It restores one archive at a time and smoke-tests the assembled root and each version
+independently. Follow the [Pages guide](../docs/guides/github-pages.md) for deployment inputs,
+preview retention and recovery. Neither helper deploys the site directly.

@@ -3,9 +3,24 @@ name: Publish Lore docs
 on:
   workflow_dispatch:
     inputs:
-      base:
-        description: Public URL base path (use /lore for GitHub Project Pages or / for a custom domain)
+      tag:
+        description: Stable release tag with a verified docs asset (vX.Y.Z)
         type: string
+        required: true
+      dry_run:
+        description: Verify all snapshots and routes without uploading or deploying
+        type: boolean
+        default: true
+      refresh_preview:
+        description: Replace next with this reviewed main revision (leave off for retries)
+        type: boolean
+        default: false
+      base:
+        description: Deployment path fixed at first publication
+        type: choice
+        options:
+          - /lore
+          - /
         default: /lore
 
 permissions: {}
@@ -18,55 +33,102 @@ jobs:
   package:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     permissions:
       contents: read
+    outputs:
+      state: ${{ steps.state.outputs.commit }}
+      publish: ${{ steps.verify.outputs.publish }}
+    env:
+      DOCS_TAG: ${{ inputs.tag }}
+      ASTRO_BASE: ${{ inputs.base }}
+      REFRESH_PREVIEW: ${{ inputs.refresh_preview }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      DOCS_READY: ${{ vars.LORE_DOCS_READY }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-node-pnpm
         with:
-          install: 'true'
-      - name: Build Astro docs site
+          install: ${{ inputs.refresh_preview && 'true' || 'false' }}
+      - name: Validate dispatch before packaging
+        run: node --input-type=module -e "import { publicationRequest } from './scripts/docs/publication/state.ts'; publicationRequest(process.env)"
+      - name: Build the reviewed preview
+        if: inputs.refresh_preview
         env:
-          ASTRO_BASE: ${{ inputs.base }}
-          ASTRO_TELEMETRY_DISABLED: '1'
-        run: pnpm run docs:build
-      - name: Smoke-test built docs site
-        shell: bash
+          LORE_DOCS_VERSION: next
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          pnpm run docs:build
+          test -z "$(git status --porcelain)"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        id: state
+        with:
+          ref: refs/heads/docs-publication-state
+          path: publication-state
+          persist-credentials: false
+      - name: Verify release provenance, restore history, assemble and smoke-test every mount
+        id: verify
         env:
-          ASTRO_BASE: ${{ inputs.base }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/docs/publish-site.ts
+          echo "Verified docs for \`$DOCS_TAG\` (dry run: $DRY_RUN, refresh preview: $REFRESH_PREVIEW)." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        if: ${{ !inputs.dry_run && steps.verify.outputs.publish == 'true' }}
+        with:
+          name: checkpoint
+          path: ${{ steps.verify.outputs.work }}/checkpoint
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        if: ${{ !inputs.dry_run && steps.verify.outputs.publish == 'true' }}
+        with:
+          path: ${{ steps.verify.outputs.work }}/pages
+          include-hidden-files: true
+
+  reserve:
+    needs: package
+    if: ${{ !inputs.dry_run && needs.package.outputs.publish == 'true' && github.run_attempt == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      state: ${{ steps.reserve.outputs.commit }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: checkpoint
+          path: checkpoint
+          digest-mismatch: error
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/heads/docs-publication-state
+          path: publication-state
+      - name: Reserve exactly one candidate, or confirm an identical retry
+        id: reserve
+        working-directory: publication-state
+        env:
+          EXPECTED: ${{ needs.package.outputs.state }}
         run: |
           set -euo pipefail
-          set +e
-          node scripts/docs/smoke-site.ts \
-            --dist site/dist \
-            --base "$ASTRO_BASE" \
-            --format markdown \
-            > "$RUNNER_TEMP/site-smoke.md"
-          status=$?
-          set -e
-          cat "$RUNNER_TEMP/site-smoke.md"
-          cat "$RUNNER_TEMP/site-smoke.md" >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
-      - name: Stage public Pages artifact
-        shell: bash
-        run: |
-          test -d site/dist && test ! -L site/dist
-          if [ -n "$(find site/dist -type l -print -quit)" ]; then
-            echo "Unexpected symlink found inside site/dist" >&2
-            exit 1
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          if [ -d pending ]; then
+            diff --recursive --no-dereference pending ../checkpoint
+          else
+            mv ../checkpoint pending
+            git add -- pending
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+              commit -m 'ci(docs): reserve verified Pages candidate'
+            git push origin HEAD:refs/heads/docs-publication-state
           fi
-          rm -rf "$RUNNER_TEMP/pages"
-          cp -R site/dist "$RUNNER_TEMP/pages"
-          : > "$RUNNER_TEMP/pages/.nojekyll"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
-        with:
-          path: ${{ runner.temp }}/pages
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: package
+    needs: reserve
+    if: ${{ !inputs.dry_run && github.run_attempt == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -78,3 +140,43 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  finalize:
+    needs: [reserve, deploy]
+    if: ${{ !inputs.dry_run && github.run_attempt == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/heads/docs-publication-state
+      - name: Promote only the deployed checkpoint
+        env:
+          EXPECTED: ${{ needs.reserve.outputs.state }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test -f pending/versions.json
+          mv live "$RUNNER_TEMP/previous-live"
+          mv pending live
+          git add -A -- live pending
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -m 'ci(docs): record successful Pages deployment'
+          git push origin HEAD:refs/heads/docs-publication-state
+
+  report-pending:
+    needs: [package, reserve, deploy, finalize]
+    if: ${{ always() && !inputs.dry_run && needs.finalize.result != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Report incomplete publication
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "Docs pending for \`$TAG\`. Check Pages status and the state branch. Use a fresh dispatch; retry a pending checkpoint without preview refresh." >> "$GITHUB_STEP_SUMMARY"
+          exit 1

@@ -9,7 +9,11 @@ relate to the rest of CI and release automation.
 
 ## What gets published
 
-The Pages workflow builds `site/dist/` from:
+Under [ADR 0021](../decisions/0021-versioned-documentation.md), Pages serves the newest published
+stable release at the site root, permanent snapshots at `vX.Y.Z/` and an optional **Unreleased**
+preview at `next/`. The [release workflow](github-workflows.md#cut-a-release) builds each snapshot
+from the bumped commit. Only a requested preview refresh builds from the Pages dispatch revision.
+Each build includes:
 
 - Five flagship Astro pages (`index`, `getting-started`, `cli`, `mcp`, `clients`) matching Lore's
   Illuminated Twilight Figma design system.
@@ -18,9 +22,9 @@ The Pages workflow builds `site/dist/` from:
   `architecture/`, `decisions/`, `engineering/`, `guides/`, `plans/` and `reference/`).
 - Static assets under `site/public/` (such as [`site/public/site.js`](../../site/public/site.js)).
 
-Before uploading the artifact, the workflow checks that `site/dist/` exists, is not a symlink, and
-contains zero symlinks, then writes `.nojekyll` so GitHub Pages serves Astro's output as-is without
-Jekyll processing.
+The [assembler](../../site/README.md#retain-and-assemble-local-snapshots) rejects links and
+unexpected files. Pages receives one complete artifact with `.nojekyll`, `versions.json`, each
+version's site and HTML aliases for the default release. Keep manifests and archives out of Pages.
 
 ## Prerequisites and repository setup
 
@@ -33,6 +37,19 @@ Complete these one-time checks in GitHub before the first publish:
 3. Open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
 4. Confirm the `github-pages` environment allows deployments from `main` (under **Settings →
    Environments → github-pages**).
+5. Set the repository variable `LORE_DOCS_URL` before cutting releases if the default
+   `https://<owner>.github.io/lore/` is incorrect. Use the canonical HTTPS URL with `/lore/` or `/`
+   and no credentials, query or fragment. The release notes and snapshot use this same URL.
+6. Protect `main`, release tags and a dedicated `docs-publication-state` branch. Restrict tag
+   creation to the reviewed release process. Prevent tag changes, branch deletion and force pushes.
+   Allow the authorized Actions writer to fast-forward the state branch. The annotation is trusted
+   because the tag is protected; a checksum alone cannot prove who produced a release.
+7. With separate authorization, provision the state branch with only `live/initial` containing the
+   chosen base (`/lore` or `/`) and one newline. Use this marker **only before the first versioned
+   deployment**. Never recreate it to bypass missing history. A base change requires a migration.
+8. Keep `LORE_DOCS_READY` unset until the [recovery exercise](#recovery-exercise) and rollout checks
+   are reviewed. Setting this repository variable to `true` enables real releases and Pages
+   dispatches. Each still needs separate approval.
 
 ## Preview and check locally
 
@@ -83,23 +100,52 @@ pnpm run docs:smoke
 
 ## Publish from GitHub Actions
 
-Once the updated site and [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) are on
-`main`:
+1. Open **Actions → Publish Lore docs → Run workflow** on `main`. Enter the exact `tag` of a
+   published stable GitHub Release and the configured `base`. The historical `v0.1.0` tag predates
+   the new proof format and needs the
+   [backfill](../plans/versioned-documentation.md#5-backfill-and-verify).
+2. Keep `dry_run: true`. Set `refresh_preview: true` only to build a reviewed `main` revision for
+   `next/`. Otherwise retain the previous preview, if any. Review the checked routes, commit,
+   version and base. A dry run uploads nothing and cannot change state.
+3. After explicit approval, confirm `main` still points at the reviewed revision and use the same
+   inputs with `dry_run: false`. Check all four jobs and the resulting permanent URL. Verify deep
+   links, version switching, source links and assets against the deployed site.
 
-1. Open **Actions → Publish Lore docs** in GitHub.
-2. Select **Run workflow**, ensure **Use workflow from** is set to `main`, confirm the `base` input
-   (`/lore` for GitHub Project Pages, or `/` for a custom domain), and start the run.
-3. Wait for both jobs to succeed:
-   - `package` checks out `main`, installs pinned workspace dependencies, builds `site/dist/`, runs
-     [`scripts/docs/smoke-site.ts`](../../scripts/docs/smoke-site.ts) against `site/dist/` for the
-     chosen `base` path and writes its Markdown report to the job summary, verifies no symlinks
-     exist, writes `.nojekyll`, and uploads the Pages artifact with read-only repository
-     permissions.
-   - `deploy` publishes that artifact to the `github-pages` environment (`pages: write` and
-     `id-token: write`) and reports the live URL in the job summary.
+`package` uses read-only repository access. It compares the annotated tag target to the tested
+commit, reads both manifests at that commit and checks the GitHub Release asset against the tag's
+archive and inventory digests. It restores every prior release using the protected index, verifies
+the preview and smoke-tests the assembled root and each version separately. Only live runs upload
+the Pages artifact and a separate short-lived checkpoint for the state writer.
 
-Concurrent runs share the `github-pages` concurrency group without cancelling an in-flight
-deployment.
+`reserve` records `pending/` on the state branch before `deploy` can use the `github-pages`
+environment. Only `deploy` receives Pages and OIDC write access. On success, `finalize` promotes
+`pending/` to `live/`. Each checkpoint contains `tag`, `versions.json` and, if present, the exact
+`next.tar.gz` preview. Only the two state jobs have repository write access. They compare the
+expected branch tip and use fast-forward pushes. Runs share the `github-pages` concurrency group.
+
+### Recovery exercise
+
+Before enabling live runs, use synthetic data to exercise a rejected candidate, a missing archive,
+an interrupted deployment and a successful retry. The
+[publication tests](../../tests/ci/docs-publication.test.ts) simulate these failures in disposable
+trees. Verify both deployment bases, historical URLs and the selector in a browser. Rehearse the
+workflow with isolated test resources under separate authorization before enabling production.
+Record the tested revision, artifact digests, prior index and resulting index. Confirm that failed
+validation leaves the previous index intact and that a retry needs no new release.
+
+### Retry a pending release
+
+- **Before reservation:** repair the reported input or recover the original verified bytes. Start a
+  fresh dispatch with the same tag. Do not replace a release with a build from `main`.
+- **After reservation:** check the Pages deployment result and the state branch. With `pending/`
+  present, use its tag and `refresh_preview: false`. Start a **new** dispatch, dry run first. The
+  workflow rejects a different tag, a refreshed preview or changed history. It reproduces the
+  reserved index and preview, then retries deployment and promotion.
+- **After deployment but before promotion:** the new site may already be visible. Retry the same
+  checkpoint. Do not publish another candidate or assume the previous site is still live.
+- **Missing or corrupt history:** stop. Restore the exact release asset or protected checkpoint from
+  trusted storage and verify the recorded digests. If the original bytes are unavailable, leave the
+  last successful site in place.
 
 ## Add or remove site files
 
@@ -110,15 +156,14 @@ deployment.
   [`site/src/content.config.ts`](../../site/src/content.config.ts) and `ALLOWED_DOC_CATEGORIES` in
   [`site/src/lib/docs.ts`](../../site/src/lib/docs.ts).
 - **Adding static assets:** Place reviewed public files under `site/public/` (never symlinks).
-- **Custom domain:** Configure the custom domain in **Settings → Pages** and pass `base: /` when
-  dispatching **Publish Lore docs**.
+- **Custom domain:** Configure the domain, release URL and matching base before the first snapshot.
 
 ## Troubleshooting
 
-| Symptom                                     | Cause                                                                  | Fix                                                                              |
-| ------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `package` job is skipped                    | Workflow was dispatched from a branch other than `main`.               | Re-run **Publish Lore docs** with branch set to `main`.                          |
-| Links 404 on GitHub Project Pages           | Site was built with `base: /` instead of `/lore`.                      | Re-run **Publish Lore docs** with `base` set to `/lore`.                         |
-| `Smoke-test built docs site` fails          | Broken link, asset, anchor, subpath, DOM hook, symlink or leaked path. | Check the job summary and reproduce with `smoke-site.ts --dist site/dist`.       |
-| `Unexpected symlink found inside site/dist` | A symlink was added under `site/public/` or `site/src/`.               | Replace the symlink with a regular file committed under `site/`.                 |
-| `deploy` job fails with Pages/env error     | Pages source is not **GitHub Actions**, or `github-pages` rejects ref. | Set **Settings → Pages → Source** to **GitHub Actions** and allow `main` in env. |
+| Symptom                                 | Cause                                                                  | Fix                                                                              |
+| --------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `package` job is skipped                | Workflow was dispatched from a branch other than `main`.               | Re-run **Publish Lore docs** with branch set to `main`.                          |
+| Tag or archive verification fails       | Missing proof, changed asset, wrong commit or mismatched base.         | Compare the protected tag, original asset and configured release URL.            |
+| Smoke check fails                       | Broken link, asset, anchor, subpath, DOM hook, symlink or leaked path. | Reproduce with `smoke-site.ts --dist site/dist --base` and the snapshot mount.   |
+| State writer fails                      | A protection rule blocked the push or the branch tip changed.          | Inspect the branch and pending checkpoint before starting another dispatch.      |
+| `deploy` job fails with Pages/env error | Pages source is not **GitHub Actions**, or `github-pages` rejects ref. | Set **Settings → Pages → Source** to **GitHub Actions** and allow `main` in env. |

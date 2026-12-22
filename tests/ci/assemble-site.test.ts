@@ -1,18 +1,10 @@
-import {
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	symlinkSync,
-	writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { parseCommand } from '../../scripts/docs/assemble-site.ts';
 import { assembleSite, MAX_SNAPSHOTS } from '../../scripts/docs/snapshots/assemble.ts';
-import { createSnapshot } from '../../scripts/docs/snapshots/create.ts';
+import { buildSnapshot } from './docs-fixtures.ts';
 
 let root: string;
 let output: string;
@@ -23,20 +15,7 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 function snapshot(version: string, base = '/lore', commit = 'a'.repeat(40), text = version) {
-	const dir = mkdtempSync(join(root, 'build-'));
-	const dist = join(dir, 'dist');
-	const mount = `${base === '/' ? '' : base}/${version}`;
-	for (const route of ['', 'cli', 'getting-started', 'clients', 'mcp', 'docs', 'docs/guide']) {
-		mkdirSync(join(dist, route), { recursive: true });
-		writeFileSync(
-			join(dist, route, 'index.html'),
-			`<h1 id="intro">${text}</h1><a href="${mount}/cli/">CLI</a><script src="${mount}/site.js"></script>`,
-		);
-	}
-	writeFileSync(join(dist, 'site.js'), `// ${text}`);
-	const destination = join(dir, 'snapshot');
-	createSnapshot({ version, base, commit, dist, output: destination });
-	return destination;
+	return buildSnapshot(root, { version, base, commit, text }).directory;
 }
 
 function initial(...snapshots: string[]): string {

@@ -175,6 +175,16 @@ describe('extract-release-notes', () => {
 	it('falls back when no matching section exists', () => {
 		expect(extractReleaseNotes(changelog, '9.9.9')).toBe('Release v9.9.9');
 	});
+
+	it('pins release notes to the exact stable snapshot even for a custom domain', () => {
+		for (const url of ['https://example.org/lore/', 'https://docs.example.org/']) {
+			const notes = extractReleaseNotes(changelog, '0.2.0', url);
+			expect(notes).toContain(`[Documentation for v0.2.0](${url}v0.2.0/)`);
+			expect(notes).not.toContain('Initial release');
+		}
+		expect(() => extractReleaseNotes(changelog, '0.2.0', 'http://example.org/')).toThrow();
+		expect(() => extractReleaseNotes(changelog, '0.2.0', 'https://example.org/next/')).toThrow();
+	});
 });
 
 describe('sync-workspace-versions', () => {

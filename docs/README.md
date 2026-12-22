@@ -73,8 +73,8 @@ under `docs/` using the shared [stylesheet](../site/src/styles/global.css) and
 [CLI reference](reference/cli.md), [MCP contract](reference/mcp-compatibility.md),
 [client compatibility](reference/client-compatibility.md) and
 [example policy](architecture/configuration.md#example-policy). Review site components and public
-Markdown as public content; the [Pages workflow](../.github/workflows/pages.yml) builds and stages
-`site/dist/` on manual dispatch.
+Markdown as public content. The [Pages workflow](../.github/workflows/pages.yml) assembles verified
+release snapshots and an optional unreleased preview on manual dispatch.
 
 Publication requires separate approval. Follow the
 [GitHub Pages publishing guide](guides/github-pages.md) for repository setup, manual workflow

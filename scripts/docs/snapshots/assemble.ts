@@ -26,7 +26,7 @@ export interface AssemblyOptions {
 	readonly previous: string | null;
 }
 
-interface VersionIndex {
+export interface VersionIndex {
 	readonly schema: 1;
 	readonly base: string;
 	readonly latest: string;
@@ -52,7 +52,7 @@ function versionIndex(snapshots: readonly Snapshot[]): VersionIndex {
 }
 
 /** Accept only a complete, canonical index from the last successful deployment. */
-function readPrevious(path: string): VersionIndex {
+export function readPrevious(path: string): VersionIndex {
 	const bytes = readBytes(localPath(path), MAX_METADATA_BYTES);
 	const { versions, base } = parseMetadata(bytes);
 	if (!Array.isArray(versions)) throw new Error('Invalid previous version list.');
