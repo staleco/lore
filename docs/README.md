@@ -20,7 +20,7 @@
 | What belongs in each module?                       | [Architecture overview](architecture/overview.md)                                             |
 | How do I install or remove the CLI?                | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
 | How do I initialize a project?                     | [Create a starter policy](reference/cli.md#project-initialization)                            |
-| When can I install Lore from npm?                  | [Proposed macOS distribution plan](plans/npm-distribution.md)                                 |
+| When can I install Lore from npm?                  | [macOS package and verification plan](plans/npm-distribution.md)                              |
 | What does each key in `lore.config.json` do?       | [Project policy reference](reference/lore-config.md)                                          |
 | How do I check my installation?                    | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
 | How do I browse and read docs in CLI?              | [Browse, search and read docs](guides/browse-and-read-docs.md)                                |

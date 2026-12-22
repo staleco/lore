@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { bindServer, StartupError } from './startup.ts';
 import { serveStdio } from './transport.ts';
 

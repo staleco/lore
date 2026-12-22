@@ -60,6 +60,8 @@ it.each([
 	'{"mcp":{"servers":{"lore":{"disabled":true}}}}',
 	`{"mcp":{"servers":{"lore_${'a'.repeat(32)}":{"disabled":true}}}}`,
 	'{"mcp":{"servers":{"other":{"command":["node","/old/src/mcp/server.ts"]}}}}',
+	'{"mcp":{"servers":{"other":{"command":["node","/old/src/mcp/server.js"]}}}}',
+	'{"mcp":{"servers":{"other":{"command":["lore-mcp","--workspace","/example"]}}}}',
 ])('refuses malformed or conflicting global settings: %s', (contents) => {
 	const { directory, settings, plugins } = syntheticAdapter();
 	writeFileSync(settings.file, contents);

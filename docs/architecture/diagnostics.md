@@ -8,8 +8,9 @@ report a connection. Each observation has its own source. None grants project au
 ## From command to report
 
 1. The [argument parser](../../src/cli/arguments.ts) validates all options. Help and version return
-   immediately. The [collector](../../src/diagnostics/status.ts) checks Node and the
-   checkout-relative server entrypoint without searching `PATH`.
+   immediately. The [collector](../../src/diagnostics/status.ts) checks Node and the server in the
+   [running installation](../../src/runtime.ts): `server.ts` in a checkout or `server.js` in the npm
+   package. It never searches `PATH` for a server.
 2. `--config` supplies an explicit policy. `status --project` selects an immutable
    [registry record](registry.md) by ID. `status --workspace` selects one by
    [checkout ownership](configuration.md#resolution-contract).
@@ -25,7 +26,7 @@ report a connection. Each observation has its own source. None grants project au
    [compare direct Node launches](../../src/clients/launch.ts) without executing them. Registration
    names stay inside the adapter. Only selected facts reach the report. For a named target, argument
    comparison uses both recorded paths, even when a client omits `--root`. For a workspace,
-   comparison uses the literal workspace selector. Global OpenCode inspection separately checks
+   comparison uses the literal workspace selector. Only the checkout checks global OpenCode
    [adapter ownership](client-integrations.md#publication-and-restoration) on disk. It never loads
    the plugin or infers that its transform is active.
 4. After any wait for client input, [binding validation](../../src/projects/verifyBinding.ts) checks
@@ -35,7 +36,7 @@ report a connection. Each observation has its own source. None grants project au
    binds again before accepting requests. The root assertion catches a changed policy pointing
    elsewhere. This is not a lock on the policy or filesystem.
 5. The [probe](../../src/diagnostics/probe.ts) starts the running Node executable directly with the
-   checkout's server, empty environment, piped stdio and `--read-only`. It never forwards a
+   installation's server, empty environment, piped stdio and `--read-only`. It never forwards a
    registration's executable, environment or access flags.
 6. The [diagnosis](../../src/diagnostics/doctor.ts) classifies the facts. Both commands use the same
    failure criteria. The [renderer](../../src/cli/output.ts) separates findings from recovery steps.

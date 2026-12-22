@@ -1,9 +1,9 @@
 # Install Lore from npm on macOS
 
-**Proposed · [ADR 0020](../decisions/0020-npm-distribution.md).** Use the
-[local checkout installer](../reference/cli.md#cli-setup) today. The target is a versioned CLI and
-stdio MCP server for developers with Node.js 24 and npm. No clone, pnpm, Go or build tools should be
-needed on the user's machine.
+**Local packaging implemented · [ADR 0020](../decisions/0020-npm-distribution.md) accepted.** Use
+the [checkout installer](../reference/cli.md#cli-setup) today. The npm tarball targets Intel macOS
+and still needs native installation tests. Public npm distribution is pending. The installed CLI and
+stdio MCP server need Node.js 24 and npm, without a clone, pnpm, Go or build tools.
 
 ## Intended first run
 
@@ -26,8 +26,8 @@ projects or client settings. See
 
 ## 1. Confirm the release boundary
 
-- Obtain maintainer acceptance of ADR 0020. Confirm control of the npm `@staleco` scope, package
-  name availability, public visibility and who can publish. GitHub ownership is not npm authority.
+- Before publication, confirm control of the npm `@staleco` scope, package name availability, public
+  visibility and who can publish. GitHub ownership is not npm authority.
 - Start with macOS Intel only. Record native CPU, macOS, Node and npm versions with each test
   result. Determine the supported macOS versions from the tested runtime. Require native Apple
   Silicon evidence before adding `arm64`; a translated Intel process is insufficient. Revisit Linux
@@ -38,35 +38,36 @@ projects or client settings. See
 
 ## 2. Produce a reviewable tarball
 
-Add a distribution-only TypeScript configuration and a staging script under `scripts/release/`.
-Start with a fresh directory, compile runtime modules only, rewrite relative `.ts` imports to `.js`
-and preserve the source layout under `src/`. Keep the developer `tsconfig.json` on `noEmit`.
-Generate a minimal manifest from the root name, version, license and Node 24 engine range. Proposed
-additional fields:
+From a trusted checkout with the [pinned toolchain](../../CONTRIBUTING.md#local-setup), installed
+development dependencies and npm on `PATH`, run:
 
-```json
-{
-	"type": "module",
-	"os": ["darwin"],
-	"cpu": ["x64"],
-	"bin": {
-		"lore": "./src/cli/main.js",
-		"lore-mcp": "./src/mcp/server.js"
-	}
-}
+```sh
+pnpm package:npm
 ```
 
-Require executable files with Node shebangs. Check that [version lookup](../../src/version.ts) uses
-the staged manifest. Compiler import rewriting does not fix strings used to locate child processes
-or generated plugins. Review [diagnostics](../../src/diagnostics/installation.ts),
-[TUI launch](../../src/cli/tui.ts) and [adapter generation](../../src/clients/opencode/artifact.ts)
-in both layouts. Disable unsupported packaged integrations with actionable guidance rather than
-launching a source checkout by accident. Defer TUI packaging to its [own plan](charm-tui.md).
+The [packaging script](../../scripts/release/package-npm.ts) prints a JSON summary with `path`,
+`size` in bytes and `integrity` (SHA-512). Each successful run leaves one `.tgz` in a new private
+temporary directory. Keep the summary with the artifact. The command accepts no arguments (exit `2`
+on misuse). On failure (exit `1`), check `pnpm typecheck --project tsconfig.npm.json`, npm
+availability and temporary storage. Discard incomplete outputs and retry in a fresh directory.
 
-Pack only the staging directory. Compare the actual tarball inventory with an allowlist: generated
-manifest, runtime JavaScript, standalone installation README, `LICENSE` and `NOTICE`. Reject
-unexpected files, links, tests, source maps, local policies, secrets, site content, developer
-scripts, runtime dependencies and lifecycle hooks. Record the artifact digest and size.
+The [distribution compiler configuration](../../tsconfig.npm.json) starts from the two entrypoints
+and rewrites relative TypeScript imports to JavaScript. The checkout still uses native TypeScript.
+The [staging code](../../scripts/release/npmPackage.ts) copies only emitted runtime JavaScript, the
+[package README](../../scripts/release/npm-readme.md), `LICENSE` and `NOTICE`. It generates a new
+ESM manifest from the private root package, with `os: darwin`, `cpu: x64`, no dependencies or
+lifecycle hooks, and executable `lore` and `lore-mcp` commands. Both read the staged version.
+
+`npm pack` runs offline with scripts disabled and an isolated home and cache. The script compares
+npm's archive inventory with the staged paths, sizes and modes, then verifies the archive digest
+before returning the tarball. [Unit tests](../../tests/ci/npm-package.test.ts) use synthetic
+compiler and npm output. They do not establish that an installed artifact works.
+
+The [runtime layout](../../src/runtime.ts) selects the MCP server beside the installed CLI. The
+package supports registration inspection but leaves the optional [TUI](charm-tui.md) and managed
+OpenCode plugin to the owning checkout. A `lore-mcp` command found by name is a candidate only:
+diagnostics require a direct Node launch of this installation's exact entrypoint to confirm a
+registration.
 
 ## 3. Verify the installed artifact
 

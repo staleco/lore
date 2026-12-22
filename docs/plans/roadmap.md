@@ -34,11 +34,12 @@ a 1.0 readiness claim.
 policy, default documentation directory and private registry. Use `lore init --registry-only` for
 scripts that only need developer storage. Registration and linking remain explicit.
 
-**Proposed:** [ADR 0020](../decisions/0020-npm-distribution.md) and the
-[npm distribution plan](npm-distribution.md) target a separately built CLI and MCP package for
-macOS. Verify the Intel tarball first; require native Apple Silicon evidence before adding it.
-Windows and Linux support wait for device testing. Keep the workspace private and require a separate
-publication decision under [ADR 0007](../decisions/0007-releases.md).
+**Local packaging:** [ADR 0020](../decisions/0020-npm-distribution.md) defines a standalone CLI and
+MCP package. `pnpm package:npm` targets Intel macOS. The next gate is an
+[isolated installation test](npm-distribution.md#3-verify-the-installed-artifact) on a native Intel
+Mac. Require the same evidence on Apple Silicon before adding it. Windows and Linux support wait for
+device testing. Public npm distribution requires a separate release decision under
+[ADR 0007](../decisions/0007-releases.md).
 
 ## Release-aligned documentation
 

@@ -2,7 +2,7 @@
 number: '0020'
 title: macOS distribution of the Lore CLI and MCP server through npm
 date: '2026-12-21'
-status: proposed
+status: accepted
 ---
 
 # macOS distribution of the Lore CLI and MCP server through npm
@@ -15,11 +15,11 @@ install a specific version without maintaining a clone or installing build tools
 
 [ADR 0007](0007-releases.md) requires a separate distribution decision. The Apache-2.0 license under
 [ADR 0012](0012-open-core-licensing.md) permits redistribution but does not establish npm scope
-ownership or release readiness. This proposal is pending maintainer acceptance.
+ownership or release readiness.
 
-## Proposal
+## Decision
 
-Produce a standalone, public `@staleco/lore` npm tarball from a reviewed release tag. Keep all
+Build standalone `@staleco/lore` tarballs locally. Public releases require a reviewed tag. Keep all
 workspace manifests private, including the root [manifest](../../package.json), which remains the
 version source. Only the generated distribution manifest may be publishable. Give npm ownership of
 its executable links. Never run the checkout installer, initialize projects or configure clients as

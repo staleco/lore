@@ -16,6 +16,7 @@
 		"lore": "node src/cli/main.ts",
 		"install:cli": "node scripts/install.ts",
 		"uninstall:cli": "node scripts/uninstall.ts",
+		"package:npm": "node scripts/release/package-npm.ts",
 		"build:tui": "pnpm --filter @staleco/lore-tui run build:go",
 		"test:go": "pnpm --filter @staleco/lore-tui run test:go",
 		"docs:dev": "pnpm --filter @staleco/lore-site run dev",

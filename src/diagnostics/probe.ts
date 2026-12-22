@@ -85,7 +85,7 @@ function observe(child: ChildProcessWithoutNullStreams, signal: AbortSignal) {
 	});
 }
 
-/** Launch only this checkout's restricted server. Always wait for process and stream closure. */
+/** Launch only this installation's restricted server. Always wait for process and stream closure. */
 export async function probe(
 	binding: ProbeBinding,
 	options: ProbeOptions = {},

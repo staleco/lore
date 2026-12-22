@@ -73,7 +73,7 @@ export function diagnose(report: Report): Finding[] {
 			: {
 					level: 'FAIL',
 					label: 'Missing MCP entrypoint',
-					advice: 'Verify src/mcp/server.ts in this checkout.',
+					advice: 'Verify the MCP server files in this Lore installation.',
 				},
 	];
 	if (binding === 'verified')

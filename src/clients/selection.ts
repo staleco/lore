@@ -11,8 +11,10 @@ export type Match = RegistrationEvidence & { name?: string };
 export function candidateLaunch(command: unknown, script: unknown) {
 	return (
 		command === SERVER_INFO.name ||
+		command === 'lore-mcp' ||
+		(typeof command === 'string' && isAbsolute(command) && command.endsWith('/lore-mcp')) ||
 		script === MCP_ENTRYPOINT ||
-		(typeof script === 'string' && isAbsolute(script) && script.endsWith('/src/mcp/server.ts'))
+		(typeof script === 'string' && isAbsolute(script) && /\/src\/mcp\/server\.[jt]s$/.test(script))
 	);
 }
 

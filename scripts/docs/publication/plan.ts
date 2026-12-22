@@ -33,6 +33,19 @@ export function publicationRequest(env: NodeJS.ProcessEnv): Request {
 	return { tag, base, refresh, publish, expectedIndex };
 }
 
+/** Both an empty site and a legacy homepage must precede all versioned releases. */
+function firstPublication(tag: string, tags: ReadonlySet<string>, previousRelease?: string) {
+	if (previousRelease !== undefined && previousRelease !== 'v0.0.0') {
+		throw new Error('Live documentation is missing for the previous release.');
+	}
+	const preflight = previousRelease !== undefined;
+	if (!preflight && !tags.has(tag)) throw new Error('Requested release tag is missing.');
+	if (tags.size !== (preflight ? 0 : 1)) {
+		throw new Error('Stable tags and missing version history disagree. Recover the live index.');
+	}
+	return { releases: [tag], preview: undefined };
+}
+
 /** Only the selected Pages tag may be absent from the live stable history. */
 export function planPublication(
 	request: Request,
@@ -44,9 +57,10 @@ export function planPublication(
 	if (!isReleaseTag(tag) || (live && live.base !== base)) {
 		throw new Error('Publication tag or base mismatch.');
 	}
+	if (!live) return firstPublication(tag, tags, previousRelease);
 	if (previousRelease !== undefined) {
 		if (
-			previousRelease !== (live?.latest ?? 'v0.0.0') ||
+			previousRelease !== live.latest ||
 			newestFirst(tag, previousRelease) >= 0 ||
 			tags.has(tag)
 		) {
@@ -56,7 +70,7 @@ export function planPublication(
 		throw new Error('Requested release tag is missing.');
 	}
 
-	const versions = live?.versions ?? [];
+	const { versions } = live;
 	const stable = new Set(versions.filter((v) => v.version !== 'next').map((v) => v.version));
 	if (previousRelease === undefined) stable.add(tag);
 	if (stable.size !== tags.size || [...stable].some((version) => !tags.has(version))) {

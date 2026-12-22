@@ -5,7 +5,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { publicationRequest } from '../../scripts/docs/publication/plan.ts';
 import { preflightRelease, preparePublication } from '../../scripts/docs/publication/prepare.ts';
 import { packSnapshot } from '../../scripts/docs/snapshots/archive.ts';
-import { metadataBytes, sha256 } from '../../scripts/docs/snapshots/manifest.ts';
+import {
+	MAX_METADATA_BYTES,
+	metadataBytes,
+	sha256,
+} from '../../scripts/docs/snapshots/manifest.ts';
 import { annotation, releaseAsset } from '../../scripts/docs/snapshots/provenance.ts';
 import { buildSnapshot } from './docs-fixtures.ts';
 
@@ -55,7 +59,18 @@ function repository() {
 	return { get, publish, records, refs };
 }
 
-function setup(base = '/lore') {
+function legacyHome(base: string) {
+	const prefix = base === '/' ? '' : base;
+	return `<title>Lore — Local-first developer knowledge platform</title>
+		<a href="${prefix}/cli/">CLI</a><a href="${prefix}/docs/">Docs</a>
+		<script src="${prefix}/site.js" defer></script>`;
+}
+
+function htmlResponse(html: string, status = 200) {
+	return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+function setup(base = '/lore', initialRoot?: () => Response) {
 	const repo = repository();
 	const older = build('v0.2.0', 'a'.repeat(40), base);
 	const latest = build(request.tag, 'b'.repeat(40), base);
@@ -66,8 +81,10 @@ function setup(base = '/lore') {
 		expect(init?.redirect).toBe('error');
 		expect(String(input).startsWith(docsUrl)).toBe(true);
 		const route = String(input).slice(docsUrl.length);
+		if (!live && !route && initialRoot) return initialRoot();
 		const file = join(live ?? root, route, !route || route.endsWith('/') ? 'index.html' : '');
 		if (!live || !existsSync(file)) return new Response(null, { status: 404 });
+		if (!route) return htmlResponse(readFileSync(file, 'utf8'));
 		return new Response(readFileSync(file));
 	};
 	const smoke = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
@@ -112,8 +129,14 @@ it('requires a fresh main dispatch, explicit booleans and recovery evidence for 
 	}
 });
 
-it.each(['/', '/lore'])('verifies and retries the first release under %s', async (base) => {
-	const { latest, run, smoke, publish, deploy } = setup(base);
+it.each([
+	{ base: '/', site: 'empty' },
+	{ base: '/lore', site: 'empty' },
+	{ base: '/', site: 'legacy' },
+	{ base: '/lore', site: 'legacy' },
+])('verifies and retries the first release on a $site site at $base', async ({ base, site }) => {
+	const initialRoot = site === 'legacy' ? () => htmlResponse(legacyHome(base)) : undefined;
+	const { latest, run, smoke, publish, deploy } = setup(base, initialRoot);
 	const first = run();
 	const index = await preflightRelease(first, { ...latest, previousRelease: 'v0.0.0' });
 	expect(smoke).toHaveBeenCalledWith(join(first.work, 'pages'), base);
@@ -129,6 +152,43 @@ it.each(['/', '/lore'])('verifies and retries the first release under %s', async
 	expect(await preparePublication(run())).toEqual(index);
 	deploy(automatic.work);
 	expect(await preparePublication(run())).toEqual(index);
+});
+
+it('rejects an unrelated, mixed, oversized or inaccessible root when the index is missing', async () => {
+	const home = legacyHome('/lore');
+	const { latest, run } = setup();
+	const candidate = { ...latest, previousRelease: 'v0.0.0' };
+	for (const root of [
+		htmlResponse(home.replace('Lore —', 'Example —')),
+		htmlResponse(legacyHome('/')),
+		htmlResponse(`${home}<details id="version-selector"></details>`),
+		htmlResponse(`${home}<script src="/lore/v0.2.0/site.js"></script>`),
+		htmlResponse(`${home}<a href="/lore/versions.json">Versions</a>`),
+		htmlResponse(home.padEnd(MAX_METADATA_BYTES + 1)),
+		new Response(home),
+		htmlResponse(home, 403),
+		htmlResponse(home, 503),
+	]) {
+		const fetchSite: typeof fetch = async (url) =>
+			String(url).endsWith('versions.json') ? new Response(null, { status: 404 }) : root;
+		await expect(preflightRelease({ ...run(), fetchSite }, candidate)).rejects.toThrow(
+			/Missing versions.json|too large/,
+		);
+	}
+});
+
+it('never treats the legacy homepage as a substitute for prior release history', async () => {
+	const { latest, older, run, publish } = setup('/lore', () => htmlResponse(legacyHome('/lore')));
+	await expect(
+		preflightRelease(run(), { ...latest, previousRelease: older.snapshot.version }),
+	).rejects.toThrow('missing');
+	publish(older);
+	await expect(preflightRelease(run(), { ...latest, previousRelease: 'v0.0.0' })).rejects.toThrow(
+		'disagree',
+	);
+	await expect(preparePublication(run())).rejects.toThrow('missing');
+	publish(latest);
+	await expect(preparePublication(run())).rejects.toThrow('disagree');
 });
 
 it('reproduces the preflight index including older releases and the reviewed preview', async () => {

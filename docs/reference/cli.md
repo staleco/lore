@@ -14,6 +14,11 @@ pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 
 ## CLI setup
 
+Use the checkout installer for everyday use. The
+[local npm packaging command](../plans/npm-distribution.md#2-produce-a-reviewable-tarball) targets
+Intel macOS for testing. The npm package provides `lore` and `lore-mcp`. It omits the TUI and
+OpenCode plugin management. npm owns both executable links in that layout.
+
 From the trusted checkout root, run `pnpm run install:cli` or `pnpm run uninstall:cli` for a
 read-only preview. Append `--apply` once to make the change. These scripts run without prompts. They
 exit `0` on success (including an already satisfied request), `1` on conflict or operational failure
@@ -49,15 +54,15 @@ exclude a hostile process racing each operation.
 
 ## Commands
 
-`lore --help` lists the commands in your checkout. Use it to check availability when a development
-checkout and a release report the same package version.
+`lore --help` lists the commands in your installation. Use it to check availability when a
+development checkout and a release report the same package version.
 
 - `version` or `--version` prints `lore` and the package version, for example `lore 0.1.0`.
 - `completion (zsh | bash | fish)` prints a static read-only shell completion script to stdout
   covering commands, subcommands, help topics, options and synced enum choices across all three
   shells without modifying shell profiles or requiring a registry (for example,
   `source <(lore completion zsh)` or saving to your shell's completion directory).
-- `status` reports the running Node version, availability of this checkout's MCP entrypoint and
+- `status` reports the running Node version, availability of this installation's MCP entrypoint and
   evidence for the requested checks. With no options it inspects only the local installation.
 - `doctor` runs the same checks and adds individual `PASS`, `WARN` and `FAIL` results and totals.
 - `help`, `--help` or no arguments prints global usage. Use `help COMMAND` or `COMMAND --help` for a

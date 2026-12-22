@@ -1,0 +1,12 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"rootDir": ".",
+		"outDir": "./dist/npm",
+		"noEmit": false,
+		"noEmitOnError": true,
+		"rewriteRelativeImportExtensions": true
+	},
+	"files": ["src/cli/main.ts", "src/mcp/server.ts"],
+	"include": []
+}

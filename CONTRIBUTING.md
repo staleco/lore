@@ -31,6 +31,7 @@ write. For development, `pnpm lore` runs directly from the checkout. Test setup 
 | `pnpm format:check`        | Check formatting without writing files.                                |
 | `pnpm lint`                | Run Biome linting with warnings treated as errors.                     |
 | `pnpm typecheck`           | Check TypeScript without emitting JavaScript.                          |
+| `pnpm package:npm`         | Build and inspect a local Intel macOS npm tarball with npm offline.    |
 | `pnpm test`                | Run all available Vitest suites once.                                  |
 | `pnpm run build:tui`       | Build the optional Go Charm TUI binary locally (requires Go).          |
 | `pnpm run bench`           | Run synthetic engine, registry and cold MCP performance benchmarks.    |

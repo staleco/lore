@@ -49,10 +49,15 @@ Complete these one-time checks in GitHub before the first publish:
    are reviewed. Setting this repository variable to `true` enables real releases and Pages
    dispatches. Review the site before approving a release or a standalone deployment.
 
-Start with a [Release dry run](github-workflows.md#cut-a-release). For the first release, the
-pre-bump version must be `0.0.0`, the repository must have no stable tags and both `versions.json`
-and the site root must return HTTP 404. Pages can then publish or retry that sole release. A base
-change after publication requires a migration.
+Start with a [Release dry run](github-workflows.md#cut-a-release). Leave the existing unversioned
+Lore site online. For the first release, the pre-bump version must be `0.0.0`, the repository must
+have no stable tags and `versions.json` must return HTTP 404. The root can return HTTP 404 or serve
+the [original Lore homepage](../decisions/0024-unversioned-pages.md) at the configured base.
+
+Pages can then publish or retry the sole stable tag. The first deployment replaces the unversioned
+site. If the root is unexpected or already shows versioned docs, check `LORE_DOCS_URL` and
+[recover missing history](#retry-a-pending-release) before retrying. A base change after publication
+requires a migration.
 
 ## Preview and check locally
 

@@ -25,14 +25,14 @@ const ADVICE = {
 		...FILE_ADVICE,
 		invalid: 'Check OpenCode V2 mcp.servers, JSONC syntax and local server arguments.',
 		unknown:
-			'Check file permissions and use a direct Node command with this checkout’s absolute MCP entrypoint.',
+			'Check permissions and use a direct Node command with this installation’s absolute MCP entrypoint.',
 	},
 	codex: {
 		missing: 'Check that --server matches the name in the supplied Codex registration.',
 		disabled: DISABLED_ADVICE,
 		ambiguous: 'Supply only one Codex registration.',
 		invalid: 'Supply one complete codex mcp get NAME --json object and check its launch arguments.',
-		unknown: 'Check for a direct stdio Node command with this checkout’s absolute MCP entrypoint.',
+		unknown: 'Check for a direct Node command with this installation’s absolute MCP entrypoint.',
 	},
 	'claude-code': {
 		...FILE_ADVICE,

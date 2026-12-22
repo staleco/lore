@@ -15,6 +15,9 @@ stable release already has a protected annotated tag and an archive of its teste
 
 ## Decision
 
+[ADR 0024](0024-unversioned-pages.md) amends the first-release root check to allow migration from
+Lore's unversioned homepage.
+
 Replace the marker and checkpoint requirements in ADR 0022. Use the stable tags as the expected
 release list. Verify each GitHub Release archive against its tag and preserve every stable entry in
 the live `versions.json`. A release candidate must advance from the latest live version. Pages may

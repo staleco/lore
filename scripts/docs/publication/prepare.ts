@@ -92,7 +92,7 @@ async function assemble(options: Options, candidate?: Candidate): Promise<Versio
 	const { root } = deploymentUrls(options.docsUrl, request.tag, request.base);
 	const site = siteReader(root, options.fetchSite);
 	const tags = await stableTags(get);
-	const { previous, live } = await liveHistory(site, work);
+	const { previous, live } = await liveHistory(site, work, request.base);
 	const plan = planPublication(request, tags, live, candidate?.previousRelease);
 	const snapshots: string[] = [];
 	let budget = MAX_SITE_BYTES;

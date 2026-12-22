@@ -5,6 +5,7 @@ import {
 	type AdapterAction,
 } from '../clients/opencode/installation.ts';
 import { registryDirectory } from '../registry/location.ts';
+import { RUNTIME } from '../runtime.ts';
 import { flags, UsageError } from './options.ts';
 import type { Output } from './output.ts';
 
@@ -41,6 +42,13 @@ const MESSAGES = {
 };
 
 export function runClient({ action, apply, experimental }: ClientCommand): Output {
+	if (RUNTIME.packaged) {
+		return {
+			code: 1,
+			stdout: '',
+			stderr: 'Manage the OpenCode plugin from the original Lore checkout, not the npm package.\n',
+		};
+	}
 	const pending = action === 'install' && OPEN_CODE_SUPPORT !== 'verified';
 	if (pending && apply && !experimental) {
 		const notice = 'Installation requires verified OpenCode V2 support unless you opt in.';

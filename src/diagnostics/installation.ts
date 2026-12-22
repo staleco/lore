@@ -1,10 +1,10 @@
 import { statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { RUNTIME } from '../runtime.ts';
 import type { Installation } from './types.ts';
 
-export const MCP_ENTRYPOINT = resolve(import.meta.dirname, '../mcp/server.ts');
+export const MCP_ENTRYPOINT = RUNTIME.server;
 
-/** Inspect this checkout, independently of PATH, a client registration or the launch directory. */
+/** Inspect this installation independently of PATH, client registrations or the launch directory. */
 export function installation(
 	runtime = process.versions.node,
 	entrypoint = MCP_ENTRYPOINT,

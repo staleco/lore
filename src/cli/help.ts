@@ -1,7 +1,9 @@
+import { RUNTIME } from '../runtime.ts';
 import { HELP_TOPICS, type HelpTopic } from './helpTopics.ts';
 import { UsageError } from './options.ts';
 
 const topics = new Map<string, HelpTopic>();
+const checkoutOnly = new Set(['tui', 'tui onboard', 'install opencode', 'restore opencode']);
 for (const topic of HELP_TOPICS) {
 	// The sole supported client is also the entire install/restore help page.
 	if (topic.name === 'install opencode') topics.set('install', topic);
@@ -14,6 +16,7 @@ export const HELP_PATHS = [...topics.keys()];
 
 const children = new Map<string, Map<string, string>>();
 for (const [path, topic] of topics) {
+	if (RUNTIME.packaged && checkoutOnly.has(topic.name)) continue;
 	const split = path.lastIndexOf(' ');
 	const parent = path.substring(0, split);
 	const group = children.get(parent) ?? new Map<string, string>();
@@ -48,7 +51,15 @@ const DIAGNOSTICS = `  --config PATH             Probe this explicit project pol
                             Read codex mcp get NAME --json through EOF (Codex only)
   --json                    Emit one unstyled UTF-8 JSON diagnostic report on stdout`;
 
-const commands = HELP_TOPICS.filter((topic) => topic.usage !== undefined).map(usage);
+const commands = HELP_TOPICS.filter(
+	(topic) => topic.usage !== undefined && (!RUNTIME.packaged || !checkoutOnly.has(topic.name)),
+).map(usage);
+const checkoutNotice = 'The TUI and OpenCode plugin management require a Lore checkout.';
+const clientHelp = RUNTIME.packaged
+	? checkoutNotice
+	: `OpenCode installation and restoration preview by default.
+Install the unverified global read-only plugin with --experimental --apply.
+Restore with --apply to remove only an unchanged, owned adapter.`;
 export const HELP = `Usage: ${commands.join('\n       ')}
        lore COMMAND [SUBCOMMAND ...] --help
        lore --help
@@ -67,9 +78,7 @@ Edit opens projects.json in VISUAL or EDITOR and validates before saving atomica
 Assisted discovery is opt-in (lore discovery set assisted); discover previews read-only unless --prompt is confirmed in a TTY.
 Repeat --repo on project add or link to save all requested mappings together.
 Pass --json on supported read-only commands for unstyled UTF-8 JSON stdout (empty stdout on exit 1/2).
-OpenCode installation and restoration preview by default.
-Install the unverified global read-only plugin with --experimental --apply.
-Restore with --apply to remove only an unchanged, owned adapter.`;
+${clientHelp}`;
 
 /** Accept command names only, never arbitrary operands or flags around a help request. */
 export function helpTopic(words: readonly string[]): HelpTopic {
@@ -103,6 +112,7 @@ ${selection}Probes are read-only. Client options require --platform. Use absolut
 /** Render a topic without resolving a project or starting the underlying command. */
 export function renderHelp(topic?: HelpTopic): string {
 	if (!topic) return HELP;
+	if (RUNTIME.packaged && checkoutOnly.has(topic.name)) return checkoutNotice;
 	const group = children.get(topic.name);
 	const forms = [usage(topic)];
 	if (group && topic.usage !== undefined) forms.push(`lore ${topic.name} SUBCOMMAND`);

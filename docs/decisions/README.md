@@ -24,10 +24,11 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0017   | [Opt-in local learning progress storage](0017-optional-learning-progress.md)                     | Accepted |
 | 0018   | [Opt-in JSON output contract for read-only CLI commands](0018-cli-json-output.md)                | Accepted |
 | 0019   | [Opt-in JSON output for diagnostic commands (status and doctor)](0019-diagnostic-json-output.md) | Accepted |
-| 0020   | [macOS distribution through npm](0020-npm-distribution.md)                                       | Proposed |
+| 0020   | [macOS distribution through npm](0020-npm-distribution.md)                                       | Accepted |
 | 0021   | [Release-aligned, versioned documentation](0021-versioned-documentation.md)                      | Accepted |
 | 0022   | [Verify the complete site and publish Pages with Release](0022-release-pages.md)                 | Accepted |
 | 0023   | [Restore Pages history from releases and the live site](0023-pages-history.md)                   | Accepted |
+| 0024   | [Publish the first version over unversioned Lore docs](0024-unversioned-pages.md)                | Accepted |
 
 ## Recording a decision
 

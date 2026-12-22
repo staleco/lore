@@ -8,10 +8,10 @@ import { resolveProject } from '../projects/resolveProject.ts';
 import { resolveRegisteredBinding } from '../registry/bindings.ts';
 import { registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
+import { RUNTIME } from '../runtime.ts';
 import type { Output } from './output.ts';
 import type { TuiBrowseCommand, TuiCommand, TuiOnboardCommand } from './tuiArguments.ts';
 
-const CLI_ENTRYPOINT = resolve(import.meta.dirname, 'main.ts');
 const TUI_RESOLVER_PATH = resolve(
 	import.meta.dirname,
 	'../../packages/lore-tui/src/resolveBinary.ts',
@@ -198,14 +198,14 @@ function prepareLaunch(
 				'--node-bin',
 				nodeBin,
 				'--cli-script',
-				options.cliScript ?? CLI_ENTRYPOINT,
+				options.cliScript ?? RUNTIME.cli,
 				...prefill.args,
 				...debugFlag,
 			],
 		};
 	}
 	try {
-		const mcpBinding = bindingArgs(command, directory, options.cliScript ?? CLI_ENTRYPOINT);
+		const mcpBinding = bindingArgs(command, directory, options.cliScript ?? RUNTIME.cli);
 		return {
 			kind: 'args',
 			args: [
@@ -226,6 +226,14 @@ function prepareLaunch(
 
 /** Launch the optional Charm TUI binary for read-only browsing or interactive project onboarding. */
 export async function runTui(command: TuiCommand, options: TuiRunOptions = {}): Promise<Output> {
+	if (RUNTIME.packaged) {
+		return {
+			code: 1,
+			stdout: '',
+			stderr:
+				'The npm package omits the TUI. Use lore init, project, list, search or read instead.\n',
+		};
+	}
 	const interactive = options.interactive ?? Boolean(process.stdin.isTTY && process.stdout.isTTY);
 	if (!interactive) return { code: 1, stdout: '', stderr: `${INTERACTIVE_REQUIRED}\n` };
 

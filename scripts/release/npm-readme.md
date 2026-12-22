@@ -1,0 +1,58 @@
+# Lore
+
+Lore lets you search and read project Markdown from the terminal or a local MCP client. Documents
+stay in their repositories. A private registry links other checkouts to the same documentation.
+
+## Install a local package
+
+This preview targets **Intel macOS** with Node.js 24 and npm. Use a trusted tarball. Check where
+`lore` and `lore-mcp` resolve before installing to avoid conflicts with another installation.
+
+```sh
+npm install -g --offline --ignore-scripts /absolute/path/to/staleco-lore-VERSION.tgz
+command -v lore
+command -v lore-mcp
+lore version
+```
+
+Replace the example path with the path to the tarball. Neither command needs a source checkout, pnpm
+or Go. Installation does not register projects or configure clients.
+
+## Set up a project
+
+In the directory that owns your documentation, run:
+
+```sh
+lore init
+lore policy check --config "$PWD/lore.config.json"
+```
+
+`lore init` sets up your private registry and creates a missing `lore.config.json` and default
+`docs/` directory. It preserves existing files. Review `excludedPaths` before granting access: the
+starter has no exclusions. Put Markdown files in `docs/`, then register the project read-only:
+
+```sh
+lore project add atlas --config "$PWD/lore.config.json" --repo "$PWD"
+lore list --workspace "$PWD"
+lore status --workspace "$PWD"
+```
+
+Replace `atlas` with your project ID. Run `lore help` for more commands. The optional TUI and
+OpenCode plugin installation and removal require a Lore checkout.
+
+## Use MCP
+
+Configure a stdio client to launch `lore-mcp` with `--workspace` and the absolute path of a linked
+checkout, or `--config` and the absolute path of a policy. Supply one selector. For example:
+
+```sh
+lore-mcp --config /example/atlas/lore.config.json --read-only
+```
+
+The server waits for JSON-RPC messages on stdin. To check the binding from the terminal instead, run
+`lore doctor --config /example/atlas/lore.config.json`. The probe uses the installed server.
+
+## Remove
+
+Run `npm uninstall -g @staleco/lore` with the same npm prefix. This removes the npm commands and
+leaves your registry, documentation and project policies in place.

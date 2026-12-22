@@ -1,5 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { withBase } from '../../../site/src/lib/paths.ts';
+import { inspectHtml } from '../siteSmoke/html.ts';
 import { PREVIEW_PATHS, readPrevious } from '../snapshots/assemble.ts';
 import {
 	localPath,
@@ -25,14 +27,39 @@ export function siteReader(root: URL, request = fetch) {
 
 type Site = ReturnType<typeof siteReader>;
 
-/** A 404 is only a potential first site. The tag inventory must independently agree. */
-export async function liveHistory(site: Site, work: string) {
+/** Recognize the original Astro homepage only at the configured mount. */
+function legacyHome(html: string, base: string): boolean {
+	const page = inspectHtml(html);
+	const scripts = page.assets.filter((asset) => asset.kind === 'script');
+	return (
+		page.title === 'Lore — Local-first developer knowledge platform' &&
+		scripts.length === 1 &&
+		scripts[0]?.raw === withBase('site.js', base) &&
+		page.anchors.includes(withBase('cli/', base)) &&
+		page.anchors.includes(withBase('docs/', base)) &&
+		!page.ids.has('version-selector') &&
+		!html.includes('versions.json')
+	);
+}
+
+async function checkFirstRoot(root: Response, base: string): Promise<void> {
+	const type = root.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+	if (root.status === 200 && type === 'text/html') {
+		const bytes = await boundedBody(root, MAX_METADATA_BYTES);
+		if (legacyHome(bytes.toString('utf8'), base)) return;
+	} else {
+		await root.body?.cancel();
+		if (root.status === 404) return;
+	}
+	throw new Error(`Missing versions.json and unexpected documentation root (HTTP ${root.status}).`);
+}
+
+/** An empty or legacy site still requires independent version and tag checks in the plan. */
+export async function liveHistory(site: Site, work: string, base: string) {
 	const response = await site('versions.json');
 	if (response.status === 404) {
 		await response.body?.cancel();
-		const root = await site('');
-		await root.body?.cancel();
-		if (root.status !== 404) throw new Error('Missing versions.json at the configured site.');
+		await checkFirstRoot(await site(''), base);
 		return { previous: null, live: null };
 	}
 	writeNew(localPath(work), 'previous.json', await boundedBody(response, MAX_METADATA_BYTES));

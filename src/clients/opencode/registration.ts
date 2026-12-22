@@ -6,6 +6,7 @@ import type {
 } from '../../diagnostics/types.ts';
 import { isRecord } from '../../mcp/arguments.ts';
 import type { ProjectSelector } from '../../projects/resolveProject.ts';
+import { RUNTIME } from '../../runtime.ts';
 import { readSnapshot } from '../input.ts';
 import { inspectLaunch, launchArguments, unrecognized } from '../launch.ts';
 import { candidateLaunch, selectRegistration, type Match } from '../selection.ts';
@@ -60,7 +61,8 @@ export async function inspectOpenCode(
 			? registration(config.value, target.server, binding)
 			: unrecognized(config.state);
 	const { name, ...facts } = match;
-	const adapter = target.file ? undefined : adapterEvidence();
+	// Only the originating checkout can attest to its managed plugin and restore receipt.
+	const adapter = target.file || RUNTIME.packaged ? undefined : adapterEvidence();
 	const activation = target.server && isActivationName(target.server) ? target.server : undefined;
 	const dynamic =
 		adapter?.state === 'installed' &&
