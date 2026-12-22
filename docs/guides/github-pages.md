@@ -12,9 +12,9 @@ relate to the rest of CI and release automation.
 
 Under [ADR 0021](../decisions/0021-versioned-documentation.md), Pages serves the newest published
 stable release at the site root, permanent snapshots at `vX.Y.Z/` and an optional **Unreleased**
-preview at `next/`. The [release workflow](github-workflows.md#cut-a-release) builds each snapshot
-from the bumped commit. Only a requested preview refresh builds from the Pages dispatch revision.
-Each build includes:
+preview at `next/`. The [release workflow](github-workflows.md#cut-a-release) builds each published
+snapshot from the bumped commit. A manual Pages dispatch builds from `main` only for a requested
+preview refresh. Each build includes:
 
 - Five flagship Astro pages (`index`, `getting-started`, `cli`, `mcp`, `clients`) matching Lore's
   Illuminated Twilight Figma design system.
@@ -108,11 +108,15 @@ pnpm run docs:smoke
 
 ## Publish from GitHub Actions
 
-The [Release workflow](github-workflows.md#cut-a-release) first assembles the local archive with all
-retained snapshots and the published preview. It checks the root and every mount before pushing the
-tag. The pre-bump version must match the latest live version. If a stable tag is missing from the
-index, [retry Pages for that tag](#retry-a-pending-release) before cutting another release. Release
-calls Pages with the verified tag, base and index digest after creating the GitHub Release.
+A [Release dry run](github-workflows.md#cut-a-release) calls Pages on the selected branch in
+parallel with Docker. Pages checks out the dispatch commit, reproduces the proposed manifest
+versions and builds the unpublished snapshot. It assembles that archive with all retained releases
+and the published preview, then checks the root and every mount without uploading or deploying.
+
+A real release repeats this check on the bumped commit before pushing the tag. The pre-bump version
+must match the latest live version. If a stable tag is missing from the index,
+[retry Pages for that tag](#retry-a-pending-release) before cutting another release. Release calls
+Pages with the verified tag, base and index digest after creating the GitHub Release.
 
 For a manual check, retry or preview:
 

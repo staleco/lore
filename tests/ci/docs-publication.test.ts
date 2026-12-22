@@ -235,6 +235,20 @@ it('blocks a release on missing prior docs, a bad local archive or a failed root
 	await expect(preparePublication(run())).rejects.toThrow('disagree');
 });
 
+it('fails candidate verification when a retained release fails its smoke check', async () => {
+	const { older, latest, run, publish, deploy } = setup();
+	publish(older);
+	const first = run(older.snapshot.version);
+	await preparePublication(first);
+	deploy(first.work);
+	const smoke = async (_dist: string, base: string) => {
+		if (base === `/lore/${older.snapshot.version}`) throw new Error('Broken historical link.');
+	};
+	await expect(
+		preflightRelease({ ...run(), smoke }, { ...latest, previousRelease: older.snapshot.version }),
+	).rejects.toThrow('Broken historical link');
+});
+
 it('rejects unavailable or malformed history and mismatched automatic publication', async () => {
 	const { latest, publish, run, deploy, refs } = setup();
 	publish(latest);

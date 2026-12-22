@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest';
-import { dryRunCode, verifyDryRunCode } from '../../scripts/release/dry-run-code.ts';
+import {
+	dryRunCode,
+	verifiedDryRunCode,
+	verifyDryRunCode,
+} from '../../scripts/release/dry-run-code.ts';
 
 const candidate = {
 	GITHUB_REF: 'refs/heads/main',
@@ -7,6 +11,28 @@ const candidate = {
 	INCREMENT: 'AUTO',
 	RELEASE_TAG: 'v0.1.0',
 };
+
+it('issues confirmation only after Pages and each Docker architecture verified the candidate', () => {
+	const digest = 'd'.repeat(64);
+	const verified = {
+		...candidate,
+		CANDIDATE_DIGEST: digest,
+		PAGES_DIGEST: digest,
+		AMD64_DIGEST: digest,
+		ARM64_DIGEST: digest,
+	};
+	expect(verifiedDryRunCode(verified)).toBe(dryRunCode(candidate));
+	expect(() => verifiedDryRunCode(candidate)).toThrow('Pages');
+	for (const change of [
+		{ PAGES_DIGEST: '' },
+		{ AMD64_DIGEST: undefined },
+		{ ARM64_DIGEST: 'b'.repeat(64) },
+		{ CANDIDATE_DIGEST: 'missing' },
+		{ GITHUB_REF: 'refs/heads/feature' },
+	]) {
+		expect(() => verifiedDryRunCode({ ...verified, ...change })).toThrow();
+	}
+});
 
 it('accepts a code copied into a fresh dispatch for the same candidate', () => {
 	const code = dryRunCode({ ...candidate, GITHUB_RUN_ID: '100' });

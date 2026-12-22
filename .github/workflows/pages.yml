@@ -12,12 +12,18 @@ on:
       expected_index:
         type: string
         required: true
+      candidate_digest:
+        type: string
+        default: ''
       dry_run:
         type: boolean
         default: true
       refresh_preview:
         type: boolean
         default: false
+    outputs:
+      verified_candidate:
+        value: ${{ jobs.package.outputs.verified_candidate }}
   workflow_dispatch:
     inputs:
       tag:
@@ -44,7 +50,7 @@ permissions: {}
 
 concurrency:
   # Release already owns github-pages. A nested call must not wait for its own caller.
-  group: ${{ inputs.expected_index && format('release-pages-{0}', github.run_id) || 'github-pages' }}
+  group: ${{ (inputs.candidate_digest || inputs.expected_index) && format('release-pages-{0}', github.run_id) || 'github-pages' }}
   cancel-in-progress: false
 
 env:
@@ -52,12 +58,13 @@ env:
 
 jobs:
   package:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || inputs.candidate_digest != ''
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
       contents: read
     outputs:
+      verified_candidate: ${{ steps.candidate.outputs.verified_candidate }}
       publish: ${{ steps.verify.outputs.publish }}
       index: ${{ steps.verify.outputs.index }}
       root: ${{ steps.verify.outputs.root }}
@@ -75,8 +82,35 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-node-pnpm
         with:
-          install: ${{ inputs.refresh_preview && 'true' || 'false' }}
+          install: ${{ (inputs.refresh_preview || inputs.candidate_digest) && 'true' || 'false' }}
+      - name: Restore the unpublished release candidate
+        if: inputs.candidate_digest
+        id: restore
+        env:
+          CANDIDATE_DIGEST: ${{ inputs.candidate_digest }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$EXPECTED_INDEX"
+          test "$REFRESH_PREVIEW" = false
+          node scripts/release/dry-run-candidate.ts restore
+      - name: Build versioned documentation
+        if: inputs.candidate_digest
+        env:
+          LORE_DOCS_VERSION: ${{ inputs.tag }}
+        run: pnpm run docs:build
+      - name: Verify the candidate archive, restore history and smoke-test every mount
+        if: inputs.candidate_digest
+        id: candidate
+        env:
+          PREVIOUS_VERSION: ${{ steps.restore.outputs.previous }}
+          CANDIDATE_DIGEST: ${{ inputs.candidate_digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/docs/release-candidate.ts verify
+          echo "verified_candidate=$CANDIDATE_DIGEST" >> "$GITHUB_OUTPUT"
       - name: Validate dispatch before packaging
+        if: ${{ !inputs.candidate_digest }}
         run: node --input-type=module -e "import { publicationRequest } from './scripts/docs/publication/plan.ts'; publicationRequest(process.env)"
       - name: Build the reviewed preview
         if: inputs.refresh_preview
@@ -87,6 +121,7 @@ jobs:
           pnpm run docs:build
           test -z "$(git status --porcelain)"
       - name: Verify release provenance, restore history, assemble and smoke-test every mount
+        if: ${{ !inputs.candidate_digest }}
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}

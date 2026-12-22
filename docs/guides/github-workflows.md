@@ -34,7 +34,7 @@ deployments are never interrupted.
 | ------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [`.github/workflows/release.yml`](../../.github/workflows/release.yml)               | `Release`              | `workflow_dispatch` (`dry_run`, `increment`, `dry_run_code`, `publish_docker`)        | Dry run on any branch; release needs `main`, a dry-run code and the recovery gate |
 | [`.github/workflows/publish-docker.yml`](../../.github/workflows/publish-docker.yml) | `Publish Docker image` | `workflow_call` from Release or `workflow_dispatch` (`dry_run` default `true`, `tag`) | Dry runs on any branch; publishing requires `main` and a stable release tag       |
-| [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)                   | `Publish Lore docs`    | `workflow_call` from Release or `workflow_dispatch` for checks, retries and previews  | `main` only; dry runs verify the complete site and stop before upload             |
+| [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)                   | `Publish Lore docs`    | `workflow_call` from Release or `workflow_dispatch` for checks, retries and previews  | Release dry runs on any branch; manual checks and deployments require `main`      |
 
 ## Path filters at a glance
 
@@ -55,10 +55,11 @@ also support manual `workflow_dispatch` on demand):
 
 ## How workflows connect and trigger each other
 
-After creating the GitHub Release, Release calls Pages and, when selected, Docker in parallel via
-`workflow_call`. The caller holds the `github-pages` concurrency lock through completion. Standalone
-Pages runs take the same lock; nested calls use a run-specific group. Live Docker runs share a
-separate publication lock so retries cannot race other image pushes.
+Every Release dry run calls Pages and Docker in parallel via `workflow_call`. A real run calls Pages
+and, when selected, Docker after creating the GitHub Release. Release holds the `github-pages`
+concurrency lock through completion. Standalone Pages runs take the same lock; nested calls use a
+run-specific group. Live Docker runs share a separate publication lock so retries cannot race other
+image pushes.
 
 ```text
 PR or push to main (human / merge)
@@ -74,7 +75,10 @@ Weekly cron (Mon 06:00 UTC)
 
 Manual workflow_dispatch
   ├── release.yml (dry_run=true, any branch)
-  │     └── Verify release candidate → confirmation code (main only)
+  │     └── Verify release candidate
+  │           ├── Dry run Pages → build → assemble → smoke every mount
+  │           └── Dry run Docker image → build and smoke AMD64 and ARM64
+  │         Both pass → Confirm verified dry run (main only)
   │
   ├── release.yml (dry_run=false, main only)
   │     └── Verify release candidate
@@ -96,7 +100,7 @@ Manual workflow_dispatch
 | Pull request opened or updated                             | `test.yml`, `hygiene.yml` (`hygiene` + `commits`), plus matching path workflows | `pages.yml`, `release.yml`, `publish-docker.yml`                  |
 | Push / merge to `main` by a developer                      | `test.yml`, `hygiene.yml` (`hygiene` only), plus matching path workflows        | `pages.yml`, `release.yml`, `publish-docker.yml`                  |
 | Weekly Monday 06:00 UTC schedule                           | `security-audit.yml`                                                            | All other workflows                                               |
-| `release.yml` (`dry_run: true`)                            | Nothing (candidate changes stay in the runner)                                  | All other workflows                                               |
+| `release.yml` (`dry_run: true`)                            | `pages.yml` and `publish-docker.yml` in dry-run mode                            | Deployment, registry login and publication                        |
 | `release.yml` (`dry_run: false`, uses `GITHUB_TOKEN`)      | `pages.yml` and optionally `publish-docker.yml`                                 | `test.yml`, `hygiene.yml`, `docs-check.yml`, `security-audit.yml` |
 | GitHub Release published directly by a maintainer (UI/API) | Nothing                                                                         | All workflows                                                     |
 | `publish-docker.yml` (manual or reusable)                  | Nothing                                                                         | All other workflows                                               |
@@ -122,12 +126,15 @@ Release runs its own checks and explicitly calls the selected publication workfl
   Synchronize private workspace versions (`packages/lore-tui/package.json`, `site/package.json`)
   with root `package.json` and extract the release section from
   [`CHANGELOG.md`](../../CHANGELOG.md).
-- [`scripts/release/dry-run-code.ts`](../../scripts/release/dry-run-code.ts): Matches the release to
-  the `main` commit, increment and proposed version from the dry run.
+- [`scripts/release/dry-run-candidate.ts`](../../scripts/release/dry-run-candidate.ts): Pins the
+  dispatch SHA, previous version and bumped manifests for the Pages and Docker runners.
+- [`scripts/release/dry-run-code.ts`](../../scripts/release/dry-run-code.ts): Requires matching
+  verification results before showing the code. Matches the release to the `main` commit, increment
+  and proposed version from the dry run.
 - [`scripts/release/handoff.ts`](../../scripts/release/handoff.ts): Checks the release artifact
   against the digest passed separately by the verification job.
-- [`scripts/container/publication.ts`](../../scripts/container/publication.ts): Resolves the
-  published release, checks its annotated tag and manifests, and selects GHCR image tags.
+- [`scripts/container/publication.ts`](../../scripts/container/publication.ts): Selects the dry-run
+  candidate or branch for local builds, or verifies a published release and selects GHCR tags.
 - [`scripts/container/smoke-container.ts`](../../scripts/container/smoke-container.ts): Verifies
   container CLI version, `doctor` and fail-closed `--read-only` MCP startup.
 - [`scripts/docs/smoke-site.ts`](../../scripts/docs/smoke-site.ts): Verifies the built Astro docs
@@ -144,10 +151,10 @@ Release runs its own checks and explicitly calls the selected publication workfl
    [Pages URL](github-pages.md#prerequisites-and-repository-setup) before the first dry run.
 2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main` and keep **Dry
    run** checked. Choose **Version increment** (`AUTO` infers the bump from Conventional Commits).
-   Leave **Dry-run confirmation code** blank and **Publish Docker image** unchecked. The runner
-   applies the file-only bump, syncs versions and checks the candidate archive with the full site.
-   After success, review the proposed version and changelog in the run summary and copy the
-   confirmation code. Other branches can run the same checks but do not produce a code.
+   Leave **Dry-run confirmation code** blank. Both Pages and Docker run even with **Publish Docker
+   image** unchecked. After both pass, review the proposed version and changelog in the run summary
+   and copy the code from **Confirm verified dry run**. Other branches run the same checks without
+   producing a code.
 3. **Publish from `main`:** Complete the
    [Pages prerequisites](github-pages.md#prerequisites-and-repository-setup). Start a fresh run,
    uncheck **Dry run**, choose the same **Version increment** and paste the code into **Dry-run
@@ -163,14 +170,26 @@ does not prove that a previous run succeeded. Review the successful run before p
 
 ### Read the release workflow graph
 
-**Verify release candidate** is the only job that runs during a dry run. The three publication jobs
-are skipped. Verification has read-only repository access. It runs `pnpm check`, prepares the bump,
-syncs versions and checks the candidate archive, root and every retained version.
+**Verify release candidate** runs `pnpm check`, prepares the file-only bump and syncs versions.
+During a dry run, each build runner checks out the dispatch commit, applies the proposed version and
+checks the manifests against the digest from verification. No published tag is needed.
 
-For a real release, verification checks the confirmation code before committing the bump locally.
-After testing that revision, it uploads a recovery artifact containing a one-commit Git bundle, the
-tag annotation, release notes and documentation archive. A separate job output pins those files and
-the Pages inputs by digest.
+- **Dry run Pages** builds the candidate archive, restores release history and the retained preview,
+  assembles the site and smoke-tests the root and every mount.
+- **Dry run Docker image** builds and loads `lore:smoke` separately for `linux/amd64` and
+  `linux/arm64`. Both images must pass the [container checks](#publish-a-docker-image) with the
+  proposed CLI version.
+- **Confirm verified dry run** requires matching results from Pages and both platforms on `main`. If
+  a check fails, inspect that job before repeating the dry run.
+
+GitHub validates the permissions of reusable workflows even for skipped jobs. The calls allow the
+scopes required by the live jobs, but every runner used in a dry run has only `contents: read`. Dry
+runs skip the release, Pages upload and deployment, GHCR login and image push.
+
+For a real release, verification checks the confirmation code before committing the bump locally. It
+builds the documentation archive from that revision and checks the complete site before uploading a
+recovery artifact containing a one-commit Git bundle, the tag annotation, release notes and
+documentation archive. A separate job output pins those files and the Pages inputs by digest.
 
 **Publish GitHub Release** checks the digest and release inputs on a fresh runner before importing
 the commit. It verifies that the commit directly follows the dispatched revision and changes only

@@ -3,6 +3,7 @@ import manifest from '../../package.json' with { type: 'json' };
 import { githubReader, publishedRelease, resolveRelease } from '../docs/publication/github.ts';
 import { isRecord } from '../docs/snapshots/manifest.ts';
 import { isReleaseTag, newestFirst, siteBase } from '../docs/snapshots/versions.ts';
+import { dryRunTarget } from '../release/dry-run-candidate.ts';
 
 type Reader = ReturnType<typeof githubReader>;
 const PAGE_SIZE = 100;
@@ -63,6 +64,13 @@ function imageTags(tag: string, commit: string, tags: string[]) {
 /** Resolve the tested release independently of the dispatch SHA, including on manual retries. */
 export async function dockerPlan(env: NodeJS.ProcessEnv, get: Reader) {
 	const { tag, publish, expected } = dockerRequest(env);
+	if (env.CANDIDATE_DIGEST) {
+		const target = dryRunTarget(env);
+		if (expected !== target.commit || !/^[a-f0-9]{64}$/.test(env.CANDIDATE_DIGEST)) {
+			throw new Error('Invalid Docker dry-run candidate.');
+		}
+		return { publish: false, ...target, tags: [] };
+	}
 	if (!tag) {
 		const commit = env.GITHUB_SHA ?? '';
 		if (!COMMIT.test(commit)) throw new Error('Missing dispatch SHA.');

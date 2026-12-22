@@ -25,6 +25,19 @@ export function verifyDryRunCode(env: NodeJS.ProcessEnv): void {
 	}
 }
 
+/** Missing or skipped builds must not produce confirmation, even if the caller succeeded. */
+export function verifiedDryRunCode(env: NodeJS.ProcessEnv): string {
+	const { CANDIDATE_DIGEST: digest, PAGES_DIGEST, AMD64_DIGEST, ARM64_DIGEST } = env;
+	if (
+		!digest ||
+		!/^[a-f0-9]{64}$/.test(digest) ||
+		[PAGES_DIGEST, AMD64_DIGEST, ARM64_DIGEST].some((value) => value !== digest)
+	) {
+		throw new Error('Pages and both Docker platforms must verify the same candidate.');
+	}
+	return dryRunCode(env);
+}
+
 function main(): void {
 	const { GITHUB_STEP_SUMMARY: summary, RELEASE_TAG: tag, INCREMENT: increment } = process.env;
 	const action = process.argv[2];
@@ -35,7 +48,7 @@ function main(): void {
 	if (action !== 'issue' || !summary) {
 		throw new Error('Expected issue with a job summary or verify.');
 	}
-	const code = dryRunCode(process.env);
+	const code = verifiedDryRunCode(process.env);
 	appendFileSync(
 		summary,
 		`## Verified ${tag} on main (${increment})\n\n` +

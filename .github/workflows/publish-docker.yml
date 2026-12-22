@@ -9,9 +9,17 @@ on:
       expected_commit:
         type: string
         required: true
+      candidate_digest:
+        type: string
+        default: ''
       dry_run:
         type: boolean
         default: true
+    outputs:
+      amd64:
+        value: ${{ jobs.smoke.outputs.amd64 }}
+      arm64:
+        value: ${{ jobs.smoke.outputs.arm64 }}
   workflow_dispatch:
     inputs:
       dry_run:
@@ -53,6 +61,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           RELEASE_TAG: ${{ inputs.tag }}
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          CANDIDATE_DIGEST: ${{ inputs.candidate_digest }}
           DOCS_URL: ${{ vars.LORE_DOCS_URL || format('https://{0}.github.io/lore/', github.repository_owner) }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/container/publication.ts
@@ -61,9 +70,13 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      amd64: ${{ steps.test.outputs.amd64 }}
+      arm64: ${{ steps.test.outputs.arm64 }}
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         platform: [linux/amd64, linux/arm64]
     steps:
@@ -80,6 +93,15 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$COMMIT"
           node scripts/ci/check-hygiene.ts --only node-parity
+      - name: Restore the unpublished release candidate
+        if: inputs.candidate_digest
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          CANDIDATE_DIGEST: ${{ inputs.candidate_digest }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/release/dry-run-candidate.ts restore
       - uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a # v4.0.0
         if: matrix.platform == 'linux/arm64'
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -94,10 +116,14 @@ jobs:
           cache-from: type=gha
 
       - name: Smoke-test container image
+        id: test
         env:
           DOCKER_DEFAULT_PLATFORM: ${{ matrix.platform }}
           EXPECTED_VERSION: ${{ needs.plan.outputs.version }}
-        run: node scripts/container/smoke-container.ts lore:smoke --version "$EXPECTED_VERSION"
+          CANDIDATE_DIGEST: ${{ inputs.candidate_digest }}
+        run: |
+          node scripts/container/smoke-container.ts lore:smoke --version "$EXPECTED_VERSION"
+          echo "${DOCKER_DEFAULT_PLATFORM#linux/}=$CANDIDATE_DIGEST" >> "$GITHUB_OUTPUT"
 
   publish:
     needs: [plan, smoke]

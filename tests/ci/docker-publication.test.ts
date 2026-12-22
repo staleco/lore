@@ -56,6 +56,33 @@ it('smokes a branch without a release or registry target only on an explicit dry
 	expect(get).not.toHaveBeenCalled();
 });
 
+it('builds an unpublished candidate at the dispatch SHA without resolving a tag or GHCR target', async () => {
+	const candidate = {
+		...env,
+		GITHUB_REF: 'refs/heads/topic',
+		DRY_RUN: 'true',
+		EXPECTED_COMMIT: env.GITHUB_SHA,
+		CANDIDATE_DIGEST: 'c'.repeat(64),
+	};
+	const get = vi.fn(reader());
+	expect(await dockerPlan(candidate, get)).toEqual({
+		commit: env.GITHUB_SHA,
+		version: '0.9.10',
+		publish: false,
+		tags: [],
+	});
+	for (const change of [
+		{ DRY_RUN: 'false', GITHUB_REF: 'refs/heads/main' },
+		{ EXPECTED_COMMIT: commit },
+		{ EXPECTED_COMMIT: '' },
+		{ RELEASE_TAG: '' },
+		{ CANDIDATE_DIGEST: 'missing' },
+	]) {
+		await expect(dockerPlan({ ...candidate, ...change }, get)).rejects.toThrow();
+	}
+	expect(get).not.toHaveBeenCalled();
+});
+
 it('rejects ambiguous or unauthorized publication requests', () => {
 	for (const change of [
 		{ DRY_RUN: '' },

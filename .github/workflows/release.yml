@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Dry run — Verify release and documentation without publishing
+        description: Dry run — Verify release, Pages and both Docker builds without publishing
         type: boolean
         default: true
       increment:
@@ -46,6 +46,7 @@ jobs:
       base: ${{ steps.candidate.outputs.base }}
       index: ${{ steps.snapshot.outputs.index }}
       digest: ${{ steps.handoff.outputs.digest }}
+      candidate_digest: ${{ steps.dry_candidate.outputs.digest }}
     permissions:
       contents: read
     env:
@@ -157,6 +158,15 @@ jobs:
           node scripts/release/extract-release-notes.ts --version "$NEW_VERSION" \
             --docs-url "$DOCS_URL" --out "$RUNNER_TEMP/release-notes.md"
 
+      - name: Pin the bumped manifests for the dry-run builds
+        if: inputs.dry_run
+        id: dry_candidate
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
+          PREVIOUS_VERSION: ${{ steps.candidate.outputs.previous }}
+        run: node scripts/release/dry-run-candidate.ts pin
+
       - name: Match the candidate to the dry run
         if: ${{ !inputs.dry_run }}
         env:
@@ -178,25 +188,20 @@ jobs:
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Build versioned documentation
+        if: ${{ !inputs.dry_run }}
         env:
           ASTRO_BASE: ${{ steps.candidate.outputs.base }}
           LORE_DOCS_VERSION: ${{ steps.candidate.outputs.tag }}
         run: pnpm run docs:build
 
       - name: Verify the candidate archive, assembled root and every retained version
+        if: ${{ !inputs.dry_run }}
         id: snapshot
         env:
           TESTED_COMMIT: ${{ steps.revision.outputs.commit }}
           PREVIOUS_VERSION: ${{ steps.candidate.outputs.previous }}
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/docs/release-candidate.ts ${{ inputs.dry_run && 'verify' || 'pack' }}
-
-      - name: Show the confirmation code for the verified dry run
-        if: ${{ inputs.dry_run && github.ref == 'refs/heads/main' }}
-        env:
-          INCREMENT: ${{ inputs.increment }}
-          RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
-        run: node scripts/release/dry-run-code.ts issue
+        run: node scripts/docs/release-candidate.ts pack
 
       - name: Package the tested commit and release files
         if: ${{ !inputs.dry_run }}
@@ -226,6 +231,63 @@ jobs:
           path: ${{ runner.temp }}/release-candidate
           if-no-files-found: error
           retention-days: 7
+
+  # GitHub validates permissions even for skipped nested jobs. Only the live jobs
+  # request the write scopes below; all dry-run runners have contents: read.
+  check-pages:
+    name: Dry run Pages
+    needs: verify
+    if: inputs.dry_run
+    permissions: &pages-permissions
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ needs.verify.outputs.tag }}
+      base: ${{ needs.verify.outputs.base }}
+      expected_index: ''
+      candidate_digest: ${{ needs.verify.outputs.candidate_digest || 'missing' }}
+      dry_run: true
+
+  check-docker:
+    name: Dry run Docker image
+    needs: verify
+    if: inputs.dry_run
+    permissions: &docker-permissions
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-docker.yml
+    with:
+      tag: ${{ needs.verify.outputs.tag }}
+      expected_commit: ${{ github.sha }}
+      candidate_digest: ${{ needs.verify.outputs.candidate_digest || 'missing' }}
+      dry_run: true
+
+  confirm:
+    name: Confirm verified dry run
+    needs: [verify, check-pages, check-docker]
+    if: ${{ inputs.dry_run && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          pnpm: 'false'
+      - name: Show the confirmation code for the verified dry run
+        env:
+          INCREMENT: ${{ inputs.increment }}
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          CANDIDATE_DIGEST: ${{ needs.verify.outputs.candidate_digest }}
+          PAGES_DIGEST: ${{ needs.check-pages.outputs.verified_candidate }}
+          AMD64_DIGEST: ${{ needs.check-docker.outputs.amd64 }}
+          ARM64_DIGEST: ${{ needs.check-docker.outputs.arm64 }}
+        run: node scripts/release/dry-run-code.ts issue
 
   release:
     name: Publish GitHub Release
@@ -311,10 +373,7 @@ jobs:
     name: Publish Pages
     needs: release
     if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+    permissions: *pages-permissions
     uses: ./.github/workflows/pages.yml
     with:
       tag: ${{ needs.release.outputs.tag }}
@@ -326,9 +385,7 @@ jobs:
     name: Publish Docker image
     needs: release
     if: ${{ inputs.publish_docker && !inputs.dry_run && github.ref == 'refs/heads/main' }}
-    permissions:
-      contents: read
-      packages: write
+    permissions: *docker-permissions
     uses: ./.github/workflows/publish-docker.yml
     with:
       tag: ${{ needs.release.outputs.tag }}

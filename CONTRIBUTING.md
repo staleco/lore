@@ -93,7 +93,8 @@ Each release verifies the assembled documentation site before publication and au
 generated from commit history on version bumps rather than hand-written during ordinary work.
 Releases are triggered manually via **Actions → Release → Run workflow**
 ([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`,
-which can run on any branch). For a real release, copy the
+which can run on any branch). Every dry run checks the assembled Pages site and builds and
+smoke-tests the candidate Docker image on AMD64 and ARM64. For a real release, copy the
 [dry-run confirmation code](docs/guides/github-workflows.md#cut-a-release) from a successful `main`
 run. Use the same revision and increment with the recovery gate open.
 
