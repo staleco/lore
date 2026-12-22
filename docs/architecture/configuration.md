@@ -107,5 +107,5 @@ Diagnostic selection is for inspecting a configuration; it cannot redirect a con
 
 These checks identify local paths, not repository history. They assume a trusted launcher and local
 filesystem; see the [filesystem limits](security-and-isolation.md#filesystem-guarantees-and-limits).
-See [ADR 0004](../decisions/0004-ownership.md), [ADR 0005](../decisions/0005-isolation.md) and
-[proposed ADR 0009](../decisions/0009-workspace-selection.md).
+See [ADR 0004](../developer/0004-ownership.md), [ADR 0005](../developer/0005-isolation.md) and
+[proposed ADR 0009](../developer/0009-workspace-selection.md).

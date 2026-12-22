@@ -1,7 +1,7 @@
 # Publish the docs site with GitHub Pages
 
 Lore's documentation site lives in [`site/`](../../site/README.md) (`@staleco/lore-site`, built with
-Astro under [ADR 0015](../decisions/0015-astro-docs-site.md)) and is published through
+Astro under [ADR 0015](../developer/0015-astro-docs-site.md)) and is published through
 [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). Approving a real **Release**
 also approves deployment of that release's documentation. Ordinary pushes and merges do not deploy.
 Use **Publish Lore docs** directly for verification, recovery or a reviewed preview. See the
@@ -10,7 +10,7 @@ relate to the rest of CI and release automation.
 
 ## What gets published
 
-Under [ADR 0021](../decisions/0021-versioned-documentation.md), Pages serves the newest published
+Under [ADR 0021](../developer/0021-versioned-documentation.md), Pages serves the newest published
 stable release at the site root, permanent snapshots at `vX.Y.Z/` and an optional **Unreleased**
 preview at `next/`. The [release workflow](github-workflows.md#cut-a-release) builds each published
 snapshot from the bumped commit. A manual Pages dispatch builds from `main` only for a requested
@@ -18,9 +18,10 @@ preview refresh. Each build includes:
 
 - Five flagship Astro pages (`index`, `getting-started`, `cli`, `mcp`, `clients`) matching Lore's
   Illuminated Twilight Figma design system.
-- An explicit allowlist of Markdown content loaded from `docs/` via
+- An explicit allowlist of public Markdown loaded from `docs/` via
   [`site/src/content.config.ts`](../../site/src/content.config.ts) (`README.md` plus
-  `architecture/`, `decisions/`, `engineering/`, `guides/`, `plans/` and `reference/`).
+  `architecture/`, `guides/` and `reference/`). Developer material under `docs/developer/` is not
+  published; see [ADR 0025](../developer/0025-public-and-developer-documentation.md).
 - Static assets under `site/public/` (such as [`site/public/site.js`](../../site/public/site.js)).
 
 The [assembler](../../site/README.md#retain-and-assemble-local-snapshots) rejects links and
@@ -49,7 +50,7 @@ Complete these one-time checks in GitHub before the first publish:
 Start with a [Release dry run](github-workflows.md#cut-a-release). Leave the existing unversioned
 Lore site online. For the first release, the pre-bump version must be `0.0.0`, the repository must
 have no stable tags and `versions.json` must return HTTP 404. The root can return HTTP 404 or serve
-the [original Lore homepage](../decisions/0024-unversioned-pages.md) at the configured base.
+the [original Lore homepage](../developer/0024-unversioned-pages.md) at the configured base.
 
 Pages can then publish or retry the sole stable tag. The first deployment replaces the unversioned
 site. If the root is unexpected or already shows versioned docs, check `LORE_DOCS_URL` and
@@ -153,10 +154,12 @@ Pages runs share the `github-pages` concurrency group.
 
 ## Add or remove site files
 
-- **Adding a Markdown doc:** Place it in an allowlisted `docs/` category (`architecture/`,
-  `decisions/`, `engineering/`, `guides/`, `plans/` or `reference/`). Astro picks it up
-  automatically on build and adds it to `/docs/`.
-- **Adding a new `docs/` category:** Update the explicit `pattern` allowlist in
+- **Adding a public Markdown doc:** Place it in an allowlisted `docs/` category (`architecture/`,
+  `guides/` or `reference/`). Astro picks it up automatically on build and adds it to `/docs/`.
+- **Adding a developer doc:** Place it under `docs/developer/`. Link it from the
+  [developer index](../developer/README.md); it stays off the site and public links fall back to its
+  repository source URL.
+- **Adding a new public `docs/` category:** Update the explicit `pattern` allowlist in
   [`site/src/content.config.ts`](../../site/src/content.config.ts) and `ALLOWED_DOC_CATEGORIES` in
   [`site/src/lib/docs.ts`](../../site/src/lib/docs.ts).
 - **Adding static assets:** Place reviewed public files under `site/public/` (never symlinks).

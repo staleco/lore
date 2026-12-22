@@ -37,8 +37,6 @@ describe('site path and link helpers', () => {
 	const published = new Set([
 		'README.md',
 		'architecture/overview.md',
-		'decisions/README.md',
-		'decisions/0004-ownership.md',
 		'guides/manage-projects.md',
 		'reference/cli.md',
 	]);
@@ -57,8 +55,8 @@ describe('site path and link helpers', () => {
 	it('maps docs-relative paths to slugs and Astro routes', () => {
 		expect(docPathToSlug('README.md')).toBe('');
 		expect(docPathToRoute('README.md')).toBe('/docs/');
-		expect(docPathToSlug('decisions/README.md')).toBe('decisions');
-		expect(docPathToRoute('decisions/README.md')).toBe('/docs/decisions/');
+		expect(docPathToSlug('reference/cli.md')).toBe('reference/cli');
+		expect(docPathToRoute('reference/cli.md')).toBe('/docs/reference/cli/');
 		expect(docPathToSlug('guides/manage-projects.md')).toBe('guides/manage-projects');
 		expect(docPathToRoute('guides/manage-projects.md')).toBe('/docs/guides/manage-projects/');
 	});
@@ -73,12 +71,13 @@ describe('site path and link helpers', () => {
 			),
 		).toBe('/docs/reference/cli/#cli-setup');
 
-		expect(rewriteDocHref('decisions/0004-ownership.md', 'README.md', published, project)).toBe(
-			'/lore/docs/decisions/0004-ownership/',
+		const withIndex = new Set([...published, 'architecture/README.md']);
+		expect(rewriteDocHref('architecture/', 'README.md', withIndex, project)).toBe(
+			'/lore/docs/architecture/',
 		);
 
-		expect(rewriteDocHref('decisions/', 'README.md', published, project)).toBe(
-			'/lore/docs/decisions/',
+		expect(rewriteDocHref('developer/0004-ownership.md', 'README.md', published, local)).toBe(
+			'https://github.com/staleco/lore/blob/main/docs/developer/0004-ownership.md',
 		);
 	});
 
@@ -151,30 +150,30 @@ describe('site docs metadata helpers', () => {
 			'Register a project policy once and link each checkout cleanly.',
 		);
 
-		const adr = buildDocRecord('decisions/0004-ownership.md', '# Ownership\n\nBody.', {
+		const adr = buildDocRecord('architecture/0004-ownership.md', '# Ownership\n\nBody.', {
 			number: '0004',
 			title: 'Project and developer ownership',
 			date: '2026-12-14',
 			status: 'accepted',
 		});
 		expect(adr.title).toBe('ADR 0004 — Project and developer ownership');
-		expect(adr.category).toBe('decisions');
-		expect(adr.route).toBe('/docs/decisions/0004-ownership/');
+		expect(adr.category).toBe('architecture');
+		expect(adr.route).toBe('/docs/architecture/0004-ownership/');
 		expect(statusToBadgeTone(adr.status)).toBe('verified');
 	});
 
 	it('sorts docs by category order with README indexes first', () => {
 		const sorted = sortDocRecords([
-			buildDocRecord('decisions/0002-modules.md', '# Modules'),
+			buildDocRecord('architecture/overview.md', '# Architecture'),
 			buildDocRecord('guides/manage-projects.md', '# Manage'),
-			buildDocRecord('decisions/README.md', '# ADRs'),
+			buildDocRecord('reference/cli.md', '# CLI'),
 			buildDocRecord('README.md', '# Index'),
 		]);
 		expect(sorted.map((d) => d.docPath)).toEqual([
 			'README.md',
 			'guides/manage-projects.md',
-			'decisions/README.md',
-			'decisions/0002-modules.md',
+			'reference/cli.md',
+			'architecture/overview.md',
 		]);
 	});
 });

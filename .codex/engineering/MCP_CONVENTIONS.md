@@ -1,6 +1,6 @@
 # Working on the MCP adapter
 
-Start with [ADR 0006](../../docs/decisions/0006-mcp.md) and the
+Start with [ADR 0006](../../docs/developer/0006-mcp.md) and the
 [MCP compatibility target](../../docs/reference/mcp-compatibility.md). These define the contract for
 extraction. Verify actual implementation before describing any tool as available.
 

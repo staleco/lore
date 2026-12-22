@@ -3,7 +3,7 @@
 The [CLI](../reference/cli.md) reports independent observations. A running CLI can find its local
 server, an inspected file can contain a registration, a new server can respond, and a client can
 report a connection. Each observation has its own source. None grants project authority. See
-[ADR 0006](../decisions/0006-mcp.md).
+[ADR 0006](../developer/0006-mcp.md).
 
 ## From command to report
 
@@ -62,4 +62,4 @@ that case. A successful probe establishes reachability for one fresh session onl
 [Process tests](../../tests/integration/cli.test.ts) exercise the complete path. The
 [isolation suite](../../tests/isolation/diagnosticsIsolation.test.ts) checks overlapping synthetic
 projects, conflicting roots and untrusted registrations. Client installation follows the
-[roadmap](../plans/roadmap.md).
+[roadmap](../developer/plans/roadmap.md).

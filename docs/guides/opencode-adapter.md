@@ -7,7 +7,7 @@ project-local plugin or fixed project in client settings. The
 [concurrent two-project reads](../reference/client-compatibility.md#mvp-6a-concurrent-reads) and
 [second-checkout, fresh-restart and live restoration checks](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration)
 succeeded; remaining Level 5 isolation checks are
-[delayed until upgraded hardware](../plans/roadmap.md#after-a-mac-upgrade).
+[delayed until upgraded hardware](../developer/plans/roadmap.md#after-a-mac-upgrade).
 
 ## Preview the change
 
@@ -34,7 +34,7 @@ Review all links before applying. The plugin can activate in **every eligible li
 including future links. It launches Lore read-only even when the project allows writes. OpenCode
 [watches its plugin directory](https://opencode.ai/docs/plugins/#reload), so the change can affect a
 running service immediately. Obtain separate authorization for workstation changes and
-[live use](../plans/client-verification.md#global-terminal-check).
+[live use](../developer/plans/client-verification.md#global-terminal-check).
 
 ```sh
 lore install opencode --experimental --apply
@@ -105,7 +105,7 @@ Concurrent reads ([MVP 6A](../reference/client-compatibility.md#mvp-6a-concurren
 second-checkout, fresh-restart and live restoration checks
 ([MVP 6B](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration))
 succeeded; remaining Level 5 isolation checks are
-[delayed until upgraded hardware](../plans/roadmap.md#after-a-mac-upgrade).
+[delayed until upgraded hardware](../developer/plans/roadmap.md#after-a-mac-upgrade).
 
 OpenCode 2.5.1 can keep earlier messages and instructions when you move a conversation or copy it
 into a fork. Even a checkout with no Lore access could then have Project 1 content in its history.
@@ -115,8 +115,9 @@ Disconnecting Lore cannot remove those messages.
   the old conversation there. If you already moved it, stop using that conversation.
 - **Changing which project a checkout links to?** A new chat alone can reuse the old connection. End
   the affected conversations and confirm the old registration and server have stopped before
-  relinking. The [handoff](../plans/opencode-isolation.md#what-must-restart) is unverified. If you
-  cannot confirm it, use the [read-only CLI](../reference/cli.md#document-commands) instead.
+  relinking. The [handoff](../developer/plans/opencode-isolation.md#what-must-restart) is
+  unverified. If you cannot confirm it, use the
+  [read-only CLI](../reference/cli.md#document-commands) instead.
 - **Seeing the wrong project in a fresh conversation?** Stop using the integration and
   [report it privately](../../SECURITY.md). This is a failure even if a later read looks correct.
 
@@ -150,9 +151,9 @@ plugins and settings before reconnecting.
 ## Try a standalone conversation
 
 **Deferred until after MVP 6.** The
-[local check](../plans/client-verification.md#standalone-terminal-check) uses a temporary ancestor
-plugin instead of global discovery. Only consider it with no global Lore plugin active and separate
-authorization for the client, model, temporary files and cleanup.
+[local check](../developer/plans/client-verification.md#standalone-terminal-check) uses a temporary
+ancestor plugin instead of global discovery. Only consider it with no global Lore plugin active and
+separate authorization for the client, model, temporary files and cleanup.
 
 From the trusted Lore checkout, run `node tests/verification/opencode/terminal.ts --prepare-plugin`.
 Keep the helper open and run the printed `opencode --standalone` command in another terminal with

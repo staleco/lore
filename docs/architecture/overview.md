@@ -68,9 +68,9 @@ invocation. It calls the same engine directly for search and path-based reads. I
 only after the operation succeeds, so a failed scan cannot print partial matches. The
 [CLI tests](../../src/cli/documents.test.ts) use separate projects with identical document paths.
 
-**Optional companion:** [ADR 0014](../decisions/0014-charm-tui-package.md) adds an optional Go Charm
+**Optional companion:** [ADR 0014](../developer/0014-charm-tui-package.md) adds an optional Go Charm
 v2 TUI package (`packages/lore-tui`, `@staleco/lore-tui`) invoked by `lore tui`. It operates
 strictly as an external read-only stdio MCP client against Lore's server, keeping confinement,
 policy validation and document I/O inside Lore's Node.js 24 core.
 
-See [isolation rules](security-and-isolation.md) and [ADR 0002](../decisions/0002-modules.md).
+See [isolation rules](security-and-isolation.md) and [ADR 0002](../developer/0002-modules.md).

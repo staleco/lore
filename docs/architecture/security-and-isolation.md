@@ -70,5 +70,5 @@ Registry writers use a [separate lock](registry.md#storage-and-conflicts).
 
 Isolation tests must check that denied operations reveal no protected data and leave the relevant
 trees untouched. Include two concurrent sessions with different policies and the same relative
-filenames. See the [testing strategy](../engineering/testing.md) and
+filenames. See the [testing strategy](../developer/engineering/testing.md) and
 [private reporting instructions](../../SECURITY.md).

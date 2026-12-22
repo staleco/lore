@@ -29,7 +29,7 @@
 	<a href="#architecture">Architecture</a> ·
 	<a href="#client-compatibility">Clients</a> ·
 	<a href="docs/README.md">Docs</a> ·
-	<a href="docs/plans/roadmap.md">Roadmap</a>
+	<a href="docs/developer/plans/roadmap.md">Roadmap</a>
 </p>
 
 </div>
@@ -91,8 +91,8 @@ project. The policy and Markdown stay in the repository that owns them.
 On macOS, clone this repository to a permanent folder such as `~/Code/lore` if you haven't already.
 Open Terminal there. The installer links to this checkout. Use [Node.js 24.20.0](.node-version) and
 [pnpm 12.5.1](package.json). Contributors can
-[build a local npm package](docs/plans/npm-distribution.md) for testing. Lore is not yet published
-on npm.
+[build a local npm package](docs/developer/plans/npm-distribution.md) for testing. Lore is not yet
+published on npm.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -205,7 +205,7 @@ One local process per command or MCP session—no daemon, database, or shared pr
 [Architecture overview](docs/architecture/overview.md),
 [Configuration & ownership](docs/architecture/configuration.md),
 [Security & isolation](docs/architecture/security-and-isolation.md), and
-[ADRs](docs/decisions/README.md).
+[ADRs](docs/developer/README.md).
 
 ## Client compatibility
 
@@ -231,8 +231,8 @@ or workstation registrations required.
 [Changelog](CHANGELOG.md)
 
 <sub>Copyright © 2026 Stale Co. · Local core licensed under <a href="LICENSE">Apache-2.0</a>
-(<a href="NOTICE">NOTICE</a>, <a href="docs/decisions/0012-open-core-licensing.md">ADR 0012</a>) ·
+(<a href="NOTICE">NOTICE</a>, <a href="docs/developer/0012-open-core-licensing.md">ADR 0012</a>) ·
 <code>@staleco/lore</code> remains <code>"private": true</code> under
-<a href="docs/decisions/0007-releases.md">ADR 0007</a>.</sub>
+<a href="docs/developer/0007-releases.md">ADR 0007</a>.</sub>
 
 </div>

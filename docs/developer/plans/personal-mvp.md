@@ -14,47 +14,49 @@ full exit and fresh restart, verified dual-consent `write_doc`/`edit_doc` vs def
 denial on a separate synthetic writable fixture (including `dualConsentWrite.ts --synthetic`), and
 passed idempotent `lore restore opencode --apply` with both Lore processes exiting cleanly and no
 `lore_` server remaining in `/mcps`. See the
-[observed results](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration).
+[observed results](../../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration).
 
 **MVP 6A · Concurrent OpenCode reads.** With Lore and a synthetic Atlas project both linked
 read-only, two ordinary `opencode` (`v2.5.1`) terminals discovered distinct Lore servers on first
 startup with no `/reload`. Fresh conversations read each project's own `decisions/0004-ownership.md`
 simultaneously, and a repeat read in Lore kept its original server and content while Atlas stayed
-open. See the [observed results](../reference/client-compatibility.md#mvp-6a-concurrent-reads).
+open. See the [observed results](../../reference/client-compatibility.md#mvp-6a-concurrent-reads).
 
 **MVP 3N · First global OpenCode read.** In one linked Lore checkout, the assistant searched for and
-read [ADR 0004](../decisions/0004-ownership.md) through the account-wide plugin. The developer used
-`/reload` before the server appeared. See the
-[observed results](../reference/client-compatibility.md#mvp-3n-experimental-global-installation) and
-[first-link workaround](../guides/opencode-adapter.md#check-evidence).
+read [ADR 0004](../0004-ownership.md) through the account-wide plugin. The developer used `/reload`
+before the server appeared. See the
+[observed results](../../reference/client-compatibility.md#mvp-3n-experimental-global-installation)
+and [first-link workaround](../../guides/opencode-adapter.md#check-evidence).
 
-**MVP 2 · Project onboarding (local pre-1.0).** [Register a project](../guides/manage-projects.md)
-and link several repositories with one `lore project add` command. Repeat `--repo` on `lore link` to
-add more. A conflict rejects the entire batch. Check a binding with `lore status --workspace PATH`.
-An unlinked workspace gets instructions for selecting a project and linking the checkout.
-[Registry tests](../../tests/integration/registry.test.ts) cover the workflow and conflict recovery.
+**MVP 2 · Project onboarding (local pre-1.0).**
+[Register a project](../../guides/manage-projects.md) and link several repositories with one
+`lore project add` command. Repeat `--repo` on `lore link` to add more. A conflict rejects the
+entire batch. Check a binding with `lore status --workspace PATH`. An unlinked workspace gets
+instructions for selecting a project and linking the checkout.
+[Registry tests](../../../tests/integration/registry.test.ts) cover the workflow and conflict
+recovery.
 
 **Direct use · read-only CLI (local pre-1.0).**
-[Search and read](../reference/cli.md#document-commands) with an explicit `--workspace` in each
-terminal. The [CLI tests](../../src/cli/documents.test.ts) cover project selection, relinking,
+[Search and read](../../reference/cli.md#document-commands) with an explicit `--workspace` in each
+terminal. The [CLI tests](../../../src/cli/documents.test.ts) cover project selection, relinking,
 policy limits and denial. Direct use does not establish a client connection or satisfy MVP 6.
 
-**MVP 3L · Optional CLI rehearsal.** [Try two disposable checkouts](../guides/manual-opencode.md)
+**MVP 3L · Optional CLI rehearsal.** [Try two disposable checkouts](../../guides/manual-opencode.md)
 from ordinary terminals without installing Lore. Compare Atlas and Meridian reads and verify that
 two unlinked locations return no documents. The OpenCode shell example still needs a separately
 authorized exercise.
 
-**MVP 1 · Per-user CLI setup.** [Link the CLI](../../README.md#install-the-cli) from a trusted
+**MVP 1 · Per-user CLI setup.** [Link the CLI](../../../README.md#install-the-cli) from a trusted
 checkout and run `lore` from another directory. The
-[installation tests](../../tests/installation/cliLink.test.ts) use disposable homes and check that
-removal preserves the registry and documents.
+[installation tests](../../../tests/installation/cliLink.test.ts) use disposable homes and check
+that removal preserves the registry and documents.
 
-The [registry](../reference/registry.md) lives at `~/.config/lore/projects.json` or under
+The [registry](../../reference/registry.md) lives at `~/.config/lore/projects.json` or under
 `$XDG_CONFIG_HOME/lore`. Each project owns its Markdown and policy. The
-[MCP server](../architecture/mcp-server.md) supports search, reading, decision lookup and numbering,
-edits and creation. Sessions default to read-only. A writable workspace session requires both a
-writable registration and an explicit `--read-write` launch. The CLI link does not configure an
-assistant.
+[MCP server](../../architecture/mcp-server.md) supports search, reading, decision lookup and
+numbering, edits and creation. Sessions default to read-only. A writable workspace session requires
+both a writable registration and an explicit `--read-write` launch. The CLI link does not configure
+an assistant.
 
 ## Deferred live client testing and follow-up work
 
@@ -74,7 +76,7 @@ workaround in the user guide, record when to revisit it in the [roadmap](roadmap
 
 For example, OpenCode 2.5.1 can carry earlier replies when a conversation moves. Start a new
 conversation in the destination instead. See the
-[conversation limits](../guides/opencode-adapter.md#keep-projects-separate).
+[conversation limits](../../guides/opencode-adapter.md#keep-projects-separate).
 
 To change a mapping, first end the affected conversations and retire their registration and server.
 Verify the new link, then start with fresh plugin setup, a new connection and an empty conversation.
@@ -90,13 +92,13 @@ in the [upgraded-hardware backlog](roadmap.md#after-a-mac-upgrade).
 ### Other clients (paused at level 2)
 
 - **MVP 4 · Codex CLI, paused at level 2.** The
-  [synthetic preview](../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview)
+  [synthetic preview](../../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview)
   paired one explicit directory with the right project. Resume when the
-  [effective launch and workspace](../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
+  [effective launch and workspace](../../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
   can be verified before tools appear, including after a directory change. Verify editors
   separately.
 - **MVP 5 · Antigravity, paused at level 2.** The
-  [host check](../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
+  [host check](../../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
   Intel CLI package. Resume when a local host can enforce one checkout and one verified launch per
   session, including after folder changes. Confirm runtime compatibility and independent cleanup.
 
@@ -111,5 +113,5 @@ changes and adoption require separate authorization.
 
 Keep the existing Claude Code, Cursor and VS Code inspectors. Revisit additional integrations and
 broader certification after the three daily clients work. Public distribution would require a
-[separate decision](../decisions/0007-releases.md).
-[Assisted discovery](roadmap.md#assisted-discovery) remains opt-in future work.
+[separate decision](../0007-releases.md). [Assisted discovery](roadmap.md#assisted-discovery)
+remains opt-in future work.

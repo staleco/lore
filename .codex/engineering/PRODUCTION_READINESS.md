@@ -1,8 +1,8 @@
 # Reviewing Lore readiness
 
-Assess a specific milestone against its [exit criteria](../../docs/plans/roadmap.md). Identify the
-revision or file state reviewed, platform, runtime and evidence. Separate verified behavior, known
-failures, missing evidence and capabilities intentionally scheduled for later.
+Assess a specific milestone against its [exit criteria](../../docs/developer/plans/roadmap.md).
+Identify the revision or file state reviewed, platform, runtime and evidence. Separate verified
+behavior, known failures, missing evidence and capabilities intentionally scheduled for later.
 
 ## Review the applicable boundaries
 

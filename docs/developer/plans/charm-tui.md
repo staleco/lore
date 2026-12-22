@@ -1,9 +1,9 @@
 # Charm TUI and terminal design plan
 
 **Status: read-only browser implemented (local pre-1.0) ·
-[ADR 0014](../decisions/0014-charm-tui-package.md).** This plan defines which
-[Charm](https://charm.land/) libraries and tools Lore incorporates, how Lore's brand theme maps to
-the terminal, and the phased milestones for interactive terminal polish.
+[ADR 0014](../0014-charm-tui-package.md).** This plan defines which [Charm](https://charm.land/)
+libraries and tools Lore incorporates, how Lore's brand theme maps to the terminal, and the phased
+milestones for interactive terminal polish.
 
 ## Charm product adoption list
 
@@ -20,10 +20,10 @@ the terminal, and the phased milestones for interactive terminal polish.
 
 ### External ecosystem tooling (not embedded in Lore's runtime)
 
-| Product                | Status                   | Role in Lore                                                                                                                                                    |
-| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Crush** (`crush`)    | Planned (T4)             | Evaluate as an MCP client candidate in [client compatibility](../reference/client-compatibility.md) after MVP 6.                                                |
-| **VHS** and **Freeze** | Scripts implemented (T4) | Dev-only scripted terminal GIFs and screenshots (`scripts/demos/`) for [site/](../../site/README.md) and [README.md](../../README.md) using synthetic projects. |
+| Product                | Status                   | Role in Lore                                                                                                                                                          |
+| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Crush** (`crush`)    | Planned (T4)             | Evaluate as an MCP client candidate in [client compatibility](../../reference/client-compatibility.md) after MVP 6.                                                   |
+| **VHS** and **Freeze** | Scripts implemented (T4) | Dev-only scripted terminal GIFs and screenshots (`scripts/demos/`) for [site/](../../../site/README.md) and [README.md](../../../README.md) using synthetic projects. |
 
 ### Explicitly excluded
 
@@ -38,8 +38,8 @@ the terminal, and the phased milestones for interactive terminal polish.
 
 Lore's terminal appearance mirrors the documentation site's **Archival Drafting Paper** (light) and
 **Illuminated Twilight** (dark) palette defined in
-[`site/src/styles/tokens.css`](../../site/src/styles/tokens.css) (imported by
-[`site/src/styles/global.css`](../../site/src/styles/global.css)).
+[`site/src/styles/tokens.css`](../../../site/src/styles/tokens.css) (imported by
+[`site/src/styles/global.css`](../../../site/src/styles/global.css)).
 
 | Token   | Illuminated Twilight (dark) | Archival Drafting Paper (light) | Terminal role                                        |
 | ------- | --------------------------- | ------------------------------- | ---------------------------------------------------- |
@@ -108,7 +108,7 @@ Lore's terminal appearance mirrors the documentation site's **Archival Drafting 
   Twilight `Freeze` config (`scripts/demos/freeze.json`), disposable synthetic Atlas fixture
   (`scripts/demos/fixture.ts`), `pnpm run demos:record` runner (`--dry-run` verification and
   `--site` output to `site/public/demos/`), and the Interactive Charm TUI + auto-discovering
-  `DemoShowcase` section in [`site/src/pages/cli.astro`](../../site/src/pages/cli.astro).
+  `DemoShowcase` section in [`site/src/pages/cli.astro`](../../../site/src/pages/cli.astro).
 - **Next:** Render and commit GIF/SVG captures with `pnpm run demos:record -- --site` once `vhs` and
   `freeze` are installed locally, then evaluate `Crush` as an MCP client candidate in
-  [client compatibility](../reference/client-compatibility.md) after MVP 6.
+  [client compatibility](../../reference/client-compatibility.md) after MVP 6.

@@ -2,10 +2,10 @@
 
 ## Code and contracts
 
-- Follow the [module boundaries](../architecture/overview.md). Introduce a module with a concrete
+- Follow the [module boundaries](../../architecture/overview.md). Introduce a module with a concrete
   responsibility. Keep platform differences in adapters and avoid circular imports.
 - Use strict TypeScript, `node:` built-ins, relative `.ts` paths and `import type`. Avoid constructs
-  requiring a transform. The [compiler configuration](../../tsconfig.json) checks the subset that
+  requiring a transform. The [compiler configuration](../../../tsconfig.json) checks the subset that
   can run with Node's native type stripping.
 - Receive JSON, environment variables, filesystem data and client messages as untrusted inputs.
   Validate shape, ranges and cross-field constraints before constructing typed values. Prefer
@@ -18,14 +18,14 @@
 
 ## Tooling and dependencies
 
-Use the pinned toolchain and [verification commands](../../CONTRIBUTING.md). Biome owns formatting
-and linting (including type-aware rules); `tsc --noEmit` owns strict type checking. Keep
+Use the pinned toolchain and [verification commands](../../../CONTRIBUTING.md). Biome owns
+formatting and linting (including type-aware rules); `tsc --noEmit` owns strict type checking. Keep
 suppressions local and explain their necessity. Do not relax a repository-wide check to accommodate
 one call site.
 
 Use exact development dependency versions and update the lockfile with pnpm. Review direct and
 transitive changes, lifecycle scripts, runtime support and CI impact. Do not add a local path
-dependency. The initial runtime uses built-ins only; see [ADR 0003](../decisions/0003-runtime.md).
+dependency. The initial runtime uses built-ins only; see [ADR 0003](../0003-runtime.md).
 
 ## Change review
 

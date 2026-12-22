@@ -16,9 +16,16 @@ affect placement or ownership, start with [information architecture](INFORMATION
 - Use repository-relative links to the governing decision or contract. Avoid links tied to a GitHub
   owner, a particular workstation or another repository's directory layout.
 
+## Choose the audience
+
+Publish setup, contracts and architecture that a Lore user needs under `docs/`. Keep decisions,
+engineering practice, plans and other maintenance material in `docs/developer/`. The site routes
+only the public categories; see
+[ADR 0025](../../docs/developer/0025-public-and-developer-documentation.md).
+
 ## Match the document type
 
-Follow [Lore's ADR format](../../docs/decisions/README.md) for decisions. Other pages use their
+Follow [Lore's ADR format](../../docs/developer/README.md) for decisions. Other pages use their
 existing conventions; do not impose an adopting project's metadata requirements. Keep `docs/`
 readable without an agent, a special renderer or an MCP connection.
 

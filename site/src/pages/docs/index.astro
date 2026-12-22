@@ -34,7 +34,7 @@ const firstGuide = records.find((r) => r.category === 'guides');
 
 <DocsLayout
 	title="Documentation Library — Lore"
-	description="Browse all Lore architecture specifications, ADRs, guides, engineering standards, reference contracts, and plans."
+	description="Browse Lore setup guides, reference contracts and architecture specifications."
 	active="docs"
 	navGroups={navGroups}
 	toc={toc}
@@ -45,7 +45,7 @@ const firstGuide = records.find((r) => r.category === 'guides');
 		<span class="mono-label text-cobalt">+ Repository docs</span>
 		<div class="kv-row">
 			<span class="text-muted">Source</span>
-			<span class="mono-label text-ink">docs/**/*.md</span>
+			<span class="mono-label text-ink">docs/ public categories</span>
 		</div>
 		<div class="kv-row">
 			<span class="text-muted">Documents</span>
@@ -55,24 +55,18 @@ const firstGuide = records.find((r) => r.category === 'guides');
 			<span class="text-muted">Categories</span>
 			<span class="mono-label text-ink">{ALLOWED_DOC_CATEGORIES.length} allowlisted</span>
 		</div>
-		<div class="kv-row">
-			<span class="text-muted">ADRs</span>
-			<span class="mono-label text-ink">
-				{records.filter((r) => Boolean(r.adrNumber)).length} records
-			</span>
-		</div>
 	</div>
 
 	<header class="article-header">
 		<div class="coord-strip" style="margin-bottom: 0;">
 			<span class="mono-label text-cobalt">06 // Documentation library</span>
-			<span class="mono-label text-muted">Rendered directly from docs/**/*.md</span>
+			<span class="mono-label text-muted">Rendered from the public docs/ categories</span>
 		</div>
 
 		<div>
 			<h1 class="article-title">
 				Lore Documentation
-				<span class="article-subtitle">every architecture doc, guide, and ADR.</span>
+				<span class="article-subtitle">guides, reference contracts and architecture.</span>
 			</h1>
 		</div>
 
@@ -83,7 +77,7 @@ const firstGuide = records.find((r) => r.category === 'guides');
 
 		<div class="margin-note" style="margin-left: 0;">
 			<span class="mono-label text-rose" aria-hidden="true">←</span>
-			<span class="note-hand">single source of truth in docs/, styled with Illuminated Twilight</span>
+			<span class="note-hand">public Markdown in docs/, styled with Illuminated Twilight</span>
 		</div>
 	</header>
 
@@ -99,7 +93,7 @@ const firstGuide = records.find((r) => r.category === 'guides');
 				id="docs-filter"
 				class="docs-filter-input"
 				type="search"
-				placeholder="Filter docs by title, path, category, or ADR number… (press /)"
+				placeholder="Filter docs by title, path or category… (press /)"
 				autocomplete="off"
 				spellcheck="false"
 			/>

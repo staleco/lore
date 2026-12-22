@@ -15,7 +15,7 @@ deferring optional local learning progress persistence until a developer-owned s
 contract exists under [ADR 0004](0004-ownership.md) and [ADR 0005](0005-isolation.md).
 
 Developers working through multi-session learning paths in
-[developer enablement](../plans/developer-enablement.md) may want to resume topics across sessions
+[developer enablement](plans/developer-enablement.md) may want to resume topics across sessions
 without writing personal state into a shared repository, mutating `projects.json`, leaking topics
 across projects or recording anything unless they explicitly opt in.
 

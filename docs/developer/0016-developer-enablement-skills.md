@@ -9,10 +9,10 @@ status: accepted
 
 ## Context
 
-The [developer enablement proposal](../plans/developer-enablement.md) defines three workflows
-grounded in a project's Lore documentation: onboarding (`onboard`), contextual learning (`learn`)
-and decision-aware code review (`review`). Each assistant client uses different slash-command or
-prompt file conventions, and no client has verified installation support yet under
+The [developer enablement proposal](plans/developer-enablement.md) defines three workflows grounded
+in a project's Lore documentation: onboarding (`onboard`), contextual learning (`learn`) and
+decision-aware code review (`review`). Each assistant client uses different slash-command or prompt
+file conventions, and no client has verified installation support yet under
 [ADR 0010](0010-client-integrations.md). At the same time, Lore's core must remain zero-dependency
 ([ADR 0003](0003-runtime.md)), keep document operations independent of Git and client APIs
 ([ADR 0002](0002-modules.md)) and enforce verified bindings before disclosing any project metadata

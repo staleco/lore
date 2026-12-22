@@ -15,9 +15,9 @@ pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 ## CLI setup
 
 Use the checkout installer for everyday use. The
-[local npm packaging command](../plans/npm-distribution.md#2-produce-a-reviewable-tarball) targets
-Intel macOS for testing. The npm package provides `lore` and `lore-mcp`. It omits the TUI and
-OpenCode plugin management. npm owns both executable links in that layout.
+[local npm packaging command](../developer/plans/npm-distribution.md#2-produce-a-reviewable-tarball)
+targets Intel macOS for testing. The npm package provides `lore` and `lore-mcp`. It omits the TUI
+and OpenCode plugin management. npm owns both executable links in that layout.
 
 From the trusted checkout root, run `pnpm run install:cli` or `pnpm run uninstall:cli` for a
 read-only preview. Append `--apply` once to make the change. These scripts run without prompts. They
@@ -223,10 +223,10 @@ lore policy check --config "$HOME/Code/project-1/documentation/lore.config.json"
 ## Skill commands
 
 Print portable, client-agnostic read-only developer enablement prompts
-([ADR 0016](../decisions/0016-developer-enablement-skills.md)) to stdout without writing client
+([ADR 0016](../developer/0016-developer-enablement-skills.md)) to stdout without writing client
 configuration files, mutating registries or running Git. Optionally track local per-project learning
 progress under developer-owned storage
-([ADR 0017](../decisions/0017-optional-learning-progress.md)).
+([ADR 0017](../developer/0017-optional-learning-progress.md)).
 
 ```sh
 lore skill list
@@ -280,7 +280,7 @@ lore skill progress clear --project project-1 --apply
 ## Interactive TUI command
 
 Browse a bound project's documentation or onboard/link projects interactively in the terminal using
-the optional Go [Charm TUI companion](../decisions/0014-charm-tui-package.md) (`Bubble Tea`,
+the optional Go [Charm TUI companion](../developer/0014-charm-tui-package.md) (`Bubble Tea`,
 `Bubbles`, `Lip Gloss`, `Glamour`, `Huh` and `Log`). Pass `--debug` for sanitized stderr lifecycle
 logging.
 
@@ -446,8 +446,8 @@ By default, the CLI writes human-readable reports to stdout and recovery guidanc
 
 ### Opt-in JSON output (`--json`)
 
-Supported read-only data commands ([ADR 0018](../decisions/0018-cli-json-output.md)) and diagnostic
-commands ([ADR 0019](../decisions/0019-diagnostic-json-output.md)) accept `--json` to emit one
+Supported read-only data commands ([ADR 0018](../developer/0018-cli-json-output.md)) and diagnostic
+commands ([ADR 0019](../developer/0019-diagnostic-json-output.md)) accept `--json` to emit one
 unstyled UTF-8 JSON object to stdout (with no ANSI color codes, even on an interactive TTY). For
 data commands, exit `0` keeps stderr empty and exit `1` or `2` keeps stdout empty with recovery
 guidance on stderr. For `status --json` and `doctor --json`, a completed report with failed checks

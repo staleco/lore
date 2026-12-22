@@ -50,7 +50,7 @@ separate.
 ## Consequences
 
 The release process must test two layouts and check generated entrypoints for stale source paths.
-The [distribution plan](../plans/npm-distribution.md) requires a tarball inventory, isolated macOS
+The [distribution plan](plans/npm-distribution.md) requires a tarball inventory, isolated macOS
 installation, read-only CLI and MCP checks, upgrade and removal evidence, and an explicit release
 decision. Preserve the [ownership contract](0004-ownership.md) and existing registry format.
 Publishing a package does not certify a client or migrate a workstation registration.

@@ -1,9 +1,9 @@
 # Documenting architecture and migrations
 
 Read the [architecture overview](../../docs/architecture/overview.md), applicable
-[decisions](../../docs/decisions/README.md) and [roadmap](../../docs/plans/roadmap.md). Follow
-[documentation style](../content/DOCUMENTATION_STYLE.md). Keep agent procedures here and record
-product design in Lore's own `docs/`.
+[decisions](../../docs/developer/README.md) and [roadmap](../../docs/developer/plans/roadmap.md).
+Follow [documentation style](../content/DOCUMENTATION_STYLE.md). Keep agent procedures here and
+record product design in Lore's own `docs/`.
 
 ## Choose the right record
 

@@ -22,7 +22,7 @@ An adapter can add `--expect-binding VALUE` once with `--workspace PATH --read-o
 `v1.` followed by 32 lowercase hexadecimal characters, a period and 64 lowercase hexadecimal
 characters. Reject missing, malformed, duplicate or unsupported values and combinations with
 `--config`, `--root` or `--read-write`. The server verifies the
-[expected binding](../plans/opencode-isolation.md#fixed-workspace-bindings) against the
+[expected binding](../developer/plans/opencode-isolation.md#fixed-workspace-bindings) against the
 independently resolved session before discovery. A mismatch fails startup without echoing the value.
 The assertion cannot select a project or grant access. Direct launches without it still resolve the
 current mapping on each start.
@@ -111,4 +111,4 @@ text message instead of a JSON payload.
 Compared with the previous server, Lore reports its own identity, requires explicit binding,
 requires `--read-write` for mutations and treats `--root` as an assertion. Tool arguments reject
 unknown fields and explicit nulls. Errors omit raw input and filesystem details. For comparison
-instructions, see [testing](../engineering/testing.md#optional-reference-comparison).
+instructions, see [testing](../developer/engineering/testing.md#optional-reference-comparison).

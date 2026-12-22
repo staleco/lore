@@ -2,23 +2,23 @@
 
 **[Personal MVP](personal-mvp.md) client track.** All six clients can be inspected. Only OpenCode V2
 has a candidate adapter and
-[synthetic exercise](../guides/verify-opencode.md#run-the-synthetic-check). The
-[compatibility record](../reference/client-compatibility.md) owns the current evidence and blockers
-for each client.
+[synthetic exercise](../../guides/verify-opencode.md#run-the-synthetic-check). The
+[compatibility record](../../reference/client-compatibility.md) owns the current evidence and
+blockers for each client.
 
 ## Global terminal check
 
 **MVP 3N / 6A / 6B · Core personal-MVP live checks passed; remaining Level 5 checks delayed until
 upgraded hardware.** The
-[personal read in Lore](../reference/client-compatibility.md#mvp-3n-experimental-global-installation)
+[personal read in Lore](../../reference/client-compatibility.md#mvp-3n-experimental-global-installation)
 succeeded after a reload,
-[concurrent reads in Lore and synthetic Atlas](../reference/client-compatibility.md#mvp-6a-concurrent-reads)
+[concurrent reads in Lore and synthetic Atlas](../../reference/client-compatibility.md#mvp-6a-concurrent-reads)
 succeeded without reload, and
-[second-checkout, fresh-restart, dual-consent write/edit and live restoration checks](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration)
+[second-checkout, fresh-restart, dual-consent write/edit and live restoration checks](../../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration)
 succeeded without reload (with both Lore processes exiting after restoration). Remaining Level 5
 checks (in-flight pending-call cutoff, host history isolation and recorded SDK evidence) are
 [delayed until upgraded hardware](roadmap.md#after-a-mac-upgrade). Use the
-[global plugin guide](../guides/opencode-adapter.md) on the developer's existing account. The
+[global plugin guide](../../guides/opencode-adapter.md) on the developer's existing account. The
 personal MVP requires ordinary `opencode` startup with the shared service. Neither the CLI rehearsal
 nor the temporary plugin is a prerequisite.
 
@@ -31,9 +31,9 @@ nor the temporary plugin is a prerequisite.
    results. Stop on a missing or ambiguous connection, another tool, unexpected access or
    wrong-project content. A probe, connection name or model answer alone cannot establish a pass.
 3. On any outcome, follow the agreed
-   [restoration steps](../guides/opencode-adapter.md#restore-an-owned-adapter). Check the original
-   settings and registrations, confirm the Lore connection and process closed and record any
-   unresolved cleanup. Plugin restoration preserves the registry and client history.
+   [restoration steps](../../guides/opencode-adapter.md#restore-an-owned-adapter). Check the
+   original settings and registrations, confirm the Lore connection and process closed and record
+   any unresolved cleanup. Plugin restoration preserves the registry and client history.
 
 Record only sanitized outcomes. Success permits planning concurrent checks. It does not promote the
 plugin beyond level 4 or replace the [verified support review](#decide-what-the-evidence-supports).
@@ -41,7 +41,7 @@ plugin beyond level 4 or replace the [verified support review](#decide-what-the-
 ## Standalone terminal check
 
 **MVP 3M · Deferred until after MVP 6.** The
-[temporary plugin](../guides/opencode-adapter.md#try-a-standalone-conversation) tests local
+[temporary plugin](../../guides/opencode-adapter.md#try-a-standalone-conversation) tests local
 discovery separately. Do not combine it with the global plugin.
 
 - **Authorize one run.** Record the installed OpenCode V2 build and the trusted checkout revision.
@@ -50,7 +50,7 @@ discovery separately. Do not combine it with the global plugin.
   ancestor configuration first. Stop before launch if it would load an unexpected integration,
   expose private context or redirect the client to another service.
 - **Observe the connection.** The developer starts and closes the client. The
-  [helper](../../tests/verification/opencode/terminal.ts) only prepares the generated loader,
+  [helper](../../../tests/verification/opencode/terminal.ts) only prepares the generated loader,
   read-only link and synthetic documents. Allow 15 minutes including shutdown. Check the new
   registration, then inspect the actual `search_docs` and `read_doc` results in that session. A
   model answer, `/mcps` entry or independent probe alone is insufficient. Stop on a wrong binding,
@@ -69,13 +69,14 @@ cross-repository access controls or discovery from the global plugin directory.
 The following criteria govern verified support. Verify the first OpenCode workflow before returning
 to Codex CLI and Antigravity. Defer Claude Code, Cursor and VS Code until after the personal MVP. A
 blocked candidate stays at its last demonstrated level. Record the missing proof before moving on.
-Apply [proposed ADR 0010](../decisions/0010-client-integrations.md) to each candidate: identify the
-trusted binding, who owns the registration and how to undo only Lore's changes.
+Apply [proposed ADR 0010](../0010-client-integrations.md) to each candidate: identify the trusted
+binding, who owns the registration and how to undo only Lore's changes.
 
 1. **Define the target.** Select one client surface, exact client and SDK versions, operating system
    and architecture, execution host and service mode. Record the Lore revision and any local
-   changes. Use the [pinned toolchain](../../CONTRIBUTING.md#local-setup). Identify the applicable
-   synthetic checks and review their results. Require a reviewed isolation and recovery procedure.
+   changes. Use the [pinned toolchain](../../../CONTRIBUTING.md#local-setup). Identify the
+   applicable synthetic checks and review their results. Require a reviewed isolation and recovery
+   procedure.
 2. **Authorize one exercise.** The maintainer specifies the candidate, environment, permitted
    commands, temporary changes, time limits and restoration. Use synthetic data only. If isolation
    or ownership cannot be demonstrated, stop before publishing anything or starting a client.
@@ -93,19 +94,20 @@ trusted binding, who owns the registration and how to undo only Lore's changes.
 
 Stop the exercise immediately on unexpected access, cross-project data, lost settings, an unintended
 host or a process outside the isolation boundary. Proceed only to safe containment and recovery.
-Report suspected disclosure through the [private channel](../../SECURITY.md).
+Report suspected disclosure through the [private channel](../../../SECURITY.md).
 
 ## Disposable harness requirements
 
-The [Phase 6H harness](../../tests/verification/opencode/run.ts) accepts only a synthetic run with
-publication and cleanup consent. The [CLI](../../src/cli/client.ts) requires explicit experimental
-opt-in to install while support is in preview. The following requirements apply to live extensions
-of that harness for installation verification. A reviewed execution boundary, exact build selection
-and separate authorization are prerequisites for Phase 6I. Evaluate a native run on the existing
-macOS account using isolated temporary state. A different `HOME` alone cannot establish isolation.
-If the client can reach existing services or user settings, keep live verification blocked.
+The [Phase 6H harness](../../../tests/verification/opencode/run.ts) accepts only a synthetic run
+with publication and cleanup consent. The [CLI](../../../src/cli/client.ts) requires explicit
+experimental opt-in to install while support is in preview. The following requirements apply to live
+extensions of that harness for installation verification. A reviewed execution boundary, exact build
+selection and separate authorization are prerequisites for Phase 6I. Evaluate a native run on the
+existing macOS account using isolated temporary state. A different `HOME` alone cannot establish
+isolation. If the client can reach existing services or user settings, keep live verification
+blocked.
 
-The [MVP 3A preflight](../guides/verify-opencode.md#check-the-native-boundary) tests a restricted
+The [MVP 3A preflight](../../guides/verify-opencode.md#check-the-native-boundary) tests a restricted
 Node process against disposable settings and a loopback service. Its native execution requires
 separate authorization. Record its outcome independently of client verification. Before a live run,
 review all additional permissions needed for client storage, local IPC, SDK discovery and MCP
@@ -122,7 +124,7 @@ installer exercise only the [global plugin preview](opencode-isolation.md#global
   Validate canonical paths, ownership and separation before each change. Start with an allowlisted
   environment. Prove that client discovery, storage and child processes stay isolated, including
   configuration inherited from ancestors. Stop if the host cannot enforce this.
-- For the global preview, use the [installer](../../src/clients/opencode/installation.ts) only
+- For the global preview, use the [installer](../../../src/clients/opencode/installation.ts) only
   against that generated registry. Require a successful preview and consent covering publication and
   cleanup. Never hand-write a loader or receipt, substitute the SDK during a live run or change the
   support constant for testing.
@@ -136,10 +138,10 @@ installer exercise only the [global plugin preview](opencode-isolation.md#global
 ## First OpenCode read
 
 **MVP 3K · Automated verification only, no-go on the reviewed build.** The
-[source review](../reference/client-compatibility.md#mvp-3k-first-read-feasibility) leaves
+[source review](../../reference/client-compatibility.md#mvp-3k-first-read-feasibility) leaves
 [three prerequisites](opencode-isolation.md#global-plugin-preview) unresolved. No live entrypoint
 exists. Once those prerequisites are met, review the exact commands, limits and recovery steps
-against the [live runbook](../guides/verify-opencode.md#plan-a-live-run). Native trials, live
+against the [live runbook](../../guides/verify-opencode.md#plan-a-live-run). Native trials, live
 execution and temporary publication and restoration require separate authorization.
 
 **Proposed trial:** one private OpenCode host, one read-only Lore child, two fresh local
@@ -149,11 +151,11 @@ traffic denied. Match only the expected session, model and primary request. Stop
 process, unexpected request or missed deadline. Never switch to an external provider or the
 workstation service.
 
-1. Establish the [baseline](../guides/verify-opencode.md#establish-the-baseline) with a fresh
+1. Establish the [baseline](../../guides/verify-opencode.md#establish-the-baseline) with a fresh
    database, isolated settings and the existing
-   [fixtures](../../tests/verification/opencode/fixtures.ts). Preview and publish the owned loader
-   only in that disposable configuration. Confirm real SDK loading and the effective launch. Stop on
-   any unexpected registration or service connection.
+   [fixtures](../../../tests/verification/opencode/fixtures.ts). Preview and publish the owned
+   loader only in that disposable configuration. Confirm real SDK loading and the effective launch.
+   Stop on any unexpected registration or service connection.
 2. In Atlas, verify the real session creation event, the negotiated revision, read-only instructions
    and five direct Lore tools before the first call. With Atlas active, open its unlinked nested
    checkout. Check both the registration list and the first model request there. Require no Lore
@@ -167,13 +169,13 @@ workstation service.
    - For both calls, observe the original and generated permission checks and match their session,
      agent, message and call IDs. Reject a missing check, wrong project or unexpected tool.
 4. On success or failure, follow
-   [restoration and closure](../guides/verify-opencode.md#restore-and-check-closure). Verify unload,
-   process exits, unchanged documents and settings, removal of the owned pair and preservation of
-   the unrelated registration. Preserve uncertain state and mark recovery failed if ownership or
-   exit cannot be confirmed.
+   [restoration and closure](../../guides/verify-opencode.md#restore-and-check-closure). Verify
+   unload, process exits, unchanged documents and settings, removal of the owned pair and
+   preservation of the unrelated registration. Preserve uncertain state and mark recovery failed if
+   ownership or exit cannot be confirmed.
 
 Even a pass leaves the preview at level 4. Record only the scenarios observed. The
-[remaining checks](../guides/verify-opencode.md#exercise-routing-and-access) include concurrent
+[remaining checks](../../guides/verify-opencode.md#exercise-routing-and-access) include concurrent
 projects, direct mutation denial, reconnects and rollback. Ordinary shared-service startup needs its
 own isolated exercise.
 
@@ -186,16 +188,17 @@ Repeat with the link removed. Keep cross-project moves, forks and resumes in the
 ## Supervised OpenCode session
 
 **Proposed, blocked before live execution.** Apply the same isolation, authorization, ownership and
-recovery requirements to [ADR 0011](../decisions/0011-supervised-opencode.md). The existing
-[loader](../../src/clients/opencode/artifact.ts) registers an MCP server, not native tools. Require
-a separately reviewed disposable loader, preview and ownership-checked restoration before any
-publication. Never substitute a hand-written plugin or enable the public installer for a test.
+recovery requirements to [ADR 0011](../0011-supervised-opencode.md). The existing
+[loader](../../../src/clients/opencode/artifact.ts) registers an MCP server, not native tools.
+Require a separately reviewed disposable loader, preview and ownership-checked restoration before
+any publication. Never substitute a hand-written plugin or enable the public installer for a test.
 
 Record both sides of each operation:
 
-- **Launcher to Lore.** Reuse the [protocol checks](../../tests/verification/opencode/evidence.ts)
-  on the exact stdio connection used for reads. Verify instructions, negotiated version, catalog and
-  direct denial of both mutations. No probe on another connection counts.
+- **Launcher to Lore.** Reuse the
+  [protocol checks](../../../tests/verification/opencode/evidence.ts) on the exact stdio connection
+  used for reads. Verify instructions, negotiated version, catalog and direct denial of both
+  mutations. No probe on another connection counts.
 - **OpenCode to launcher.** Observe the real SDK loading, effective tool names, a session invoking
   search and read, the corresponding requests reaching the bound server and the right results
   returning to that session. Calling a captured callback directly cannot establish host routing.

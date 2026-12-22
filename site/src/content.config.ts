@@ -5,15 +5,7 @@ import { z } from 'astro/zod';
 const docs = defineCollection({
 	loader: glob({
 		base: '../docs',
-		pattern: [
-			'README.md',
-			'architecture/*.md',
-			'decisions/*.md',
-			'engineering/*.md',
-			'guides/*.md',
-			'plans/*.md',
-			'reference/*.md',
-		],
+		pattern: ['README.md', 'architecture/*.md', 'guides/*.md', 'reference/*.md'],
 		generateId: ({ entry }) => entry.replace(/\\/g, '/'),
 	}),
 	schema: z

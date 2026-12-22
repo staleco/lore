@@ -98,8 +98,8 @@ command in the session directory and keeps its output in the conversation. Use o
 in fresh sessions. Removing the fixtures cannot erase history.
 
 This step needs a separately authorized
-[isolated client](../plans/client-verification.md#disposable-harness-requirements). The helper
-supplies neither a client sandbox nor permission to use the running workstation service. The
+[isolated client](../developer/plans/client-verification.md#disposable-harness-requirements). The
+helper supplies neither a client sandbox nor permission to use the running workstation service. The
 approved setup must supply `TRIAL_CLI` and `TRIAL_CONFIG` to the session shell and verify its
 working directory. Variables set in a separate terminal may be unavailable. Stop if they are
 missing.
@@ -115,5 +115,5 @@ line as a shell command:
 Compare the same results and verify denial in a fresh unlinked conversation. Finish the approved
 client shutdown and restoration before confirming fixture cleanup. These are developer-entered CLI
 commands. Automatic selection still needs the
-[plugin trial](../plans/client-verification.md#first-opencode-read), including actual MCP
+[plugin trial](../developer/plans/client-verification.md#first-opencode-read), including actual MCP
 negotiation, permission checks and observed tool results.

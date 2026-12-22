@@ -1,9 +1,9 @@
 # Performance and resource bounds
 
 Lore runs without a background daemon, persistent cache or search index
-([ADR 0001](../decisions/0001-local-first.md), [ADR 0005](../decisions/0005-isolation.md)). Every
-document operation validates canonical paths and byte limits directly against the source checkout.
-Measure on disposable synthetic projects before proposing optimizations.
+([ADR 0001](../0001-local-first.md), [ADR 0005](../0005-isolation.md)). Every document operation
+validates canonical paths and byte limits directly against the source checkout. Measure on
+disposable synthetic projects before proposing optimizations.
 
 ## Synthetic benchmark runner
 
@@ -14,7 +14,7 @@ pnpm run bench
 pnpm run bench --docs 500 --iterations 10 --json
 ```
 
-The runner ([`scripts/bench/engine.ts`](../../scripts/bench/engine.ts)) creates a fresh temporary
+The runner ([`scripts/bench/engine.ts`](../../../scripts/bench/engine.ts)) creates a fresh temporary
 directory under `os.tmpdir()`, seeds synthetic Markdown documents across four categories
 (`architecture/`, `guides/`, `reference/`, `decisions/`) and a synthetic 100-project / 500-link
 registry, measures engine, registry and cold stdio MCP round-trip latency, and deletes the temporary

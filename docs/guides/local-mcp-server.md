@@ -44,7 +44,7 @@ project for its lifetime. `--project` is a CLI selector, not a server option.
 No client has [verified support](../reference/client-compatibility.md) yet. Lore can inspect
 registrations for all six clients. Only OpenCode has a Lore installer. Use synthetic documents for
 these examples: clients may save conversations or send tool results to a model provider. Live client
-exercises require [separate authorization](../plans/client-verification.md).
+exercises require [separate authorization](../developer/plans/client-verification.md).
 
 ### Automatic selection in OpenCode V2
 
@@ -299,4 +299,4 @@ real registries and documents untouched, prints one sanitized JSON pass/fail rep
 temporary files on exit.
 
 This exercise verifies a local process. Client registration and adoption follow the
-[separate pilot sequence](../plans/roadmap.md#adoption-and-rollback).
+[separate pilot sequence](../developer/plans/roadmap.md#adoption-and-rollback).

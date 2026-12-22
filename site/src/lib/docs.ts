@@ -1,13 +1,6 @@
 import { docPathToRoute, docPathToSlug } from './rewrite-doc-links.ts';
 
-export const ALLOWED_DOC_CATEGORIES = [
-	'guides',
-	'reference',
-	'architecture',
-	'decisions',
-	'engineering',
-	'plans',
-] as const;
+export const ALLOWED_DOC_CATEGORIES = ['guides', 'reference', 'architecture'] as const;
 
 export type DocCategory = (typeof ALLOWED_DOC_CATEGORIES)[number] | 'root';
 
@@ -48,27 +41,6 @@ export const CATEGORY_META: Record<DocCategory, CategoryMeta> = {
 		code: '03',
 		description: 'Module responsibilities, data flow and security boundaries.',
 		tone: 'cobalt',
-	},
-	decisions: {
-		id: 'decisions',
-		label: 'Decisions (ADRs)',
-		code: '04',
-		description: 'Architecture decision records and their rationale.',
-		tone: 'rose',
-	},
-	engineering: {
-		id: 'engineering',
-		label: 'Engineering',
-		code: '05',
-		description: 'Engineering standards, testing practices and performance baselines.',
-		tone: 'emerald',
-	},
-	plans: {
-		id: 'plans',
-		label: 'Plans & Roadmap',
-		code: '06',
-		description: 'Roadmap, personal MVP criteria, proposals and verification plans.',
-		tone: 'neutral',
 	},
 };
 

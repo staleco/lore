@@ -42,4 +42,5 @@ Requests execute in order. Cancellation notifications are silent and cannot inte
 operation already in progress. If the connection closes during an edit, inspect the file before
 retrying: a missing response does not establish whether publication succeeded.
 
-See [ADR 0006](../decisions/0006-mcp.md) and the [process tests](../engineering/testing.md).
+See [ADR 0006](../developer/0006-mcp.md) and the
+[process tests](../developer/engineering/testing.md).

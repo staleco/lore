@@ -200,7 +200,7 @@ isolation of allowed descendants, or compatibility with an existing background s
 ## Test a private Node service
 
 **MVP 3B.3 · Separate authorization required.** Review the
-[isolation plan](../plans/opencode-isolation.md),
+[isolation plan](../developer/plans/opencode-isolation.md),
 [runner](../../tests/verification/opencode/boundary.ts) and
 [staged probe](../../tests/verification/opencode/serviceProbe.ts). Use a clean external terminal on
 the reviewed Intel Mac with Node.js 24.20.0 and the
@@ -277,7 +277,7 @@ either output pipe or reporting its identity. This trial tests recovery, not wor
 
 A pass covers controlled host loss **after** independent observation. A crash before observation
 finishes can leave an unidentified child. See the
-[remaining isolation requirements](../plans/opencode-isolation.md#stop-before-live-execution).
+[remaining isolation requirements](../developer/plans/opencode-isolation.md#stop-before-live-execution).
 
 ## Interpret shutdown failures
 
@@ -304,8 +304,9 @@ authorization. A new run cannot confirm closure for a previous run.
 **MVP 3B.3c · Separate authorization required.** Use the
 [private Node service prerequisites](#test-a-private-node-service) and a regular account with
 matching real and effective user IDs. Review the
-[connection checks](../plans/opencode-isolation.md#verify-the-private-connection). Authorize this
-exact command and its temporary effects before running it in a clean external terminal:
+[connection checks](../developer/plans/opencode-isolation.md#verify-the-private-connection).
+Authorize this exact command and its temporary effects before running it in a clean external
+terminal:
 
 ```sh
 node tests/verification/opencode/boundary.ts --native-boundary --listener-ownership-experiment
@@ -332,8 +333,8 @@ helper output.
 
 **MVP 3B.3d · Separate authorization required.** Use the
 [private Node service prerequisites](#test-a-private-node-service). Review the
-[storage boundary](../plans/opencode-isolation.md#isolate-private-storage) and authorize this exact
-command and its temporary effects before running it in a clean external terminal:
+[storage boundary](../developer/plans/opencode-isolation.md#isolate-private-storage) and authorize
+this exact command and its temporary effects before running it in a clean external terminal:
 
 ```sh
 node tests/verification/opencode/boundary.ts --native-boundary --private-storage-experiment
@@ -362,8 +363,8 @@ does not run SQLite or OpenCode. `live` remains `"blocked"`.
 
 **MVP 3B.3e · Separate authorization required.** Use the
 [private Node service prerequisites](#test-a-private-node-service). Review the
-[allowed files](../plans/opencode-isolation.md#check-adapter-and-registry-access) and keep the
-trusted checkout idle during the trial. Authorize this exact command and its temporary effects
+[allowed files](../developer/plans/opencode-isolation.md#check-adapter-and-registry-access) and keep
+the trusted checkout idle during the trial. Authorize this exact command and its temporary effects
 before running it in a clean external terminal:
 
 ```sh
@@ -422,8 +423,8 @@ files.
 **MVP 3B.3g · Separate authorization required.** The
 [diagnostic rerun](../reference/client-compatibility.md#mvp-3b3f-checkout-diagnostics) reported
 `EPERM` from `uv_cwd` before either import. Review the
-[working directory exception](../plans/opencode-isolation.md#isolate-the-working-directory) and use
-the [checkout prerequisites](#verify-checkout-access). Authorize this exact command and its
+[working directory exception](../developer/plans/opencode-isolation.md#isolate-the-working-directory)
+and use the [checkout prerequisites](#verify-checkout-access). Authorize this exact command and its
 temporary effects before running it in a clean external terminal:
 
 ```sh
@@ -445,9 +446,9 @@ its own fixtures.
 
 **MVP 3B.3h · Separate authorization required.** Use the
 [checkout prerequisites](#verify-checkout-access) and review the
-[two sandbox profiles](../plans/opencode-isolation.md#isolate-two-mcp-sessions). Keep the trusted
-checkout idle. Authorize this exact command and its temporary effects before running it in a clean
-external terminal:
+[two sandbox profiles](../developer/plans/opencode-isolation.md#isolate-two-mcp-sessions). Keep the
+trusted checkout idle. Authorize this exact command and its temporary effects before running it in a
+clean external terminal:
 
 ```sh
 node tests/verification/opencode/boundary.ts --native-boundary --mcp-sessions-experiment
@@ -480,39 +481,40 @@ fixtures for [manual recovery](#run-the-synthetic-check).
 ## Plan a live run
 
 **Automated live verification remains blocked.** Start with the
-[first read](../plans/client-verification.md#first-opencode-read): one fresh Atlas conversation, one
-unlinked control and restoration. The
+[first read](../developer/plans/client-verification.md#first-opencode-read): one fresh Atlas
+conversation, one unlinked control and restoration. The
 [passing MCP trial](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions) used two
 direct children. The
 [2.5.1 candidate](../reference/client-compatibility.md#mvp-3b-live-verification) would own their
 launches. There is no live switch. Use the
-[readiness review](../plans/opencode-isolation.md#live-readiness-review) in this order:
+[readiness review](../developer/plans/opencode-isolation.md#live-readiness-review) in this order:
 
 1. **Check feasibility first.** Identify how to track the child before the host can disappear,
    enforce separate child permissions and observe negotiation on the client-launched connection. If
    any is unavailable on the existing account, record the gap and stop before building a driver.
 2. **Prove the boundary on disposable fixtures.** Test
-   [host loss during spawn](../plans/opencode-isolation.md#account-for-detached-children),
-   [private storage](../plans/opencode-isolation.md#minimize-private-storage) and
-   [workspace launches](../plans/opencode-isolation.md#limit-host-and-child-access) together.
-   Require the same denial checks for the host and its children, including unrelated TCP, Unix and
-   macOS services. Confirm every exit before cleanup. Native trials need separate authorization.
+   [host loss during spawn](../developer/plans/opencode-isolation.md#account-for-detached-children),
+   [private storage](../developer/plans/opencode-isolation.md#minimize-private-storage) and
+   [workspace launches](../developer/plans/opencode-isolation.md#limit-host-and-child-access)
+   together. Require the same denial checks for the host and its children, including unrelated TCP,
+   Unix and macOS services. Confirm every exit before cleanup. Native trials need separate
+   authorization.
 3. **Review one exact exercise.** Once those checks pass, review a directly supervised private
    server, the executable digest, fixed loopback port, fresh credential, bounded output, time and
    storage limits, and restoration procedure. [Verify ownership](#verify-listener-ownership) on
    every connection before authentication. Require separate authorization before starting OpenCode
    or publishing the disposable plugin.
 
-Use the [verification record](../plans/client-verification.md#verification-record) for one exact
-OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
+Use the [verification record](../developer/plans/client-verification.md#verification-record) for one
+exact OpenCode V2 build and platform. Record the negotiated protocol and actual SDK version. Mark
 unobservable requirements `blocked`. At any unexpected access, disclosure, uncontrolled process or
 deadline, stop the scenarios and go to [recovery](#restore-and-check-closure).
 
 ## Establish the baseline
 
 1. Confirm the
-   [harness requirements](../plans/client-verification.md#disposable-harness-requirements) and
-   authorization, including cleanup. Use a fresh private home with separate configuration, data,
+   [harness requirements](../developer/plans/client-verification.md#disposable-harness-requirements)
+   and authorization, including cleanup. Use a fresh private home with separate configuration, data,
    cache, state, runtime and temporary directories. Isolate `HOME`, all corresponding XDG locations
    and the client database. Exclude inherited service endpoints, credentials, configuration
    overrides and unrelated plugins. Check ancestor configuration discovery before launch.
@@ -567,7 +569,8 @@ that server, record the gap. Do not switch to a workstation service.
 - **Read-only access:** check the [five read tools](../reference/mcp-compatibility.md#tool-behavior)
   in the underlying MCP catalog, even for Atlas. Check how OpenCode groups or filters them. Neither
   mutation may be exposed. Confirm direct mutation denial on disposable data and unchanged bytes.
-  Record a [client-side refusal](../plans/opencode-isolation.md#what-the-client-can-establish)
+  Record a
+  [client-side refusal](../developer/plans/opencode-isolation.md#what-the-client-can-establish)
   separately from a rejection returned by Lore.
 - **Denied locations:** on fresh setup, the unrelated directory, unlinked nested checkout, ambiguous
   mapping and stale policy must get no Lore registration or metadata. A location with `workspaceID`
@@ -587,10 +590,11 @@ a synthetic link, verify that an existing process keeps its original authority u
 and require a new process to resolve the current link. See the
 [session boundary](../architecture/security-and-isolation.md#checks-by-operation).
 
-**After the MVP**, before supporting [live switching](../plans/roadmap.md#live-project-switching),
-exercise idle and queued moves, forks, archives and resumes between linked and unlinked locations.
-Check that the host blocks transfer or starts clean, including instructions, history and pending
-replies. Record these checks as deferred, never as a pass for the fresh conversation workflow.
+**After the MVP**, before supporting
+[live switching](../developer/plans/roadmap.md#live-project-switching), exercise idle and queued
+moves, forks, archives and resumes between linked and unlinked locations. Check that the host blocks
+transfer or starts clean, including instructions, history and pending replies. Record these checks
+as deferred, never as a pass for the fresh conversation workflow.
 
 ## Restore and check closure
 

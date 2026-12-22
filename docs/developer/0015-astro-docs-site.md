@@ -51,7 +51,10 @@ to render both the five flagship documentation pages and the allowlisted reposit
 [ADR 0021](0021-versioned-documentation.md) amends the publication source: dispatch still runs from
 `main`, but release documentation comes from the matching tag. Development content belongs in an
 unreleased preview. [ADR 0022](0022-release-pages.md) combines approval for the release and its
-Pages deployment. See the [rollout plan](../plans/versioned-documentation.md).
+Pages deployment. [ADR 0025](0025-public-and-developer-documentation.md) narrows the published set
+to the public categories and moves decisions, engineering standards and plans under
+`docs/developer/` without routing them on the site. See the
+[rollout plan](plans/versioned-documentation.md).
 
 ## Alternatives considered
 

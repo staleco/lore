@@ -213,7 +213,7 @@ Keeping `repositories` separate from `projects` gives Lore four properties:
    without needing the project's policy file to be readable.
 
 Keeping both tables in one file outside your repositories follows
-[ADR 0004](../decisions/0004-ownership.md) and [ADR 0008](../decisions/0008-project-registry.md):
+[ADR 0004](../developer/0004-ownership.md) and [ADR 0008](../developer/0008-project-registry.md):
 checkout paths and access preferences belong to your workstation, and storing projects and links
 together allows atomic validation and replacement without dangling references across files.
 
@@ -253,8 +253,8 @@ Every command validates the entire file before using any entry
 
 ## Why a repository belongs to only one project
 
-Under [ADR 0005](../decisions/0005-isolation.md) and
-[ADR 0009](../decisions/0009-workspace-selection.md), a single repository directory cannot be listed
+Under [ADR 0005](../developer/0005-isolation.md) and
+[ADR 0009](../developer/0009-workspace-selection.md), a single repository directory cannot be listed
 under multiple projects:
 
 - **Unambiguous automatic selection:** when OpenCode opens a directory, the plugin receives only

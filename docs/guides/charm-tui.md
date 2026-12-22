@@ -1,6 +1,6 @@
 # Use the interactive Charm TUI
 
-**Implemented (local pre-1.0) · [ADR 0014](../decisions/0014-charm-tui-package.md).** Lore includes
+**Implemented (local pre-1.0) · [ADR 0014](../developer/0014-charm-tui-package.md).** Lore includes
 an optional Go Charm v2 terminal UI companion (`packages/lore-tui`) behind `lore tui`. It gives you
 two interactive workflows:
 
@@ -75,9 +75,10 @@ browser open and launch the other in a separate terminal.
 ### Theme and `NO_COLOR`
 
 `lore tui` detects your terminal's light or dark background automatically and renders Markdown using
-Lore's [terminal theme](../plans/charm-tui.md#lore-terminal-theme). Press `t` at any time to flip
-themes. Set `NO_COLOR=1` to disable colors across the TUI and debug logs. Untrusted Markdown,
-frontmatter and paths are stripped of terminal control and bidi sequences before rendering.
+Lore's [terminal theme](../developer/plans/charm-tui.md#lore-terminal-theme). Press `t` at any time
+to flip themes. Set `NO_COLOR=1` to disable colors across the TUI and debug logs. Untrusted
+Markdown, frontmatter and paths are stripped of terminal control and bidi sequences before
+rendering.
 
 ## Onboard or link a project with `lore tui onboard`
 

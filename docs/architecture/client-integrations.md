@@ -1,10 +1,10 @@
 # Client integrations
 
 **Level 4 experimental OpenCode plugin; inspection for six clients.** The
-[verification plan](../plans/client-verification.md) applies the
+[verification plan](../developer/plans/client-verification.md) applies the
 [readiness criteria](../reference/client-compatibility.md#readiness-levels) to each client. See
 [client compatibility](../reference/client-compatibility.md) and
-[proposed ADR 0010](../decisions/0010-client-integrations.md).
+[proposed ADR 0010](../developer/0010-client-integrations.md).
 
 ## VS Code inspection
 
@@ -109,7 +109,7 @@ that check are withheld. Both permission checks can prompt.
 At most eight calls may be outstanding per activation. Cancellation, retirement or the 30-second
 deadline stops waiting. Work that ignores cancellation occupies a slot until it settles. These
 checks cannot retract metadata or history or guarantee atomic delivery inside OpenCode. See
-[session isolation](../plans/opencode-isolation.md#session-isolation).
+[session isolation](../developer/plans/opencode-isolation.md#session-isolation).
 
 ## Publication and restoration
 

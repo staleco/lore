@@ -1,9 +1,9 @@
 # Implementation roadmap
 
 **Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (local pre-1.0).** The
-[CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
-update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
-checkouts. The [OpenCode plugin](#opencode-first) has passed single-project, concurrent read,
+[CLI](../../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in
+one update. Developers can [search and read](../../reference/cli.md#document-commands) directly from
+linked checkouts. The [OpenCode plugin](#opencode-first) has passed single-project, concurrent read,
 second-checkout/fresh-restart, dual-consent write/edit and live restoration checks (MVP 3N, 6A and
 6B); remaining Level 5 live isolation items (in-flight closure cutoff, host history isolation and
 stronger OS sandboxing) remain [delayed until upgraded hardware](#after-a-mac-upgrade). The version
@@ -11,17 +11,17 @@ targets below describe the longer release plan. No milestone automatically switc
 
 ## Delivery sequence
 
-| Phase | Target                        | Work and exit criteria                                                                                                                                                                                                                                                                                                                            |
-| ----- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | Foundation                    | Independent guidance, decisions, standards, tooling and boundary checks. Verify a frozen install and `pnpm check` with only Lore present.                                                                                                                                                                                                         |
-| 1     | 0.1.0 · Document engine       | Adapt discovery, frontmatter, decision helpers, queries, mutations, filesystem checks and explicit policy loading. Demonstrate allowed and denied operations on two synthetic projects.                                                                                                                                                           |
-| 2     | 0.2.0 · MCP                   | Add Lore's stdio entrypoint and verify the [compatibility contract](../reference/mcp-compatibility.md) in both modes. Test simultaneous explicit bindings, identity and startup from unrelated directories.                                                                                                                                       |
-| 3     | 0.3.0 · Diagnostics           | Implement `lore version`, `lore status`, `lore status --platform opencode` and `lore doctor`. Explain missing registrations, launch failures, timeouts, unavailable evidence and version discrepancies.                                                                                                                                           |
-| 4     | 0.4.0 · Registry              | Support `lore init`, `lore project add/list/show`, `lore link`, `lore unlink` and `lore status --project <id>`. Exercise missing directories, duplicate mappings and interrupted updates. Unlink removes only a mapping.                                                                                                                          |
-| 5     | 0.5.0 · Selection             | Verify [workspace selection](../architecture/configuration.md) across nested paths, worktrees and aliases. Demonstrate no disclosure or cross-project effects for missing, conflicting or ambiguous bindings.                                                                                                                                     |
-| 6     | 0.6.0 · Clients               | Require verification for non-experimental installation. Require developer approval, idempotent changes, preservation of unrelated configuration and tested restore steps.                                                                                                                                                                         |
-| 7     | 0.7–0.9 · Stabilization       | Collect adopter results, [measure performance](../engineering/performance.md), exercise upgrades and recovery ([stabilization suite](../../tests/compatibility/stabilization.test.ts)), and complete a client compatibility matrix. Use Lore's own docs as another project once safe. See the [stabilization readiness ledger](stabilization.md). |
-| 8     | 1.0.0 · Independent operation | Document stable CLI, registry and MCP contracts ([contract freeze suite](../../tests/compatibility/contractFreeze.test.ts)). Obtain acceptance from two projects with different policies. Demonstrate upgrading or restoring one without disrupting the other. See the [stabilization readiness ledger](stabilization.md).                        |
+| Phase | Target                        | Work and exit criteria                                                                                                                                                                                                                                                                                                                               |
+| ----- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | Foundation                    | Independent guidance, decisions, standards, tooling and boundary checks. Verify a frozen install and `pnpm check` with only Lore present.                                                                                                                                                                                                            |
+| 1     | 0.1.0 · Document engine       | Adapt discovery, frontmatter, decision helpers, queries, mutations, filesystem checks and explicit policy loading. Demonstrate allowed and denied operations on two synthetic projects.                                                                                                                                                              |
+| 2     | 0.2.0 · MCP                   | Add Lore's stdio entrypoint and verify the [compatibility contract](../../reference/mcp-compatibility.md) in both modes. Test simultaneous explicit bindings, identity and startup from unrelated directories.                                                                                                                                       |
+| 3     | 0.3.0 · Diagnostics           | Implement `lore version`, `lore status`, `lore status --platform opencode` and `lore doctor`. Explain missing registrations, launch failures, timeouts, unavailable evidence and version discrepancies.                                                                                                                                              |
+| 4     | 0.4.0 · Registry              | Support `lore init`, `lore project add/list/show`, `lore link`, `lore unlink` and `lore status --project <id>`. Exercise missing directories, duplicate mappings and interrupted updates. Unlink removes only a mapping.                                                                                                                             |
+| 5     | 0.5.0 · Selection             | Verify [workspace selection](../../architecture/configuration.md) across nested paths, worktrees and aliases. Demonstrate no disclosure or cross-project effects for missing, conflicting or ambiguous bindings.                                                                                                                                     |
+| 6     | 0.6.0 · Clients               | Require verification for non-experimental installation. Require developer approval, idempotent changes, preservation of unrelated configuration and tested restore steps.                                                                                                                                                                            |
+| 7     | 0.7–0.9 · Stabilization       | Collect adopter results, [measure performance](../engineering/performance.md), exercise upgrades and recovery ([stabilization suite](../../../tests/compatibility/stabilization.test.ts)), and complete a client compatibility matrix. Use Lore's own docs as another project once safe. See the [stabilization readiness ledger](stabilization.md). |
+| 8     | 1.0.0 · Independent operation | Document stable CLI, registry and MCP contracts ([contract freeze suite](../../../tests/compatibility/contractFreeze.test.ts)). Obtain acceptance from two projects with different policies. Demonstrate upgrading or restoring one without disrupting the other. See the [stabilization readiness ledger](stabilization.md).                        |
 
 **Readiness status:** local evidence for Phase 7/8 lives in the
 [stabilization readiness ledger](stabilization.md). Real-project acceptance, verified clients,
@@ -30,26 +30,27 @@ a 1.0 readiness claim.
 
 ## Project setup and macOS distribution
 
-**Implemented locally:** [lore init](../reference/cli.md#project-initialization) prepares a project
-policy, default documentation directory and private registry. Use `lore init --registry-only` for
-scripts that only need developer storage. Registration and linking remain explicit.
+**Implemented locally:** [lore init](../../reference/cli.md#project-initialization) prepares a
+project policy, default documentation directory and private registry. Use
+`lore init --registry-only` for scripts that only need developer storage. Registration and linking
+remain explicit.
 
-**Local packaging:** [ADR 0020](../decisions/0020-npm-distribution.md) defines a standalone CLI and
-MCP package. `pnpm package:npm` targets Intel macOS. The next gate is an
-[isolated installation test](npm-distribution.md#3-verify-the-installed-artifact) on a native Intel
-Mac. Require the same evidence on Apple Silicon before adding it. Windows and Linux support wait for
-device testing. Public npm distribution requires a separate release decision under
-[ADR 0007](../decisions/0007-releases.md).
+**Verified locally:** The standalone CLI and MCP package from [ADR 0020](../0020-npm-distribution.md)
+passed [isolated installation](npm-distribution.md#3-verify-the-installed-artifact) on Intel macOS
+with `pnpm smoke:npm`. Require the same evidence on Apple Silicon before adding it. Windows and
+Linux support wait for device testing. The next step is to confirm npm scope ownership and plan
+[publication](npm-distribution.md#4-publish-and-recover). Public distribution requires a separate
+release decision under [ADR 0007](../0007-releases.md).
 
 ## Release-aligned documentation
 
-[ADR 0021](../decisions/0021-versioned-documentation.md) ties documentation to Lore releases. The
+[ADR 0021](../0021-versioned-documentation.md) ties documentation to Lore releases. The
 [delivery plan](versioned-documentation.md) now covers version-aware builds,
-[local snapshot assembly](../../site/README.md#retain-and-assemble-local-snapshots) and
-[version selection](../../site/README.md#switch-versions). Release assets, provenance checks and
-automatic [Pages publication](../guides/github-pages.md) after a reviewed release are implemented
-locally under [ADR 0022](../decisions/0022-release-pages.md). Workflow activation and live
-verification remain outstanding.
+[local snapshot assembly](../../../site/README.md#retain-and-assemble-local-snapshots) and
+[version selection](../../../site/README.md#switch-versions). Release assets, provenance checks and
+automatic [Pages publication](../../guides/github-pages.md) after a reviewed release are implemented
+locally under [ADR 0022](../0022-release-pages.md). Workflow activation and live verification remain
+outstanding.
 
 ## Extraction and diagnostics
 
@@ -67,10 +68,10 @@ authority from a label, version or probe.
 
 Phases 6A–6F completed initial evaluation of OpenCode, Codex, Claude Code, Antigravity, Cursor and
 VS Code in that order. Phase 6G records
-[readiness levels](../reference/client-compatibility.md#readiness-levels), remaining evidence and a
-verification procedure. Phase 6H adds a
-[disposable harness](../guides/verify-opencode.md#run-the-synthetic-check) with synthetic checks for
-isolation, failure handling and cleanup.
+[readiness levels](../../reference/client-compatibility.md#readiness-levels), remaining evidence and
+a verification procedure. Phase 6H adds a
+[disposable harness](../../guides/verify-opencode.md#run-the-synthetic-check) with synthetic checks
+for isolation, failure handling and cleanup.
 
 ### OpenCode first
 
@@ -83,7 +84,7 @@ verified dual-consent `write_doc`/`edit_doc` vs default read-only denial (includ
 `dualConsentWrite.ts --synthetic` runner), and passed reversible `lore restore opencode --apply`
 with both Lore processes exiting cleanly (`NONE`) and no `lore_` server remaining in `/mcps`. See
 the
-[observed results](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration).
+[observed results](../../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration).
 Support stays at **level 4 (experimental)** while remaining Level 5 / post-upgrade items (in-flight
 pending-call cutoff, host-enforced history isolation and stronger OS sandboxing) stay under
 [After a Mac upgrade](#after-a-mac-upgrade).
@@ -91,33 +92,33 @@ pending-call cutoff, host-enforced history isolation and stronger OS sandboxing)
 **MVP 6A · Concurrent reads observed.** Two ordinary `opencode` (`v2.5.1`) terminals discovered
 distinct Lore servers without `/reload`, returned distinct `decisions/0004-ownership.md` documents
 for Lore and synthetic Atlas, and preserved Lore's binding on a repeat read. See the
-[observed results](../reference/client-compatibility.md#mvp-6a-concurrent-reads). Support remains at
-level 4 until the [upgraded-hardware live checks](#after-a-mac-upgrade) pass.
+[observed results](../../reference/client-compatibility.md#mvp-6a-concurrent-reads). Support remains
+at level 4 until the [upgraded-hardware live checks](#after-a-mac-upgrade) pass.
 
 **MVP 3N · First global read observed.** Lore was initially missing from `/mcps` after linking. The
 developer used `/reload`, then confirmed
-[search and read in the Lore checkout](../reference/client-compatibility.md#mvp-3n-experimental-global-installation).
+[search and read in the Lore checkout](../../reference/client-compatibility.md#mvp-3n-experimental-global-installation).
 Keep support at level 4. The
 [synthetic exercise and restoration](client-verification.md#global-terminal-check) remain
 outstanding. Revisit [automatic refresh](#live-project-switching) after MVP 6.
 
 **MVP 3M · Local plugin check deferred until after MVP 6.** The
-[standalone helper](../guides/opencode-adapter.md#try-a-standalone-conversation) exercises a
+[standalone helper](../../guides/opencode-adapter.md#try-a-standalone-conversation) exercises a
 temporary ancestor plugin. It cannot demonstrate global discovery or shared-service behavior.
 
 **MVP 3L · Manual CLI rehearsal available.** Use the
-[disposable walkthrough](../guides/manual-opencode.md) to check two projects and two denied
+[disposable walkthrough](../../guides/manual-opencode.md) to check two projects and two denied
 locations. OpenCode shell mode would run those same commands manually. It remains unverified and
 requires separate authorization. Neither route exercises the global plugin or advances it beyond
 level 4.
 
 **MVP 3K · Automated first read designed, live driver blocked.** The
-[source review](../reference/client-compatibility.md#mvp-3k-first-read-feasibility) found that macOS
-can identify a known child's original parent. It cannot tell the current harness which child to
-check after an early host exit. Even one launch needs separate permissions and observable MCP
+[source review](../../reference/client-compatibility.md#mvp-3k-first-read-feasibility) found that
+macOS can identify a known child's original parent. It cannot tell the current harness which child
+to check after an early host exit. Even one launch needs separate permissions and observable MCP
 negotiation. Keep the [trial design](client-verification.md#first-opencode-read) for a candidate
 that supplies that evidence. Defer a private macOS helper and further polling experiments. Use the
-[read-only CLI](../reference/cli.md#document-commands) in linked checkouts meanwhile.
+[read-only CLI](../../reference/cli.md#document-commands) in linked checkouts meanwhile.
 
 **MVP 3J · Scope the personal MVP to fresh conversations.** Verify automatic selection in
 independent local sessions, including two projects open at once. Keep the global plugin at level 4.
@@ -125,30 +126,30 @@ Follow the [MVP decision rule](personal-mvp.md#scope-and-limitations) for new li
 [moving a conversation between projects](#live-project-switching).
 
 **MVP 3I · Session-owned MCP evaluated, level 1.** The
-[open upstream proposal](../reference/client-compatibility.md#mvp-3i-session-owned-mcp) narrows tool
-visibility but does not prevent history transfer. Do not build against the branch. Revisit when a
-released host can isolate history and pending replies and the stock terminal can establish a
+[open upstream proposal](../../reference/client-compatibility.md#mvp-3i-session-owned-mcp) narrows
+tool visibility but does not prevent history transfer. Do not build against the branch. Revisit when
+a released host can isolate history and pending replies and the stock terminal can establish a
 verified attachment before the first prompt. Apply the
 [acceptance cases](opencode-isolation.md#acceptance-cases-for-a-released-candidate) before
 considering support. A merge alone is insufficient.
 
 **MVP 3H · Session isolation assessed. Global plugin remains at level 4.** The
 [startup assertion](opencode-isolation.md#fixed-workspace-bindings) protects reconnects. Fresh names
-and [call guards](../reference/client-compatibility.md#mvp-3h-session-isolation) limit stale calls
-and pending replies in the preview. OpenCode 2.5.1 can still move history between projects. This
-ruled out the original scope. See the [narrower target](opencode-isolation.md#personal-use).
+and [call guards](../../reference/client-compatibility.md#mvp-3h-session-isolation) limit stale
+calls and pending replies in the preview. OpenCode 2.5.1 can still move history between projects.
+This ruled out the original scope. See the [narrower target](opencode-isolation.md#personal-use).
 
-The [ordinary startup review](../reference/client-compatibility.md#mvp-3e-ordinary-startup)
+The [ordinary startup review](../../reference/client-compatibility.md#mvp-3e-ordinary-startup)
 identified stale metadata after relinking as a risk. The
-[cache review](../reference/client-compatibility.md#mvp-3f-cache-identity) found a way to separate
-saved listings on fresh setup, but OpenCode can reconnect without repeating setup.
+[cache review](../../reference/client-compatibility.md#mvp-3f-cache-identity) found a way to
+separate saved listings on fresh setup, but OpenCode can reconnect without repeating setup.
 
 Hold [MVP 3F.1](opencode-isolation.md#cache-identity) until there is a way to end the old
 registration and prevent its tools, history and pending replies from crossing a binding change.
 Changing a cache key alone cannot provide that guarantee.
 
-The [MVP 3C.1 guard tests](../reference/client-compatibility.md#mvp-3c1-session-revocation) blocked
-stale calls and withheld pending replies. Pause the
+The [MVP 3C.1 guard tests](../../reference/client-compatibility.md#mvp-3c1-session-revocation)
+blocked stale calls and withheld pending replies. Pause the
 [supervised session](opencode-isolation.md#supervised-session) until there is evidence that OpenCode
 can prevent session moves and a way to verify an exclusive private channel under the sandbox. The
 [MVP 3D SDK review](opencode-isolation.md#embedded-sdk) ruled out embedding OpenCode 2.5.1.
@@ -161,64 +162,65 @@ writes and demonstrated rollback.
 ### Investigation history and outstanding gates
 
 - **6I preparation (MVP 3A) — complete.** The
-  [restricted Node preflight](../reference/client-compatibility.md#mvp-3a-node-preflight) passed on
-  Intel macOS with both experimental options. This verifies only the tested operations.
+  [restricted Node preflight](../../reference/client-compatibility.md#mvp-3a-node-preflight) passed
+  on Intel macOS with both experimental options. This verifies only the tested operations.
 - **6I preparation (MVP 3B.1–3B.3) — complete for Node.** The
-  [private Node service](../reference/client-compatibility.md#mvp-3b3-private-node-service) passed
-  normal shutdown and forced host loss after the detached worker identified itself.
+  [private Node service](../../reference/client-compatibility.md#mvp-3b3-private-node-service)
+  passed normal shutdown and forced host loss after the detached worker identified itself.
 - **6I preparation (MVP 3B.3a–3B.3b) — controlled rerun passed.** The
-  [rerun](../reference/client-compatibility.md#mvp-3b3b-shutdown-diagnostics) passed after
+  [rerun](../../reference/client-compatibility.md#mvp-3b3b-shutdown-diagnostics) passed after
   independent worker identification. Investigation of the
-  [first shutdown failure](../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
+  [first shutdown failure](../../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
   is deferred. Recovery from a
   [crash before identification](opencode-isolation.md#stop-before-live-execution) remains required.
 - **6I preparation (MVP 3B.3c) — passed for Node.** The
-  [listener trial](../reference/client-compatibility.md#mvp-3b3c-listener-ownership) verified the
+  [listener trial](../../reference/client-compatibility.md#mvp-3b3c-listener-ownership) verified the
   host's listener and accepted connection before sending the disposable challenge.
 - **6I preparation (MVP 3B.3d) — passed for Node.** The
-  [storage trial](../reference/client-compatibility.md#mvp-3b3d-private-storage) verified protected
-  paths and seven synthetic files before cleanup.
+  [storage trial](../../reference/client-compatibility.md#mvp-3b3d-private-storage) verified
+  protected paths and seven synthetic files before cleanup.
 - **6I preparation (MVP 3B.3e) — native trial failed.** The
-  [checkout trial](../reference/client-compatibility.md#mvp-3b3e-checkout-access) stopped before
+  [checkout trial](../../reference/client-compatibility.md#mvp-3b3e-checkout-access) stopped before
   workspace verification. Closure passed and cleanup did not run.
 - **6I preparation (MVP 3B.3f) — native rerun failed.** The
-  [checkout diagnostics](../reference/client-compatibility.md#mvp-3b3f-checkout-diagnostics)
+  [checkout diagnostics](../../reference/client-compatibility.md#mvp-3b3f-checkout-diagnostics)
   identified `EPERM` from `uv_cwd` before the adapter import.
 - **6I preparation (MVP 3B.3g) — passed for Node.** The adapter checks passed with a
-  [dedicated empty working directory](../reference/client-compatibility.md#mvp-3b3g-empty-working-directory)
+  [dedicated empty working directory](../../reference/client-compatibility.md#mvp-3b3g-empty-working-directory)
   and a literal read grant for that directory.
 - **6I preparation (MVP 3B.3h) — passed for Node.** Two concurrent
-  [sandboxed MCP sessions](../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions)
+  [sandboxed MCP sessions](../../reference/client-compatibility.md#mvp-3b3h-sandboxed-mcp-sessions)
   returned distinct project data, advertised five read-only tools and rejected both mutations.
 - **6I preparation (MVP 3B.3i–3B.3j) — paused at level 4.** The
-  [feasibility decision](../reference/client-compatibility.md#mvp-3b3j-pause-live-verification)
+  [feasibility decision](../../reference/client-compatibility.md#mvp-3b3j-pause-live-verification)
   records why the Node trials cannot resolve the remaining
   [client requirements](opencode-isolation.md#live-readiness-review). The review moved to Codex.
 - **6I — Live verification (MVP 3B.4) — blocked.** Qualify the
-  [OpenCode candidate](../reference/client-compatibility.md#mvp-3b-live-verification) and meet the
-  [live isolation requirements](client-verification.md#disposable-harness-requirements) on the
+  [OpenCode candidate](../../reference/client-compatibility.md#mvp-3b-live-verification) and meet
+  the [live isolation requirements](client-verification.md#disposable-harness-requirements) on the
   existing account before implementing a driver. The
-  [OpenCode exercise](../guides/verify-opencode.md#plan-a-live-run) requires separate authorization.
+  [OpenCode exercise](../../guides/verify-opencode.md#plan-a-live-run) requires separate
+  authorization.
 - **6J — Installation decision.** Review the
-  [OpenCode gate](../reference/client-compatibility.md#opencode-verification-gate). Defer support if
-  binding, isolation or restoration remains unverified. Any change to the public installer needs its
-  own review.
+  [OpenCode gate](../../reference/client-compatibility.md#opencode-verification-gate). Defer support
+  if binding, isolation or restoration remains unverified. Any change to the public installer needs
+  its own review.
 - **6K (MVP 4A) — Codex CLI source review complete, level 2.** The
-  [review](../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility) identified a possible
-  binding for one explicit local invocation. Automatic registration remains unresolved.
+  [review](../../reference/client-compatibility.md#mvp-4a-codex-cli-feasibility) identified a
+  possible binding for one explicit local invocation. Automatic registration remains unresolved.
 - **MVP 4B — synthetic pairing passed, Codex remains at level 2.** The
-  [launch preview](../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview) pairs
-  `--cd` and `--workspace` for a fresh local invocation with empty settings.
+  [launch preview](../../reference/client-compatibility.md#mvp-4b-synthetic-codex-launch-preview)
+  pairs `--cd` and `--workspace` for a fresh local invocation with empty settings.
 - **MVP 4C — Codex CLI paused at level 2.** The
-  [isolation review](../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
+  [isolation review](../../reference/client-compatibility.md#mvp-4c-codex-configuration-isolation)
   found no way to verify the effective launch before disclosure or keep a fixed override scoped to
   the intended checkout during interactive directory changes.
 - **MVP 5A — Antigravity review complete, level 2.** The
-  [surface review](../reference/client-compatibility.md#mvp-5a-antigravity-feasibility) found no
+  [surface review](../../reference/client-compatibility.md#mvp-5a-antigravity-feasibility) found no
   verified route on ordinary startup. An editor using the Agent Client Protocol (ACP) could supply a
   workspace and a session-specific MCP launch together.
 - **MVP 5B — Antigravity paused at level 2.** The
-  [host check](../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
+  [host check](../../reference/client-compatibility.md#mvp-5b-antigravity-host-check) identified an
   Intel CLI package but no verified way to keep the folder set and MCP registrations aligned.
 - **Direct use — implemented.** The [read-only CLI](personal-mvp.md#what-works-today) resolves one
   explicit workspace per invocation. MVP 6 still requires a verified client. Defer Claude Code,
@@ -237,9 +239,9 @@ properties.
 
 **Review after MVP 6.** Moving, forking or resuming a conversation across projects can carry old
 messages and instructions. Follow the
-[fresh conversation workflow](../guides/opencode-adapter.md#keep-projects-separate). Revisit support
-when the host can prevent transfer or start the destination with empty history and exclude late
-replies before its first prompt.
+[fresh conversation workflow](../../guides/opencode-adapter.md#keep-projects-separate). Revisit
+support when the host can prevent transfer or start the destination with empty history and exclude
+late replies before its first prompt.
 
 Also defer applying a relink to an active registration and refreshing it automatically. Require
 evidence that the host can retire the old connection, tools, metadata and pending work before
@@ -267,7 +269,7 @@ OpenCode's session or catalog behavior.
   permissions and storage limits.
 - Evaluate native tracking of detached children across host loss and replacement. Extend crash and
   interruption tests across startup, reconnect and shutdown. Keep the
-  [unexplained shutdown failure](../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
+  [unexplained shutdown failure](../../reference/client-compatibility.md#deferred-investigation-unconfirmed-shutdown)
   separate from the passing rerun.
 - Reassess private listener ownership checks on the new platform if the trial uses a TCP service.
 
@@ -284,13 +286,13 @@ still require explicit repository links. Opt in with `lore discovery set assiste
 for explicit `[y/N]` confirmation before registering read-only or linking; declining leaves the
 checkout inactive. Run `lore tui onboard --workspace PATH` to prefill the interactive `Huh` wizard
 from the same read-only discovery check while still requiring explicit confirmation. See
-[discovery preference](../reference/registry.md#discovery-preference).
+[discovery preference](../../reference/registry.md#discovery-preference).
 
 ## Developer enablement
 
 **Read-only skill CLI, MCP Prompts, TUI view and opt-in local progress implemented (local pre-1.0) ·
-[ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
-[ADR 0017](../decisions/0017-optional-learning-progress.md).** The
+[ADR 0016](../0016-developer-enablement-skills.md) ·
+[ADR 0017](../0017-optional-learning-progress.md).** The
 [developer enablement proposal](developer-enablement.md) defines guided orientation (`onboard`),
 contextual learning (`learn`) and decision-aware code review (`review`). Run `lore skill list` or
 `lore skill show <onboard|learn|review>` (optionally passing `--focus TEXT` and `--workspace PATH`
@@ -303,8 +305,8 @@ Client-specific slash-command installation remains deferred.
 
 ## Optional Charm TUI package
 
-**Read-only browser implemented (local pre-1.0) · [ADR 0014](../decisions/0014-charm-tui-package.md)
-· [Charm TUI plan](charm-tui.md).** The optional Go Charm v2 companion (`packages/lore-tui`,
+**Read-only browser implemented (local pre-1.0) · [ADR 0014](../0014-charm-tui-package.md) ·
+[Charm TUI plan](charm-tui.md).** The optional Go Charm v2 companion (`packages/lore-tui`,
 `@staleco/lore-tui`) runs as a stdio MCP client behind `lore tui`, leaving core confinement, policy
 enforcement and zero-dependency Node.js 24 execution inside `@staleco/lore`.
 
@@ -316,8 +318,7 @@ enforcement and zero-dependency Node.js 24 execution inside `@staleco/lore`.
 - **Next:** Follow the [Charm TUI and terminal design plan](charm-tui.md) — render live `VHS` /
   `Freeze` GIF and SVG assets locally when those tools are installed, evaluate `Crush` as an MCP
   client (after MVP 6), add post-MVP assisted-discovery prompts and publish platform
-  `optionalDependencies` once public distribution is decided under
-  [ADR 0007](../decisions/0007-releases.md).
+  `optionalDependencies` once public distribution is decided under [ADR 0007](../0007-releases.md).
 
 ## Adoption and rollback
 

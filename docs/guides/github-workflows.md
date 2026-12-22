@@ -232,7 +232,7 @@ For `v0.1.2`, the image gets `0.1.2` and `sha-<full-commit>`. Only the highest s
 `0.1` series gets `0.1`; only the highest stable tag overall gets `latest`. Keep release tags
 protected and use this workflow as the only writer. If the tag inventory cannot be verified within
 ten pages of 100 entries, the workflow stops before publishing. See
-[ADR 0013](../decisions/0013-container-distribution.md).
+[ADR 0013](../developer/0013-container-distribution.md).
 
 ### Branch protection status checks
 
@@ -250,5 +250,5 @@ paths are untouched and should not be marked as globally required checks.
 
 - [Contributing guide](../../CONTRIBUTING.md)
 - [Publish with GitHub Pages](github-pages.md)
-- [ADR 0007: Independent versioning and local distribution](../decisions/0007-releases.md)
-- [ADR 0013: Container distribution](../decisions/0013-container-distribution.md)
+- [ADR 0007: Independent versioning and local distribution](../developer/0007-releases.md)
+- [ADR 0013: Container distribution](../developer/0013-container-distribution.md)

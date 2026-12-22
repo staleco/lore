@@ -21,10 +21,10 @@ local server per verified location. Leave existing registrations alone. Apply
 [workspace selection](0009-workspace-selection.md) again in the server before initialization.
 
 For OpenCode, pin the verified binding for the lifetime of the registration, including retries. Pass
-an [expected binding](../plans/opencode-isolation.md#fixed-workspace-bindings) with each launch. It
-can reject a mismatch but cannot select a project or grant access. A different binding requires a
-new registration, connection and conversation. Do not update an active registration in place when
-the registry changes.
+an [expected binding](plans/opencode-isolation.md#fixed-workspace-bindings) with each launch. It can
+reject a mismatch but cannot select a project or grant access. A different binding requires a new
+registration, connection and conversation. Do not update an active registration in place when the
+registry changes.
 
 Give each activation a fresh opaque server name. OpenCode looks up the server by name when a
 captured tool runs. Reusing `lore` could send an old request to a replacement. Accept changing tool
@@ -35,11 +35,11 @@ calls on retirement. See the
 
 Treat a location as the scope of the registration. It cannot prove which conversation receives a
 reply. Apply [session isolation](0005-isolation.md) to fresh, independent local conversations.
-Require [client evidence](../plans/opencode-isolation.md#personal-use) that each sees only its own
+Require [client evidence](plans/opencode-isolation.md#personal-use) that each sees only its own
 instructions, tool schemas and results, including after fresh setup at a reused path.
 
 The original proposal also required OpenCode to prevent history transfer on a move. The
-[2.5.1 review](../plans/opencode-isolation.md#session-isolation) found no way to do that from the
+[2.5.1 review](plans/opencode-isolation.md#session-isolation) found no way to do that from the
 plugin. For the personal MVP, exclude moving, forking or resuming a conversation across projects.
 Document the [risk and workaround](../guides/opencode-adapter.md#keep-projects-separate). Continue
 to revoke calls on an observed move. Revisit host enforcement after the MVP.
@@ -54,7 +54,7 @@ plugin cannot demonstrate global discovery with ordinary startup. For the person
 before verification. This opt-in changes no ownership, binding or access checks.
 
 Use the developer's usual settings, history and shared service for the separately authorized
-[global terminal check](../plans/client-verification.md#global-terminal-check). A running host could
+[global terminal check](plans/client-verification.md#global-terminal-check). A running host could
 load the plugin in any linked workspace immediately. Review links before installation. Defer local
 plugin testing, broader repository access checks and sandbox hardening until after MVP 6. A
 successful read alone cannot establish verified support.

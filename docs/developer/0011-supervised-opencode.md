@@ -11,7 +11,7 @@ status: proposed
 
 The [global plugin preview](0010-client-integrations.md) asks OpenCode to launch Lore. On the
 reviewed Mac, the
-[supervisor cannot account for detached children](../plans/opencode-isolation.md#live-readiness-review)
+[supervisor cannot account for detached children](plans/opencode-isolation.md#live-readiness-review)
 if OpenCode dies during launch. It also cannot give each child separate permissions or observe
 Lore's responses to hidden tools through OpenCode.
 
@@ -47,7 +47,6 @@ process pair per workspace and does not provide automatic integration on ordinar
 MCP callers keep the same transport and tool contract. The native tools alone cannot establish an
 OpenCode MCP connection or qualify the global installer.
 
-Proceed only with the
-[bounded feasibility check](../plans/opencode-isolation.md#supervised-session). Require independent
-evidence of actual OpenCode tool execution, confinement, concurrent bindings, revocation and
-restoration before considering support. Writable access needs a separate review.
+Proceed only with the [bounded feasibility check](plans/opencode-isolation.md#supervised-session).
+Require independent evidence of actual OpenCode tool execution, confinement, concurrent bindings,
+revocation and restoration before considering support. Writable access needs a separate review.

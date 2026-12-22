@@ -13,22 +13,21 @@
 		"maxLineSnippetChars": 120
 	},
 	"adr": {
-		"directory": "decisions",
+		"directory": "developer",
 		"digits": 4,
 		"bucketSize": null
 	},
 	"categories": {
 		"architecture": "Module responsibilities, data flow and security boundaries.",
-		"decisions": "Architecture decision records and their rationale.",
-		"engineering": "Engineering standards and testing practices.",
+		"developer": "Repository-only decisions, engineering standards and plans.",
 		"guides": "Setup, verification and troubleshooting walkthroughs.",
-		"plans": "Roadmap, proposals and acceptance criteria.",
 		"reference": "CLI, registry, MCP and client contracts.",
 		"root": "Lore documentation index."
 	},
 	"conventions": [
 		"Use relative Markdown links and synthetic examples.",
 		"Distinguish implemented behavior from proposals and verification targets.",
-		"Keep four-digit ADRs directly in decisions/ and link them from decisions/README.md."
+		"Keep public user documentation in docs/ and developer material in docs/developer/.",
+		"Keep four-digit ADRs at the root of developer/ and link them from developer/README.md."
 	]
 }

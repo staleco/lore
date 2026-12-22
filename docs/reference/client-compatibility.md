@@ -43,7 +43,7 @@ levels describe inspection. Later levels require an installation candidate.
    repeatable publication and ownership-checked restoration. Live coverage is incomplete.
 5. **Live verification passed:** the actual client passed all required scenarios, including closure
    and restoration, for a
-   [recorded combination](../plans/client-verification.md#verification-record).
+   [recorded combination](../developer/plans/client-verification.md#verification-record).
 6. **Installation approved:** maintainers reviewed that evidence and enabled support only for the
    verified combination. Each installation still requires developer consent.
 7. **Adoption approved:** an adopter accepted a separately authorized pilot and demonstrated
@@ -58,9 +58,9 @@ location context and `ctx.mcp.transform` interfaces. The
 does not prove SDK availability in a real plugin directory, host support for the checkout's
 TypeScript imports or the scope of a live transform.
 
-The [synthetic adapter checks](../engineering/testing.md#opencode-adapter-checks) passed during
-Phase 6F on macOS with Node.js 24.20.0 and pnpm 12.5.1. The candidate reviewed at `bf794be` still
-requires live verification.
+The [synthetic adapter checks](../developer/engineering/testing.md#opencode-adapter-checks) passed
+during Phase 6F on macOS with Node.js 24.20.0 and pnpm 12.5.1. The candidate reviewed at `bf794be`
+still requires live verification.
 
 The [Phase 6H harness](../guides/verify-opencode.md#run-the-synthetic-check) checks the generated
 loader, concurrent server sessions and restoration under a substitute SDK. This is level 4 evidence.
@@ -256,22 +256,22 @@ choices, incorrect document content, successful mutations, changed fixtures and 
 ### MVP 3B.3i: live readiness review
 
 **Blocked at level 4 on 2026-12-16.** The
-[source review](../plans/opencode-isolation.md#live-readiness-review) identified two differences
-from the passing trial. OpenCode chooses the workspace as the default child working directory and
-starts the children itself. The supervisor has no demonstrated way to account for every detached
-child if the host dies during launch. The trial also did not establish that the host can preserve
-separate grants or forward direct calls to hidden tools. Review those gaps before building a live
-driver. No OpenCode process ran as part of this review.
+[source review](../developer/plans/opencode-isolation.md#live-readiness-review) identified two
+differences from the passing trial. OpenCode chooses the workspace as the default child working
+directory and starts the children itself. The supervisor has no demonstrated way to account for
+every detached child if the host dies during launch. The trial also did not establish that the host
+can preserve separate grants or forward direct calls to hidden tools. Review those gaps before
+building a live driver. No OpenCode process ran as part of this review.
 
 ### MVP 3B.3j: pause live verification
 
 **2026-12-16 · Level 4.** This review deferred installation for OpenCode 2.5.1. Its plugin MCP
 interface can change registrations and request a reload. Neither operation supplies a child handle
 or the negotiated exchange. The
-[MCP App route](../plans/opencode-isolation.md#what-the-client-can-establish) also rejects missing
-tools before Lore sees the call. The reviewed interfaces do not resolve the three
-[original gaps](../plans/opencode-isolation.md#live-readiness-review). The earlier shutdown
-investigation remains [deferred](#deferred-investigation-unconfirmed-shutdown).
+[MCP App route](../developer/plans/opencode-isolation.md#what-the-client-can-establish) also rejects
+missing tools before Lore sees the call. The reviewed interfaces do not resolve the three
+[original gaps](../developer/plans/opencode-isolation.md#live-readiness-review). The earlier
+shutdown investigation remains [deferred](#deferred-investigation-unconfirmed-shutdown).
 
 ### MVP 3B: live verification
 
@@ -285,14 +285,14 @@ Recheck the executable before any authorized exercise.
 In OpenCode tag `v2.5.1`, `packages/plugin/package.json` declares `@opencode/plugin` **2.5.1**. The
 CLI build includes plugin runtime modules. This identifies the expected SDK, but the
 [generated loader](../../src/clients/opencode/artifact.ts) has yet to resolve it in a real host. The
-[checkout trial](../plans/opencode-isolation.md#check-adapter-and-registry-access) addresses Lore's
-imports and workspace checks. The [isolation review](../guides/verify-opencode.md#plan-a-live-run)
-must also cover client-created files, service access and recovery of the server and its MCP
-children.
+[checkout trial](../developer/plans/opencode-isolation.md#check-adapter-and-registry-access)
+addresses Lore's imports and workspace checks. The
+[isolation review](../guides/verify-opencode.md#plan-a-live-run) must also cover client-created
+files, service access and recovery of the server and its MCP children.
 
-The [private server design](../plans/opencode-isolation.md#verify-the-private-connection) requires
-the driver to verify each OpenCode connection before authentication. It must also account for
-children even if the server dies before reporting them. The
+The [private server design](../developer/plans/opencode-isolation.md#verify-the-private-connection)
+requires the driver to verify each OpenCode connection before authentication. It must also account
+for children even if the server dies before reporting them. The
 [synthetic tests](../../tests/verification/opencode/boundary.test.ts) preserve the private tree when
 worker identity is unknown.
 
@@ -303,7 +303,7 @@ not verify shared-service behavior.
 
 Only reviewed evidence can change the [support level](../../src/clients/opencode/installation.ts).
 Restrict support to verified client versions and platforms. Acceptance for an adopter follows the
-separate [pilot sequence](../plans/roadmap.md#adoption-and-rollback).
+separate [pilot sequence](../developer/plans/roadmap.md#adoption-and-rollback).
 
 ### MVP 3C: supervised session
 
@@ -331,7 +331,7 @@ review only. Paths below are relative to `packages/` at OpenCode revision
   the HTTP handler. A scripted HTTP response could exercise tool dispatch without a provider
   connection. It does not cover WebSocket traffic or enforce network isolation.
 
-The [proposed launcher](../decisions/0011-supervised-opencode.md) would own both children, assign
+The [proposed launcher](../developer/0011-supervised-opencode.md) would own both children, assign
 separate grants and observe MCP directly. Enforcing one session, carrying a private channel through
 the packaged runtime and starting the host within the sandbox remain unverified.
 
@@ -347,8 +347,9 @@ returned its own content.
 The tests also covered cancellation and reopening, caller and location changes, overlapping reads,
 selector overrides, mutations, unlinked and invalid workspaces, remote and inherited sessions and
 channel errors. Neither OpenCode nor a separate MCP process ran. The
-[stopping condition](../plans/opencode-isolation.md#synthetic-revocation-check) applies: rejecting
-an observed change does not demonstrate that the host prevents moves or isolates the channel.
+[stopping condition](../developer/plans/opencode-isolation.md#synthetic-revocation-check) applies:
+rejecting an observed change does not demonstrate that the host prevents moves or isolates the
+channel.
 
 ### MVP 3D: embedded SDK
 
@@ -380,9 +381,9 @@ took place. Paths below are relative to OpenCode's `packages/` unless noted.
 
 An external host could own the SDK dependency. Adding it to Lore, even as an optional dependency,
 would conflict with the [package boundary](../../tests/boundaries/repository.test.ts) and require
-[runtime review](../decisions/0003-runtime.md). The
-[isolation plan](../plans/opencode-isolation.md#embedded-sdk) records why an external host still
-falls short and what would justify reconsideration.
+[runtime review](../developer/0003-runtime.md). The
+[isolation plan](../developer/plans/opencode-isolation.md#embedded-sdk) records why an external host
+still falls short and what would justify reconsideration.
 
 ### MVP 3E: ordinary startup
 
@@ -415,8 +416,9 @@ relative to `packages/`.
   [call metadata](https://opencode.ai/docs/mcp-servers/#context) cannot authorize a workspace or
   protect metadata sent before the first call.
 
-The [personal-use review](../plans/opencode-isolation.md#personal-use) sets the next evidence
-needed. The [live readiness gaps](../plans/opencode-isolation.md#live-readiness-review) still block
+The [personal-use review](../developer/plans/opencode-isolation.md#personal-use) sets the next
+evidence needed. The
+[live readiness gaps](../developer/plans/opencode-isolation.md#live-readiness-review) still block
 the proposed private trial.
 
 ### MVP 3F: cache identity
@@ -448,8 +450,8 @@ OpenCode's `packages/core/`.
   alone cannot prove an old request will miss the new server.
 
 These are possible failure paths, not observed disclosures. The
-[cache isolation decision](../plans/opencode-isolation.md#cache-identity) distinguishes a fresh
-setup from a reconnect and defines the evidence needed before implementation.
+[cache isolation decision](../developer/plans/opencode-isolation.md#cache-identity) distinguishes a
+fresh setup from a reconnect and defines the evidence needed before implementation.
 
 ### MVP 3G.1: reconnect protection
 
@@ -496,8 +498,8 @@ with disposable Lore servers. No real OpenCode process or native sandbox ran for
   models the callback boundary, not host delivery.
 
 **Decision at MVP 3H:** the
-[original requirements](../plans/opencode-isolation.md#session-isolation) were unmet. A successful
-read on a private server would not resolve the history transfer.
+[original requirements](../developer/plans/opencode-isolation.md#session-isolation) were unmet. A
+successful read on a private server would not resolve the history transfer.
 
 ### MVP 3I: session-owned MCP
 
@@ -541,8 +543,8 @@ at the PR revision. Upstream tests were inspected, not run.
   and is not a reproduction on the Mac. Recheck both paths on any eventual release.
 
 **Decision:** keep the global preview at level 4. The
-[integration assessment](../plans/opencode-isolation.md#session-owned-mcp) explains why even a merge
-would not qualify the existing terminal for daily use.
+[integration assessment](../developer/plans/opencode-isolation.md#session-owned-mcp) explains why
+even a merge would not qualify the existing terminal for daily use.
 
 ### MVP 3J: fresh conversations
 
@@ -551,11 +553,11 @@ conversations in independently linked checkouts. Moving, forking or resuming an 
 conversation across projects is outside the personal MVP. OpenCode can retain earlier content even
 if Lore denies further calls.
 [Start a new conversation](../guides/opencode-adapter.md#keep-projects-separate) in the destination.
-Revisit [history transfer](../plans/roadmap.md#live-project-switching) after MVP 6.
+Revisit [history transfer](../developer/plans/roadmap.md#live-project-switching) after MVP 6.
 
 Wrong-project metadata, history or replies in a **fresh** conversation still block support. The
-[first read](../plans/client-verification.md#first-opencode-read) awaits evidence of child ownership
-and confinement on the existing Mac. No live result follows from this change.
+[first read](../developer/plans/client-verification.md#first-opencode-read) awaits evidence of child
+ownership and confinement on the existing Mac. No live result follows from this change.
 
 ### MVP 3K: first read feasibility
 
@@ -595,9 +597,9 @@ Node 24.20.0 and the [pinned OpenCode 2.5.1 source](#mvp-3c-supervised-session) 
   The hook does not cover WebSocket traffic or prove that the terminal works.
 
 **Decision:** keep the global preview at level 4. Retain the
-[two-call trial](../plans/client-verification.md#first-opencode-read) for a candidate that can
-demonstrate
-[ownership, confinement and negotiation](../plans/opencode-isolation.md#global-plugin-preview).
+[two-call trial](../developer/plans/client-verification.md#first-opencode-read) for a candidate that
+can demonstrate
+[ownership, confinement and negotiation](../developer/plans/opencode-isolation.md#global-plugin-preview).
 Defer the private OS interface. No additional history controls are required for this trial.
 
 ### MVP 3N: experimental global installation
@@ -612,7 +614,7 @@ probe.
   [first-link workaround](../guides/opencode-adapter.md#check-evidence).
 - **Assistant read:** the OpenCode terminal showed `describe_docs`, `search_docs` and `read_doc` on
   the same generated Lore server. The search for `ownership` in `decisions` found
-  [ADR 0004](../decisions/0004-ownership.md). The assistant read and correctly cited
+  [ADR 0004](../developer/0004-ownership.md). The assistant read and correctly cited
   `decisions/0004-ownership.md`. No other tools appeared in the trace.
 
 This was one personal conversation using Lore's own docs. The exact live client and SDK builds were
@@ -636,7 +638,7 @@ Independent CLI probes verified both read-only bindings with five read-only tool
   `lore_` server in `/mcps` on first launch with no `/reload` required.
 - **Paired reads:** in fresh `/new` conversations open concurrently, each terminal called only its
   own generated server's `search_docs` and `read_doc` for `ownership` in `decisions`. Lore matched
-  four decision files and read [ADR 0004](../decisions/0004-ownership.md) ("Project and developer
+  four decision files and read [ADR 0004](../developer/0004-ownership.md) ("Project and developer
   ownership"). Atlas matched one decision file and read its synthetic `decisions/0004-ownership.md`
   ("Map ownership"). No non-Lore or write tools appeared.
 - **Repeat read:** returning to the Lore conversation while Atlas remained open (without reloading,
@@ -687,7 +689,7 @@ Node.js `24.20.0`, pnpm `12.5.1` and Lore `9e349a4` (following `7def940`).
 Support remains at **level 4 (experimental)**. Promoting OpenCode beyond level 4 still requires
 in-flight pending-call cutoff during live session closure, host-level cross-project history
 isolation on moves and forks, recorded SDK build evidence and isolated harness prerequisites under
-[After a Mac upgrade](../plans/roadmap.md#after-a-mac-upgrade).
+[After a Mac upgrade](../developer/plans/roadmap.md#after-a-mac-upgrade).
 
 ## Codex installation prerequisites
 
@@ -740,9 +742,9 @@ execution and additional overrides. The interactive CLI and editors need their o
 
 Before execution, establish how to verify the effective entry and prevent reuse in another
 workspace. A separate `mcp get` cannot do this. Require
-[isolated verification](../plans/client-verification.md) of the actual protocol, routing, denials,
-child lifetime and restoration. If the effective launch cannot be established before disclosure,
-stop at inspection.
+[isolated verification](../developer/plans/client-verification.md) of the actual protocol, routing,
+denials, child lifetime and restoration. If the effective launch cannot be established before
+disclosure, stop at inspection.
 
 ### MVP 4B: synthetic Codex launch preview
 
@@ -810,7 +812,7 @@ connections in `codex-mcp/src/mcp/mod.rs`.
 Revisit a surface when it can verify the effective local launch and registry binding before startup
 or cached tool exposure. Require a new check on every workspace transition, or enforce a single
 workspace for the entire invocation. An unlinked destination must receive no Lore registration or
-metadata. Follow the [verification plan](../plans/client-verification.md) before live use.
+metadata. Follow the [verification plan](../developer/plans/client-verification.md) before live use.
 
 ## Claude Code installation prerequisites
 
@@ -840,7 +842,7 @@ before relying on its session behavior. Three possible registration paths have d
 - A personal entry can launch in unrelated projects. A fixed project argument would expose that
   project's metadata outside the intended checkout.
 - A workspace file can be inherited or shared with teammates. Adding developer-specific paths to a
-  repository conflicts with [developer ownership](../decisions/0004-ownership.md).
+  repository conflicts with [developer ownership](../developer/0004-ownership.md).
 - A plugin can contribute namespaced servers. A plugin directory identifies the plugin, not the
   active checkout. Verify the source of any workspace signal and how the client unloads the server.
 
@@ -907,7 +909,7 @@ Before proposing an adapter, identify a compatible build and a host that can enf
 CLI `1.5.26` release notes describe lazy tool loading and collision handling for client-supplied
 servers. Neither a separate worker nor a unique name rules out other registrations, shared state or
 cached metadata. Require evidence of the effective local launch, independent sessions, reconnection
-and cleanup under the [verification plan](../plans/client-verification.md).
+and cleanup under the [verification plan](../developer/plans/client-verification.md).
 
 ### MVP 5B: Antigravity host check
 
@@ -955,8 +957,8 @@ does not establish a separate way to supply a verified per-session Lore command.
 **Resume only with new host evidence.** Require a trusted launcher that can reject missing, extra or
 changing folders before exposure, control the effective MCP registrations and start a fresh binding
 on reconnect. Then verify the exact build, concurrent isolation and cleanup under the
-[client verification plan](../plans/client-verification.md). Another synthetic ACP request cannot
-establish those host guarantees.
+[client verification plan](../developer/plans/client-verification.md). Another synthetic ACP request
+cannot establish those host guarantees.
 
 ## Cursor installation prerequisites
 

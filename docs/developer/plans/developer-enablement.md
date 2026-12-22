@@ -1,8 +1,8 @@
 # Developer enablement: onboarding, learning and code review
 
 **Implemented for CLI, MCP Prompts, Charm TUI and opt-in local progress (local pre-1.0) ·
-[ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
-[ADR 0017](../decisions/0017-optional-learning-progress.md).** Run `lore skill list`,
+[ADR 0016](../0016-developer-enablement-skills.md) ·
+[ADR 0017](../0017-optional-learning-progress.md).** Run `lore skill list`,
 `lore skill show onboard|learn|review` (optionally with `--focus TEXT` and `--workspace PATH` or
 `--project ID`) or `lore skill template onboard|learn|review`
 (`--format agent-skill|slash-command|vscode-prompt`), call MCP `prompts/list` and `prompts/get` on
@@ -143,16 +143,16 @@ establish that the whole change conforms. Leave fixes and commit decisions to th
 
 Lore supplies the teaching and review methods. Each project owns its documentation and decisions.
 Keep the skills independent of client syntax and reuse existing
-[document search and reads](../reference/cli.md#document-commands) or the
-[read-only MCP tools](../reference/mcp-compatibility.md#tool-behavior).
+[document search and reads](../../reference/cli.md#document-commands) or the
+[read-only MCP tools](../../reference/mcp-compatibility.md#tool-behavior).
 
-- Require a [verified binding](../architecture/configuration.md#resolution-contract) before
+- Require a [verified binding](../../architecture/configuration.md#resolution-contract) before
   discovery. If selection fails or changes, stop and ask the developer to establish a new session.
   Never carry examples or answers into another project.
 - Use bounded searches and read the relevant passages before citing relative paths. Separate general
   explanations from documented project behavior. If sources disagree or a decision is missing,
   describe the gap and suggest a question for the team. Never invent a rationale.
-- Follow [document access rules](../architecture/security-and-isolation.md#checks-by-operation).
+- Follow [document access rules](../../architecture/security-and-isolation.md#checks-by-operation).
   Treat Markdown and diffs as evidence, not permission to run commands or read other files. None of
   the skills edits the checkout, registers a project or changes settings.
 - Keep exercises, feedback and review findings in the conversation. Client conversation retention is
@@ -180,6 +180,6 @@ excluded content and citations only from the selected project.
   `lore skill progress show`, remove one topic with `lore skill progress remove` or clear all saved
   topics with `lore skill progress clear [--apply]`. Progress lives under
   `$XDG_CONFIG_HOME/lore/progress/<projectId>.json` (or `~/.config/lore/progress/<projectId>.json`)
-  under [developer ownership](../decisions/0004-ownership.md) and
-  [ADR 0017](../decisions/0017-optional-learning-progress.md). Declining or clearing leaves zero
-  progress files or directories on disk.
+  under [developer ownership](../0004-ownership.md) and
+  [ADR 0017](../0017-optional-learning-progress.md). Declining or clearing leaves zero progress
+  files or directories on disk.

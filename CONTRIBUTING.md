@@ -10,7 +10,7 @@ The repository uses a `pnpm` workspace ([`pnpm-workspace.yaml`](pnpm-workspace.y
 required to work on the Node.js core, CLI, registry or MCP server.
 
 If you are working on or running the optional Go Charm TUI companion (`packages/lore-tui`,
-[ADR 0014](docs/decisions/0014-charm-tui-package.md)), also install Go matching
+[ADR 0014](docs/developer/0014-charm-tui-package.md)), also install Go matching
 [`packages/lore-tui/go.mod`](packages/lore-tui/go.mod) (`1.26.0` or newer) and run
 `pnpm run build:tui` to compile the local binary. See the
 [Charm TUI guide](docs/guides/charm-tui.md).
@@ -32,6 +32,7 @@ write. For development, `pnpm lore` runs directly from the checkout. Test setup 
 | `pnpm lint`                | Run Biome linting with warnings treated as errors.                     |
 | `pnpm typecheck`           | Check TypeScript without emitting JavaScript.                          |
 | `pnpm package:npm`         | Build and inspect a local Intel macOS npm tarball with npm offline.    |
+| `pnpm smoke:npm`           | Verify offline installation, use and removal on a native Intel Mac.    |
 | `pnpm test`                | Run all available Vitest suites once.                                  |
 | `pnpm run build:tui`       | Build the optional Go Charm TUI binary locally (requires Go).          |
 | `pnpm run bench`           | Run synthetic engine, registry and cold MCP performance benchmarks.    |
@@ -49,16 +50,17 @@ write. For development, `pnpm lore` runs directly from the checkout. Test setup 
 ## Propose a change
 
 Client tests use synthetic homes and a simulated host. Run the
-[OpenCode harness checks](docs/engineering/testing.md#opencode-adapter-checks) when changing
-publication, supervision or cleanup. Review the
+[OpenCode harness checks](docs/developer/engineering/testing.md#opencode-adapter-checks) when
+changing publication, supervision or cleanup. Review the
 [client verification requirements](docs/reference/client-compatibility.md) before proposing support
 for any client.
 
-1. Check [accepted decisions](docs/decisions/README.md) and the [roadmap](docs/plans/roadmap.md).
-   For changes to ownership, isolation, distribution or compatibility, explain the trade-off in an
-   ADR before implementing the new contract.
+1. Check [accepted decisions](docs/developer/README.md) and the
+   [roadmap](docs/developer/plans/roadmap.md). For changes to ownership, isolation, distribution or
+   compatibility, explain the trade-off in an ADR before implementing the new contract.
 2. Keep the change small enough to review with its tests and documentation. Follow the
-   [standards](docs/engineering/standards.md) and [test strategy](docs/engineering/testing.md).
+   [standards](docs/developer/engineering/standards.md) and
+   [test strategy](docs/developer/engineering/testing.md).
 3. Run `pnpm check`. For tooling changes, also verify a frozen install in a clean checkout.
 4. Describe the change, evidence, compatibility impact and any recovery steps in the pull request.
    Include only synthetic inputs and sanitized output.
@@ -102,5 +104,5 @@ For approved GHCR distribution, enable `publish_docker` on a real release or dis
 [Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact
 published tag. Both paths test the release commit on AMD64 and ARM64 before pushing. See
 [Docker verification and retries](docs/guides/github-workflows.md#publish-a-docker-image),
-[versioning and distribution](docs/decisions/0007-releases.md) and
-[container distribution](docs/decisions/0013-container-distribution.md).
+[versioning and distribution](docs/developer/0007-releases.md) and
+[container distribution](docs/developer/0013-container-distribution.md).

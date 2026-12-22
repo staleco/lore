@@ -120,9 +120,10 @@ are found (warnings allowed) and `1` when errors are reported.
 ## Terminal styling and scripts
 
 When stdout is an interactive TTY and `NO_COLOR` is unset, `list`, `search`, `adr` and `docs check`
-apply subtle Lore terminal colors ([terminal theme](../plans/charm-tui.md#lore-terminal-theme)).
-When output is piped, redirected or run with `NO_COLOR=1`, Lore emits plain unstyled text. Pass
-`--json` on supported read-only commands for unstyled UTF-8 JSON stdout:
+apply subtle Lore terminal colors
+([terminal theme](../developer/plans/charm-tui.md#lore-terminal-theme)). When output is piped,
+redirected or run with `NO_COLOR=1`, Lore emits plain unstyled text. Pass `--json` on supported
+read-only commands for unstyled UTF-8 JSON stdout:
 
 ```sh
 NO_COLOR=1 lore adr list --status accepted --project project-1

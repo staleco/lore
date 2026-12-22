@@ -1,8 +1,8 @@
 # Working on the Lore CLI
 
-The [roadmap](../../docs/plans/roadmap.md) identifies target commands. Inspect the implemented
-entrypoint and tests before advertising support. Keep command parsing and rendering separate from
-document operations, project resolution and client-specific adapters.
+The [roadmap](../../docs/developer/plans/roadmap.md) identifies target commands. Inspect the
+implemented entrypoint and tests before advertising support. Keep command parsing and rendering
+separate from document operations, project resolution and client-specific adapters.
 
 ## Command contract
 

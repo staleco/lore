@@ -3,7 +3,7 @@
 The [registry](../reference/registry.md) stores developer-owned project bindings and repository
 associations. It lets `status --project` select an explicit target without copying documentation,
 starting a daemon or changing a client. See the
-[proposed decision](../decisions/0008-project-registry.md).
+[proposed decision](../developer/0008-project-registry.md).
 
 ## From registration to probe
 

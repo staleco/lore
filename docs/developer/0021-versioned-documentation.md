@@ -23,10 +23,12 @@ allowlist and explicit publication approval.
 
 [ADR 0022](0022-release-pages.md) amends step 3 below: the reviewed release dispatch now includes
 Pages publication. The withdrawn tag is no longer a backfill target.
+[ADR 0025](0025-public-and-developer-documentation.md) keeps one working copy under `docs/` but
+moves developer material to `docs/developer/`; snapshots publish only the public categories.
 
 Publish a permanent documentation snapshot alongside each Lore release, including patch releases.
 Use the same version as the software. Keep one working copy of Markdown in [docs](../README.md) and
-use Git tags for history. The [delivery plan](../plans/versioned-documentation.md) tracks rollout.
+use Git tags for history. The [delivery plan](plans/versioned-documentation.md) tracks rollout.
 
 ### Finding the right instructions
 
@@ -44,7 +46,7 @@ stable docs. Keep the version list and latest marker separate from frozen releas
 
 Use **Available since** and **Deprecated since** with verified release numbers where behavior
 changes. Mark experimental, unreleased and planned work explicitly. An accepted decision or a
-[roadmap](../plans/roadmap.md) target alone does not establish availability.
+[roadmap](plans/roadmap.md) target alone does not establish availability.
 
 ### Publishing a release
 
