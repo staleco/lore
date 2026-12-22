@@ -1,18 +1,17 @@
 name: Release
+run-name: >-
+  ${{ inputs.dry_run && 'Dry Run' || inputs.publish_docker && 'Release + Docker' || 'Release' }}
+  · ${{ inputs.increment }} · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Preview and verify all docs (disable to publish both the release and Pages)
+        description: Dry run — Verify release and documentation without publishing
         type: boolean
         default: true
-      publish_docker:
-        description: Also publish the verified release to GHCR (ignored during dry runs)
-        type: boolean
-        default: false
       increment:
-        description: Semver increment (AUTO infers from Conventional Commits)
+        description: Version increment
         type: choice
         default: AUTO
         options:
@@ -21,9 +20,13 @@ on:
           - MINOR
           - MAJOR
       dry_run_code:
-        description: For a real release, paste the code from a successful main dry run with the same increment
+        description: Dry-run confirmation code — Leave blank for dry runs
         type: string
         default: ''
+      publish_docker:
+        description: Publish Docker image — Only applies to real releases
+        type: boolean
+        default: false
 
 permissions: {}
 

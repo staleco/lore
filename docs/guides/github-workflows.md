@@ -137,16 +137,21 @@ Release runs its own checks and explicitly calls the selected publication workfl
 1. **Prepare `main`:** Review CLI and MCP examples and replace **Unreleased** labels for behavior
    shipping in this release. Provision the
    [Pages state branch](github-pages.md#prerequisites-and-repository-setup) before the dry run.
-2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main`, keep
-   `dry_run: true`, leave `dry_run_code` blank and choose `increment` (`AUTO` or an explicit bump).
-   The runner applies the file-only bump, syncs versions and checks the candidate archive with the
-   full site. After success, review the proposed version and changelog in the run summary and copy
-   the confirmation code. Other branches can run the same checks but do not produce a code.
+2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main` and keep **Dry
+   run** checked. Choose **Version increment** (`AUTO` infers the bump from Conventional Commits).
+   Leave **Dry-run confirmation code** blank and **Publish Docker image** unchecked. The runner
+   applies the file-only bump, syncs versions and checks the candidate archive with the full site.
+   After success, review the proposed version and changelog in the run summary and copy the
+   confirmation code. Other branches can run the same checks but do not produce a code.
 3. **Publish from `main`:** Complete the
-   [Pages prerequisites](github-pages.md#prerequisites-and-repository-setup). Start a fresh run with
-   the same `increment`, paste the code into `dry_run_code` and set `dry_run: false`. Select
-   `publish_docker` if you also want to publish the image. It defaults to `false` and is ignored on
-   dry runs. If `main`, the increment or the proposed version changes, repeat the dry run.
+   [Pages prerequisites](github-pages.md#prerequisites-and-repository-setup). Start a fresh run,
+   uncheck **Dry run**, choose the same **Version increment** and paste the code into **Dry-run
+   confirmation code**. Check **Publish Docker image** if you also want to publish the image. This
+   option is ignored on dry runs. If `main`, the increment or the proposed version changes, repeat
+   the dry run.
+
+In Actions, the run name shows the mode, increment and branch. For example, look for
+`Dry Run · AUTO · main`, `Release · MINOR · main` or `Release + Docker · MINOR · main`.
 
 After `pnpm check`, Commitizen and version synchronization, the workflow checks the code, commits
 the candidate locally, builds its docs and verifies the archive, root and every version. Only then
