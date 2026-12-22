@@ -1,0 +1,71 @@
+import { MAX_SNAPSHOTS, type VersionIndex } from '../snapshots/assemble.ts';
+import { isReleaseTag, newestFirst } from '../snapshots/versions.ts';
+
+export interface Request {
+	readonly tag: string;
+	readonly base: string;
+	readonly refresh: boolean;
+	readonly publish: boolean;
+	readonly expectedIndex?: string;
+}
+
+function flag(value: string | undefined): boolean {
+	if (value !== 'true' && value !== 'false') throw new Error('Invalid dispatch flag.');
+	return value === 'true';
+}
+
+export function publicationRequest(env: NodeJS.ProcessEnv): Request {
+	const { DOCS_TAG: tag, ASTRO_BASE: base } = env;
+	if (env.GITHUB_REF !== 'refs/heads/main' || !isReleaseTag(tag)) {
+		throw new Error('Dispatch from main with a stable tag.');
+	}
+	if (base !== '/' && base !== '/lore') throw new Error('Choose / or /lore.');
+	const publish = !flag(env.DRY_RUN);
+	if (publish && (env.DOCS_READY !== 'true' || env.GITHUB_RUN_ATTEMPT !== '1')) {
+		throw new Error('Live publication requires recovery approval and a fresh dispatch.');
+	}
+	const refresh = flag(env.REFRESH_PREVIEW);
+	const expectedIndex = env.EXPECTED_INDEX;
+	if (!expectedIndex) return { tag, base, refresh, publish };
+	if (refresh || !/^[a-f0-9]{64}$/.test(expectedIndex)) {
+		throw new Error('Expected a verified release index without preview refresh.');
+	}
+	return { tag, base, refresh, publish, expectedIndex };
+}
+
+/** Only the selected Pages tag may be absent from the live stable history. */
+export function planPublication(
+	request: Request,
+	tags: ReadonlySet<string>,
+	live: VersionIndex | null,
+	previousRelease?: string,
+) {
+	const { tag, base, refresh } = request;
+	if (!isReleaseTag(tag) || (live && live.base !== base)) {
+		throw new Error('Publication tag or base mismatch.');
+	}
+	if (previousRelease !== undefined) {
+		if (
+			previousRelease !== (live?.latest ?? 'v0.0.0') ||
+			newestFirst(tag, previousRelease) >= 0 ||
+			tags.has(tag)
+		) {
+			throw new Error('Resolve missing documentation or a version mismatch before releasing.');
+		}
+	} else if (!tags.has(tag)) {
+		throw new Error('Requested release tag is missing.');
+	}
+
+	const versions = live?.versions ?? [];
+	const stable = new Set(versions.filter((v) => v.version !== 'next').map((v) => v.version));
+	if (previousRelease === undefined) stable.add(tag);
+	if (stable.size !== tags.size || [...stable].some((version) => !tags.has(version))) {
+		throw new Error('Stable tags and live documentation disagree. Recover the missing release.');
+	}
+	stable.add(tag);
+	const preview = versions.find((item) => item.version === 'next');
+	if (stable.size + Number(Boolean(preview || refresh)) > MAX_SNAPSHOTS) {
+		throw new Error('Too many releases to publish.');
+	}
+	return { releases: [...stable], preview: preview && { ...preview, base } };
+}

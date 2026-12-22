@@ -78,7 +78,7 @@ it('refuses drafts, prereleases, missing assets and duplicate asset names', asyn
 		{ assets: [{ ...asset, state: 'new' }] },
 	]) {
 		const get = reader({ [`releases/tags/${version}`]: { ...release, ...change } });
-		await expect(downloadRelease(get, version)).rejects.toThrow();
+		await expect(downloadRelease(get, version, proof.archive)).rejects.toThrow();
 	}
 });
 

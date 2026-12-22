@@ -74,18 +74,19 @@ Weekly cron (Mon 06:00 UTC)
 
 Manual workflow_dispatch
   ├── release.yml (dry_run=true, any branch)
-  │     └── checks + bump preview + full site check → confirmation code (main only)
+  │     └── Verify release candidate → confirmation code (main only)
   │
   ├── release.yml (dry_run=false, main only)
-  │     └── checks + bump + match code + commit + full site check + tag + push + release asset
-  │           ├── pages.yml → verify → reserve → deploy → verify live → finalize
-  │           └── publish-docker.yml (publish_docker=true) → verify → smoke → push
+  │     └── Verify release candidate
+  │           └── Publish GitHub Release
+  │                 ├── Publish Pages → verify and assemble → deploy → verify live
+  │                 └── Publish Docker image (publish_docker=true) → verify → smoke → push
   │
   ├── publish-docker.yml (dry_run=true on any branch; dry_run=false on main)
   │     └── resolve commit → smoke both platforms → (live only) GHCR + SBOM + provenance
   │
   └── pages.yml (main only, tag required)
-        └── verify and assemble ──► (live only) reserve → deploy → verify live → finalize
+        └── verify and assemble ──► (live only) deploy → verify live
 ```
 
 ### Trigger matrix
@@ -123,20 +124,24 @@ Release runs its own checks and explicitly calls the selected publication workfl
   [`CHANGELOG.md`](../../CHANGELOG.md).
 - [`scripts/release/dry-run-code.ts`](../../scripts/release/dry-run-code.ts): Matches the release to
   the `main` commit, increment and proposed version from the dry run.
+- [`scripts/release/handoff.ts`](../../scripts/release/handoff.ts): Checks the release artifact
+  against the digest passed separately by the verification job.
 - [`scripts/container/publication.ts`](../../scripts/container/publication.ts): Resolves the
   published release, checks its annotated tag and manifests, and selects GHCR image tags.
 - [`scripts/container/smoke-container.ts`](../../scripts/container/smoke-container.ts): Verifies
   container CLI version, `doctor` and fail-closed `--read-only` MCP startup.
 - [`scripts/docs/smoke-site.ts`](../../scripts/docs/smoke-site.ts): Verifies the built Astro docs
   output in `site/dist/`.
+- [`scripts/docs/publication/prepare.ts`](../../scripts/docs/publication/prepare.ts): Verifies
+  release archives against protected tags and assembles the site against the live version index.
 
 ## Common operator sequences
 
 ### Cut a release
 
 1. **Prepare `main`:** Review CLI and MCP examples and replace **Unreleased** labels for behavior
-   shipping in this release. Provision the
-   [Pages state branch](github-pages.md#prerequisites-and-repository-setup) before the dry run.
+   shipping in this release. Confirm the
+   [Pages URL](github-pages.md#prerequisites-and-repository-setup) before the first dry run.
 2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main` and keep **Dry
    run** checked. Choose **Version increment** (`AUTO` infers the bump from Conventional Commits).
    Leave **Dry-run confirmation code** blank and **Publish Docker image** unchecked. The runner
@@ -153,16 +158,29 @@ Release runs its own checks and explicitly calls the selected publication workfl
 In Actions, the run name shows the mode, increment and branch. For example, look for
 `Dry Run · AUTO · main`, `Release · MINOR · main` or `Release + Docker · MINOR · main`.
 
-After `pnpm check`, Commitizen and version synchronization, the workflow checks the code, commits
-the candidate locally, builds its docs and verifies the archive, root and every version. Only then
-does it push the release commit and annotated tag atomically and create the GitHub Release with its
-documentation asset. Pages automatically verifies and deploys that snapshot. Check the live
-verification and promotion results. If publication fails,
-[retry Pages](github-pages.md#retry-a-pending-release) for that tag rather than repeating the
-release.
-
 The code catches accidental changes between dispatches. It is reproducible from the three inputs and
 does not prove that a previous run succeeded. Review the successful run before publishing.
+
+### Read the release workflow graph
+
+**Verify release candidate** is the only job that runs during a dry run. The three publication jobs
+are skipped. Verification has read-only repository access. It runs `pnpm check`, prepares the bump,
+syncs versions and checks the candidate archive, root and every retained version.
+
+For a real release, verification checks the confirmation code before committing the bump locally.
+After testing that revision, it uploads a recovery artifact containing a one-commit Git bundle, the
+tag annotation, release notes and documentation archive. A separate job output pins those files and
+the Pages inputs by digest.
+
+**Publish GitHub Release** checks the digest and release inputs on a fresh runner before importing
+the commit. It verifies that the commit directly follows the dispatched revision and changes only
+the version manifests and changelog. It pushes the tested commit and annotated tag atomically, then
+creates the GitHub Release with just the documentation archive as its asset.
+
+**Publish Pages** and the optional **Publish Docker image** depend on successful GitHub Release
+creation. Check the live verification result. If Pages fails,
+[retry Pages](github-pages.md#retry-a-pending-release) for that tag rather than repeating the
+release.
 
 If the push succeeds but GitHub Release creation fails, keep the tag. Retrieve the matching
 `release-recovery-vX.Y.Z` artifact within seven days and check the archive SHA-256 against the

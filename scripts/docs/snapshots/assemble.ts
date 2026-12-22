@@ -18,6 +18,7 @@ import { snapshotHeader, verifySnapshot } from './verify.ts';
 import { isReleaseTag, newestFirst } from './versions.ts';
 
 export const MAX_SNAPSHOTS = 256;
+export const PREVIEW_PATHS = 'next/paths.json';
 
 export interface AssemblyOptions {
 	readonly snapshots: readonly string[];
@@ -100,15 +101,18 @@ function stageSite(
 	index: VersionIndex,
 ): void {
 	const write = siteWriter(root);
+	const preview: string[] = [];
 	for (const [directory, { version, sha256 }] of sources) {
 		verifySnapshot(directory, sha256, (path, bytes) => {
 			write(`${version}/${path}`, bytes);
+			if (version === 'next') preview.push(path);
 			if (version !== index.latest || !path.endsWith('.html')) return;
 			const first = path.split('/', 1)[0];
 			if (first === 'next' || isReleaseTag(first)) throw new Error('Reserved root route.');
 			write(path, bytes);
 		});
 	}
+	if (preview.length) write(PREVIEW_PATHS, metadataBytes(preview));
 	write('.nojekyll', Buffer.alloc(0));
 	write('versions.json', metadataBytes(index));
 }

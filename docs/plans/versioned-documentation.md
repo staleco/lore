@@ -27,9 +27,9 @@ last. The [snapshot tests](../../tests/ci/docs-snapshots.test.ts) and
 [assembly tests](../../tests/ci/assemble-site.test.ts) use disposable trees.
 
 **Durable storage:** the matching GitHub Release holds `lore-docs-vX.Y.Z.tar.gz` containing
-`snapshot.json` and `site/`. The protected `docs-publication-state` branch holds the last successful
-index and approved preview separately from any pending candidate. Expiring workflow artifacts are
-only for handoff and short-term recovery.
+`snapshot.json` and `site/`. [ADR 0023](../decisions/0023-pages-history.md) uses protected tags to
+verify these archives and the deployed site to recover the live index and preview. Expiring workflow
+artifacts are only for handoff and short-term recovery.
 
 ### Limits and recovery
 
@@ -74,8 +74,9 @@ preserves existing URLs. Live verification is outstanding.
 
 ## 5. Verify the first deployment
 
-Confirm the protected state has no prior or pending deployment before initializing it. The withdrawn
-tag has no backfill requirement. If a checkpoint already references it, stop and follow the
+Confirm the
+[first release prerequisites](../guides/github-pages.md#prerequisites-and-repository-setup). The
+withdrawn tag has no backfill requirement. If the live index references it, stop and follow the
 [recovery guide](../guides/github-pages.md#retry-a-pending-release). Verify the release notes link,
 root and versioned URL after an authorized deployment. Check historical deep links and switching
 back to the latest version when the next release ships.

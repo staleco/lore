@@ -27,6 +27,7 @@ mean the feature has shipped. Track delivery in the [roadmap](../plans/roadmap.m
 | 0020   | [macOS distribution through npm](0020-npm-distribution.md)                                       | Proposed |
 | 0021   | [Release-aligned, versioned documentation](0021-versioned-documentation.md)                      | Accepted |
 | 0022   | [Verify the complete site and publish Pages with Release](0022-release-pages.md)                 | Accepted |
+| 0023   | [Restore Pages history from releases and the live site](0023-pages-history.md)                   | Accepted |
 
 ## Recording a decision
 

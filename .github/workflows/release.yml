@@ -31,12 +31,13 @@ on:
 permissions: {}
 
 concurrency:
-  # Hold the Pages lock from preflight through live verification and promotion.
+  # Hold the Pages lock from preflight through live verification.
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  release:
+  verify:
+    name: Verify release candidate
     runs-on: ubuntu-latest
     timeout-minutes: 65
     outputs:
@@ -44,8 +45,9 @@ jobs:
       commit: ${{ steps.revision.outputs.commit }}
       base: ${{ steps.candidate.outputs.base }}
       index: ${{ steps.snapshot.outputs.index }}
+      digest: ${{ steps.handoff.outputs.digest }}
     permissions:
-      contents: write
+      contents: read
     env:
       COMMITIZEN_VERSION: '4.8.0'
       DOCS_URL: ${{ vars.LORE_DOCS_URL || format('https://{0}.github.io/lore/', github.repository_owner) }}
@@ -181,23 +183,13 @@ jobs:
           LORE_DOCS_VERSION: ${{ steps.candidate.outputs.tag }}
         run: pnpm run docs:build
 
-      - name: Read protected documentation history
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: refs/heads/docs-publication-state
-          path: publication-state
-          persist-credentials: false
-
       - name: Verify the candidate archive, assembled root and every retained version
         id: snapshot
         env:
           TESTED_COMMIT: ${{ steps.revision.outputs.commit }}
           PREVIOUS_VERSION: ${{ steps.candidate.outputs.previous }}
           GH_TOKEN: ${{ github.token }}
-          PUBLICATION_STATE: ${{ runner.temp }}/publication-state
-        run: |
-          mv publication-state "$PUBLICATION_STATE"
-          node scripts/docs/release-candidate.ts ${{ inputs.dry_run && 'verify' || 'pack' }}
+        run: node scripts/docs/release-candidate.ts ${{ inputs.dry_run && 'verify' || 'pack' }}
 
       - name: Show the confirmation code for the verified dry run
         if: ${{ inputs.dry_run && github.ref == 'refs/heads/main' }}
@@ -206,36 +198,103 @@ jobs:
           RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
         run: node scripts/release/dry-run-code.ts issue
 
-      - name: Retain tested bytes for interrupted GitHub Release creation
+      - name: Package the tested commit and release files
+        if: ${{ !inputs.dry_run }}
+        id: handoff
+        env:
+          RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
+          TESTED_COMMIT: ${{ steps.revision.outputs.commit }}
+          BASE: ${{ steps.candidate.outputs.base }}
+          INDEX: ${{ steps.snapshot.outputs.index }}
+          ASSET: ${{ steps.snapshot.outputs.asset }}
+          WORK: ${{ steps.snapshot.outputs.work }}
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$TESTED_COMMIT"
+          dir="$RUNNER_TEMP/release-candidate"
+          mkdir -m 700 "$dir"
+          git bundle create "$dir/candidate.bundle" HEAD "^$GITHUB_SHA"
+          mv "$WORK/annotation.txt" "$ASSET" "$RUNNER_TEMP/release-notes.md" "$dir/"
+          node scripts/release/handoff.ts seal
+
+      - name: Retain the candidate for publication and recovery
         if: ${{ !inputs.dry_run }}
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: release-recovery-${{ steps.candidate.outputs.tag }}
-          path: |
-            ${{ steps.snapshot.outputs.asset }}
-            ${{ runner.temp }}/release-notes.md
+          path: ${{ runner.temp }}/release-candidate
           if-no-files-found: error
           retention-days: 7
 
-      - name: Publish the tested tag and create the release with its snapshot
-        if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+  release:
+    name: Publish GitHub Release
+    needs: verify
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' && github.run_attempt == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ needs.verify.outputs.tag }}
+      commit: ${{ needs.verify.outputs.commit }}
+      base: ${{ needs.verify.outputs.base }}
+      index: ${{ needs.verify.outputs.index }}
+    env:
+      RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+      TESTED_COMMIT: ${{ needs.verify.outputs.commit }}
+      BASE: ${{ needs.verify.outputs.base }}
+      INDEX: ${{ needs.verify.outputs.index }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          pnpm: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-recovery-${{ needs.verify.outputs.tag }}
+          path: ${{ runner.temp }}/release-candidate
+          digest-mismatch: error
+      - name: Verify the handoff and restore only the tested commit
+        id: restore
         env:
-          TAG: ${{ steps.candidate.outputs.tag }}
-          ASSET: ${{ steps.snapshot.outputs.asset }}
-          WORK: ${{ steps.snapshot.outputs.work }}
-          INDEX: ${{ steps.snapshot.outputs.index }}
-          TESTED_COMMIT: ${{ steps.revision.outputs.commit }}
+          EXPECTED_DIGEST: ${{ needs.verify.outputs.digest }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          DRY_RUN_CODE: ${{ inputs.dry_run_code }}
+          INCREMENT: ${{ inputs.increment }}
+          DOCS_READY: ${{ vars.LORE_DOCS_READY }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/release/handoff.ts verify
+          bundle="$RUNNER_TEMP/release-candidate/candidate.bundle"
+          git bundle verify "$bundle"
+          restored="$(git bundle unbundle "$bundle")"
+          test "$restored" = "$TESTED_COMMIT HEAD"
+          test "$(git rev-list --parents -n 1 "$TESTED_COMMIT")" = "$TESTED_COMMIT $GITHUB_SHA"
+          git diff --quiet "$GITHUB_SHA" "$TESTED_COMMIT" -- . \
+            ':(exclude)package.json' ':(exclude)packages/lore-tui/package.json' \
+            ':(exclude)site/package.json' ':(exclude)CHANGELOG.md'
+
+      - name: Push the tested commit and tag and create the release
+        env:
+          ASSET: ${{ steps.restore.outputs.asset }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test -z "$(git status --porcelain)"
-          [[ "$INDEX" =~ ^[a-f0-9]{64}$ ]]
-          test "$(git rev-parse HEAD)" = "$TESTED_COMMIT"
-          git tag -a "$TAG" "$TESTED_COMMIT" -F "$WORK/annotation.txt"
+          TAG="$RELEASE_TAG"
+          dir="$RUNNER_TEMP/release-candidate"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$TESTED_COMMIT" -F "$dir/annotation.txt"
           test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$TESTED_COMMIT"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
-            push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
-          if ! gh release create "$TAG" "$ASSET" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"; then
+            push --atomic origin "$TESTED_COMMIT:refs/heads/main" "refs/tags/$TAG"
+          if ! gh release create "$TAG" "$ASSET" --verify-tag --title "$TAG" --notes-file "$dir/release-notes.md"; then
             echo "Tag pushed. Recover the release and asset from this run before retrying Pages." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
@@ -249,10 +308,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   pages:
+    name: Publish Pages
     needs: release
     if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
     permissions:
-      contents: write
+      contents: read
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
@@ -263,6 +323,7 @@ jobs:
       dry_run: false
 
   docker:
+    name: Publish Docker image
     needs: release
     if: ${{ inputs.publish_docker && !inputs.dry_run && github.ref == 'refs/heads/main' }}
     permissions:

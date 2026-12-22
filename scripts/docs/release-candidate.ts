@@ -1,7 +1,7 @@
 import { appendFileSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import manifest from '../../package.json' with { type: 'json' };
-import { downloadRelease, githubReader } from './publication/github.ts';
+import { githubReader } from './publication/github.ts';
 import { preflightRelease, smokeMount } from './publication/prepare.ts';
 import { packSnapshot } from './snapshots/archive.ts';
 import { createSnapshot } from './snapshots/create.ts';
@@ -13,25 +13,18 @@ import { siteBase } from './snapshots/versions.ts';
 async function verifyCandidate(version: string, base: string, work: string, commit: string) {
 	const {
 		PREVIOUS_VERSION: previous,
-		PUBLICATION_STATE: state,
+		DOCS_URL: docsUrl,
 		GH_TOKEN,
 		GITHUB_REPOSITORY,
 	} = process.env;
-	if (!previous || !state) throw new Error('Expected prior version and publication state.');
+	if (!previous || !docsUrl) throw new Error('Expected prior version and documentation URL.');
 	const get = githubReader(GITHUB_REPOSITORY ?? '', GH_TOKEN ?? '');
 	const directory = join(work, 'snapshot');
 	const snapshot = createSnapshot({ version, base, commit, output: directory, dist: 'site/dist' });
 	const bytes = packSnapshot(directory, snapshot.sha256);
 	const index = await preflightRelease(
-		{
-			work,
-			state,
-			candidate: snapshot,
-			download: (tag) => downloadRelease(get, tag),
-			smoke: smokeMount,
-		},
-		bytes,
-		`v${previous}`,
+		{ work, docsUrl, get, smoke: smokeMount },
+		{ snapshot, archive: bytes, previousRelease: `v${previous}` },
 	);
 	return { snapshot, bytes, index };
 }

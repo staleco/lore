@@ -58,7 +58,6 @@ jobs:
     permissions:
       contents: read
     outputs:
-      state: ${{ steps.state.outputs.commit }}
       publish: ${{ steps.verify.outputs.publish }}
       index: ${{ steps.verify.outputs.index }}
       root: ${{ steps.verify.outputs.root }}
@@ -78,7 +77,7 @@ jobs:
         with:
           install: ${{ inputs.refresh_preview && 'true' || 'false' }}
       - name: Validate dispatch before packaging
-        run: node --input-type=module -e "import { publicationRequest } from './scripts/docs/publication/state.ts'; publicationRequest(process.env)"
+        run: node --input-type=module -e "import { publicationRequest } from './scripts/docs/publication/plan.ts'; publicationRequest(process.env)"
       - name: Build the reviewed preview
         if: inputs.refresh_preview
         env:
@@ -87,12 +86,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           pnpm run docs:build
           test -z "$(git status --porcelain)"
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        id: state
-        with:
-          ref: refs/heads/docs-publication-state
-          path: publication-state
-          persist-credentials: false
       - name: Verify release provenance, restore history, assemble and smoke-test every mount
         id: verify
         env:
@@ -100,60 +93,15 @@ jobs:
         run: |
           node scripts/docs/publish-site.ts
           echo "Verified docs for \`$DOCS_TAG\` (dry run: $DRY_RUN, refresh preview: $REFRESH_PREVIEW)." >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        if: ${{ !inputs.dry_run && steps.verify.outputs.publish == 'true' }}
-        with:
-          name: checkpoint
-          path: ${{ steps.verify.outputs.work }}/checkpoint
-          retention-days: 1
-          if-no-files-found: error
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: ${{ !inputs.dry_run && steps.verify.outputs.publish == 'true' }}
         with:
           path: ${{ steps.verify.outputs.work }}/pages
           include-hidden-files: true
 
-  reserve:
+  deploy:
     needs: package
     if: ${{ !inputs.dry_run && needs.package.outputs.publish == 'true' && github.run_attempt == '1' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    outputs:
-      state: ${{ steps.reserve.outputs.commit }}
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: checkpoint
-          path: checkpoint
-          digest-mismatch: error
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: refs/heads/docs-publication-state
-          path: publication-state
-      - name: Reserve exactly one candidate, or confirm an identical retry
-        id: reserve
-        working-directory: publication-state
-        env:
-          EXPECTED: ${{ needs.package.outputs.state }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$EXPECTED"
-          if [ -d pending ]; then
-            diff --recursive --no-dereference pending ../checkpoint
-          else
-            mv ../checkpoint pending
-            git add -- pending
-            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
-              commit -m 'ci(docs): reserve verified Pages candidate'
-            git push origin HEAD:refs/heads/docs-publication-state
-          fi
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-  deploy:
-    needs: reserve
-    if: ${{ !inputs.dry_run && github.run_attempt == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -188,35 +136,9 @@ jobs:
           RELEASE_SHA: ${{ needs.package.outputs.release }}
         run: node scripts/docs/publication/live.ts
 
-  finalize:
-    needs: [reserve, verify-live]
-    if: ${{ !inputs.dry_run && github.run_attempt == '1' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: refs/heads/docs-publication-state
-      - name: Promote only the deployed checkpoint
-        env:
-          EXPECTED: ${{ needs.reserve.outputs.state }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$EXPECTED"
-          test -f pending/versions.json
-          mv live "$RUNNER_TEMP/previous-live"
-          mv pending live
-          git add -A -- live pending
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
-            commit -m 'ci(docs): record successful Pages deployment'
-          git push origin HEAD:refs/heads/docs-publication-state
-          echo "Verified and published documentation for \`$(cat live/tag)\`." >> "$GITHUB_STEP_SUMMARY"
-
   report-pending:
-    needs: [package, reserve, deploy, verify-live, finalize]
-    if: ${{ always() && !inputs.dry_run && needs.finalize.result != 'success' }}
+    needs: [package, deploy, verify-live]
+    if: ${{ always() && !inputs.dry_run && needs.verify-live.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions: {}
@@ -226,5 +148,5 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          echo "Docs pending for \`$TAG\`. Check Pages status and the state branch. Use a fresh dispatch; retry a pending checkpoint without preview refresh." >> "$GITHUB_STEP_SUMMARY"
+          echo "Docs pending for \`$TAG\`. Check Pages and the live index. Retry Publish Lore docs with the same tag and preview refresh off." >> "$GITHUB_STEP_SUMMARY"
           exit 1

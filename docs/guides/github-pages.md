@@ -42,17 +42,17 @@ Complete these one-time checks in GitHub before the first publish:
    `https://<owner>.github.io/lore/` is incorrect. Use the canonical HTTPS URL with `/lore/` or `/`
    and no credentials, query or fragment. The release notes and snapshot use this same URL. The
    runner must be able to read it without authentication, redirects or content rewriting.
-6. Protect `main`, release tags and a dedicated `docs-publication-state` branch. Restrict tag
-   creation to the reviewed release process. Prevent tag changes, branch deletion and force pushes.
-   Allow the authorized Actions writer to fast-forward the state branch. The annotation is trusted
-   because the tag is protected; a checksum alone cannot prove who produced a release.
-7. With separate authorization, provision the state branch with only `live/initial` containing the
-   chosen base (`/lore` or `/`) and one newline. Use this marker **only before the first versioned
-   deployment**. Release dry runs also require this branch. Never recreate it to bypass missing
-   history. A base change requires a migration.
-8. Keep `LORE_DOCS_READY` unset until the [recovery exercise](#recovery-exercise) and rollout checks
+6. Protect `main` and release tags against deletion and force pushes. Restrict tag creation to the
+   reviewed release process. The tag protects the tested commit and digests. Keep the Pages origin
+   under the same control: it supplies the live index and any retained preview.
+7. Keep `LORE_DOCS_READY` unset until the [recovery exercise](#recovery-exercise) and rollout checks
    are reviewed. Setting this repository variable to `true` enables real releases and Pages
    dispatches. Review the site before approving a release or a standalone deployment.
+
+Start with a [Release dry run](github-workflows.md#cut-a-release). For the first release, the
+pre-bump version must be `0.0.0`, the repository must have no stable tags and both `versions.json`
+and the site root must return HTTP 404. Pages can then publish or retry that sole release. A base
+change after publication requires a migration.
 
 ## Preview and check locally
 
@@ -104,10 +104,10 @@ pnpm run docs:smoke
 ## Publish from GitHub Actions
 
 The [Release workflow](github-workflows.md#cut-a-release) first assembles the local archive with all
-retained snapshots and the saved preview. It checks the root and every mount before pushing the tag.
-Pending deployments or a mismatch between the last published version and the pre-bump manifest block
-the release. A successful GitHub Release calls Pages with the verified tag, base and index digest.
-No second dispatch is needed.
+retained snapshots and the published preview. It checks the root and every mount before pushing the
+tag. The pre-bump version must match the latest live version. If a stable tag is missing from the
+index, [retry Pages for that tag](#retry-a-pending-release) before cutting another release. Release
+calls Pages with the verified tag, base and index digest after creating the GitHub Release.
 
 For a manual check, retry or preview:
 
@@ -120,20 +120,17 @@ For a manual check, retry or preview:
    inputs with `dry_run: false`. Check the workflow and the resulting permanent URL. Verify deep
    links, version switching, source links and assets against the deployed site.
 
-`package` uses read-only repository access. It compares the annotated tag target to the tested
-commit, reads both manifests at that commit and checks the GitHub Release asset against the tag's
-archive and inventory digests. It restores every prior release using the protected index, verifies
-the preview and smoke-tests the assembled root and each version separately. An automatic deployment
-must reproduce the pre-release index and select the new release as latest. Only live runs upload the
-Pages artifact and a separate short-lived checkpoint for the state writer.
+`package` uses read-only repository access. For every stable tag it checks the annotated target,
+root and site manifests, and the GitHub Release asset against the archive and inventory digests. The
+result must preserve every release in `versions.json`. Only the requested tag can be added. To
+retain `next/`, the runner reads `next/paths.json`, fetches those public files and checks the
+rebuilt inventory against the live index. The runner sends no GitHub credentials to the site.
 
-`reserve` records `pending/` on the state branch before `deploy` can use the `github-pages`
-environment. Only `deploy` receives Pages and OIDC write access. After deployment, `verify-live`
-compares the served `versions.json`, root page and requested version's homepage with their verified
-digests. It retries briefly for cache propagation. Only on success does `finalize` promote
-`pending/` to `live/`. Each checkpoint contains `tag`, `versions.json` and, if present, the exact
-`next.tar.gz` preview. Only the two state jobs have repository write access. They compare the
-expected branch tip and use fast-forward pushes. Runs share the `github-pages` concurrency group.
+Automatic publication must reproduce the pre-release index with the new release as latest. After
+smoke-testing the root and every mount, only live runs upload the Pages artifact. Only `deploy` gets
+Pages and OIDC write access. `verify-live` checks the served index, root and requested release
+homepage against the verified digests, retrying briefly for cache propagation. Release and manual
+Pages runs share the `github-pages` concurrency group.
 
 ### Recovery exercise
 
@@ -147,18 +144,16 @@ validation leaves the previous index intact and that a retry needs no new releas
 
 ### Retry a pending release
 
-- **Before reservation:** repair the reported input or recover the original verified bytes. Start a
-  fresh dispatch with the same tag. Do not replace a release with a build from `main`.
-- **After reservation:** check the Pages deployment result and the state branch. With `pending/`
-  present, use its tag and `refresh_preview: false`. Start a **new** dispatch, dry run first. The
-  workflow rejects a different tag, a refreshed preview or changed history. It reproduces the
-  reserved index and preview, then retries deployment and promotion.
-- **After deployment but before promotion:** the new site may already be visible. If live checks
-  failed, check the configured URL, access and caches. Retry the same checkpoint. Do not publish
-  another candidate or assume the previous site is still live.
-- **Missing or corrupt history:** stop. Restore the exact release asset or protected checkpoint from
-  trusted storage and verify the recorded digests. If the original bytes are unavailable, leave the
-  last successful site in place.
+1. Check the Pages deployment result, configured URL, access and caches. A failed live check can
+   mean the new site is already visible. Compare `versions.json` with the release tags.
+2. Start a fresh **Publish Lore docs** dispatch on `main` with the same tag and base. Keep
+   `refresh_preview: false` and run a dry run first. After review, repeat with `dry_run: false`. The
+   workflow uses the original release archives and whatever preview is currently live. If an
+   intended preview never reached Pages, review and publish it separately.
+3. If history is missing or corrupt, stop. Recover original release assets against the tag digests
+   and restore the verified site from trusted storage as needed. Never rebuild a release from `main`
+   or delete tags to make the inventory match. If the original bytes are unavailable, leave the last
+   successful site in place.
 
 ## Add or remove site files
 
@@ -178,5 +173,5 @@ validation leaves the previous index intact and that a retry needs no new releas
 | `package` job is skipped                | Workflow was dispatched from a branch other than `main`.               | Re-run **Publish Lore docs** with branch set to `main`.                          |
 | Tag or archive verification fails       | Missing proof, changed asset, wrong commit or mismatched base.         | Compare the protected tag, original asset and configured release URL.            |
 | Smoke check fails                       | Broken link, asset, anchor, subpath, DOM hook, symlink or leaked path. | Reproduce with `smoke-site.ts --dist site/dist --base` and the snapshot mount.   |
-| State writer fails                      | A protection rule blocked the push or the branch tip changed.          | Inspect the branch and pending checkpoint before starting another dispatch.      |
+| Stable tags and live docs disagree      | A release has not reached Pages or the live index is incomplete.       | Check the site URL and retry the missing release before cutting another one.     |
 | `deploy` job fails with Pages/env error | Pages source is not **GitHub Actions**, or `github-pages` rejects ref. | Set **Settings → Pages → Source** to **GitHub Actions** and allow `main` in env. |

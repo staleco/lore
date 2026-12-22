@@ -1,34 +1,19 @@
-import {
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	renameSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { publicationRequest } from '../../scripts/docs/publication/plan.ts';
 import { preflightRelease, preparePublication } from '../../scripts/docs/publication/prepare.ts';
-import { planPublication, publicationRequest } from '../../scripts/docs/publication/state.ts';
 import { packSnapshot } from '../../scripts/docs/snapshots/archive.ts';
 import { metadataBytes, sha256 } from '../../scripts/docs/snapshots/manifest.ts';
+import { annotation, releaseAsset } from '../../scripts/docs/snapshots/provenance.ts';
 import { buildSnapshot } from './docs-fixtures.ts';
 
 const request = { tag: 'v0.3.0', base: '/lore', refresh: false, publish: true };
 let root: string;
-let state: string;
-let live: string;
-let pending: string;
 
 beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), 'lore-publication-'));
-	state = join(root, 'state');
-	live = join(state, 'live');
-	pending = join(state, 'pending');
-	mkdirSync(live, { recursive: true });
-	writeFileSync(join(live, 'initial'), '/lore\n');
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
@@ -36,34 +21,69 @@ function workdir() {
 	return mkdtempSync(join(root, 'run-'));
 }
 
-function setup() {
-	const older = buildSnapshot(root, { version: 'v0.2.0' });
-	const latest = buildSnapshot(root, { version: request.tag });
-	const preview = buildSnapshot(root, { version: 'next' });
-	const downloads = new Map(
-		[older, latest].map(({ snapshot, directory }) => [
-			snapshot.version,
-			packSnapshot(directory, snapshot.sha256),
-		]),
-	);
-	const options = {
-		state,
-		request,
-		work: workdir(),
-		candidate: latest.snapshot,
-		download: async (version: string) => {
-			const archive = downloads.get(version);
-			if (!archive) throw new Error('Missing release.');
-			return archive;
-		},
-		smoke: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-	};
-	return { options, older: older.snapshot, preview, downloads };
+function build(version: string, commit: string, base: string) {
+	const { snapshot, directory } = buildSnapshot(root, { version, commit, base });
+	return { snapshot, archive: packSnapshot(directory, snapshot.sha256) };
 }
 
-function promote(checkpoint: string) {
-	renameSync(live, join(workdir(), 'previous'));
-	renameSync(checkpoint, live);
+function repository() {
+	const records = new Map<string, Buffer>();
+	const refs: { ref: string }[] = [];
+	const get = async (path: string) => {
+		if (path === 'git/matching-refs/tags/v') return metadataBytes(refs);
+		const data = records.get(path);
+		if (!data) throw new Error(`Missing ${path}`);
+		return data;
+	};
+	function publish({ snapshot, archive }: ReturnType<typeof build>) {
+		const { version, commit } = snapshot;
+		const ref = `refs/tags/${version}`;
+		const id = refs.push({ ref });
+		const sha = String(id).padStart(40, '0');
+		const message = annotation({ ...snapshot, archive: sha256(archive) });
+		const object = { type: 'commit', sha: commit };
+		const asset = { name: releaseAsset(version), id, state: 'uploaded', size: archive.length };
+		const release = { tag_name: version, draft: false, prerelease: false, assets: [asset] };
+		const manifest = metadataBytes({ private: true, version: version.slice(1) });
+		records.set(`git/ref/tags/${version}`, metadataBytes({ ref, object: { type: 'tag', sha } }));
+		records.set(`git/tags/${sha}`, metadataBytes({ tag: version, sha, message, object }));
+		records.set(`contents/package.json?ref=${commit}`, manifest);
+		records.set(`contents/site/package.json?ref=${commit}`, manifest);
+		records.set(`releases/tags/${version}`, metadataBytes(release));
+		records.set(`releases/assets/${id}`, archive);
+	}
+	return { get, publish, records, refs };
+}
+
+function setup(base = '/lore') {
+	const repo = repository();
+	const older = build('v0.2.0', 'a'.repeat(40), base);
+	const latest = build(request.tag, 'b'.repeat(40), base);
+	const docsUrl = `https://docs.example.test${base === '/' ? '/' : '/lore/'}`;
+	let live: string | undefined;
+	const fetchSite: typeof fetch = async (input, init) => {
+		expect(init?.headers).toBeUndefined();
+		expect(init?.redirect).toBe('error');
+		expect(String(input).startsWith(docsUrl)).toBe(true);
+		const route = String(input).slice(docsUrl.length);
+		const file = join(live ?? root, route, !route || route.endsWith('/') ? 'index.html' : '');
+		if (!live || !existsSync(file)) return new Response(null, { status: 404 });
+		return new Response(readFileSync(file));
+	};
+	const smoke = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+	const run = (tag = request.tag) => ({
+		get: repo.get,
+		request: { ...request, tag, base },
+		work: workdir(),
+		fetchSite,
+		docsUrl,
+		smoke,
+	});
+	function deploy(work: string) {
+		live = join(work, 'pages');
+		return live;
+	}
+	return { ...repo, older, latest, run, deploy, smoke };
 }
 
 it('requires a fresh main dispatch, explicit booleans and recovery evidence for live writes', () => {
@@ -92,129 +112,107 @@ it('requires a fresh main dispatch, explicit booleans and recovery evidence for 
 	}
 });
 
-it('checks root and snapshot mounts on dry runs without staging a state update', async () => {
-	const { options } = setup();
-	const index = await preparePublication({ ...options, request: { ...request, publish: false } });
-	expect(index.latest).toBe(request.tag);
-	expect(options.smoke).toHaveBeenCalledWith(join(options.work, 'pages'), '/lore');
-	expect(options.smoke).toHaveBeenCalledWith(join(options.work, 'pages/v0.3.0'), '/lore/v0.3.0');
-	expect(existsSync(join(options.work, 'checkpoint'))).toBe(false);
-	expect(existsSync(pending)).toBe(false);
+it.each(['/', '/lore'])('verifies and retries the first release under %s', async (base) => {
+	const { latest, run, smoke, publish, deploy } = setup(base);
+	const first = run();
+	const index = await preflightRelease(first, { ...latest, previousRelease: 'v0.0.0' });
+	expect(smoke).toHaveBeenCalledWith(join(first.work, 'pages'), base);
+	expect(smoke).toHaveBeenCalledWith(
+		join(first.work, 'pages', request.tag),
+		`${base === '/' ? '' : base}/${request.tag}`,
+	);
+	publish(latest);
+	const automatic = run();
+	const expectedIndex = sha256(metadataBytes(index));
+	const inputs = { ...automatic.request, expectedIndex };
+	expect(await preparePublication({ ...automatic, request: inputs })).toEqual(index);
+	expect(await preparePublication(run())).toEqual(index);
+	deploy(automatic.work);
+	expect(await preparePublication(run())).toEqual(index);
 });
 
-it('checks the local archive against history before shipping and reproduces the published index', async () => {
-	const { options, older, downloads, preview } = setup();
-	const archive = await options.download(request.tag);
-	downloads.delete(request.tag);
-	const first = { ...options, candidate: older };
-	await preflightRelease(first, await options.download(older.version), 'v0.0.0');
-	expect(existsSync(join(first.work, 'checkpoint'))).toBe(false);
-	const work = workdir();
+it('reproduces the preflight index including older releases and the reviewed preview', async () => {
+	const { older, latest, run, publish, deploy, smoke } = setup();
+	publish(older);
+	const first = run(older.snapshot.version);
+	const preview = buildSnapshot(root, { version: 'next' });
 	await preparePublication({
 		...first,
-		work,
-		request: { ...request, tag: older.version, refresh: true },
+		request: { ...first.request, refresh: true },
 		previewBuild: { dist: preview.dist, commit: preview.snapshot.commit },
 	});
-	promote(join(work, 'checkpoint'));
-	const candidate = { ...options, work: workdir() };
-	const index = await preflightRelease(candidate, archive, older.version);
-	expect(index.latest).toBe(request.tag);
-	expect(index.versions.map((item) => item.version)).toEqual([request.tag, older.version, 'next']);
-	expect(existsSync(join(candidate.work, 'checkpoint'))).toBe(false);
-	downloads.set(request.tag, archive);
-	const automatic = { ...request, expectedIndex: sha256(metadataBytes(index)) };
-	const published = await preparePublication({ ...options, request: automatic, work: workdir() });
-	expect(published).toEqual(index);
+	const live = deploy(first.work);
+	const candidate = { ...latest, previousRelease: older.snapshot.version };
+	const index = await preflightRelease(run(), candidate);
+	expect(index.versions.map((v) => v.version)).toEqual([
+		request.tag,
+		older.snapshot.version,
+		'next',
+	]);
+	publish(latest);
+	const automatic = run();
+	const inputs = { ...request, expectedIndex: sha256(metadataBytes(index)) };
+	expect(await preparePublication({ ...automatic, request: inputs })).toEqual(index);
+	expect(smoke).toHaveBeenCalledWith(join(automatic.work, 'pages/next'), '/lore/next');
+	writeFileSync(join(live, 'next/site.js'), 'changed');
+	await expect(preparePublication(run())).rejects.toThrow('preview has changed');
+	writeFileSync(join(live, 'next/paths.json'), '["../outside.js"]');
+	await expect(preparePublication(run())).rejects.toThrow('Unsafe');
 });
 
-it('rejects changed history between release and deployment before staging a checkpoint', async () => {
-	const { options } = setup();
-	const changed = { ...request, expectedIndex: 'c'.repeat(64) };
-	await expect(preparePublication({ ...options, request: changed })).rejects.toThrow('pre-release');
-	expect(existsSync(join(options.work, 'checkpoint'))).toBe(false);
-});
-
-it('blocks a release on missing prior docs, a bad archive or a failed root check', async () => {
-	const { options, older } = setup();
-	const archive = await options.download(request.tag);
-	const check = (bytes: Buffer, previous = 'v0.0.0') =>
-		preflightRelease({ ...options, work: workdir() }, bytes, previous);
-	await expect(check(archive, older.version)).rejects.toThrow('missing');
-	await expect(check(await options.download(older.version))).rejects.toThrow();
-	options.smoke.mockRejectedValueOnce(new Error('Root failed.'));
-	await expect(check(archive)).rejects.toThrow('Root failed');
-	expect(existsSync(pending)).toBe(false);
-	expect(readFileSync(join(live, 'initial'), 'utf8')).toBe('/lore\n');
-});
-
-it('cannot bootstrap from missing or malformed history, or a different base', async () => {
-	const { options } = setup();
-	const plan = () => planPublication(state, request, options.candidate);
-	writeFileSync(join(live, 'initial'), '/\n');
-	expect(plan).toThrow('initial');
-	rmSync(join(live, 'initial'));
-	expect(plan).toThrow();
-	writeFileSync(join(live, 'versions.json'), '{}');
-	expect(plan).toThrow();
-});
-
-it('stops on a failed candidate or a lost release and retries from the unchanged live index', async () => {
-	const { options, older, downloads } = setup();
-	await preparePublication({
-		...options,
-		candidate: older,
-		request: { ...request, tag: older.version },
-	});
-	promote(join(options.work, 'checkpoint'));
-	const prior = readFileSync(join(live, 'versions.json'));
-	const failed = workdir();
-	options.smoke.mockRejectedValueOnce(new Error('Broken anchor.'));
-	await expect(preparePublication({ ...options, work: failed })).rejects.toThrow('anchor');
-	expect(existsSync(join(failed, 'checkpoint'))).toBe(false);
-	const retained = new Map(downloads);
-	downloads.delete(older.version);
-	await expect(preparePublication({ ...options, work: workdir() })).rejects.toThrow('Missing');
-	for (const [key, value] of retained) downloads.set(key, value);
-	const retry = await preparePublication({ ...options, work: workdir() });
-	expect(retry.versions.map((item) => item.version)).toEqual([request.tag, older.version]);
-	expect(readFileSync(join(live, 'versions.json'))).toEqual(prior);
-});
-
-it('locks a failed deployment to the same release and saved preview until successful promotion', async () => {
-	const { options, preview, older } = setup();
-	const first = await preparePublication({
-		...options,
-		request: { ...request, refresh: true },
-		previewBuild: { dist: preview.dist, commit: preview.snapshot.commit },
-	});
-	renameSync(join(options.work, 'checkpoint'), pending);
+it('blocks a release on missing prior docs, a bad local archive or a failed root check', async () => {
+	const { older, latest, run, smoke, publish } = setup();
+	const candidate = { ...latest, previousRelease: 'v0.0.0' };
 	await expect(
-		preflightRelease(
-			{ ...options, work: workdir() },
-			await options.download(request.tag),
-			'v0.0.0',
-		),
-	).rejects.toThrow('pending');
-	expect(() => planPublication(state, { ...request, tag: older.version }, older)).toThrow(
-		'pending',
-	);
-	expect(() => planPublication(state, { ...request, refresh: true }, options.candidate)).toThrow();
-	const moved = { ...options.candidate, commit: 'c'.repeat(40) };
-	expect(() => planPublication(state, request, moved)).toThrow('replace');
-	const work = workdir();
-	expect(await preparePublication({ ...options, work })).toEqual(first);
-	expect(readFileSync(join(work, 'checkpoint/next.tar.gz'))).toEqual(
-		readFileSync(join(pending, 'next.tar.gz')),
-	);
-	expect(existsSync(join(live, 'initial'))).toBe(true);
-	promote(pending);
-	const backfill = await preparePublication({
-		...options,
-		work: workdir(),
-		candidate: older,
-		request: { ...request, tag: older.version },
-	});
-	expect(backfill.latest).toBe(request.tag);
-	expect(backfill.versions.at(-1)).toEqual(first.versions.at(-1));
+		preflightRelease(run(), { ...candidate, previousRelease: older.snapshot.version }),
+	).rejects.toThrow('missing');
+	await expect(preflightRelease(run(), { ...candidate, archive: older.archive })).rejects.toThrow();
+	smoke.mockRejectedValueOnce(new Error('Root failed.'));
+	await expect(preflightRelease(run(), candidate)).rejects.toThrow('Root failed');
+	publish(older);
+	await expect(preflightRelease(run(), candidate)).rejects.toThrow('disagree');
+	publish(latest);
+	await expect(preparePublication(run())).rejects.toThrow('disagree');
+});
+
+it('rejects unavailable or malformed history and mismatched automatic publication', async () => {
+	const { latest, publish, run, deploy, refs } = setup();
+	publish(latest);
+	const changed = { ...request, expectedIndex: 'c'.repeat(64) };
+	await expect(preparePublication({ ...run(), request: changed })).rejects.toThrow('pre-release');
+	const unavailable = async () => new Response(null, { status: 503 });
+	await expect(preparePublication({ ...run(), fetchSite: unavailable })).rejects.toThrow('503');
+	const first = run();
+	await preparePublication(first);
+	const live = deploy(first.work);
+	refs.length = 0;
+	await expect(preparePublication(run())).rejects.toThrow('missing');
+	refs.push({ ref: `refs/tags/${request.tag}` });
+	writeFileSync(join(live, 'versions.json'), '{}');
+	await expect(preparePublication(run())).rejects.toThrow('schema');
+	rmSync(join(live, 'versions.json'));
+	await expect(preparePublication(run())).rejects.toThrow('Missing versions.json');
+});
+
+it('checks every archive against its tag and retries without overwriting prior releases', async () => {
+	const { older, latest, publish, run, deploy, records, smoke } = setup();
+	publish(older);
+	const first = run(older.snapshot.version);
+	const original = await preparePublication(first);
+	const live = deploy(first.work);
+	publish(latest);
+	await expect(preparePublication(run(older.snapshot.version))).rejects.toThrow('disagree');
+	smoke.mockRejectedValueOnce(new Error('Broken anchor.'));
+	await expect(preparePublication(run())).rejects.toThrow('anchor');
+	records.delete('releases/assets/1');
+	await expect(preparePublication(run())).rejects.toThrow('Missing');
+	records.set('releases/assets/1', Buffer.alloc(older.archive.length));
+	await expect(preparePublication(run())).rejects.toThrow('tested asset');
+	records.set('releases/assets/1', older.archive);
+	const retry = run();
+	const index = await preparePublication(retry);
+	expect(index.versions.map((v) => v.version)).toEqual([request.tag, older.snapshot.version]);
+	expect(readFileSync(join(live, 'versions.json'))).toEqual(metadataBytes(original));
+	deploy(retry.work);
+	expect(await preparePublication(run(older.snapshot.version))).toEqual(index);
 });

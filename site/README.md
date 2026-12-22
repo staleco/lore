@@ -98,8 +98,8 @@ node scripts/docs/assemble-site.ts assemble --previous "$work/first/versions.jso
 `version`, `commit` and manifest `sha256` per entry. Releases sort newest first by semantic version.
 Only `next` may change in place, and it never becomes `latest`. The output contains each version's
 files, `.nojekyll` and HTML copies from the newest release at unversioned paths. These copies
-preserve deep links and load assets from the versioned directory. Snapshot manifests stay outside
-the public tree.
+preserve deep links and load assets from the versioned directory. For previews, `next/paths.json`
+lists the public files needed to restore `next/`. Snapshot manifests stay outside the public tree.
 
 Exit codes: `0` success, `2` invalid arguments, `1` verification or filesystem failure. Treat
 interrupted output as incomplete and retry into a fresh directory. See
@@ -116,8 +116,8 @@ and verifies file digests before writing. Generic tar archives are not interchan
 
 Before publishing, Release verifies that archive alongside all retained snapshots using the
 [same assembly checks as Pages](../scripts/docs/publication/prepare.ts). The automatic
-[publication helper](../scripts/docs/publish-site.ts) reads the requested release and protected
-checkpoint. It restores one archive at a time and smoke-tests the assembled root and each version
+[publication helper](../scripts/docs/publish-site.ts) compares stable tags with the live index,
+restores one verified release archive at a time and smoke-tests the root and each version
 independently. The [live check](../scripts/docs/publication/live.ts) verifies the deployed index,
-root and release page before promotion. Follow the [Pages guide](../docs/guides/github-pages.md) for
-deployment inputs, preview retention and recovery. Neither helper deploys the site directly.
+root and release page. Follow the [Pages guide](../docs/guides/github-pages.md) for deployment
+inputs, preview retention and recovery. Neither helper deploys the site directly.

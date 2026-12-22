@@ -15,6 +15,9 @@ published release pointing to missing documentation.
 
 ## Decision
 
+[ADR 0023](0023-pages-history.md) replaces the initial marker and checkpoint promotion described
+below with verification against release tags, GitHub Release assets and the live Pages index.
+
 The reviewed, manual **Release** dispatch authorizes both publication steps. This amends the
 separate Pages dispatch in ADRs [0015](0015-astro-docs-site.md) and
 [0021](0021-versioned-documentation.md). Before pushing, verify the local candidate archive with the

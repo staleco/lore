@@ -3,7 +3,7 @@ import { isRecord, MAX_METADATA_BYTES, sha256 } from '../snapshots/manifest.ts';
 import { checkPackage, releaseAsset, releaseProof } from '../snapshots/provenance.ts';
 import { isReleaseTag } from '../snapshots/versions.ts';
 
-type Get = (path: string, binary?: boolean) => Promise<Buffer>;
+export type Get = (path: string, binary?: boolean) => Promise<Buffer>;
 
 /** Bound both API downloads and unauthenticated requests to the deployed site. */
 export async function boundedBody(response: Response, limit: number): Promise<Buffer> {
@@ -56,6 +56,23 @@ async function json(get: Get, path: string): Promise<unknown> {
 	return JSON.parse((await get(path)).toString('utf8'));
 }
 
+/** Include tags even when an interrupted release has no downloadable asset yet. */
+export async function stableTags(get: Get): Promise<Set<string>> {
+	const refs = await json(get, 'git/matching-refs/tags/v');
+	if (!Array.isArray(refs)) throw new Error('Invalid release tag inventory.');
+	const tags = new Set<string>();
+	for (const item of refs) {
+		if (!isRecord(item) || typeof item.ref !== 'string' || !item.ref.startsWith('refs/tags/v')) {
+			throw new Error('Invalid tag reference.');
+		}
+		const version = item.ref.slice('refs/tags/'.length);
+		if (!isReleaseTag(version)) continue;
+		if (tags.has(version)) throw new Error('Duplicate release tag.');
+		tags.add(version);
+	}
+	return tags;
+}
+
 /** Resolve a protected tag without checking out or executing the tagged code. */
 export async function resolveRelease(get: Get, version: string, base: string) {
 	releaseAsset(version);
@@ -94,7 +111,7 @@ export async function publishedRelease(get: Get, version: string) {
 	return release;
 }
 
-export async function downloadRelease(get: Get, version: string, digest?: string): Promise<Buffer> {
+export async function downloadRelease(get: Get, version: string, digest: string): Promise<Buffer> {
 	const name = releaseAsset(version);
 	const release = await publishedRelease(get, version);
 	if (!Array.isArray(release.assets)) throw new Error('Missing release assets.');
@@ -114,7 +131,7 @@ export async function downloadRelease(get: Get, version: string, digest?: string
 		throw new Error('Missing or invalid release asset.');
 	}
 	const bytes = await get(`releases/assets/${asset.id}`, true);
-	if (bytes.length !== asset.size || (digest && sha256(bytes) !== digest)) {
+	if (bytes.length !== asset.size || sha256(bytes) !== digest) {
 		throw new Error('Release archive does not match the tested asset.');
 	}
 	return bytes;
