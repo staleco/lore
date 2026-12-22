@@ -4,13 +4,17 @@ import { MAX_ARCHIVE } from '../snapshots/archive.ts';
 import { MAX_SNAPSHOTS, readPrevious, type VersionIndex } from '../snapshots/assemble.ts';
 import { entries, freshOutput, localPath, readBytes, writeNew } from '../snapshots/files.ts';
 import { metadataBytes, type Snapshot } from '../snapshots/manifest.ts';
-import { isReleaseTag } from '../snapshots/versions.ts';
+import { isReleaseTag, newestFirst } from '../snapshots/versions.ts';
 
 export interface Request {
 	readonly tag: string;
 	readonly base: string;
 	readonly refresh: boolean;
 	readonly publish: boolean;
+	/** Only a pre-release check must advance from the exact last shipped version. */
+	readonly previousRelease?: string;
+	/** The reusable Pages workflow must reproduce the preflight result. */
+	readonly expectedIndex?: string;
 }
 
 function flag(value: string | undefined): boolean {
@@ -28,7 +32,13 @@ export function publicationRequest(env: NodeJS.ProcessEnv): Request {
 	if (publish && (env.DOCS_READY !== 'true' || env.GITHUB_RUN_ATTEMPT !== '1')) {
 		throw new Error('Live publication requires recovery approval and a fresh dispatch.');
 	}
-	return { tag, base, refresh: flag(env.REFRESH_PREVIEW), publish };
+	const refresh = flag(env.REFRESH_PREVIEW);
+	const expectedIndex = env.EXPECTED_INDEX;
+	if (!expectedIndex) return { tag, base, refresh, publish };
+	if (refresh || !/^[a-f0-9]{64}$/.test(expectedIndex)) {
+		throw new Error('Expected a verified release index without preview refresh.');
+	}
+	return { tag, base, refresh, publish, expectedIndex };
 }
 
 interface Checkpoint {
@@ -98,6 +108,16 @@ export function planPublication(state: string, request: Request, candidate: Snap
 	const live = published(join(root, 'live'), request.base);
 	const path = join(root, 'pending');
 	const pending = lstatSync(path, { throwIfNoEntry: false }) ? checkpoint(path) : undefined;
+	if (request.previousRelease !== undefined) {
+		const previous = live?.index.latest ?? 'v0.0.0';
+		if (
+			pending ||
+			request.previousRelease !== previous ||
+			newestFirst(request.tag, previous) >= 0
+		) {
+			throw new Error('Resolve pending or missing documentation before advancing the release.');
+		}
+	}
 	if (pending && (pending.tag !== request.tag || request.refresh)) {
 		throw new Error('Retry the pending tag without refreshing the preview.');
 	}

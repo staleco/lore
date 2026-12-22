@@ -1,6 +1,23 @@
 name: Publish Lore docs
 
 on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      base:
+        type: string
+        required: true
+      expected_index:
+        type: string
+        required: true
+      dry_run:
+        type: boolean
+        default: true
+      refresh_preview:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       tag:
@@ -26,8 +43,12 @@ on:
 permissions: {}
 
 concurrency:
-  group: github-pages
+  # Release already owns github-pages. A nested call must not wait for its own caller.
+  group: ${{ inputs.expected_index && format('release-pages-{0}', github.run_id) || 'github-pages' }}
   cancel-in-progress: false
+
+env:
+  DOCS_URL: ${{ vars.LORE_DOCS_URL || format('https://{0}.github.io/lore/', github.repository_owner) }}
 
 jobs:
   package:
@@ -39,12 +60,16 @@ jobs:
     outputs:
       state: ${{ steps.state.outputs.commit }}
       publish: ${{ steps.verify.outputs.publish }}
+      index: ${{ steps.verify.outputs.index }}
+      root: ${{ steps.verify.outputs.root }}
+      release: ${{ steps.verify.outputs.release }}
     env:
       DOCS_TAG: ${{ inputs.tag }}
       ASTRO_BASE: ${{ inputs.base }}
       REFRESH_PREVIEW: ${{ inputs.refresh_preview }}
       DRY_RUN: ${{ inputs.dry_run }}
       DOCS_READY: ${{ vars.LORE_DOCS_READY }}
+      EXPECTED_INDEX: ${{ inputs.expected_index }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -141,8 +166,30 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
+  verify-live:
+    needs: [package, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          pnpm: 'false'
+      - name: Verify live versions.json, root and release homepage
+        env:
+          DOCS_TAG: ${{ inputs.tag }}
+          ASTRO_BASE: ${{ inputs.base }}
+          INDEX_SHA: ${{ needs.package.outputs.index }}
+          ROOT_SHA: ${{ needs.package.outputs.root }}
+          RELEASE_SHA: ${{ needs.package.outputs.release }}
+        run: node scripts/docs/publication/live.ts
+
   finalize:
-    needs: [reserve, deploy]
+    needs: [reserve, verify-live]
     if: ${{ !inputs.dry_run && github.run_attempt == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -165,9 +212,10 @@ jobs:
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
             commit -m 'ci(docs): record successful Pages deployment'
           git push origin HEAD:refs/heads/docs-publication-state
+          echo "Verified and published documentation for \`$(cat live/tag)\`." >> "$GITHUB_STEP_SUMMARY"
 
   report-pending:
-    needs: [package, reserve, deploy, finalize]
+    needs: [package, reserve, deploy, verify-live, finalize]
     if: ${{ always() && !inputs.dry_run && needs.finalize.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2

@@ -1,9 +1,10 @@
 # Publish the docs site with GitHub Pages
 
 Lore's documentation site lives in [`site/`](../../site/README.md) (`@staleco/lore-site`, built with
-Astro under [ADR 0015](../decisions/0015-astro-docs-site.md)) and is published manually through
-[`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). Publication never runs
-automatically on push or merge, and requires separate approval before exposing the site. See the
+Astro under [ADR 0015](../decisions/0015-astro-docs-site.md)) and is published through
+[`.github/workflows/pages.yml`](../../.github/workflows/pages.yml). Approving a real **Release**
+also approves deployment of that release's documentation. Ordinary pushes and merges do not deploy.
+Use **Publish Lore docs** directly for verification, recovery or a reviewed preview. See the
 [GitHub Actions workflows guide](github-workflows.md) for how `docs-check.yml` and `pages.yml`
 relate to the rest of CI and release automation.
 
@@ -39,17 +40,19 @@ Complete these one-time checks in GitHub before the first publish:
    Environments → github-pages**).
 5. Set the repository variable `LORE_DOCS_URL` before cutting releases if the default
    `https://<owner>.github.io/lore/` is incorrect. Use the canonical HTTPS URL with `/lore/` or `/`
-   and no credentials, query or fragment. The release notes and snapshot use this same URL.
+   and no credentials, query or fragment. The release notes and snapshot use this same URL. The
+   runner must be able to read it without authentication, redirects or content rewriting.
 6. Protect `main`, release tags and a dedicated `docs-publication-state` branch. Restrict tag
    creation to the reviewed release process. Prevent tag changes, branch deletion and force pushes.
    Allow the authorized Actions writer to fast-forward the state branch. The annotation is trusted
    because the tag is protected; a checksum alone cannot prove who produced a release.
 7. With separate authorization, provision the state branch with only `live/initial` containing the
    chosen base (`/lore` or `/`) and one newline. Use this marker **only before the first versioned
-   deployment**. Never recreate it to bypass missing history. A base change requires a migration.
+   deployment**. Release dry runs also require this branch. Never recreate it to bypass missing
+   history. A base change requires a migration.
 8. Keep `LORE_DOCS_READY` unset until the [recovery exercise](#recovery-exercise) and rollout checks
    are reviewed. Setting this repository variable to `true` enables real releases and Pages
-   dispatches. Each still needs separate approval.
+   dispatches. Review the site before approving a release or a standalone deployment.
 
 ## Preview and check locally
 
@@ -100,25 +103,34 @@ pnpm run docs:smoke
 
 ## Publish from GitHub Actions
 
+The [Release workflow](github-workflows.md#cut-a-release) first assembles the local archive with all
+retained snapshots and the saved preview. It checks the root and every mount before pushing the tag.
+Pending deployments or a mismatch between the last published version and the pre-bump manifest block
+the release. A successful GitHub Release calls Pages with the verified tag, base and index digest.
+No second dispatch is needed.
+
+For a manual check, retry or preview:
+
 1. Open **Actions → Publish Lore docs → Run workflow** on `main`. Enter the exact `tag` of a
-   published stable GitHub Release and the configured `base`. The historical `v0.1.0` tag predates
-   the new proof format and needs the
-   [backfill](../plans/versioned-documentation.md#5-backfill-and-verify).
+   published stable GitHub Release and the configured `base`.
 2. Keep `dry_run: true`. Set `refresh_preview: true` only to build a reviewed `main` revision for
    `next/`. Otherwise retain the previous preview, if any. Review the checked routes, commit,
    version and base. A dry run uploads nothing and cannot change state.
 3. After explicit approval, confirm `main` still points at the reviewed revision and use the same
-   inputs with `dry_run: false`. Check all four jobs and the resulting permanent URL. Verify deep
+   inputs with `dry_run: false`. Check the workflow and the resulting permanent URL. Verify deep
    links, version switching, source links and assets against the deployed site.
 
 `package` uses read-only repository access. It compares the annotated tag target to the tested
 commit, reads both manifests at that commit and checks the GitHub Release asset against the tag's
 archive and inventory digests. It restores every prior release using the protected index, verifies
-the preview and smoke-tests the assembled root and each version separately. Only live runs upload
-the Pages artifact and a separate short-lived checkpoint for the state writer.
+the preview and smoke-tests the assembled root and each version separately. An automatic deployment
+must reproduce the pre-release index and select the new release as latest. Only live runs upload the
+Pages artifact and a separate short-lived checkpoint for the state writer.
 
 `reserve` records `pending/` on the state branch before `deploy` can use the `github-pages`
-environment. Only `deploy` receives Pages and OIDC write access. On success, `finalize` promotes
+environment. Only `deploy` receives Pages and OIDC write access. After deployment, `verify-live`
+compares the served `versions.json`, root page and requested version's homepage with their verified
+digests. It retries briefly for cache propagation. Only on success does `finalize` promote
 `pending/` to `live/`. Each checkpoint contains `tag`, `versions.json` and, if present, the exact
 `next.tar.gz` preview. Only the two state jobs have repository write access. They compare the
 expected branch tip and use fast-forward pushes. Runs share the `github-pages` concurrency group.
@@ -141,8 +153,9 @@ validation leaves the previous index intact and that a retry needs no new releas
   present, use its tag and `refresh_preview: false`. Start a **new** dispatch, dry run first. The
   workflow rejects a different tag, a refreshed preview or changed history. It reproduces the
   reserved index and preview, then retries deployment and promotion.
-- **After deployment but before promotion:** the new site may already be visible. Retry the same
-  checkpoint. Do not publish another candidate or assume the previous site is still live.
+- **After deployment but before promotion:** the new site may already be visible. If live checks
+  failed, check the configured URL, access and caches. Retry the same checkpoint. Do not publish
+  another candidate or assume the previous site is still live.
 - **Missing or corrupt history:** stop. Restore the exact release asset or protected checkpoint from
   trusted storage and verify the recorded digests. If the original bytes are unavailable, leave the
   last successful site in place.

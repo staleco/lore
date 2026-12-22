@@ -4,7 +4,7 @@ import { MAX_ARCHIVE, packSnapshot, unpackSnapshot } from '../snapshots/archive.
 import { assembleSite, type VersionIndex } from '../snapshots/assemble.ts';
 import { createSnapshot } from '../snapshots/create.ts';
 import { MAX_FILES, MAX_SITE_BYTES, readBytes } from '../snapshots/files.ts';
-import { metadataBytes, type Snapshot } from '../snapshots/manifest.ts';
+import { metadataBytes, sha256, type Snapshot } from '../snapshots/manifest.ts';
 import { snapshotBase } from '../snapshots/versions.ts';
 import { type Plan, planPublication, type Request, stageCheckpoint } from './state.ts';
 
@@ -16,6 +16,20 @@ interface Options {
 	readonly previewBuild?: { dist: string; commit: string };
 	readonly download: (version: string) => Promise<Buffer>;
 	readonly smoke: (dist: string, base: string) => Promise<void>;
+}
+
+/** Exercise the real assembly path before the candidate exists on GitHub. */
+export function preflightRelease(
+	options: Omit<Options, 'request' | 'previewBuild'>,
+	archive: Buffer,
+	previousRelease: string,
+): Promise<VersionIndex> {
+	const { version: tag, base } = options.candidate;
+	return preparePublication({
+		...options,
+		request: { tag, base, refresh: false, publish: false, previousRelease },
+		download: async (version) => (version === tag ? archive : options.download(version)),
+	});
 }
 
 /** Crawl each mount separately so the root crawl's page budget cannot skip historical sites. */
@@ -73,6 +87,12 @@ export async function preparePublication(options: Options): Promise<VersionIndex
 	if (preview) snapshots.push(join(work, 'next'));
 	const pages = join(work, 'pages');
 	const index = assembleSite({ snapshots, previous: plan.previous, output: pages });
+	if (
+		request.expectedIndex &&
+		(request.tag !== index.latest || sha256(metadataBytes(index)) !== request.expectedIndex)
+	) {
+		throw new Error('Publication differs from the pre-release check.');
+	}
 	if (plan.pending && !metadataBytes(index).equals(metadataBytes(plan.pending))) {
 		throw new Error('Retry does not reproduce the pending index.');
 	}

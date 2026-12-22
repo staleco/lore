@@ -9,10 +9,10 @@ status: accepted
 
 ## Context
 
-In `v0.1.0`, `lore init` initializes only the private registry. The
-[development reference](../reference/cli.md#project-initialization) also describes project
-scaffolding and `--registry-only`. Both checkouts report `0.1.0` until the next version bump.
-Publishing `main` with a version badge can therefore give users instructions their CLI cannot run.
+In the withdrawn `v0.1.0` build, `lore init` initialized only the private registry. The
+[development reference](../reference/cli.md#project-initialization) also described project
+scaffolding and `--registry-only`. Both checkouts reported `0.1.0`. Publishing `main` with a version
+badge can therefore give users instructions their CLI cannot run.
 
 [ADR 0007](0007-releases.md) makes the root [manifest](../../package.json) authoritative for Lore's
 version. [ADR 0015](0015-astro-docs-site.md) specifies a manual Pages build from `main`. This
@@ -20,6 +20,9 @@ decision changes which revision supplies published documentation while retaining
 allowlist and explicit publication approval.
 
 ## Decision
+
+[ADR 0022](0022-release-pages.md) amends step 3 below: the reviewed release dispatch now includes
+Pages publication. The withdrawn tag is no longer a backfill target.
 
 Publish a permanent documentation snapshot alongside each Lore release, including patch releases.
 Use the same version as the software. Keep one working copy of Markdown in [docs](../README.md) and
@@ -67,13 +70,12 @@ changes. Mark experimental, unreleased and planned work explicitly. An accepted 
 ## Consequences and verification
 
 The Pages artifact grows with each release. Preserve verified snapshots for reuse so routine
-publication does not require rebuilding every historical toolchain. Backfill `v0.1.0` from its tag,
-never from today's working tree.
+publication does not require rebuilding every historical toolchain. Backfill only from verified
+release material, never from today's working tree.
 
-Before rollout, verify that the `v0.1.0` snapshot describes registry-only initialization and that
-the development preview documents scaffolding. Check version switching, deep links, assets and
-source links under both `/lore` and `/`. Reject a tag mismatch or missing prior snapshot before
-deployment.
+Before rollout, verify that each snapshot describes its own CLI. Check version switching, deep
+links, assets and source links under both `/lore` and `/`. Reject a tag mismatch or missing prior
+snapshot before deployment.
 
 If publication fails after the software ships, report the docs as pending, keep the last successful
 site available and retry from the same tag. Verify that a retry preserves older URLs and does not

@@ -10,9 +10,10 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { preparePublication } from '../../scripts/docs/publication/prepare.ts';
+import { preflightRelease, preparePublication } from '../../scripts/docs/publication/prepare.ts';
 import { planPublication, publicationRequest } from '../../scripts/docs/publication/state.ts';
 import { packSnapshot } from '../../scripts/docs/snapshots/archive.ts';
+import { metadataBytes, sha256 } from '../../scripts/docs/snapshots/manifest.ts';
 import { buildSnapshot } from './docs-fixtures.ts';
 
 const request = { tag: 'v0.3.0', base: '/lore', refresh: false, publish: true };
@@ -84,6 +85,8 @@ it('requires a fresh main dispatch, explicit booleans and recovery evidence for 
 		{ DRY_RUN: '' },
 		{ ASTRO_BASE: '/other' },
 		{ GITHUB_RUN_ATTEMPT: '2' },
+		{ EXPECTED_INDEX: 'missing' },
+		{ EXPECTED_INDEX: 'a'.repeat(64), REFRESH_PREVIEW: 'true' },
 	]) {
 		expect(() => publicationRequest({ ...ready, ...change })).toThrow();
 	}
@@ -97,6 +100,52 @@ it('checks root and snapshot mounts on dry runs without staging a state update',
 	expect(options.smoke).toHaveBeenCalledWith(join(options.work, 'pages/v0.3.0'), '/lore/v0.3.0');
 	expect(existsSync(join(options.work, 'checkpoint'))).toBe(false);
 	expect(existsSync(pending)).toBe(false);
+});
+
+it('checks the local archive against history before shipping and reproduces the published index', async () => {
+	const { options, older, downloads, preview } = setup();
+	const archive = await options.download(request.tag);
+	downloads.delete(request.tag);
+	const first = { ...options, candidate: older };
+	await preflightRelease(first, await options.download(older.version), 'v0.0.0');
+	expect(existsSync(join(first.work, 'checkpoint'))).toBe(false);
+	const work = workdir();
+	await preparePublication({
+		...first,
+		work,
+		request: { ...request, tag: older.version, refresh: true },
+		previewBuild: { dist: preview.dist, commit: preview.snapshot.commit },
+	});
+	promote(join(work, 'checkpoint'));
+	const candidate = { ...options, work: workdir() };
+	const index = await preflightRelease(candidate, archive, older.version);
+	expect(index.latest).toBe(request.tag);
+	expect(index.versions.map((item) => item.version)).toEqual([request.tag, older.version, 'next']);
+	expect(existsSync(join(candidate.work, 'checkpoint'))).toBe(false);
+	downloads.set(request.tag, archive);
+	const automatic = { ...request, expectedIndex: sha256(metadataBytes(index)) };
+	const published = await preparePublication({ ...options, request: automatic, work: workdir() });
+	expect(published).toEqual(index);
+});
+
+it('rejects changed history between release and deployment before staging a checkpoint', async () => {
+	const { options } = setup();
+	const changed = { ...request, expectedIndex: 'c'.repeat(64) };
+	await expect(preparePublication({ ...options, request: changed })).rejects.toThrow('pre-release');
+	expect(existsSync(join(options.work, 'checkpoint'))).toBe(false);
+});
+
+it('blocks a release on missing prior docs, a bad archive or a failed root check', async () => {
+	const { options, older } = setup();
+	const archive = await options.download(request.tag);
+	const check = (bytes: Buffer, previous = 'v0.0.0') =>
+		preflightRelease({ ...options, work: workdir() }, bytes, previous);
+	await expect(check(archive, older.version)).rejects.toThrow('missing');
+	await expect(check(await options.download(older.version))).rejects.toThrow();
+	options.smoke.mockRejectedValueOnce(new Error('Root failed.'));
+	await expect(check(archive)).rejects.toThrow('Root failed');
+	expect(existsSync(pending)).toBe(false);
+	expect(readFileSync(join(live, 'initial'), 'utf8')).toBe('/lore\n');
 });
 
 it('cannot bootstrap from missing or malformed history, or a different base', async () => {
@@ -140,6 +189,13 @@ it('locks a failed deployment to the same release and saved preview until succes
 		previewBuild: { dist: preview.dist, commit: preview.snapshot.commit },
 	});
 	renameSync(join(options.work, 'checkpoint'), pending);
+	await expect(
+		preflightRelease(
+			{ ...options, work: workdir() },
+			await options.download(request.tag),
+			'v0.0.0',
+		),
+	).rejects.toThrow('pending');
 	expect(() => planPublication(state, { ...request, tag: older.version }, older)).toThrow(
 		'pending',
 	);

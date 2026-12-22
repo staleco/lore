@@ -1,7 +1,7 @@
 # Client compatibility
 
-**Pre-1.0 (`v0.1.0`). No client has verified support.** A configuration reader, synthetic host or
-successful MCP probe cannot establish how a running client routes sessions.
+**Pre-1.0. No client has verified support.** A configuration reader, synthetic host or successful
+MCP probe cannot establish how a running client routes sessions.
 
 ## Current evidence
 

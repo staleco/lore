@@ -4,7 +4,8 @@ import { checkPackage, releaseAsset, releaseProof } from '../snapshots/provenanc
 
 type Get = (path: string, binary?: boolean) => Promise<Buffer>;
 
-async function boundedBody(response: Response, limit: number): Promise<Buffer> {
+/** Bound both API downloads and unauthenticated requests to the deployed site. */
+export async function boundedBody(response: Response, limit: number): Promise<Buffer> {
 	if (!response.ok || !response.body) throw new Error(`GitHub HTTP ${response.status}.`);
 	const reader = response.body.getReader();
 	const chunks: Uint8Array[] = [];

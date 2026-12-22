@@ -54,27 +54,28 @@ against the release candidate before tagging.
 
 Before rollout, verify the selector in a browser on an assembled site at `/` and `/lore`. Check
 keyboard use, small screens, both themes, the older-release notice and the static fallback without
-JavaScript. The `v0.1.0` backfill needs the navigation controls alongside its original content.
+JavaScript.
 
 ## 4. Connect release and publication
 
-**Implemented locally:** the [release workflow](../../.github/workflows/release.yml) tests the
-bumped commit before tagging, pins the manifest and archive digests in the tag and links the
-permanent snapshot in release notes. The [Pages workflow](../../.github/workflows/pages.yml)
-verifies that commit and the retained history, then checks the assembled site. Both workflows
-default to dry runs. The [archive](../../tests/ci/docs-archive.test.ts),
-[provenance](../../tests/ci/docs-provenance.test.ts) and
-[recovery](../../tests/ci/docs-publication.test.ts) tests use synthetic data.
+**Implemented locally:** under [ADR 0022](../decisions/0022-release-pages.md), the
+[release workflow](../../.github/workflows/release.yml) checks the full site before tagging, pins
+the manifest and archive digests in the tag and links the permanent snapshot in release notes. It
+then calls the [Pages workflow](../../.github/workflows/pages.yml) to reproduce the verified index,
+deploy and check the live site. Standalone dispatches default to dry runs. The
+[live verification](../../tests/ci/docs-live.test.ts),
+[archive](../../tests/ci/docs-archive.test.ts), [provenance](../../tests/ci/docs-provenance.test.ts)
+and [recovery](../../tests/ci/docs-publication.test.ts) tests use synthetic data.
 
 **Before activation:** verify the actual candidate build, archive and release notes. Rehearse
 failure and retry under the [publication guide](../guides/github-pages.md#recovery-exercise).
 Confirm the last successful deployment stays available on failure and that an identical retry
-preserves existing URLs. Live verification and the historical backfill are outstanding.
+preserves existing URLs. Live verification is outstanding.
 
-## 5. Backfill and verify
+## 5. Verify the first deployment
 
-The `v0.1.0` tag predates the version-aware builder. Use its original pages, Markdown and assets
-with reviewed packaging adjustments for versioned paths and source links. Verify that `lore init`
-only initializes the registry there, while the development preview describes project scaffolding.
-Check a historical deep link, switching back to the latest version and the release notes link.
-Record live evidence after an explicitly authorized deployment.
+Confirm the protected state has no prior or pending deployment before initializing it. The withdrawn
+tag has no backfill requirement. If a checkpoint already references it, stop and follow the
+[recovery guide](../guides/github-pages.md#retry-a-pending-release). Verify the release notes link,
+root and versioned URL after an authorized deployment. Check historical deep links and switching
+back to the latest version when the next release ships.

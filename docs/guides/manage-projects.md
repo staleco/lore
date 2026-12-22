@@ -55,16 +55,11 @@ finish with the same [two-project check](#check-both-projects).
 
 ## Register once
 
-Start with Project 1. Run `lore init` **inside the documentation owner**, once per project. On the
-development checkout, this creates a missing `lore.config.json`, the default `docs/` folder and your
-private registry. It uses the exact current directory and preserves existing files. For a custom
-`docsRoot`, create the configured directory yourself. To prepare only the registry, use
-`lore init --registry-only` from anywhere.
-
-**Using the `v0.1.0` release tag?** Its `lore init` only prepares the registry. Follow the
-[manual project file steps](registry-design.md#create-the-project-files) for both projects, run
-`lore init` once and continue with the `project add` commands. The development checkout can also
-report `0.1.0`; check which checkout you installed.
+Start with Project 1. Run `lore init` **inside the documentation owner**, once per project. This
+creates a missing `lore.config.json`, the default `docs/` folder and your private registry. It uses
+the exact current directory and preserves existing files. For a custom `docsRoot`, create the
+configured directory yourself. To prepare only the registry, use `lore init --registry-only` from
+anywhere.
 
 ```sh
 cd "$HOME/Code/project-1/documentation" && lore init

@@ -114,7 +114,10 @@ inventory order. Names must fit a 100-byte name field and optional 155-byte dire
 reader bounds both compressed and expanded bytes, checks each header against the pinned inventory
 and verifies file digests before writing. Generic tar archives are not interchangeable.
 
-The [publication helper](../scripts/docs/publish-site.ts) reads the requested release and protected
+Before publishing, Release verifies that archive alongside all retained snapshots using the
+[same assembly checks as Pages](../scripts/docs/publication/prepare.ts). The automatic
+[publication helper](../scripts/docs/publish-site.ts) reads the requested release and protected
 checkpoint. It restores one archive at a time and smoke-tests the assembled root and each version
-independently. Follow the [Pages guide](../docs/guides/github-pages.md) for deployment inputs,
-preview retention and recovery. Neither helper deploys the site directly.
+independently. The [live check](../scripts/docs/publication/live.ts) verifies the deployed index,
+root and release page before promotion. Follow the [Pages guide](../docs/guides/github-pages.md) for
+deployment inputs, preview retention and recovery. Neither helper deploys the site directly.

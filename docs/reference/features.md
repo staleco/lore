@@ -1,8 +1,7 @@
 # Features map
 
-**Latest local release: `v0.1.0`.** This map also covers the development checkout and
-[planned work](../plans/personal-mvp.md). Both the tag and a newer checkout can report `0.1.0`.
-Check the [CLI differences](#cli-and-per-user-setup) before following setup examples.
+This map covers the documented checkout and [planned work](../plans/personal-mvp.md). Use
+`lore --help` to see which commands your installation supports.
 
 ## Status legend
 
@@ -47,13 +46,8 @@ JSON-RPC 2.0 with an 8 MiB per-frame cap.
 
 ## CLI and per-user setup
 
-**Available since `v0.1.0`:** `lore init` initializes the private registry. On that tag, it does
-only that. [Create project files manually](../guides/registry-design.md#create-the-project-files)
-before registering a project.
-
-**Unreleased:** [project initialization](cli.md#project-initialization) also creates a missing
+[Project initialization](cli.md#project-initialization) prepares the registry and creates a missing
 `lore.config.json` and default `docs/` directory. Use `init --registry-only` to skip project files.
-The table below describes the checkout, including [other unreleased commands](cli.md#commands).
 
 | Capability                                  | Status              | Summary                                                                                                                                                                                                                                                                                           | Source of truth                                                                                                                                                                                         |
 | ------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -107,7 +101,7 @@ pnpm toolchains.
 | --------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Open-core Apache-2.0 repository                     | Implemented (local) | License the entire local core under Apache-2.0 with Stale Co. attribution in `NOTICE` and commercial/hosted offerings kept in separate repositories.                                                                              | [ADR 0012](../decisions/0012-open-core-licensing.md), [LICENSE](../../LICENSE)                                                                    |
 | Private local-checkout package boundary             | Implemented (local) | Keep `@staleco/lore` `"private": true` with zero runtime dependencies and automated repository boundary checks.                                                                                                                   | [ADR 0007](../decisions/0007-releases.md), [overview](../architecture/overview.md)                                                                |
-| Astro documentation site and Pages workflow         | Implemented (local) | Astro static site (`site/`) rendering flagship Figma pages and allowlisted `docs/**/*.md` with manual GitHub Pages publishing (publication requires separate approval).                                                           | [GitHub Pages guide](../guides/github-pages.md), [ADR 0015](../decisions/0015-astro-docs-site.md)                                                 |
+| Astro documentation site and Pages workflow         | Implemented (local) | Verify the complete versioned site before publishing a release, then deploy its snapshot automatically and verify the live pages.                                                                                                 | [GitHub Pages guide](../guides/github-pages.md), [ADR 0022](../decisions/0022-release-pages.md)                                                   |
 | GHCR multi-arch container image                     | Proposed            | Non-root `node:24-slim` OCI image (`linux/amd64`, `linux/arm64`) with read-only defaults, SBOM/SLSA provenance and CI smoke tests; publication awaits acceptance.                                                                 | [ADR 0013](../decisions/0013-container-distribution.md), [Dockerfile](../../Dockerfile)                                                           |
 | Public package distribution and 1.0.0 stabilization | Planned / deferred  | Stabilize CLI, registry and MCP contracts across two projects, measure performance and decide public package distribution separately. Local evidence and outstanding gates: [stabilization readiness](../plans/stabilization.md). | [Stabilization readiness](../plans/stabilization.md), [roadmap](../plans/roadmap.md#delivery-sequence), [ADR 0007](../decisions/0007-releases.md) |
 

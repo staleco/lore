@@ -74,11 +74,11 @@ under `docs/` using the shared [stylesheet](../site/src/styles/global.css) and
 [client compatibility](reference/client-compatibility.md) and
 [example policy](architecture/configuration.md#example-policy). Review site components and public
 Markdown as public content. The [Pages workflow](../.github/workflows/pages.yml) assembles verified
-release snapshots and an optional unreleased preview on manual dispatch.
+release snapshots automatically after a successful release. A manual dispatch can retry publication
+or refresh an approved unreleased preview.
 
-Publication requires separate approval. Follow the
-[GitHub Pages publishing guide](guides/github-pages.md) for repository setup, manual workflow
-dispatch, allowlist updates and troubleshooting.
+Follow the [GitHub Pages publishing guide](guides/github-pages.md) for repository setup, manual
+workflow dispatch, allowlist updates and troubleshooting.
 
 Use relative Markdown links and examples invented for Lore. Keep architecture descriptions aligned
 with implementation, labeling designs that are still targets. Record rationale in decisions, planned

@@ -2,8 +2,8 @@
 
 Follow [ADR 0007](../../docs/decisions/0007-releases.md). The private [manifest](../../package.json)
 owns Lore's version (`0.0.0` marked the initial unreleased baseline; releases are tracked in
-[`CHANGELOG.md`](../../CHANGELOG.md), starting with `v0.1.0` local pre-1.0). The
-[roadmap](../../docs/plans/roadmap.md) describes intended milestones, not a release history.
+[`CHANGELOG.md`](../../CHANGELOG.md)). The [roadmap](../../docs/plans/roadmap.md) describes intended
+milestones, not a release history.
 
 ## For an approved release preparation
 
@@ -20,7 +20,9 @@ owns Lore's version (`0.0.0` marked the initial unreleased baseline; releases ar
    than adding hand-written notes during feature work. Cut releases manually via
    [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (`workflow_dispatch` only;
    `dry_run: true` by default and runnable on any branch, while `dry_run: false` requires `main`) or
-   local `cz bump` after review. Multi-arch GHCR container images are published via
+   local `cz bump` for preparation only. A real Release run verifies the assembled site and
+   automatically deploys Pages under [ADR 0022](../../docs/decisions/0022-release-pages.md).
+   Multi-arch GHCR container images are published via
    [`.github/workflows/docker-publish.yml`](../../.github/workflows/docker-publish.yml)
    (`release: published` and manual `workflow_dispatch` with `dry_run: true` by default; releases
    created by `release.yml` via `GITHUB_TOKEN` require manual dispatch to publish images) per

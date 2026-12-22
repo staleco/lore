@@ -1,14 +1,13 @@
 # Implementation roadmap
 
-**Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (`v0.1.0`, local
-pre-1.0).** The [CLI](../reference/cli.md#registry-commands) registers a policy and links multiple
-checkouts in one update. Developers can [search and read](../reference/cli.md#document-commands)
-directly from linked checkouts. The [OpenCode plugin](#opencode-first) has passed single-project,
-concurrent read, second-checkout/fresh-restart, dual-consent write/edit and live restoration checks
-(MVP 3N, 6A and 6B); remaining Level 5 live isolation items (in-flight closure cutoff, host history
-isolation and stronger OS sandboxing) remain
-[delayed until upgraded hardware](#after-a-mac-upgrade). The version targets below describe the
-longer release plan. No milestone automatically switches a client.
+**Current milestone: [personal MVP 2](personal-mvp.md) — project onboarding (local pre-1.0).** The
+[CLI](../reference/cli.md#registry-commands) registers a policy and links multiple checkouts in one
+update. Developers can [search and read](../reference/cli.md#document-commands) directly from linked
+checkouts. The [OpenCode plugin](#opencode-first) has passed single-project, concurrent read,
+second-checkout/fresh-restart, dual-consent write/edit and live restoration checks (MVP 3N, 6A and
+6B); remaining Level 5 live isolation items (in-flight closure cutoff, host history isolation and
+stronger OS sandboxing) remain [delayed until upgraded hardware](#after-a-mac-upgrade). The version
+targets below describe the longer release plan. No milestone automatically switches a client.
 
 ## Delivery sequence
 
@@ -47,8 +46,9 @@ publication decision under [ADR 0007](../decisions/0007-releases.md).
 [delivery plan](versioned-documentation.md) now covers version-aware builds,
 [local snapshot assembly](../../site/README.md#retain-and-assemble-local-snapshots) and
 [version selection](../../site/README.md#switch-versions). Release assets, provenance checks and
-manual [Pages publication](../guides/github-pages.md) are implemented locally. Workflow activation,
-the `v0.1.0` backfill and live verification remain outstanding.
+automatic [Pages publication](../guides/github-pages.md) after a reviewed release are implemented
+locally under [ADR 0022](../decisions/0022-release-pages.md). Workflow activation and live
+verification remain outstanding.
 
 ## Extraction and diagnostics
 

@@ -31,9 +31,8 @@ installer doesn't edit shell settings. For a missing link,
 
 ## Missing files or permissions
 
-- **`lore init` didn't create project files:** the tagged `v0.1.0` release only initializes
-  `projects.json`. [Create the policy and docs](registry-design.md#create-the-project-files). On the
-  development checkout check `pwd` and whether you used `--registry-only`.
+- **`lore init` didn't create project files:** check `pwd` and whether you used `--registry-only`.
+  You can also [create the policy and docs manually](registry-design.md#create-the-project-files).
 - **Missing or empty registry:** run `echo "${XDG_CONFIG_HOME:-$HOME/.config}/lore"` in each
   terminal. Confirm both use the same directory before creating anything.
 - **Unsafe registry:**

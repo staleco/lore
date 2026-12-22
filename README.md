@@ -12,7 +12,7 @@
 
 <br>
 
-[![Version: v0.1.0](https://img.shields.io/badge/version-v0.1.0-2653d6?style=for-the-badge)](CHANGELOG.md)
+[![Release history](https://img.shields.io/badge/releases-changelog-2653d6?style=for-the-badge)](CHANGELOG.md)
 [![Node.js 24 · Zero Deps](https://img.shields.io/badge/node_24-zero_deps-1d7a52?style=for-the-badge&logo=nodedotjs&logoColor=white)](package.json)
 [![MCP 2025-06-18](https://img.shields.io/badge/MCP-2025--06--18-7a56b8?style=for-the-badge)](docs/reference/mcp-compatibility.md)
 [![Charm TUI · Go 1.26](https://img.shields.io/badge/Charm_TUI-Go_1.26-d65c8a?style=for-the-badge&logo=go&logoColor=white)](docs/guides/charm-tui.md)
@@ -112,8 +112,7 @@ Expect the path to `~/.local/bin/lore` and the package version. If your shell ca
 
 Already have several repositories? Go straight to the
 [two-project walkthrough](docs/guides/manage-projects.md) or
-[create the files by hand](docs/guides/registry-design.md). For a first read from a new folder, use
-the development checkout:
+[create the files by hand](docs/guides/registry-design.md). For a first read from a new folder:
 
 ```sh
 mkdir -p "$HOME/Code/project-1/documentation"
@@ -123,10 +122,6 @@ cd "$HOME/Code/project-1/documentation" && lore init
 Check that you're in `documentation/`. `lore init` creates a missing `lore.config.json`, `docs/` and
 your private registry. Review `excludedPaths` in the policy. Create `docs/hello.md` in a text editor
 with the line `Hello from Project 1`.
-
-**Tagged `v0.1.0`:** `lore init` only initializes the registry.
-[Create the project files manually](docs/guides/registry-design.md#create-the-project-files) and
-skip `lore policy check`. Both checkouts can report `0.1.0`.
 
 ### 3. Register and read
 
