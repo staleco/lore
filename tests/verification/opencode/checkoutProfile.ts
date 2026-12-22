@@ -52,6 +52,8 @@ export const MCP_FILES = [
 	'src/core/decisions/lookup.ts',
 	'src/core/decisions/numbering.ts',
 	'src/core/documentEngine.ts',
+	'src/core/documents/anchors.ts',
+	'src/core/documents/audit.ts',
 	'src/core/documents/describe.ts',
 	'src/core/documents/discovery.ts',
 	'src/core/documents/edit.ts',
