@@ -19,14 +19,15 @@ milestones, not a release history.
 3. Keep the [changelog](../../CHANGELOG.md) Commitizen-managed ([`.cz.toml`](../../.cz.toml)) rather
    than adding hand-written notes during feature work. Cut releases manually via
    [`.github/workflows/release.yml`](../../.github/workflows/release.yml) (`workflow_dispatch` only;
-   `dry_run: true` by default and runnable on any branch, while `dry_run: false` requires `main`) or
-   local `cz bump` for preparation only. A real Release run verifies the assembled site and
-   automatically deploys Pages under [ADR 0022](../../docs/decisions/0022-release-pages.md).
-   Multi-arch GHCR container images are published via
-   [`.github/workflows/docker-publish.yml`](../../.github/workflows/docker-publish.yml)
-   (`release: published` and manual `workflow_dispatch` with `dry_run: true` by default; releases
-   created by `release.yml` via `GITHUB_TOKEN` require manual dispatch to publish images) per
-   [proposed ADR 0013](../../docs/decisions/0013-container-distribution.md). See the
+   `dry_run: true` by default on any branch) or local `cz bump` for preparation only. For a real
+   release, use the `dry_run_code` from a successful `main` dry run. Repeat the dry run if the
+   revision, increment or proposed version changes. A real Release run verifies the assembled site
+   and automatically deploys Pages under [ADR 0022](../../docs/decisions/0022-release-pages.md).
+   GHCR publication is opt-in (`publish_docker: false` by default). For independent verification or
+   retries, dispatch
+   [`.github/workflows/publish-docker.yml`](../../.github/workflows/publish-docker.yml) on `main`
+   with the published tag and `dry_run: true` first. See
+   [proposed ADR 0013](../../docs/decisions/0013-container-distribution.md) and the
    [GitHub Actions workflows guide](../../docs/guides/github-workflows.md) for how release and
    publication workflows connect. Review the generated changelog, affected references, upgrade path
    and recovery steps during release preparation. Distinguish a tested local checkout from public

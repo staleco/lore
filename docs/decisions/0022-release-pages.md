@@ -21,6 +21,11 @@ separate Pages dispatch in ADRs [0015](0015-astro-docs-site.md) and
 retained releases and preview, including the root and every mount. Require the previous release to
 match the live index. Only the unreleased baseline can start from the provisioned initial marker.
 
+After a successful dry run on `main`, show a confirmation code derived from the dispatch commit,
+selected increment and proposed version. Require a match before creating the release commit. This
+catches accidental changes without reading Actions history. The code is reproducible, so it cannot
+prove a prior run succeeded or replace review and verification during the real release.
+
 After creating the GitHub Release, call Pages directly with the exact tag, base and index digest.
 Verify the published asset against the tag and reproduce the same index before deploying. Promote
 the checkpoint only after the served index, root and release landing page match the assembled site.

@@ -1,6 +1,7 @@
 import { MAX_ARCHIVE } from '../snapshots/archive.ts';
 import { isRecord, MAX_METADATA_BYTES, sha256 } from '../snapshots/manifest.ts';
 import { checkPackage, releaseAsset, releaseProof } from '../snapshots/provenance.ts';
+import { isReleaseTag } from '../snapshots/versions.ts';
 
 type Get = (path: string, binary?: boolean) => Promise<Buffer>;
 
@@ -78,18 +79,25 @@ export async function resolveRelease(get: Get, version: string, base: string) {
 	return proof;
 }
 
-export async function downloadRelease(get: Get, version: string, digest?: string): Promise<Buffer> {
-	const name = releaseAsset(version);
+/** Check publication status independently of which release artifact the caller needs. */
+export async function publishedRelease(get: Get, version: string) {
+	if (!isReleaseTag(version)) throw new Error('Expected a stable release tag.');
 	const release = await json(get, `releases/tags/${version}`);
 	if (
 		!isRecord(release) ||
 		release.tag_name !== version ||
 		release.draft !== false ||
-		release.prerelease !== false ||
-		!Array.isArray(release.assets)
+		release.prerelease !== false
 	) {
 		throw new Error('Expected a published stable release.');
 	}
+	return release;
+}
+
+export async function downloadRelease(get: Get, version: string, digest?: string): Promise<Buffer> {
+	const name = releaseAsset(version);
+	const release = await publishedRelease(get, version);
+	if (!Array.isArray(release.assets)) throw new Error('Missing release assets.');
 	const assets = release.assets.filter((item: unknown) => isRecord(item) && item.name === name);
 	const asset: unknown = assets[0];
 	if (

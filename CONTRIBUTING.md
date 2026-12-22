@@ -92,12 +92,13 @@ Each release verifies the assembled documentation site before publication and au
 generated from commit history on version bumps rather than hand-written during ordinary work.
 Releases are triggered manually via **Actions → Release → Run workflow**
 ([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`,
-which can run on any branch; real releases require a
-[reviewed `main` revision](docs/guides/github-workflows.md#cut-a-release) and the recovery gate).
-Container images are built and published to GHCR via
-[`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) on published GitHub
-Releases or manual `workflow_dispatch` (defaulting to `dry_run: true`; releases cut via
-`release.yml` use `GITHUB_TOKEN` and do not auto-trigger downstream `on: release` workflows, so run
-**Publish Docker image** manually after cutting a release). See
+which can run on any branch). For a real release, copy the
+[dry-run confirmation code](docs/guides/github-workflows.md#cut-a-release) from a successful `main`
+run. Use the same revision and increment with the recovery gate open.
+
+For approved GHCR distribution, enable `publish_docker` on a real release or dispatch
+[Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact
+published tag. Both paths test the release commit on AMD64 and ARM64 before pushing. See
+[Docker verification and retries](docs/guides/github-workflows.md#publish-a-docker-image),
 [versioning and distribution](docs/decisions/0007-releases.md) and
 [container distribution](docs/decisions/0013-container-distribution.md).

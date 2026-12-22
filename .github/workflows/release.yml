@@ -7,6 +7,10 @@ on:
         description: Preview and verify all docs (disable to publish both the release and Pages)
         type: boolean
         default: true
+      publish_docker:
+        description: Also publish the verified release to GHCR (ignored during dry runs)
+        type: boolean
+        default: false
       increment:
         description: Semver increment (AUTO infers from Conventional Commits)
         type: choice
@@ -16,8 +20,8 @@ on:
           - PATCH
           - MINOR
           - MAJOR
-      reviewed_sha:
-        description: For a real release, main SHA reviewed for CLI/MCP examples and availability labels
+      dry_run_code:
+        description: For a real release, paste the code from a successful main dry run with the same increment
         type: string
         default: ''
 
@@ -34,6 +38,7 @@ jobs:
     timeout-minutes: 65
     outputs:
       tag: ${{ steps.candidate.outputs.tag }}
+      commit: ${{ steps.revision.outputs.commit }}
       base: ${{ steps.candidate.outputs.base }}
       index: ${{ steps.snapshot.outputs.index }}
     permissions:
@@ -48,7 +53,7 @@ jobs:
           REF: ${{ github.ref }}
           DRY_RUN: ${{ inputs.dry_run }}
           INCREMENT: ${{ inputs.increment }}
-          REVIEWED: ${{ inputs.reviewed_sha }}
+          DRY_RUN_CODE: ${{ inputs.dry_run_code }}
           READY: ${{ vars.LORE_DOCS_READY }}
         run: |
           set -euo pipefail
@@ -60,8 +65,10 @@ jobs:
               ;;
           esac
           if [[ "$DRY_RUN" != true ]]; then
-            [[ "$DRY_RUN" == false && "$REF" == refs/heads/main && "$REVIEWED" == "$GITHUB_SHA" && "$GITHUB_RUN_ATTEMPT" == 1 ]] ||
-              { echo "Release requires a fresh dispatch and reviewed main SHA." >&2; exit 1; }
+            [[ "$DRY_RUN" == false && "$REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] ||
+              { echo "Release requires a fresh dispatch from main." >&2; exit 1; }
+            [[ -n "$DRY_RUN_CODE" ]] ||
+              { echo "Run Release with dry_run enabled on main first, then paste its dry_run_code." >&2; exit 1; }
             [[ "$READY" == true ]] || { echo "Docs recovery gate is closed." >&2; exit 1; }
           fi
 
@@ -145,6 +152,14 @@ jobs:
           node scripts/release/extract-release-notes.ts --version "$NEW_VERSION" \
             --docs-url "$DOCS_URL" --out "$RUNNER_TEMP/release-notes.md"
 
+      - name: Match the candidate to the dry run
+        if: ${{ !inputs.dry_run }}
+        env:
+          INCREMENT: ${{ inputs.increment }}
+          RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
+          DRY_RUN_CODE: ${{ inputs.dry_run_code }}
+        run: node scripts/release/dry-run-code.ts verify
+
       - name: Record the exact candidate locally before testing it
         if: ${{ !inputs.dry_run }}
         id: revision
@@ -180,6 +195,13 @@ jobs:
         run: |
           mv publication-state "$PUBLICATION_STATE"
           node scripts/docs/release-candidate.ts ${{ inputs.dry_run && 'verify' || 'pack' }}
+
+      - name: Show the confirmation code for the verified dry run
+        if: ${{ inputs.dry_run && github.ref == 'refs/heads/main' }}
+        env:
+          INCREMENT: ${{ inputs.increment }}
+          RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
+        run: node scripts/release/dry-run-code.ts issue
 
       - name: Retain tested bytes for interrupted GitHub Release creation
         if: ${{ !inputs.dry_run }}
@@ -220,7 +242,7 @@ jobs:
             echo "- **Tag:** \`$TAG\`"
             echo "- **Commit:** \`$TESTED_COMMIT\`"
             echo "- **Pages:** See the automatic deployment and live verification jobs below."
-            echo "- **Next step:** Run **Actions → Publish Docker image** (\`dry_run: false\`) manually on \`main\` to publish the GHCR container image (releases created with \`GITHUB_TOKEN\` do not auto-trigger \`on: release\` workflows)."
+            echo "- **Docker requested:** ${{ inputs.publish_docker }}. For a separate run or retry, use **Publish Docker image** on \`main\` with \`$TAG\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
   pages:
@@ -235,4 +257,16 @@ jobs:
       tag: ${{ needs.release.outputs.tag }}
       base: ${{ needs.release.outputs.base }}
       expected_index: ${{ needs.release.outputs.index || 'missing' }}
+      dry_run: false
+
+  docker:
+    needs: release
+    if: ${{ inputs.publish_docker && !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-docker.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+      expected_commit: ${{ needs.release.outputs.commit || 'missing' }}
       dry_run: false

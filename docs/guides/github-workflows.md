@@ -30,11 +30,11 @@ All three release and publication workflows start with top-level `permissions: {
 minimum write scopes at the job level, and set `cancel-in-progress: false` so active releases or
 deployments are never interrupted.
 
-| Workflow                                                                             | Name                   | Triggers and inputs                                                                        | Branch / safety guard                                                                |
-| ------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| [`.github/workflows/release.yml`](../../.github/workflows/release.yml)               | `Release`              | `workflow_dispatch` (`dry_run` default `true`, `increment` default `AUTO`, `reviewed_sha`) | Dry run on any branch; publication requires reviewed `main` and the recovery gate    |
-| [`.github/workflows/docker-publish.yml`](../../.github/workflows/docker-publish.yml) | `Publish Docker image` | `release` (`published`) and `workflow_dispatch` (`dry_run` default `true`, `tag` optional) | `dry_run: true` runs on any branch without pushing; `dry_run: false` requires `main` |
-| [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)                   | `Publish Lore docs`    | `workflow_call` from Release or `workflow_dispatch` for checks, retries and previews       | `main` only; dry runs verify the complete site and stop before upload                |
+| Workflow                                                                             | Name                   | Triggers and inputs                                                                   | Branch / safety guard                                                             |
+| ------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`.github/workflows/release.yml`](../../.github/workflows/release.yml)               | `Release`              | `workflow_dispatch` (`dry_run`, `increment`, `dry_run_code`, `publish_docker`)        | Dry run on any branch; release needs `main`, a dry-run code and the recovery gate |
+| [`.github/workflows/publish-docker.yml`](../../.github/workflows/publish-docker.yml) | `Publish Docker image` | `workflow_call` from Release or `workflow_dispatch` (`dry_run` default `true`, `tag`) | Dry runs on any branch; publishing requires `main` and a stable release tag       |
+| [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)                   | `Publish Lore docs`    | `workflow_call` from Release or `workflow_dispatch` for checks, retries and previews  | `main` only; dry runs verify the complete site and stop before upload             |
 
 ## Path filters at a glance
 
@@ -55,9 +55,10 @@ also support manual `workflow_dispatch` on demand):
 
 ## How workflows connect and trigger each other
 
-Release calls Pages directly with `workflow_call` after creating the GitHub Release. The caller
-holds the `github-pages` concurrency lock through deployment and verification. Standalone Pages runs
-take the same lock; nested calls use a run-specific group to avoid waiting on their caller.
+After creating the GitHub Release, Release calls Pages and, when selected, Docker in parallel via
+`workflow_call`. The caller holds the `github-pages` concurrency lock through completion. Standalone
+Pages runs take the same lock; nested calls use a run-specific group. Live Docker runs share a
+separate publication lock so retries cannot race other image pushes.
 
 ```text
 PR or push to main (human / merge)
@@ -73,50 +74,35 @@ Weekly cron (Mon 06:00 UTC)
 
 Manual workflow_dispatch
   ├── release.yml (dry_run=true, any branch)
-   │     └── pnpm check + bump preview + runner-only archive and complete site check
+  │     └── checks + bump preview + full site check → confirmation code (main only)
   │
   ├── release.yml (dry_run=false, main only)
-   │     └── checks + bump + commit + full site check + tag + push + release asset
-   │           └── pages.yml (workflow_call) → verify → reserve → deploy → verify live → finalize
+  │     └── checks + bump + match code + commit + full site check + tag + push + release asset
+  │           ├── pages.yml → verify → reserve → deploy → verify live → finalize
+  │           └── publish-docker.yml (publish_docker=true) → verify → smoke → push
   │
-  ├── docker-publish.yml (dry_run=true on any branch; dry_run=false on main)
-  │     └── node-parity + single-arch smoke ──► (if push) multi-arch GHCR + SBOM + provenance
+  ├── publish-docker.yml (dry_run=true on any branch; dry_run=false on main)
+  │     └── resolve commit → smoke both platforms → (live only) GHCR + SBOM + provenance
   │
   └── pages.yml (main only, tag required)
-         └── verify and assemble ──► (live only) reserve → deploy → verify live → finalize
-
-Human-published GitHub Release (UI / API with user credentials)
-  └── on: release [published] ──► docker-publish.yml (builds, smoke-tests, pushes to GHCR)
+        └── verify and assemble ──► (live only) reserve → deploy → verify live → finalize
 ```
 
 ### Trigger matrix
 
-| Source event or workflow                                   | Automatically triggers                                                          | Does **not** trigger                                                                                 |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Pull request opened or updated                             | `test.yml`, `hygiene.yml` (`hygiene` + `commits`), plus matching path workflows | `pages.yml`, `release.yml`, `docker-publish.yml`                                                     |
-| Push / merge to `main` by a developer                      | `test.yml`, `hygiene.yml` (`hygiene` only), plus matching path workflows        | `pages.yml`, `release.yml`, `docker-publish.yml`                                                     |
-| Weekly Monday 06:00 UTC schedule                           | `security-audit.yml`                                                            | All other workflows                                                                                  |
-| `release.yml` (`dry_run: true`)                            | Nothing (candidate changes stay in the runner)                                  | All other workflows                                                                                  |
-| `release.yml` (`dry_run: false`, uses `GITHUB_TOKEN`)      | `pages.yml` via an explicit reusable workflow call                              | `test.yml`, `hygiene.yml`, `docs-check.yml`, `security-audit.yml`, `docker-publish.yml` (suppressed) |
-| GitHub Release published directly by a maintainer (UI/API) | `docker-publish.yml` (`on: release: [published]`)                               | `release.yml`, `pages.yml`                                                                           |
-| `docker-publish.yml` (manual or release-triggered)         | Nothing                                                                         | All other workflows                                                                                  |
-| `pages.yml` (manual dispatch on `main`)                    | Internal verification and optional deployment jobs only                         | All other workflows                                                                                  |
+| Source event or workflow                                   | Automatically triggers                                                          | Does **not** trigger                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Pull request opened or updated                             | `test.yml`, `hygiene.yml` (`hygiene` + `commits`), plus matching path workflows | `pages.yml`, `release.yml`, `publish-docker.yml`                  |
+| Push / merge to `main` by a developer                      | `test.yml`, `hygiene.yml` (`hygiene` only), plus matching path workflows        | `pages.yml`, `release.yml`, `publish-docker.yml`                  |
+| Weekly Monday 06:00 UTC schedule                           | `security-audit.yml`                                                            | All other workflows                                               |
+| `release.yml` (`dry_run: true`)                            | Nothing (candidate changes stay in the runner)                                  | All other workflows                                               |
+| `release.yml` (`dry_run: false`, uses `GITHUB_TOKEN`)      | `pages.yml` and optionally `publish-docker.yml`                                 | `test.yml`, `hygiene.yml`, `docs-check.yml`, `security-audit.yml` |
+| GitHub Release published directly by a maintainer (UI/API) | Nothing                                                                         | All workflows                                                     |
+| `publish-docker.yml` (manual or reusable)                  | Nothing                                                                         | All other workflows                                               |
+| `pages.yml` (manual dispatch on `main`)                    | Internal verification and optional deployment jobs only                         | All other workflows                                               |
 
-### Why `release.yml` does not trigger `docker-publish.yml`
-
-By design, GitHub Actions prevents infinite workflow loops by ignoring new `push`, `tag` and
-`release` events emitted using the default `GITHUB_TOKEN`. Because
-[`.github/workflows/release.yml`](../../.github/workflows/release.yml) authenticates its `git push`
-and `gh release create` calls with `${{ github.token }}`:
-
-1. Pushing the `chore(release): vX.Y.Z` commit and `vX.Y.Z` tag does **not** re-run `test.yml`,
-   `hygiene.yml`, `docs-check.yml` or `security-audit.yml` (the release workflow already runs
-   `pnpm check`, `version-parity` and `pnpm format:check` before pushing).
-2. Creating the GitHub Release does **not** automatically trigger
-   [`.github/workflows/docker-publish.yml`](../../.github/workflows/docker-publish.yml).
-
-If a maintainer publishes a GitHub Release manually in the GitHub UI (or via an external user
-token), `docker-publish.yml` **does** trigger automatically via `on: release: [published]`.
+GitHub suppresses downstream `push` and `release` workflows for events emitted with `GITHUB_TOKEN`.
+Release runs its own checks and explicitly calls the selected publication workflows.
 
 ## Shared composite action and scripts
 
@@ -135,6 +121,10 @@ token), `docker-publish.yml` **does** trigger automatically via `on: release: [p
   Synchronize private workspace versions (`packages/lore-tui/package.json`, `site/package.json`)
   with root `package.json` and extract the release section from
   [`CHANGELOG.md`](../../CHANGELOG.md).
+- [`scripts/release/dry-run-code.ts`](../../scripts/release/dry-run-code.ts): Matches the release to
+  the `main` commit, increment and proposed version from the dry run.
+- [`scripts/container/publication.ts`](../../scripts/container/publication.ts): Resolves the
+  published release, checks its annotated tag and manifests, and selects GHCR image tags.
 - [`scripts/container/smoke-container.ts`](../../scripts/container/smoke-container.ts): Verifies
   container CLI version, `doctor` and fail-closed `--read-only` MCP startup.
 - [`scripts/docs/smoke-site.ts`](../../scripts/docs/smoke-site.ts): Verifies the built Astro docs
@@ -144,25 +134,30 @@ token), `docker-publish.yml` **does** trigger automatically via `on: release: [p
 
 ### Cut a release
 
-1. **Dry run first (any branch or `main`):** Provision the
-   [Pages state branch](github-pages.md#prerequisites-and-repository-setup) first. Open **Actions →
-   Release → Run workflow**, keep `dry_run: true`, choose `increment` (`AUTO` or an explicit bump)
-   and inspect the job summary for the proposed version and changelog preview. The runner also
-   applies the file-only bump, syncs versions and checks the candidate archive together with the
-   full site. It creates no commit, tag, upload or release.
-2. **Cut the release on `main`:** Complete the
-   [Pages prerequisites](github-pages.md#prerequisites-and-repository-setup). Review CLI and MCP
-   examples and replace **Unreleased** labels for behavior shipping in this release. Supply the
-   reviewed full `main` commit as `reviewed_sha` and set `dry_run: false`. After `pnpm check`,
-   Commitizen and version synchronization, the workflow commits the candidate locally, builds its
-   docs and verifies the archive, root and every version. Only then does it push the release commit
-   and annotated tag atomically and create the GitHub Release with its documentation asset. Pages
-   automatically verifies and deploys that snapshot. Check the live verification and promotion
-   results. If publication fails, [retry Pages](github-pages.md#retry-a-pending-release) for that
-   tag rather than repeating the release.
-3. **Publish the container image (if distributing OCI images):** Run **Actions → Publish Docker
-   image → Run workflow** on `main` with `dry_run: true` to verify, then `dry_run: false` to push
-   the multi-arch image to GHCR. See [ADR 0013](../decisions/0013-container-distribution.md).
+1. **Prepare `main`:** Review CLI and MCP examples and replace **Unreleased** labels for behavior
+   shipping in this release. Provision the
+   [Pages state branch](github-pages.md#prerequisites-and-repository-setup) before the dry run.
+2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main`, keep
+   `dry_run: true`, leave `dry_run_code` blank and choose `increment` (`AUTO` or an explicit bump).
+   The runner applies the file-only bump, syncs versions and checks the candidate archive with the
+   full site. After success, review the proposed version and changelog in the run summary and copy
+   the confirmation code. Other branches can run the same checks but do not produce a code.
+3. **Publish from `main`:** Complete the
+   [Pages prerequisites](github-pages.md#prerequisites-and-repository-setup). Start a fresh run with
+   the same `increment`, paste the code into `dry_run_code` and set `dry_run: false`. Select
+   `publish_docker` if you also want to publish the image. It defaults to `false` and is ignored on
+   dry runs. If `main`, the increment or the proposed version changes, repeat the dry run.
+
+After `pnpm check`, Commitizen and version synchronization, the workflow checks the code, commits
+the candidate locally, builds its docs and verifies the archive, root and every version. Only then
+does it push the release commit and annotated tag atomically and create the GitHub Release with its
+documentation asset. Pages automatically verifies and deploys that snapshot. Check the live
+verification and promotion results. If publication fails,
+[retry Pages](github-pages.md#retry-a-pending-release) for that tag rather than repeating the
+release.
+
+The code catches accidental changes between dispatches. It is reproducible from the three inputs and
+does not prove that a previous run succeeded. Review the successful run before publishing.
 
 If the push succeeds but GitHub Release creation fails, keep the tag. Retrieve the matching
 `release-recovery-vX.Y.Z` artifact within seven days and check the archive SHA-256 against the
@@ -170,6 +165,29 @@ protected tag's `Lore-Docs-Archive` line. With separate authorization, complete 
 the saved notes and exact archive, then dispatch Pages manually for that tag. Check for an existing
 draft or partial upload first. Never overwrite an existing asset or repeat the bump as recovery. If
 the verified bytes cannot be recovered, stop. The GitHub Release asset is the durable copy.
+
+### Publish a Docker image
+
+1. Open **Actions → Publish Docker image → Run workflow**. Keep `dry_run: true`. Leave `tag` blank
+   to test the selected branch before the first release, or enter the exact published `vX.Y.Z` tag
+   to check a release. Review the planned tags and both smoke jobs. Dry runs do not log in to GHCR
+   or push images.
+2. For an approved push, confirm Actions can write packages and the repository can publish to the
+   private GHCR package. Use `main`, the exact release tag and `dry_run: false`. The job uses
+   `GITHUB_TOKEN` and does not change package visibility. Check the digest in the run summary.
+3. If Docker fails after Release succeeds, start a **fresh** Docker dispatch for the same tag.
+   Re-running an old job could reuse stale alias decisions. No new release or Pages run is needed.
+
+Both paths build the verified commit for `linux/amd64` and `linux/arm64`. The smoke jobs check the
+CLI version, diagnostics, MCP startup without a policy and image contents. Only after both pass does
+the write-enabled job rebuild that commit with SBOM and provenance and push to
+`ghcr.io/<owner>/lore`. Use the digest to pin exact bytes across rebuilds.
+
+For `v0.1.2`, the image gets `0.1.2` and `sha-<full-commit>`. Only the highest stable tag in the
+`0.1` series gets `0.1`; only the highest stable tag overall gets `latest`. Keep release tags
+protected and use this workflow as the only writer. If the tag inventory cannot be verified within
+ten pages of 100 entries, the workflow stops before publishing. See
+[ADR 0013](../decisions/0013-container-distribution.md).
 
 ### Branch protection status checks
 
