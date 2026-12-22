@@ -78,7 +78,7 @@ Manual workflow_dispatch
   │     └── Verify release candidate
   │           ├── Dry run Pages → build → assemble → smoke every mount
   │           └── Dry run Docker image → build and smoke AMD64 and ARM64
-  │         Both pass → Confirm verified dry run (main only)
+  │         Both pass → Confirm verified dry run → summary (code on main only)
   │
   ├── release.yml (dry_run=false, main only)
   │     └── Verify release candidate
@@ -152,9 +152,10 @@ Release runs its own checks and explicitly calls the selected publication workfl
 2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main` and keep **Dry
    run** checked. Choose **Version increment** (`AUTO` infers the bump from Conventional Commits).
    Leave **Dry-run confirmation code** blank. Both Pages and Docker run even with **Publish Docker
-   image** unchecked. After both pass, review the proposed version and changelog in the run summary
-   and copy the code from **Confirm verified dry run**. Other branches run the same checks without
-   producing a code.
+   image** unchecked. Review the changelog in **Verify release candidate → Prepare bumped candidate
+   in the runner**. After both checks pass, copy the 16-character code from the run summary or the
+   **Dry-run confirmation code** notice. You can also find `dry_run_code=` in the **Confirm verified
+   dry run** job log. Only `main` produces a code.
 3. **Publish from `main`:** Complete the
    [Pages prerequisites](github-pages.md#prerequisites-and-repository-setup). Start a fresh run,
    uncheck **Dry run**, choose the same **Version increment** and paste the code into **Dry-run
@@ -179,8 +180,10 @@ checks the manifests against the digest from verification. No published tag is n
 - **Dry run Docker image** builds and loads `lore:smoke` separately for `linux/amd64` and
   `linux/arm64`. Both images must pass the [container checks](#publish-a-docker-image) with the
   proposed CLI version.
-- **Confirm verified dry run** requires matching results from Pages and both platforms on `main`. If
-  a check fails, inspect that job before repeating the dry run.
+- **Confirm verified dry run** checks that Pages and both platforms verified the same candidate. It
+  lists the proposed version, commit and checks in one summary. Release dry runs skip Docker's
+  per-build summaries and `.dockerbuild` uploads. If a check fails, inspect that job before
+  repeating the dry run.
 
 GitHub validates the permissions of reusable workflows even for skipped jobs. The calls allow the
 scopes required by the live jobs, but every runner used in a dry run has only `contents: read`. Dry

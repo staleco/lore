@@ -103,7 +103,6 @@ jobs:
         id: candidate
         shell: bash
         env:
-          REF: ${{ github.ref }}
           DRY_RUN: ${{ inputs.dry_run }}
           INCREMENT: ${{ inputs.increment }}
         run: |
@@ -116,23 +115,7 @@ jobs:
           fi
 
           if [ "$DRY_RUN" = "true" ]; then
-            set +e
-            "$CZ" "${cz_args[@]}" --dry-run > "$RUNNER_TEMP/release-dry-run.txt" 2>&1
-            status=$?
-            set -e
-            cat "$RUNNER_TEMP/release-dry-run.txt"
-            {
-              echo "## Release dry run"
-              echo ""
-              echo "- **Ref:** \`$REF\`"
-              echo "- **Increment:** \`$INCREMENT\`"
-              echo "- **Commitizen exit code:** \`$status\`"
-              echo ""
-              echo '```text'
-              cat "$RUNNER_TEMP/release-dry-run.txt"
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-            if [ "$status" != 0 ]; then exit "$status"; fi
+            "$CZ" "${cz_args[@]}" --dry-run
           fi
 
           "$CZ" "${cz_args[@]}" --files-only
@@ -267,7 +250,7 @@ jobs:
   confirm:
     name: Confirm verified dry run
     needs: [verify, check-pages, check-docker]
-    if: ${{ inputs.dry_run && github.ref == 'refs/heads/main' }}
+    if: inputs.dry_run
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -279,15 +262,16 @@ jobs:
       - uses: ./.github/actions/setup-node-pnpm
         with:
           pnpm: 'false'
-      - name: Show the confirmation code for the verified dry run
+      - name: Report checks and show the confirmation code on main
         env:
+          DRY_RUN: ${{ inputs.dry_run }}
           INCREMENT: ${{ inputs.increment }}
           RELEASE_TAG: ${{ needs.verify.outputs.tag }}
           CANDIDATE_DIGEST: ${{ needs.verify.outputs.candidate_digest }}
           PAGES_DIGEST: ${{ needs.check-pages.outputs.verified_candidate }}
           AMD64_DIGEST: ${{ needs.check-docker.outputs.amd64 }}
           ARM64_DIGEST: ${{ needs.check-docker.outputs.arm64 }}
-        run: node scripts/release/dry-run-code.ts issue
+        run: node scripts/release/dry-run-code.ts report
 
   release:
     name: Publish GitHub Release

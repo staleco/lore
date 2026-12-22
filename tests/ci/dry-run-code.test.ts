@@ -1,9 +1,8 @@
-import { expect, it } from 'vitest';
-import {
-	dryRunCode,
-	verifiedDryRunCode,
-	verifyDryRunCode,
-} from '../../scripts/release/dry-run-code.ts';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it, onTestFinished, vi } from 'vitest';
+import { dryRunCode, reportDryRun, verifyDryRunCode } from '../../scripts/release/dry-run-code.ts';
 
 const candidate = {
 	GITHUB_REF: 'refs/heads/main',
@@ -12,26 +11,60 @@ const candidate = {
 	RELEASE_TAG: 'v0.1.0',
 };
 
-it('issues confirmation only after Pages and each Docker architecture verified the candidate', () => {
+function reporting() {
+	const root = mkdtempSync(join(tmpdir(), 'lore-dry-run-'));
+	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+	const path = join(root, 'summary.md');
+	writeFileSync(path, '');
 	const digest = 'd'.repeat(64);
-	const verified = {
+	const env = {
 		...candidate,
+		DRY_RUN: 'true',
+		GITHUB_STEP_SUMMARY: path,
 		CANDIDATE_DIGEST: digest,
 		PAGES_DIGEST: digest,
 		AMD64_DIGEST: digest,
 		ARM64_DIGEST: digest,
 	};
-	expect(verifiedDryRunCode(verified)).toBe(dryRunCode(candidate));
-	expect(() => verifiedDryRunCode(candidate)).toThrow('Pages');
+	return { env, log: vi.fn(), summary: () => readFileSync(path, 'utf8') };
+}
+
+it('reports both platforms and the same usable code in the summary, log and notice', () => {
+	const { env, log, summary } = reporting();
+	reportDryRun(env, log);
+	const code = dryRunCode(candidate);
+	const markdown = summary();
+	for (const label of [candidate.RELEASE_TAG, 'Pages', 'linux/amd64', 'linux/arm64', code]) {
+		expect(markdown).toContain(label);
+	}
+	expect(log).toHaveBeenCalledWith(`dry_run_code=${code}`);
+	expect(log).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^::notice .*${code}$`)));
+});
+
+it('summarizes a verified topic branch without issuing a code or notice', () => {
+	const { env, log, summary } = reporting();
+	reportDryRun({ ...env, GITHUB_REF: 'refs/heads/topic' }, log);
+	expect(summary()).toContain('linux/arm64');
+	expect(summary()).toContain('`main`');
+	expect(summary()).not.toMatch(/\b[a-f0-9]{16}\b/);
+	expect(log).not.toHaveBeenCalled();
+});
+
+it('reports nothing for invalid dispatches or missing or mismatched checks', () => {
+	const { env, log, summary } = reporting();
 	for (const change of [
 		{ PAGES_DIGEST: '' },
 		{ AMD64_DIGEST: undefined },
 		{ ARM64_DIGEST: 'b'.repeat(64) },
 		{ CANDIDATE_DIGEST: 'missing' },
-		{ GITHUB_REF: 'refs/heads/feature' },
+		{ GITHUB_REF: 'refs/tags/main' },
+		{ DRY_RUN: 'false' },
+		{ INCREMENT: 'AUTO\n::notice::invalid' },
 	]) {
-		expect(() => verifiedDryRunCode({ ...verified, ...change })).toThrow();
+		expect(() => reportDryRun({ ...env, ...change }, log)).toThrow();
 	}
+	expect(summary()).toBe('');
+	expect(log).not.toHaveBeenCalled();
 });
 
 it('accepts a code copied into a fresh dispatch for the same candidate', () => {

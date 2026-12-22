@@ -1,6 +1,7 @@
 import { appendFileSync } from 'node:fs';
 import { sha256 } from '../docs/snapshots/manifest.ts';
 import { isReleaseTag } from '../docs/snapshots/versions.ts';
+import { dryRunTarget } from './dry-run-candidate.ts';
 
 /** Match the dispatch revision, not the new commit created only during a real release. */
 export function dryRunCode(env: NodeJS.ProcessEnv): string {
@@ -25,8 +26,8 @@ export function verifyDryRunCode(env: NodeJS.ProcessEnv): void {
 	}
 }
 
-/** Missing or skipped builds must not produce confirmation, even if the caller succeeded. */
-export function verifiedDryRunCode(env: NodeJS.ProcessEnv): string {
+/** Missing or skipped builds must not produce a success report, even if the caller succeeded. */
+function requireMatchingChecks(env: NodeJS.ProcessEnv): void {
 	const { CANDIDATE_DIGEST: digest, PAGES_DIGEST, AMD64_DIGEST, ARM64_DIGEST } = env;
 	if (
 		!digest ||
@@ -35,26 +36,52 @@ export function verifiedDryRunCode(env: NodeJS.ProcessEnv): string {
 	) {
 		throw new Error('Pages and both Docker platforms must verify the same candidate.');
 	}
-	return dryRunCode(env);
+}
+
+/** Report the same verified candidate on every branch, with a copyable code only on main. */
+export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void): void {
+	const { GITHUB_STEP_SUMMARY: summary, INCREMENT: increment } = env;
+	if (!summary) throw new Error('Missing dry-run job summary.');
+	const { commit, version } = dryRunTarget(env);
+	requireMatchingChecks(env);
+	const code = env.GITHUB_REF === 'refs/heads/main' ? dryRunCode(env) : undefined;
+	const checks = [
+		`## Release dry run — v${version}`,
+		'',
+		`- ✓ Release candidate at \`${commit}\``,
+		'- ✓ Pages verification',
+		'- ✓ Docker build and smoke test: `linux/amd64`',
+		'- ✓ Docker build and smoke test: `linux/arm64`',
+		'',
+		'Review the changelog in **Verify release candidate → Prepare bumped candidate in the runner**.',
+		'',
+	];
+	if (code) {
+		checks.push(
+			`### Dry-run confirmation code for main (${increment})`,
+			'',
+			'```text',
+			code,
+			'```',
+		);
+	} else {
+		checks.push('Run the dry run on `main` to receive a confirmation code.');
+	}
+	appendFileSync(summary, `${checks.join('\n')}\n`);
+	if (code) {
+		log(`dry_run_code=${code}`);
+		log(`::notice title=Dry-run confirmation code::v${version} on main (${increment}): ${code}`);
+	}
 }
 
 function main(): void {
-	const { GITHUB_STEP_SUMMARY: summary, RELEASE_TAG: tag, INCREMENT: increment } = process.env;
 	const action = process.argv[2];
 	if (action === 'verify') {
 		verifyDryRunCode(process.env);
 		return;
 	}
-	if (action !== 'issue' || !summary) {
-		throw new Error('Expected issue with a job summary or verify.');
-	}
-	const code = verifiedDryRunCode(process.env);
-	appendFileSync(
-		summary,
-		`## Verified ${tag} on main (${increment})\n\n` +
-			'Copy this `dry_run_code` for the same revision and increment:\n\n' +
-			`\`\`\`text\n${code}\n\`\`\`\n`,
-	);
+	if (action !== 'report') throw new Error('Expected report or verify.');
+	reportDryRun(process.env, (line) => process.stdout.write(`${line}\n`));
 }
 
 if (import.meta.main) main();
