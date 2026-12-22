@@ -1,6 +1,6 @@
 # GitHub Actions workflows
 
-Lore splits continuous integration, verification, release cutting and publication into nine focused
+Lore splits continuous integration, verification, release cutting and publication into ten focused
 workflows under [`.github/workflows/`](../../.github/workflows/test.yml). Every workflow declares
 explicit top-level `permissions`, pins third-party actions to full 40-character commit SHAs and
 reuses the shared
@@ -26,14 +26,15 @@ superseded PR runs automatically and never cancel in-progress runs on `main`.
 
 ### Release and publication (manual or release-triggered)
 
-All three release and publication workflows start with top-level `permissions: {}`, grant the
-minimum write scopes at the job level, and set `cancel-in-progress: false` so active releases or
-deployments are never interrupted.
+All four release and publication workflows start with top-level `permissions: {}`, grant the minimum
+write scopes at the job level, and set `cancel-in-progress: false` so active releases or deployments
+are never interrupted.
 
 | Workflow                                                                             | Name                   | Triggers and inputs                                                                   | Branch / safety guard                                                             |
 | ------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [`.github/workflows/release.yml`](../../.github/workflows/release.yml)               | `Release`              | `workflow_dispatch` (`dry_run`, `increment`, `dry_run_code`, `publish_docker`)        | Dry run on any branch; release requires a fresh `main` dispatch and matching code |
 | [`.github/workflows/publish-docker.yml`](../../.github/workflows/publish-docker.yml) | `Publish Docker image` | `workflow_call` from Release or `workflow_dispatch` (`dry_run` default `true`, `tag`) | Dry runs on any branch; publishing requires `main` and a stable release tag       |
+| [`.github/workflows/publish-npm.yml`](../../.github/workflows/publish-npm.yml)       | `Publish npm package`  | `workflow_dispatch` (`dry_run` default `true`, `tag`, `dry_run_code`)                 | Branch checks or a verified release at `main` or the matching protected tag       |
 | [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)                   | `Publish Lore docs`    | `workflow_call` from Release or `workflow_dispatch` for checks, retries and previews  | Release dry runs on any branch; manual checks and deployments require `main`      |
 
 ## Path filters at a glance
@@ -89,6 +90,9 @@ Manual workflow_dispatch
   ├── publish-docker.yml (dry_run=true on any branch; dry_run=false on main)
   │     └── resolve commit → smoke both platforms → (live only) GHCR + SBOM + provenance
   │
+  ├── publish-npm.yml (dry_run=true by default)
+  │     └── check → install on Intel macOS → (live only) publish tested tarball → verify npm
+  │
   └── pages.yml (main only, tag required)
         └── verify and assemble ──► (live only) deploy → verify live
 ```
@@ -97,13 +101,14 @@ Manual workflow_dispatch
 
 | Source event or workflow                                   | Automatically triggers                                                          | Does **not** trigger                                              |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Pull request opened or updated                             | `test.yml`, `hygiene.yml` (`hygiene` + `commits`), plus matching path workflows | `pages.yml`, `release.yml`, `publish-docker.yml`                  |
-| Push / merge to `main` by a developer                      | `test.yml`, `hygiene.yml` (`hygiene` only), plus matching path workflows        | `pages.yml`, `release.yml`, `publish-docker.yml`                  |
+| Pull request opened or updated                             | `test.yml`, `hygiene.yml` (`hygiene` + `commits`), plus matching path workflows | Release, Pages, Docker publication and npm publication            |
+| Push / merge to `main` by a developer                      | `test.yml`, `hygiene.yml` (`hygiene` only), plus matching path workflows        | Release, Pages, Docker publication and npm publication            |
 | Weekly Monday 06:00 UTC schedule                           | `security-audit.yml`                                                            | All other workflows                                               |
 | `release.yml` (`dry_run: true`)                            | `pages.yml` and `publish-docker.yml` in dry-run mode                            | Deployment, registry login and publication                        |
 | `release.yml` (`dry_run: false`, uses `GITHUB_TOKEN`)      | `pages.yml` and optionally `publish-docker.yml`                                 | `test.yml`, `hygiene.yml`, `docs-check.yml`, `security-audit.yml` |
 | GitHub Release published directly by a maintainer (UI/API) | Nothing                                                                         | All workflows                                                     |
 | `publish-docker.yml` (manual or reusable)                  | Nothing                                                                         | All other workflows                                               |
+| `publish-npm.yml` (manual dispatch)                        | Nothing                                                                         | All other workflows                                               |
 | `pages.yml` (manual dispatch on `main`)                    | Internal verification and optional deployment jobs only                         | All other workflows                                               |
 
 GitHub suppresses downstream `push` and `release` workflows for events emitted with `GITHUB_TOKEN`.
@@ -133,6 +138,9 @@ Release runs its own checks and explicitly calls the selected publication workfl
   and proposed version from the dry run.
 - [`scripts/release/handoff.ts`](../../scripts/release/handoff.ts): Checks the release artifact
   against the digest passed separately by the verification job.
+- [`scripts/release/npm-dry-run.ts`](../../scripts/release/npm-dry-run.ts) and
+  [`npm-publication.ts`](../../scripts/release/npm-publication.ts): Export the tested npm tarball,
+  check release and registry eligibility, and verify the published package.
 - [`scripts/container/publication.ts`](../../scripts/container/publication.ts): Selects the dry-run
   candidate or branch for local builds, or verifies a published release and selects GHCR tags.
 - [`scripts/container/smoke-container.ts`](../../scripts/container/smoke-container.ts): Verifies
@@ -233,6 +241,59 @@ For `v0.1.2`, the image gets `0.1.2` and `sha-<full-commit>`. Only the highest s
 protected and use this workflow as the only writer. If the tag inventory cannot be verified within
 ten pages of 100 entries, the workflow stops before publishing. See
 [ADR 0013](../developer/0013-container-distribution.md).
+
+### Publish the npm package
+
+**Publish npm package** runs separately from Release. It targets `@staleco/lore` on Intel macOS. For
+an early check, run it on a branch with **Dry run** checked and both text inputs empty. This skips
+release and registry lookups and issues no code.
+
+#### First-time setup
+
+1. Confirm control of the `@staleco` npm scope, package name, public access and publishing rights.
+   The source repository must be public for npm provenance. Protect `main` and stable tags against
+   unauthorized changes. Configure the GitHub `npm` environment with required reviewers and restrict
+   deployments to `main` and protected release tags.
+2. npm trusted publishing requires an existing package. If the name is new, a separately authorized
+   maintainer with 2FA can use [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
+   with npm 11.15.0 or later and a reviewed generated tarball. Staging a new name creates a **public
+   `0.0.0-stage` placeholder**. Do not approve a staged copy of the version intended for this
+   workflow. Resolve pending stages and verify the public registration before continuing.
+3. When ready to publish, configure an
+   [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions: owner
+   `staleco`, repository `lore`, workflow `publish-npm.yml`, environment `npm`. Allow direct
+   `npm publish`. New configurations expire without a successful first publish within two days. No
+   npm token is needed.
+
+#### Verify and publish a release
+
+1. Choose a reviewed, published stable GitHub release containing this workflow. Dispatch from `main`
+   while it points at the release commit, or use the matching protected tag if `main` has advanced.
+   GitHub uses the dispatch SHA for provenance. Enter the exact `vX.Y.Z` in **tag**, keep **Dry
+   run** checked and leave **dry_run_code** blank. For example, to dispatch from a tag:
+
+   ```sh
+   gh workflow run publish-npm.yml --ref v0.1.0 -f tag=v0.1.0 -f dry_run=true
+   ```
+
+2. Review the summary and seven-day tarball artifact. On `macos-26-intel` the workflow runs a frozen
+   install, `pnpm check` and the
+   [native smoke checks](../developer/plans/npm-distribution.md#3-verify-the-installed-artifact). It
+   validates the annotated tag, commit, workspace versions and GitHub Release. It rejects an already
+   published version or a downgrade. If the public package is absent, complete setup and repeat the
+   dry run. An eligible result shows a 16-character npm code in the summary, notice and log. It
+   binds the tag, commit and tarball integrity; it does not prove npm permissions.
+3. For an authorized publication, start a **fresh** dispatch with the same ref and tag, uncheck
+   **Dry run** and paste the npm code. Review the `npm` environment deployment. Verification runs
+   again. The publish job downloads the exact tested artifact, checks its SHA-512 integrity and
+   confirmation, rechecks the release and registry, then uses OIDC to publish with provenance. Only
+   this job receives `id-token: write`.
+4. Confirm the public version, `latest` and integrity in the summary. Review provenance on npm. If
+   publication or the final check fails, inspect the registry first: the version may already be
+   public. Never retry an existing version. For an unpublished version, correct the failure and
+   start a fresh dry run. See
+   [rollback](../developer/plans/npm-distribution.md#4-publish-and-recover) for restoring an earlier
+   installation.
 
 ### Branch protection status checks
 

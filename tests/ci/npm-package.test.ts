@@ -62,6 +62,7 @@ it('stages only standalone runtime files and generates a dependency-free Intel M
 		name: '@staleco/lore',
 		version: root.version,
 		description: root.description,
+		repository: { type: 'git', url: 'git+https://github.com/staleco/lore.git' },
 		license: 'Apache-2.0',
 		type: 'module',
 		engines: { node: root.engines.node },

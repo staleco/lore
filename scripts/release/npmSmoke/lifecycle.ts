@@ -1,11 +1,10 @@
-import { createHash } from 'node:crypto';
 import { accessSync, constants, lstatSync, mkdirSync, opendirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import root from '../../../package.json' with { type: 'json' };
 import { isRecord } from '../../../src/mcp/arguments.ts';
 import { readBytes, writeNew } from '../../docs/snapshots/files.ts';
-import { BIN } from '../npmPackage.ts';
+import { BIN, packageIntegrity } from '../npmPackage.ts';
 import type { smokePackages } from '../package-npm.ts';
 import { check, run, type Sandbox } from './environment.ts';
 
@@ -52,8 +51,7 @@ export function saveArtifact(box: Sandbox, label: keyof Packages, artifact: Arti
 	writeNew(directory, artifact.filename, artifact.bytes);
 	const path = join(directory, artifact.filename);
 	const bytes = readBytes(path, artifact.bytes.length);
-	const digest = createHash('sha512').update(bytes).digest('base64');
-	check(artifact.integrity === `sha512-${digest}`, 'Tarball integrity mismatch.');
+	check(artifact.integrity === packageIntegrity(bytes), 'Tarball integrity mismatch.');
 	return path;
 }
 

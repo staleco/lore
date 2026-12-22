@@ -106,3 +106,8 @@ published tag. Both paths test the release commit on AMD64 and ARM64 before push
 [Docker verification and retries](docs/guides/github-workflows.md#publish-a-docker-image),
 [versioning and distribution](docs/developer/0007-releases.md) and
 [container distribution](docs/developer/0013-container-distribution.md).
+
+For npm, run [Publish npm package](.github/workflows/publish-npm.yml) separately. Start with a
+branch dry run or check a published tag at the release commit. Follow the
+[npm publication guide](docs/guides/github-workflows.md#publish-the-npm-package) for first-time
+setup, confirmation and recovery. Only the generated Intel macOS tarball is publishable.

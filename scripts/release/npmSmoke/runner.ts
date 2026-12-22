@@ -95,6 +95,7 @@ function exercise(box: Sandbox, step: Step, log: Log) {
 	unchanged();
 	step('Uninstallation', () => uninstall(box));
 	step('Data preservation', unchanged);
+	return candidate;
 }
 
 export function smokeNpm(log: Log) {
@@ -107,11 +108,13 @@ export function smokeNpm(log: Log) {
 		return result;
 	}
 	try {
-		isolated((box) => {
-			exercise(box, step, log);
+		const candidate = isolated((box) => {
+			const tested = exercise(box, step, log);
 			current = 'Temporary resource cleanup';
+			return tested;
 		});
 		log('PASS  Temporary resource cleanup');
+		return candidate;
 	} catch (error) {
 		const detail =
 			error instanceof SmokeFailure || error instanceof PackagingError

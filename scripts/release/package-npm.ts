@@ -5,7 +5,13 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import root from '../../package.json' with { type: 'json' };
 import { writeNew } from '../docs/snapshots/files.ts';
-import { packageManifest, stagePackage, verifyPackage } from './npmPackage.ts';
+import {
+	packageFilename,
+	packageIntegrity,
+	packageManifest,
+	stagePackage,
+	verifyPackage,
+} from './npmPackage.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const TIMEOUT_MS = 60_000;
@@ -113,14 +119,16 @@ export function smokePackages(temp: string) {
 	});
 }
 
-function main() {
-	if (process.argv.length !== 2) {
-		process.stderr.write('Usage: pnpm package:npm\n');
-		process.exitCode = 2;
-		return;
+/** Export the original verified buffer without invoking the compiler or npm again. */
+export function saveCandidate(temp: string, candidate: ReturnType<typeof pack>) {
+	const { filename, bytes, integrity, version } = candidate;
+	if (
+		version !== root.version ||
+		filename !== packageFilename(version) ||
+		integrity !== packageIntegrity(bytes)
+	) {
+		throw new PackagingError('Unexpected npm candidate.');
 	}
-	const temp = realpathSync(tmpdir());
-	const { filename, bytes, integrity } = withStage(temp, (build) => pack(build, 'candidate'));
 	const output = mkdtempDisposableSync(join(temp, 'lore-npm-'));
 	try {
 		writeNew(output.path, filename, bytes);
@@ -128,7 +136,18 @@ function main() {
 		output.remove();
 		throw error;
 	}
-	const summary = { path: join(output.path, filename), size: bytes.length, integrity };
+	return { path: join(output.path, filename), size: bytes.length, integrity };
+}
+
+function main() {
+	if (process.argv.length !== 2) {
+		process.stderr.write('Usage: pnpm package:npm\n');
+		process.exitCode = 2;
+		return;
+	}
+	const temp = realpathSync(tmpdir());
+	const candidate = withStage(temp, (build) => pack(build, 'candidate'));
+	const summary = saveCandidate(temp, candidate);
 	process.stdout.write(`${JSON.stringify(summary)}\n`);
 }
 

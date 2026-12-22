@@ -106,17 +106,23 @@ releases still needs real release artifacts.
 
 ## 4. Publish and recover
 
-Plan a separate manual, dry-run-by-default npm workflow alongside the
-[GitHub release workflow](../../../.github/workflows/release.yml). Require a reviewed release tag,
-matching version, frozen install, `pnpm check`, pinned actions and passing package checks. Use a
-protected publish job with npm trusted publishing and provenance. Verify the digest and publish the
-exact tested tarball with public access only after explicit authorization. A GitHub release alone
-must not publish to npm.
+**Implemented locally:** [Publish npm package](../../../.github/workflows/publish-npm.yml) is a
+separate manual workflow. Follow the
+[operator guide](../../guides/github-workflows.md#publish-the-npm-package) for the first
+registration, dry run, protected publication and retry steps. Scope ownership, GitHub-hosted
+verification, trusted publishing and public installation remain unverified.
 
-Document `command -v lore` and `lore version` checks for users switching from checkout links.
-Resolve conflicts using the original installer's documented removal procedure. Rebuild any old
-onboarding wizard before switching. Never replace an unrelated executable or silently redirect
-client registrations.
+The [smoke export](../../../scripts/release/npm-dry-run.ts) retains only the tested tarball after
+cleanup. The [publication checks](../../../scripts/release/npm-publication.ts) bind the workflow
+revision to a published stable release and reject duplicate or older npm versions. The generated
+manifest names the source repository for provenance. A fresh live dispatch repeats verification and
+compares the tarball digest with the dry-run confirmation before the protected job can publish.
+
+After publication, verify the public tarball's integrity and provenance, then test installation in a
+disposable prefix on Intel macOS. Follow the
+[package README](../../../scripts/release/npm-readme.md) to check executable resolution and version.
+Rebuild any old onboarding wizard before switching. Never replace an unrelated executable or
+silently redirect client registrations.
 
 For rollback, install a known-good version with `npm install -g @staleco/lore@VERSION` after
 checking [registry compatibility](../../reference/registry.md). If no prior package exists, remove

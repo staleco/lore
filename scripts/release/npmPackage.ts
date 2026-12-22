@@ -9,7 +9,7 @@ export const BIN = Object.freeze({ lore: 'src/cli/main.js', 'lore-mcp': 'src/mcp
 const EXECUTABLES: readonly string[] = Object.values(BIN);
 const MAX_FILES = 512;
 const MAX_FILE_BYTES = 1024 * 1024;
-const MAX_PACKAGE_BYTES = 8 * MAX_FILE_BYTES;
+export const MAX_PACKAGE_BYTES = 8 * MAX_FILE_BYTES;
 const NODE_SHEBANG = '#!/usr/bin/env node\n';
 const RUNTIME_PATH = /^src\/(?:(?!(?:node_modules|tests?)\/)[\w-]+\/)*[\w-]+\.js$/;
 
@@ -24,6 +24,7 @@ export function packageManifest() {
 		version,
 		license,
 		description,
+		repository: { type: 'git', url: 'git+https://github.com/staleco/lore.git' },
 		type: 'module',
 		engines: { node: engines.node },
 		os: ['darwin'],
@@ -99,6 +100,16 @@ function checkInventory(files: unknown, inventory: Inventory) {
 	}
 }
 
+export function packageFilename(version: string) {
+	const { name } = packageManifest();
+	if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid expected version.');
+	return `${name.slice(1).replace('/', '-')}-${version}.tgz`;
+}
+
+export function packageIntegrity(bytes: Buffer) {
+	return `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
+}
+
 /** npm pack reports entries read back from the tarball. Bind that report to the bytes on disk. */
 export function verifyPackage(
 	directory: string,
@@ -106,15 +117,13 @@ export function verifyPackage(
 	inventory: Inventory,
 	version = root.version,
 ) {
-	const { name } = packageManifest();
-	if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid expected version.');
-	const filename = `${name.slice(1).replace('/', '-')}-${version}.tgz`;
+	const filename = packageFilename(version);
 	if (!Array.isArray(report) || report.length !== 1 || !isRecord(report[0])) {
 		throw new Error('Expected one npm pack result.');
 	}
 	const result = report[0];
 	if (
-		result.name !== name ||
+		result.name !== root.name ||
 		result.version !== version ||
 		result.filename !== filename ||
 		result.entryCount !== inventory.size ||
@@ -125,7 +134,7 @@ export function verifyPackage(
 	}
 	checkInventory(result.files, inventory);
 	const bytes = readBytes(join(directory, filename), MAX_PACKAGE_BYTES);
-	const integrity = `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
+	const integrity = packageIntegrity(bytes);
 	if (!bytes.length || result.size !== bytes.length || result.integrity !== integrity) {
 		throw new Error('Archive integrity check failed.');
 	}

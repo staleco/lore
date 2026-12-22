@@ -3,20 +3,23 @@
 Lore lets you search and read project Markdown from the terminal or a local MCP client. Documents
 stay in their repositories. A private registry links other checkouts to the same documentation.
 
-## Install a local package
+## Install or upgrade
 
-This preview targets **Intel macOS** with Node.js 24 and npm. Use a trusted tarball. Check where
-`lore` and `lore-mcp` resolve before installing to avoid conflicts with another installation.
+Use **Intel macOS** with Node.js 24 and npm. Check `command -v lore` and `command -v lore-mcp`
+before installing. If a checkout or another tool owns either command, resolve that conflict with its
+original installer first. For a published release, run:
 
 ```sh
-npm install -g --offline --ignore-scripts /absolute/path/to/staleco-lore-VERSION.tgz
+npm install -g @staleco/lore
 command -v lore
 command -v lore-mcp
 lore version
 ```
 
-Replace the example path with the path to the tarball. Neither command needs a source checkout, pnpm
-or Go. Installation does not register projects or configure clients.
+Repeat the install to upgrade, or specify `@staleco/lore@VERSION` for a compatible release. For
+local testing, use `npm install -g --offline --ignore-scripts /absolute/path/to/package.tgz` with a
+trusted tarball instead. Neither command needs a source checkout, pnpm or Go. Installation does not
+register projects or configure clients.
 
 ## Set up a project
 
