@@ -29,12 +29,14 @@ This changes the layout in ADR 0025 and makes an exception to [ADR 0015](0015-as
 `packages/docs-public/` is a content directory without a package manifest or runtime dependencies.
 Astro stays in `site/`.
 
-Target Cloudflare for the one public site, with the library at `https://lore.staleco.com/docs/`.
-Change only the hosting destination in [ADR 0022](0022-release-pages.md). Keep
+Set `LORE_DOCS_URL` to `https://lore.staleco.com/docs` for the public library. Serve the verified
+assembly at `/` with [Cloudflare Workers Static Assets](../../cloudflare.config.ts) so the version
+index and permanent snapshots remain at the site root. This replaces GitHub Pages as the deployment
+target in [ADR 0022](0022-release-pages.md). Keep
 [release snapshots](0021-versioned-documentation.md) and
 [history verification](0023-pages-history.md). The
 [migration plan](../plans/versioned-documentation.md#6-move-the-public-site-to-cloudflare) tracks
-the separate deployment work.
+the separate activation and retirement checks.
 
 ## Alternatives and consequences
 
@@ -43,6 +45,12 @@ of guides inside it. A second website adds another publication process and sends
 destinations. Separate roots allow independent audits and prevent Astro from loading contributor
 guides. Each Lore session now searches one audience's documentation. Select the matching policy;
 never widen `docsRoot` to the repository to search both.
+
+Deploying a fresh Astro build from a Git integration would omit prior releases and bypass the
+release checks. Use the existing workflow and an assets-only Worker instead. Compare Cloudflare's
+staged files with the verified assembly, allow 20,000 files including aliases, and require public
+routes to serve the original bytes. The domain must pass the existing first-publication checks
+before a release. Keep the previous host available during cutover.
 
 Verify both policies, ADR discovery, public routes and revision-specific repository links. Check
 that contributor guides stay out of the collection and old release archives remain intact.

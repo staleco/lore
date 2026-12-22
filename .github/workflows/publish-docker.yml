@@ -62,7 +62,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           CANDIDATE_DIGEST: ${{ inputs.candidate_digest }}
-          DOCS_URL: ${{ vars.LORE_DOCS_URL || format('https://{0}.github.io/lore/', github.repository_owner) }}
+          DOCS_URL: ${{ vars.LORE_DOCS_URL }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/container/publication.ts
 

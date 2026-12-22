@@ -74,13 +74,13 @@ function setup(base = '/lore', initialRoot?: () => Response) {
 	const repo = repository();
 	const older = build('v0.2.0', 'a'.repeat(40), base);
 	const latest = build(request.tag, 'b'.repeat(40), base);
-	const docsUrl = `https://docs.example.test${base === '/' ? '/' : '/lore/'}`;
+	const siteRoot = `https://docs.example.test${base === '/' ? '/' : '/lore/'}`;
 	let live: string | undefined;
 	const fetchSite: typeof fetch = async (input, init) => {
 		expect(init?.headers).toBeUndefined();
 		expect(init?.redirect).toBe('error');
-		expect(String(input).startsWith(docsUrl)).toBe(true);
-		const route = String(input).slice(docsUrl.length);
+		expect(String(input).startsWith(siteRoot)).toBe(true);
+		const route = String(input).slice(siteRoot.length);
 		if (!live && !route && initialRoot) return initialRoot();
 		const file = join(live ?? root, route, !route || route.endsWith('/') ? 'index.html' : '');
 		if (!live || !existsSync(file)) return new Response(null, { status: 404 });
@@ -93,7 +93,7 @@ function setup(base = '/lore', initialRoot?: () => Response) {
 		request: { ...request, tag, base },
 		work: workdir(),
 		fetchSite,
-		docsUrl,
+		docsUrl: base === '/' ? `${siteRoot}docs` : siteRoot,
 		smoke,
 	});
 	function deploy(work: string) {
@@ -107,20 +107,26 @@ it('allows live publication on a fresh main dispatch with explicit flags', () =>
 	const env = {
 		GITHUB_REF: 'refs/heads/main',
 		DOCS_TAG: request.tag,
-		ASTRO_BASE: request.base,
+		ASTRO_BASE: '/',
+		DOCS_URL: 'https://lore.staleco.com/docs',
 		DRY_RUN: 'true',
 		REFRESH_PREVIEW: 'false',
 		GITHUB_RUN_ATTEMPT: '1',
 	};
 	expect(publicationRequest(env).publish).toBe(false);
 	const live = { ...env, DRY_RUN: 'false' };
-	expect(publicationRequest(live)).toEqual(request);
+	expect(publicationRequest(live)).toEqual({ ...request, base: '/' });
 	for (const change of [
 		{ GITHUB_REF: 'refs/heads/topic' },
 		{ DOCS_TAG: 'next' },
 		{ DRY_RUN: '' },
 		{ REFRESH_PREVIEW: '' },
-		{ ASTRO_BASE: '/other' },
+		{ ASTRO_BASE: '/lore' },
+		{ ASTRO_BASE: '/docs' },
+		{ DOCS_URL: undefined },
+		{ DOCS_URL: 'https://docs.example.test/docs' },
+		{ DOCS_URL: 'https://lore.staleco.com/' },
+		{ DOCS_URL: 'https://lore.staleco.com/docs/' },
 		{ GITHUB_RUN_ATTEMPT: '2' },
 		{ EXPECTED_INDEX: 'missing' },
 		{ EXPECTED_INDEX: 'a'.repeat(64), REFRESH_PREVIEW: 'true' },
@@ -191,11 +197,11 @@ it('never treats the legacy homepage as a substitute for prior release history',
 	await expect(preparePublication(run())).rejects.toThrow('disagree');
 });
 
-it('reproduces the preflight index including older releases and the reviewed preview', async () => {
-	const { older, latest, run, publish, deploy, smoke } = setup();
+it.each(['/', '/lore'])('retains older releases and the reviewed preview at %s', async (base) => {
+	const { older, latest, run, publish, deploy, smoke } = setup(base);
 	publish(older);
 	const first = run(older.snapshot.version);
-	const preview = buildSnapshot(root, { version: 'next' });
+	const preview = buildSnapshot(root, { version: 'next', base });
 	await preparePublication({
 		...first,
 		request: { ...first.request, refresh: true },
@@ -211,9 +217,12 @@ it('reproduces the preflight index including older releases and the reviewed pre
 	]);
 	publish(latest);
 	const automatic = run();
-	const inputs = { ...request, expectedIndex: sha256(metadataBytes(index)) };
+	const inputs = { ...automatic.request, expectedIndex: sha256(metadataBytes(index)) };
 	expect(await preparePublication({ ...automatic, request: inputs })).toEqual(index);
-	expect(smoke).toHaveBeenCalledWith(join(automatic.work, 'pages/next'), '/lore/next');
+	expect(smoke).toHaveBeenCalledWith(
+		join(automatic.work, 'pages/next'),
+		base === '/' ? '/next' : '/lore/next',
+	);
 	writeFileSync(join(live, 'next/site.js'), 'changed');
 	await expect(preparePublication(run())).rejects.toThrow('preview has changed');
 	writeFileSync(join(live, 'next/paths.json'), '["../outside.js"]');

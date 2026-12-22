@@ -2,7 +2,7 @@
 
 **[ADR 0021](../decisions/0021-versioned-documentation.md) accepted.** A reader should be able to
 use the version reported by `lore version` to find matching instructions. Each
-[Pages deployment](../guides/github-pages.md) must include the complete published history.
+[Cloudflare deployment](../guides/cloudflare.md) must include the complete published history.
 
 ## 1. Identify each build
 
@@ -36,9 +36,10 @@ artifacts are only for handoff and short-term recovery.
 - Allow up to 1,024 files, 2,048 entries, 16 directory levels including the root, 240 characters per
   relative path, 16 MiB per file and 64 MiB of payload per snapshot. Metadata is capped at 512 KiB
   per file. Accept regular static site files only, without hidden entries or links.
-- Allow up to 256 snapshots including `next`, 50,000 output files and 768 MiB assembled, including
-  HTML aliases. Exceeding a limit stops assembly. Review capacity before raising a limit; never
-  prune releases to make a deployment fit.
+- Allow up to 256 snapshots including `next`, 20,000 output files and 768 MiB assembled, including
+  HTML aliases and metadata. This fits the Workers Free file count and keeps each file below
+  Cloudflare's 25 MiB limit. Exceeding a limit stops assembly. Review capacity before raising a
+  limit; never prune releases to make a deployment fit.
 - On missing or changed history, recover the original snapshot and trusted index, verify the
   recorded digest and retry in a new directory. Never use `--initial` to bypass a failed update. If
   the original bytes cannot be recovered, stop publication and keep the last good site live.
@@ -62,7 +63,7 @@ JavaScript.
 **Implemented locally:** under [ADR 0022](../decisions/0022-release-pages.md), the
 [release workflow](../../.github/workflows/release.yml) checks the full site before tagging, pins
 the manifest and archive digests in the tag and links the permanent snapshot in release notes. It
-then calls the [Pages workflow](../../.github/workflows/pages.yml) to reproduce the verified index,
+then calls the [docs workflow](../../.github/workflows/pages.yml) to reproduce the verified index,
 deploy and check the live site. Standalone dispatches default to dry runs. The
 [live verification](../../tests/ci/docs-live.test.ts),
 [archive](../../tests/ci/docs-archive.test.ts), [provenance](../../tests/ci/docs-provenance.test.ts)
@@ -74,35 +75,35 @@ and shows the proposed changelog in the job log. Live verification is outstandin
 ## 5. Verify the first deployment
 
 Confirm the
-[first release prerequisites](../guides/github-pages.md#prerequisites-and-repository-setup). The
+[first release prerequisites](../guides/cloudflare.md#prerequisites-and-repository-setup). The
 withdrawn tag has no backfill requirement. If the live index references it, stop and follow the
-[recovery guide](../guides/github-pages.md#retry-a-pending-release). Verify the release notes link,
+[recovery guide](../guides/cloudflare.md#retry-a-pending-release). Verify the release notes link,
 root and versioned URL after an authorized deployment. Check historical deep links and switching
 back to the latest version when the next release ships.
 
 ## 6. Move the public site to Cloudflare
 
-**Proposed in [ADR 0026](../decisions/0026-documentation-roots.md).** GitHub Pages is still the
-deployment target. Prefer switching before the first versioned release.
+**Implemented locally under [ADR 0026](../decisions/0026-documentation-roots.md).** The
+[publication workflow](../../.github/workflows/pages.yml) targets Workers Static Assets. Activation
+and live verification are pending. Switch before the first versioned release.
 
 1. Check stable tags, release assets and the live index. If snapshots already exist under `/lore/`,
    stop and plan how to preserve their URLs and digests. Never rewrite archived snapshots to change
    their base. For an empty history, test the
    [first publication checks](../decisions/0024-unversioned-pages.md) at the new origin. A parking
    page or redirect fails those checks.
-2. Adapt the [publication workflow](../../.github/workflows/pages.yml) to send only the verified
-   assembled site to Cloudflare. Retain release approval, dry runs, the publication lock, archive
-   checks, preview retention and live digest checks. Verify hosting limits and that the host serves
-   the original bytes and real 404s. Test recovery from the same tag before switching.
-3. After separate authorization, configure the Cloudflare target, deployment credentials and
-   `lore.staleco.com`. Coordinate the workflow switch with
-   `LORE_DOCS_URL=https://lore.staleco.com/`. The
-   [release candidate](../../scripts/docs/release-candidate.ts) derives `/` from that URL; `/docs/`
-   is a route within the site. Check release notes, Docker and npm links against that origin.
-4. After an authorized release, verify HTTPS, `/docs/`, a guide, `versions.json`, the permanent
-   snapshot and version switching. Confirm `/docs/decisions/`, `/docs/plans/` and
-   `/docs/guides/github-pages/` return 404 for the new build. Keep the prior site available until
-   verification passes. Retire GitHub Pages separately after reviewing existing bookmarks.
+2. After separate authorization, complete
+   [setup](../guides/cloudflare.md#prerequisites-and-repository-setup). The
+   [release candidate](../../scripts/docs/release-candidate.ts) requires
+   `LORE_DOCS_URL=https://lore.staleco.com/docs` and derives `/` as the deployment base.
+3. Run a Release dry run. Confirm archive verification, preview retention, smoke checks and
+   byte-for-byte comparison of the CLI output with the assembly. Verify the release notes, Docker
+   and npm links against that origin. Check that dry runs cannot access deployment credentials.
+4. After an authorized release, verify HTTPS, `/docs` → `/docs/`, a guide, `versions.json`, the
+   permanent snapshot and version switching. Confirm `/docs/decisions/`, `/docs/plans/` and both
+   `/docs/guides/github-pages/` and `/docs/guides/cloudflare/` return 404. Rehearse recovery with a
+   same-tag dry run. Keep the prior site available until verification passes. Retire GitHub Pages
+   separately after reviewing existing bookmarks.
 
 If verification fails, pause publication and keep the last verified deployment available. Before
 publishing a version, restore the previous workflow and URL together if necessary. After publishing,

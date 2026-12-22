@@ -93,12 +93,12 @@ connection diagram and release runbook):
 
 Each release verifies the assembled documentation site before publication and automatically calls
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to deploy the tested snapshot. See the
-[GitHub Pages guide](docs/guides/github-pages.md) for setup and recovery. Use Conventional Commits
+[Cloudflare guide](docs/guides/cloudflare.md) for setup and recovery. Use Conventional Commits
 (supported by Python Commitizen in [`.cz.toml`](.cz.toml)); [CHANGELOG.md](CHANGELOG.md) is
 generated from commit history on version bumps rather than hand-written during ordinary work.
 Releases are triggered manually via **Actions → Release → Run workflow**
 ([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`,
-which can run on any branch). Every dry run checks the assembled Pages site and builds and
+which can run on any branch). Every dry run checks the assembled Worker assets and builds and
 smoke-tests the candidate Docker image on AMD64 and ARM64. For a real release, copy the
 [dry-run confirmation code](docs/guides/github-workflows.md#cut-a-release) from a successful `main`
 run. Start a fresh dispatch with the same revision and increment.

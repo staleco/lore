@@ -24,7 +24,7 @@ const env = {
 };
 const target = { tag, version, commit, publish: true };
 const dry = { ...target, publish: false };
-const docs = 'https://example.test/lore/';
+const docs = 'https://example.test/docs';
 const name = '@staleco/lore';
 
 it('allows a tagless branch check before the first release without requesting release evidence', async () => {
@@ -69,7 +69,7 @@ function releaseReader(overrides: Record<string, unknown> = {}) {
 	const proof = {
 		commit,
 		version: tag,
-		base: '/lore',
+		base: '/',
 		archive: 'c'.repeat(64),
 		sha256: 'd'.repeat(64),
 	};

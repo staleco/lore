@@ -27,6 +27,7 @@ async function main(): Promise<void> {
 		sha256(readBytes(join(work, 'pages', mount, 'index.html'), MAX_FILE_BYTES));
 	process.stdout.write(`Verified ${index.versions.length} snapshots; latest ${index.latest}.\n`);
 	appendFileSync(output, `index=${digest}\nroot=${home('')}\nrelease=${home(request.tag)}\n`);
+	appendFileSync(output, `library=${home('docs')}\n`);
 	appendFileSync(output, `work=${work}\npublish=${request.publish}\n`);
 }
 

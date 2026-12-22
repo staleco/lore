@@ -17,7 +17,8 @@ const MIB = 1024 * 1024;
 export const MAX_FILE_BYTES = 16 * MIB;
 export const MAX_SNAPSHOT_BYTES = 64 * MIB;
 export const MAX_SITE_BYTES = 768 * MIB;
-export const MAX_SITE_FILES = 50_000;
+// Fit one complete deployment on Workers Free, including aliases and metadata.
+export const MAX_SITE_FILES = 20_000;
 export const MAX_ENTRIES = 2048;
 export const MAX_FILES = 1024;
 const MAX_DEPTH = 16;
@@ -159,7 +160,7 @@ export function freshOutput<T>(
 /** Create an exclusive file under a private output root, refusing redirected parents. */
 export function writeNew(root: string, relative: string, bytes: Buffer): void {
 	const segments = relative.split('/');
-	if (relative !== '.nojekyll' && !segments.every(safeName)) {
+	if (!segments.every(safeName)) {
 		throw new Error('Invalid output path.');
 	}
 	let parent = root;

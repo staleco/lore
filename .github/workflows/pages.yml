@@ -38,13 +38,6 @@ on:
         description: Replace next with this reviewed main revision (leave off for retries)
         type: boolean
         default: false
-      base:
-        description: Deployment path fixed at first publication
-        type: choice
-        options:
-          - /lore
-          - /
-        default: /lore
 
 permissions: {}
 
@@ -54,7 +47,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DOCS_URL: ${{ vars.LORE_DOCS_URL || format('https://{0}.github.io/lore/', github.repository_owner) }}
+  DOCS_URL: ${{ vars.LORE_DOCS_URL }}
+  ASTRO_BASE: ${{ inputs.base || '/' }}
 
 jobs:
   package:
@@ -68,10 +62,11 @@ jobs:
       publish: ${{ steps.verify.outputs.publish }}
       index: ${{ steps.verify.outputs.index }}
       root: ${{ steps.verify.outputs.root }}
+      library: ${{ steps.verify.outputs.library }}
       release: ${{ steps.verify.outputs.release }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     env:
       DOCS_TAG: ${{ inputs.tag }}
-      ASTRO_BASE: ${{ inputs.base }}
       REFRESH_PREVIEW: ${{ inputs.refresh_preview }}
       DRY_RUN: ${{ inputs.dry_run }}
       EXPECTED_INDEX: ${{ inputs.expected_index }}
@@ -127,26 +122,52 @@ jobs:
         run: |
           node scripts/docs/publish-site.ts
           echo "Verified docs for \`$DOCS_TAG\` (dry run: $DRY_RUN, refresh preview: $REFRESH_PREVIEW)." >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - uses: ./.github/actions/prepare-docs-deployment
+        with:
+          site: ${{ steps.verify.outputs.work || steps.candidate.outputs.work }}/pages
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        id: upload
         if: ${{ !inputs.dry_run && steps.verify.outputs.publish == 'true' }}
         with:
+          name: lore-docs-${{ github.run_id }}
           path: ${{ steps.verify.outputs.work }}/pages
-          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
 
   deploy:
     needs: package
-    if: ${{ !inputs.dry_run && needs.package.outputs.publish == 'true' && github.run_attempt == '1' }}
+    if: ${{ !inputs.dry_run && needs.package.outputs.publish == 'true' && needs.package.outputs.artifact && github.ref == 'refs/heads/main' && github.run_attempt == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      pages: write
-      id-token: write
+      contents: read
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: cloudflare-docs
+      url: ${{ vars.LORE_DOCS_URL }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: ${{ runner.temp }}/verified-docs
+      - uses: ./.github/actions/prepare-docs-deployment
+        with:
+          site: ${{ runner.temp }}/verified-docs
+      - name: Deploy the checked Worker output
+        working-directory: ${{ runner.temp }}/lore-cloudflare
+        env:
+          CF_SEND_TELEMETRY: 'false'
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          node_modules/.bin/cf deploy --prebuilt
 
   verify-live:
     needs: [package, deploy]
@@ -161,12 +182,12 @@ jobs:
       - uses: ./.github/actions/setup-node-pnpm
         with:
           pnpm: 'false'
-      - name: Verify live versions.json, root and release homepage
+      - name: Verify live index, homepages, public library and developer-route 404s
         env:
           DOCS_TAG: ${{ inputs.tag }}
-          ASTRO_BASE: ${{ inputs.base }}
           INDEX_SHA: ${{ needs.package.outputs.index }}
           ROOT_SHA: ${{ needs.package.outputs.root }}
+          LIBRARY_SHA: ${{ needs.package.outputs.library }}
           RELEASE_SHA: ${{ needs.package.outputs.release }}
         run: node scripts/docs/publication/live.ts
 
@@ -182,5 +203,5 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          echo "Docs pending for \`$TAG\`. Check Pages and the live index. Retry Publish Lore docs with the same tag and preview refresh off." >> "$GITHUB_STEP_SUMMARY"
+          echo "Docs pending for \`$TAG\`. Check Cloudflare and the live index. Retry Publish Lore docs with the same tag and preview refresh off." >> "$GITHUB_STEP_SUMMARY"
           exit 1

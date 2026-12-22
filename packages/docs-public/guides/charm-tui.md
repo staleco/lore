@@ -147,7 +147,7 @@ pnpm run demos:record -- --site
 
 `--site` writes regular non-symlink files under `site/public/demos/` for the Astro documentation
 site as described in the
-[GitHub Pages guide](../../../docs/guides/github-pages.md#add-or-remove-site-files).
+[Cloudflare guide](../../../docs/guides/cloudflare.md#add-or-remove-site-files).
 
 ## Troubleshooting
 

@@ -8,7 +8,7 @@ material open the source in the repository.
 ## Contributor guides
 
 - [GitHub Actions workflows](guides/github-workflows.md)
-- [Publish and recover the docs site with GitHub Pages](guides/github-pages.md)
+- [Publish and recover the docs site with Cloudflare](guides/cloudflare.md)
 - [OpenCode verification](guides/verify-opencode.md) — synthetic harness only
 
 ## Decisions
@@ -79,7 +79,7 @@ rationale and never reuse a number.
 | How does the Charm TUI work internally?            | [Charm TUI and terminal design plan](plans/charm-tui.md)                                                   |
 | What comes next?                                   | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                               |
 | What evidence is needed for stabilization and 1.0? | [Stabilization and 1.0 readiness](plans/stabilization.md)                                                  |
-| How are docs snapshots retained and published?     | [Versioned documentation plan](plans/versioned-documentation.md) and [Pages guide](guides/github-pages.md) |
+| How are docs snapshots retained and published?     | [Versioned documentation](plans/versioned-documentation.md) and [Cloudflare runbook](guides/cloudflare.md) |
 | How would we set up GitHub Enterprise?             | [Setup checklist](enterprise-github-checklist.md) — deferred, not scheduled                                |
 
 ## Maintaining the split

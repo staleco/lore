@@ -1,4 +1,6 @@
+import config from '../../../cloudflare.config.ts';
 import { MAX_SNAPSHOTS, type VersionIndex } from '../snapshots/assemble.ts';
+import { DOCS_LIBRARY_PATH, documentationBase } from '../snapshots/provenance.ts';
 import { isReleaseTag, newestFirst } from '../snapshots/versions.ts';
 
 export interface Request {
@@ -14,12 +16,19 @@ function flag(value: string | undefined): boolean {
 	return value === 'true';
 }
 
+/** Never verify history or generate release links against a different host than the Worker. */
+export function cloudflareBase(url: string | undefined): string {
+	const library = `https://${config.worker.domains[0]}${DOCS_LIBRARY_PATH}`;
+	if (url !== library) throw new Error(`Set LORE_DOCS_URL to ${library}.`);
+	return documentationBase(url);
+}
+
 export function publicationRequest(env: NodeJS.ProcessEnv): Request {
 	const { DOCS_TAG: tag, ASTRO_BASE: base } = env;
 	if (env.GITHUB_REF !== 'refs/heads/main' || !isReleaseTag(tag)) {
 		throw new Error('Dispatch from main with a stable tag.');
 	}
-	if (base !== '/' && base !== '/lore') throw new Error('Choose / or /lore.');
+	if (base !== cloudflareBase(env.DOCS_URL)) throw new Error('Expected the Worker root base.');
 	const publish = !flag(env.DRY_RUN);
 	if (publish && env.GITHUB_RUN_ATTEMPT !== '1') {
 		throw new Error('Live publication requires a fresh dispatch.');
@@ -46,7 +55,7 @@ function firstPublication(tag: string, tags: ReadonlySet<string>, previousReleas
 	return { releases: [tag], preview: undefined };
 }
 
-/** Only the selected Pages tag may be absent from the live stable history. */
+/** Only the selected tag may be absent from the live stable history. */
 export function planPublication(
 	request: Request,
 	tags: ReadonlySet<string>,

@@ -41,19 +41,18 @@ migration, not a toggle.
 - [ ] Protect `main`: require pull requests, passing docs and test checks, no force pushes and no
       deletion.
 - [ ] Protect release tags (`v*`) against creation by unreviewed paths and against deletion.
-- [ ] Create the `github-pages` environment with deployment branches limited to `main`.
-- [ ] Set the repository variable `LORE_DOCS_URL` to the canonical Pages URL, for example
-      `https://<owner>.github.io/lore/`.
+- [ ] Confirm the `cloudflare-docs` environment restricts deployments to `main`.
+- [ ] Confirm the repository variable `LORE_DOCS_URL` is `https://lore.staleco.com/docs`.
 - [ ] Keep `GITHUB_TOKEN` read-only by default; the workflows already request only the permissions
       they need.
 - [ ] Enable Dependabot alerts, secret scanning and push protection.
 - [ ] If the container image is published, confirm `ghcr.io` package ownership belongs to the
       organization rather than a personal account.
 
-## 4. Pages and releases
+## 4. Documentation and releases
 
-- [ ] Set **Settings → Pages → Source** to **GitHub Actions**.
-- [ ] Confirm the `github-pages` environment allows deployments from `main`.
+- [ ] Check required reviewers and environment-scoped deployment credentials.
+- [ ] Review any remaining GitHub Pages configuration against the Cloudflare cutover status.
 - [ ] Keep [`pages.yml`](../.github/workflows/pages.yml) release-driven; do not add push-to-deploy
       on ordinary merges.
 - [ ] Run a [Release dry run](guides/github-workflows.md#cut-a-release) before any real release.
@@ -73,5 +72,5 @@ migration, not a toggle.
 
 Treat every item here as an external, developer-owned change. Applying organization, repository,
 billing, identity or Pages settings requires explicit authorization separate from editing this
-checklist. Follow the [GitHub Pages guide](guides/github-pages.md) and the repository's verification
+checklist. Follow the [Cloudflare guide](guides/cloudflare.md) and the repository's verification
 rules when a setup is actually scheduled.

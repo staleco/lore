@@ -113,7 +113,6 @@ function stageSite(
 		});
 	}
 	if (preview.length) write(PREVIEW_PATHS, metadataBytes(preview));
-	write('.nojekyll', Buffer.alloc(0));
 	write('versions.json', metadataBytes(index));
 }
 

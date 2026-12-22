@@ -8,7 +8,7 @@ const env = {
 	GITHUB_REF: 'refs/heads/main',
 	GITHUB_SHA: 'b'.repeat(40),
 	GITHUB_RUN_ATTEMPT: '1',
-	DOCS_URL: 'https://example.test/lore/',
+	DOCS_URL: 'https://example.test/docs',
 	DRY_RUN: 'false',
 	RELEASE_TAG: version,
 };
@@ -19,7 +19,7 @@ const tag = {
 	message: annotation({
 		version,
 		commit,
-		base: '/lore',
+		base: '/',
 		archive: 'd'.repeat(64),
 		sha256: 'e'.repeat(64),
 	}),

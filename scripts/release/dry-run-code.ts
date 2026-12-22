@@ -28,13 +28,13 @@ export function verifyDryRunCode(env: NodeJS.ProcessEnv): void {
 
 /** Missing or skipped builds must not produce a success report, even if the caller succeeded. */
 function requireMatchingChecks(env: NodeJS.ProcessEnv): void {
-	const { CANDIDATE_DIGEST: digest, PAGES_DIGEST, AMD64_DIGEST, ARM64_DIGEST } = env;
+	const { CANDIDATE_DIGEST: digest, DOCS_DIGEST, AMD64_DIGEST, ARM64_DIGEST } = env;
 	if (
 		!digest ||
 		!/^[a-f0-9]{64}$/.test(digest) ||
-		[PAGES_DIGEST, AMD64_DIGEST, ARM64_DIGEST].some((value) => value !== digest)
+		[DOCS_DIGEST, AMD64_DIGEST, ARM64_DIGEST].some((value) => value !== digest)
 	) {
-		throw new Error('Pages and both Docker platforms must verify the same candidate.');
+		throw new Error('Docs and both Docker platforms must verify the same candidate.');
 	}
 }
 
@@ -49,7 +49,7 @@ export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void
 		`## Release dry run — v${version}`,
 		'',
 		`- ✓ Release candidate at \`${commit}\``,
-		'- ✓ Pages verification',
+		'- ✓ Cloudflare docs verification',
 		'- ✓ Docker build and smoke test: `linux/amd64`',
 		'- ✓ Docker build and smoke test: `linux/arm64`',
 		'',

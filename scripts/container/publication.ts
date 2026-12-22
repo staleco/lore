@@ -2,7 +2,8 @@ import { appendFileSync } from 'node:fs';
 import manifest from '../../package.json' with { type: 'json' };
 import { githubReader, publishedRelease, resolveRelease } from '../docs/publication/github.ts';
 import { isRecord } from '../docs/snapshots/manifest.ts';
-import { isReleaseTag, newestFirst, siteBase } from '../docs/snapshots/versions.ts';
+import { documentationBase } from '../docs/snapshots/provenance.ts';
+import { isReleaseTag, newestFirst } from '../docs/snapshots/versions.ts';
 import { dryRunTarget } from '../release/dry-run-candidate.ts';
 
 type Reader = ReturnType<typeof githubReader>;
@@ -79,7 +80,7 @@ export async function dockerPlan(env: NodeJS.ProcessEnv, get: Reader) {
 		}
 		return { publish: false, commit, version: manifest.version, tags: [] };
 	}
-	const base = siteBase(new URL(env.DOCS_URL ?? '').pathname);
+	const base = documentationBase(env.DOCS_URL ?? '');
 	const { commit } = await resolveRelease(get, tag, base);
 	if (expected && expected !== commit) throw new Error('Release commit mismatch.');
 	await publishedRelease(get, tag);

@@ -187,6 +187,11 @@ describe('extract-release-notes', () => {
 		expect(() => extractReleaseNotes(changelog, '0.2.0', 'http://example.org/')).toThrow();
 		expect(() => extractReleaseNotes(changelog, '0.2.0', 'https://example.org/next/')).toThrow();
 	});
+
+	it('links to the permanent release beside the public docs library', () => {
+		const notes = extractReleaseNotes(changelog, '0.2.0', 'https://lore.staleco.com/docs');
+		expect(notes).toContain('[Documentation for v0.2.0](https://lore.staleco.com/v0.2.0/)');
+	});
 });
 
 describe('sync-workspace-versions', () => {

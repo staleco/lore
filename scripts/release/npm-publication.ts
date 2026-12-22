@@ -9,7 +9,8 @@ import {
 	resolveRelease,
 } from '../docs/publication/github.ts';
 import { isRecord } from '../docs/snapshots/manifest.ts';
-import { isReleaseTag, newestFirst, siteBase } from '../docs/snapshots/versions.ts';
+import { documentationBase } from '../docs/snapshots/provenance.ts';
+import { isReleaseTag, newestFirst } from '../docs/snapshots/versions.ts';
 import { npmHandoff, npmSummary, type NpmTarget } from './npm-dry-run.ts';
 import { packageManifest } from './npmPackage.ts';
 
@@ -56,7 +57,7 @@ export function npmRequest(env: NodeJS.ProcessEnv, localVersion = version): NpmT
 
 export async function verifyRelease(target: NpmTarget, get: Get, docsUrl: string) {
 	if (!target.tag) return;
-	const base = siteBase(new URL(docsUrl).pathname);
+	const base = documentationBase(docsUrl);
 	const proof = await resolveRelease(get, target.tag, base);
 	if (proof.commit !== target.commit) {
 		throw new Error('Dispatch SHA differs from the release. Dispatch from the protected tag.');

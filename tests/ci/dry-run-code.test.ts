@@ -22,7 +22,7 @@ function reporting() {
 		DRY_RUN: 'true',
 		GITHUB_STEP_SUMMARY: path,
 		CANDIDATE_DIGEST: digest,
-		PAGES_DIGEST: digest,
+		DOCS_DIGEST: digest,
 		AMD64_DIGEST: digest,
 		ARM64_DIGEST: digest,
 	};
@@ -34,7 +34,7 @@ it('reports both platforms and the same usable code in the summary, log and noti
 	reportDryRun(env, log);
 	const code = dryRunCode(candidate);
 	const markdown = summary();
-	for (const label of [candidate.RELEASE_TAG, 'Pages', 'linux/amd64', 'linux/arm64', code]) {
+	for (const label of [candidate.RELEASE_TAG, 'Cloudflare', 'linux/amd64', 'linux/arm64', code]) {
 		expect(markdown).toContain(label);
 	}
 	expect(log).toHaveBeenCalledWith(`dry_run_code=${code}`);
@@ -53,7 +53,7 @@ it('summarizes a verified topic branch without issuing a code or notice', () => 
 it('reports nothing for invalid dispatches or missing or mismatched checks', () => {
 	const { env, log, summary } = reporting();
 	for (const change of [
-		{ PAGES_DIGEST: '' },
+		{ DOCS_DIGEST: '' },
 		{ AMD64_DIGEST: undefined },
 		{ ARM64_DIGEST: 'b'.repeat(64) },
 		{ CANDIDATE_DIGEST: 'missing' },

@@ -43,7 +43,7 @@ it.each(['/', '/lore'])('preserves deep links and selects the newest release und
 		expect(readFileSync(join(output, version, 'site.js'), 'utf8')).toBe(`// ${version}`);
 		expect(existsSync(join(output, version, 'snapshot.json'))).toBe(false);
 	}
-	expect(existsSync(join(output, '.nojekyll'))).toBe(true);
+	expect(existsSync(join(output, '.nojekyll'))).toBe(false);
 });
 
 it('keeps the default stable across backfills, preview replacement and reordered retries', () => {

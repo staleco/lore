@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Dry run — Verify release, Pages and both Docker builds without publishing
+        description: Dry run — Verify release, Cloudflare docs and both Docker builds without publishing
         type: boolean
         default: true
       increment:
@@ -31,7 +31,7 @@ on:
 permissions: {}
 
 concurrency:
-  # Hold the Pages lock from preflight through live verification.
+  # Keep the existing publication lock across the hosting migration.
   group: github-pages
   cancel-in-progress: false
 
@@ -51,7 +51,7 @@ jobs:
       contents: read
     env:
       COMMITIZEN_VERSION: '4.8.0'
-      DOCS_URL: ${{ vars.LORE_DOCS_URL || format('https://{0}.github.io/lore/', github.repository_owner) }}
+      DOCS_URL: ${{ vars.LORE_DOCS_URL }}
     steps:
       - name: Validate release inputs
         shell: bash
@@ -184,6 +184,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/docs/release-candidate.ts pack
 
+      - uses: ./.github/actions/prepare-docs-deployment
+        if: ${{ !inputs.dry_run }}
+        with:
+          site: ${{ steps.snapshot.outputs.work }}/pages
+
       - name: Package the tested commit and release files
         if: ${{ !inputs.dry_run }}
         id: handoff
@@ -215,14 +220,12 @@ jobs:
 
   # GitHub validates permissions even for skipped nested jobs. Only the live jobs
   # request the write scopes below; all dry-run runners have contents: read.
-  check-pages:
-    name: Dry run Pages
+  check-docs:
+    name: Dry run Cloudflare docs
     needs: verify
     if: inputs.dry_run
-    permissions: &pages-permissions
+    permissions: &docs-permissions
       contents: read
-      pages: write
-      id-token: write
     uses: ./.github/workflows/pages.yml
     with:
       tag: ${{ needs.verify.outputs.tag }}
@@ -247,7 +250,7 @@ jobs:
 
   confirm:
     name: Confirm verified dry run
-    needs: [verify, check-pages, check-docker]
+    needs: [verify, check-docs, check-docker]
     if: inputs.dry_run
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -266,7 +269,7 @@ jobs:
           INCREMENT: ${{ inputs.increment }}
           RELEASE_TAG: ${{ needs.verify.outputs.tag }}
           CANDIDATE_DIGEST: ${{ needs.verify.outputs.candidate_digest }}
-          PAGES_DIGEST: ${{ needs.check-pages.outputs.verified_candidate }}
+          DOCS_DIGEST: ${{ needs.check-docs.outputs.verified_candidate }}
           AMD64_DIGEST: ${{ needs.check-docker.outputs.amd64 }}
           ARM64_DIGEST: ${{ needs.check-docker.outputs.arm64 }}
         run: node scripts/release/dry-run-code.ts report
@@ -338,7 +341,7 @@ jobs:
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
             push --atomic origin "$TESTED_COMMIT:refs/heads/main" "refs/tags/$TAG"
           if ! gh release create "$TAG" "$ASSET" --verify-tag --title "$TAG" --notes-file "$dir/release-notes.md"; then
-            echo "Tag pushed. Recover the release and asset from this run before retrying Pages." >> "$GITHUB_STEP_SUMMARY"
+            echo "Tag pushed. Recover the release and asset from this run before retrying docs." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           {
@@ -346,15 +349,15 @@ jobs:
             echo ""
             echo "- **Tag:** \`$TAG\`"
             echo "- **Commit:** \`$TESTED_COMMIT\`"
-            echo "- **Pages:** See the automatic deployment and live verification jobs below."
+            echo "- **Cloudflare docs:** See the automatic deployment and live verification jobs below."
             echo "- **Docker requested:** ${{ inputs.publish_docker }}. For a separate run or retry, use **Publish Docker image** on \`main\` with \`$TAG\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  pages:
-    name: Publish Pages
+  docs:
+    name: Publish Cloudflare docs
     needs: release
     if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
-    permissions: *pages-permissions
+    permissions: *docs-permissions
     uses: ./.github/workflows/pages.yml
     with:
       tag: ${{ needs.release.outputs.tag }}

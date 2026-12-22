@@ -51,16 +51,16 @@ are outstanding. Public distribution requires a separate release decision under
 [delivery plan](versioned-documentation.md) now covers version-aware builds,
 [local snapshot assembly](../../site/README.md#retain-and-assemble-local-snapshots) and
 [version selection](../../site/README.md#switch-versions). Release assets, provenance checks and
-automatic [Pages publication](../guides/github-pages.md) after a reviewed release are implemented
-locally under [ADR 0022](../decisions/0022-release-pages.md). Workflow activation and live
-verification remain outstanding.
+automatic [Cloudflare publication](../guides/cloudflare.md) after a reviewed release are implemented
+locally. [ADR 0022](../decisions/0022-release-pages.md) defines the release approval and checks.
 
 **Implemented locally:** Astro reads [public Markdown](../../packages/docs-public/README.md) from
 `packages/docs-public/`. [Developer docs](../README.md) stay in `docs/` without a website.
-**Proposed:** [ADR 0026](../decisions/0026-documentation-roots.md) targets
-`https://lore.staleco.com/docs/` for the public library. Follow the
-[Cloudflare migration plan](versioned-documentation.md#6-move-the-public-site-to-cloudflare) before
-switching the release URL or retiring GitHub Pages.
+[ADR 0026](../decisions/0026-documentation-roots.md) targets `https://lore.staleco.com/docs` for the
+public library. **Pending activation:** follow the
+[Cloudflare migration plan](versioned-documentation.md#6-move-the-public-site-to-cloudflare) to
+provision the domain, configure GitHub, verify publication and then consider GitHub Pages
+retirement.
 
 ## Extraction and diagnostics
 

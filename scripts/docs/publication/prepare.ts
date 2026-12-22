@@ -86,7 +86,7 @@ async function published(get: Get, version: string, base: string) {
 	return { snapshot, archive };
 }
 
-/** Resolve every release from its protected tag, even if already listed on Pages. */
+/** Resolve every release from its protected tag, even if already listed on the site. */
 async function assemble(options: Options, candidate?: Candidate): Promise<VersionIndex> {
 	const { get, request, work } = options;
 	const { root } = deploymentUrls(options.docsUrl, request.tag, request.base);
@@ -119,7 +119,7 @@ async function assemble(options: Options, candidate?: Candidate): Promise<Versio
 	return index;
 }
 
-/** Pages must fetch the actual published bytes, including the requested release. */
+/** Fetch the actual published bytes, including the requested release. */
 export function preparePublication(options: Options): Promise<VersionIndex> {
 	return assemble(options);
 }

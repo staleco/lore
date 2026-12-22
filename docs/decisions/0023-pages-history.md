@@ -36,6 +36,6 @@ pins every stable snapshot. Preview retention depends on the integrity and avail
 origin. An unpublished preview has no saved retry copy.
 
 GitHub Release and Pages publication remain separate operations. If deployment fails, inspect the
-live site and [retry Pages](../guides/github-pages.md#retry-a-pending-release) for the same tag.
+live site and [retry publication](../guides/cloudflare.md#retry-a-pending-release) for the same tag.
 Verify that first-release checks need no setup, lost history blocks subsequent releases and retries
 preserve historical URLs even if the previous deployment already reached Pages.

@@ -6,11 +6,11 @@ import { MAX_METADATA_BYTES, metadataBytes, sha256 } from '../docs/snapshots/man
 import { annotation, releaseAsset, releaseProof } from '../docs/snapshots/provenance.ts';
 import { verifyDryRunCode } from './dry-run-code.ts';
 
-/** Pin the four recovery files and Pages inputs independently of the artifact itself. */
+/** Pin the four recovery files and documentation inputs independently of the artifact itself. */
 export function handoffDigest(directory: string, env: NodeJS.ProcessEnv): string {
 	const { RELEASE_TAG: tag = '', TESTED_COMMIT: sha, BASE: base, INDEX: index } = env;
 	if ((base !== '/' && base !== '/lore') || !index || !/^[a-f0-9]{64}$/.test(index)) {
-		throw new Error('Missing or invalid Pages preflight result.');
+		throw new Error('Missing or invalid documentation preflight result.');
 	}
 	const root = localPath(directory);
 	const asset = releaseAsset(tag);

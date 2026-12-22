@@ -59,7 +59,7 @@ it.each([asset, 'annotation.txt', 'candidate.bundle', 'release-notes.md', 'extra
 	},
 );
 
-it('requires the original release identity, Pages result and independent digest', () => {
+it('requires the original release identity, documentation result and independent digest', () => {
 	const { env, target } = handoff();
 	for (const change of [
 		{ TESTED_COMMIT: env.GITHUB_SHA },

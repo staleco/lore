@@ -17,6 +17,7 @@ published release pointing to missing documentation.
 
 [ADR 0023](0023-pages-history.md) replaces the initial marker and checkpoint promotion described
 below with verification against release tags, GitHub Release assets and the live Pages index.
+[ADR 0026](0026-documentation-roots.md) describes the move to Cloudflare with the same safeguards.
 
 The reviewed, manual **Release** dispatch authorizes both publication steps. This amends the
 separate Pages dispatch in ADRs [0015](0015-astro-docs-site.md) and
@@ -40,6 +41,6 @@ Deploying first could advertise an unavailable release. A `release: published` t
 for a release created with `GITHUB_TOKEN`. Repeating assembly costs runner time but checks the
 actual published bytes. GitHub cannot publish both resources atomically: a failed deployment leaves
 the release available with docs pending.
-[Retry Pages](../guides/github-pages.md#retry-a-pending-release) from the same archive. Verify that
-broken history blocks publication, stale pages prevent promotion and a retry preserves historical
-URLs without another version bump.
+[Retry publication](../guides/cloudflare.md#retry-a-pending-release) from the same archive. Verify
+that broken history blocks publication, stale pages prevent promotion and a retry preserves
+historical URLs without another version bump.

@@ -115,7 +115,7 @@ describe('site path and link helpers', () => {
 			'<a href="../reference/cli.md#cli-setup">Setup</a>',
 			'<a href="../../../site/cli.html#tui">TUI</a>',
 			'<a href="../../../package.json#L2">Manifest</a>',
-			'<a href="../../../docs/guides/github-pages.md#troubleshooting">Publish</a>',
+			'<a href="../../../docs/guides/cloudflare.md#troubleshooting">Publish</a>',
 			'<a href="../assets/banner.svg">Banner</a>',
 		].join('');
 		const result = enhanceDocHtml(html, 'guides/manage-projects.md', published, build);
@@ -123,7 +123,7 @@ describe('site path and link helpers', () => {
 		expect(result).toContain(`href="${path}cli/#tui"`);
 		expect(result).toContain(`href="https://github.com/staleco/lore/blob/${ref}/package.json#L2"`);
 		expect(result).toContain(
-			`href="https://github.com/staleco/lore/blob/${ref}/docs/guides/github-pages.md#troubleshooting"`,
+			`href="https://github.com/staleco/lore/blob/${ref}/docs/guides/cloudflare.md#troubleshooting"`,
 		);
 		expect(result).toContain(
 			`href="${repoSourceUrl('packages/docs-public/assets/banner.svg', build)}"`,

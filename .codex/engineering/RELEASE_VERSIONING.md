@@ -22,9 +22,9 @@ milestones, not a release history.
    `dry_run: true` by default on any branch) or local `cz bump` for preparation only. For a real
    release, use the `dry_run_code` from a successful `main` dry run. Repeat the dry run if the
    revision, increment or proposed version changes. A real Release run verifies the assembled site
-   and automatically deploys Pages under [ADR 0022](../../docs/decisions/0022-release-pages.md).
-   GHCR publication is opt-in (`publish_docker: false` by default). For independent verification or
-   retries, dispatch
+   and automatically calls the [Cloudflare docs workflow](../../docs/guides/cloudflare.md) under
+   [ADR 0022](../../docs/decisions/0022-release-pages.md). GHCR publication is opt-in
+   (`publish_docker: false` by default). For independent verification or retries, dispatch
    [`.github/workflows/publish-docker.yml`](../../.github/workflows/publish-docker.yml) on `main`
    with the published tag and `dry_run: true` first. See
    [proposed ADR 0013](../../docs/decisions/0013-container-distribution.md) and the

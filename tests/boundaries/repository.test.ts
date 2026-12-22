@@ -73,6 +73,7 @@ it('keeps the site collection and developer decisions in separate policy roots',
 	expect(pages).toContain('README.md');
 	expect(pages).toContain('reference/cli.md');
 	expect(pages).not.toContain('guides/github-pages.md');
+	expect(pages).not.toContain('guides/cloudflare.md');
 	expect(pages.sort()).toEqual(globSync('**/*.md', { cwd: publicDocs.docsRoot }).sort());
 });
 

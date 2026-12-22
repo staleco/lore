@@ -17,26 +17,26 @@ pnpm run docs:preview  # Preview the built static output locally
 pnpm run docs:smoke    # Run local HTTP/HTML smoke checks on site/dist/
 ```
 
-Set `ASTRO_BASE=/lore` when building for a project subpath on GitHub Pages, then verify subpath
-links and assets with `node scripts/docs/smoke-site.ts --dist site/dist --base /lore`. For
-post-deploy checks against a live URL, pass `--url <https-url> --format markdown`.
+Production uses `ASTRO_BASE=/`. To exercise subpath support, set `ASTRO_BASE=/lore` and verify links
+and assets with `node scripts/docs/smoke-site.ts --dist site/dist --base /lore`. For post-deploy
+checks against a live URL, pass `--url <https-url> --format markdown`.
 
 ## Documentation versions
 
 `ASTRO_BASE` sets the parent path (default `/`). `LORE_DOCS_VERSION` selects a single build. With
-`ASTRO_BASE=/lore`, the choices are:
+`ASTRO_BASE=/`, the choices are:
 
-| `LORE_DOCS_VERSION` | Served under    | Documentation label | Repository links |
-| ------------------- | --------------- | ------------------- | ---------------- |
-| Unset               | `/lore/`        | Next · Unreleased   | `main`           |
-| `next`              | `/lore/next/`   | Next · Unreleased   | `main`           |
-| `v1.2.3` (example)  | `/lore/v1.2.3/` | v1.2.3              | `v1.2.3`         |
+| `LORE_DOCS_VERSION` | Served under | Documentation label | Repository links |
+| ------------------- | ------------ | ------------------- | ---------------- |
+| Unset               | `/`          | Next · Unreleased   | `main`           |
+| `next`              | `/next/`     | Next · Unreleased   | `main`           |
+| `v1.2.3` (example)  | `/v1.2.3/`   | v1.2.3              | `v1.2.3`         |
 
 For example, build and check a development preview from the repository root:
 
 ```sh
-ASTRO_BASE=/lore LORE_DOCS_VERSION=next pnpm run docs:build
-node scripts/docs/smoke-site.ts --dist site/dist --base /lore/next
+ASTRO_BASE=/ LORE_DOCS_VERSION=next pnpm run docs:build
+node scripts/docs/smoke-site.ts --dist site/dist --base /next
 ```
 
 Use the same environment for `docs:preview` as for `docs:build`. Pass the parent path only once: the
@@ -70,11 +70,11 @@ the exact target and its full lowercase Git commit ID. Use a private workspace w
 writers. Paths are relative to the working directory unless absolute. Output must be new, outside
 the input trees, with an existing parent.
 
-For example, given a `v1.2.3` build at `/lore/v1.2.3/` and its verified commit in `COMMIT`:
+For example, given a `v1.2.3` build at `/v1.2.3/` and its verified commit in `COMMIT`:
 
 ```sh
 work=$(mktemp -d)
-node scripts/docs/assemble-site.ts create --dist site/dist --base /lore \
+node scripts/docs/assemble-site.ts create --dist site/dist --base / \
   --version v1.2.3 --commit "$COMMIT" --out "$work/release"
 node scripts/docs/assemble-site.ts verify --snapshot "$work/release"
 node scripts/docs/assemble-site.ts assemble --initial \
@@ -99,9 +99,9 @@ node scripts/docs/assemble-site.ts assemble --previous "$work/first/versions.jso
 `assemble` prints and writes `versions.json` (schema 1): `base`, `latest` and `versions` with
 `version`, `commit` and manifest `sha256` per entry. Releases sort newest first by semantic version.
 Only `next` may change in place, and it never becomes `latest`. The output contains each version's
-files, `.nojekyll` and HTML copies from the newest release at unversioned paths. These copies
-preserve deep links and load assets from the versioned directory. For previews, `next/paths.json`
-lists the public files needed to restore `next/`. Snapshot manifests stay outside the public tree.
+files and HTML copies from the newest release at unversioned paths. These copies preserve deep links
+and load assets from the versioned directory. For previews, `next/paths.json` lists the public files
+needed to restore `next/`. Snapshot manifests stay outside the public tree.
 
 Exit codes: `0` success, `2` invalid arguments, `1` verification or filesystem failure. Treat
 interrupted output as incomplete and retry into a fresh directory. See
@@ -117,9 +117,10 @@ reader bounds both compressed and expanded bytes, checks each header against the
 and verifies file digests before writing. Generic tar archives are not interchangeable.
 
 Before publishing, Release verifies that archive alongside all retained snapshots using the
-[same assembly checks as Pages](../scripts/docs/publication/prepare.ts). The automatic
+[same assembly checks as the docs workflow](../scripts/docs/publication/prepare.ts). The automatic
 [publication helper](../scripts/docs/publish-site.ts) compares stable tags with the live index,
 restores one verified release archive at a time and smoke-tests the root and each version
 independently. The [live check](../scripts/docs/publication/live.ts) verifies the deployed index,
-root and release page. Follow the [Pages guide](../docs/guides/github-pages.md) for deployment
-inputs, preview retention and recovery. Neither helper deploys the site directly.
+root, library, release page and developer-route 404s. Follow the
+[Cloudflare guide](../docs/guides/cloudflare.md) for deployment inputs, preview retention and
+recovery. Neither helper deploys the site directly.

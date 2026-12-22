@@ -1,5 +1,7 @@
 import { identity, isRecord, type Snapshot } from './manifest.ts';
-import { isReleaseTag, snapshotBase } from './versions.ts';
+import { isReleaseTag, siteBase, snapshotBase } from './versions.ts';
+
+export const DOCS_LIBRARY_PATH = '/docs';
 
 export interface ReleaseProof extends Snapshot {
 	readonly archive: string;
@@ -10,19 +12,23 @@ export function releaseAsset(version: string): string {
 	return `lore-docs-${version}.tar.gz`;
 }
 
-/** A release uses the same deployment URL for both the build base and the release notes. */
-export function documentationUrl(raw: string, version: string): URL {
+/** The public library is a route within the site. Older URLs name the deployment base itself. */
+export function documentationBase(raw: string): string {
 	const url = new URL(raw);
 	if (
 		url.protocol !== 'https:' ||
 		raw !== `${url.origin}${url.pathname}` ||
-		!['/', '/lore/', '/lore'].includes(url.pathname) ||
-		!isReleaseTag(version)
+		![DOCS_LIBRARY_PATH, '/', '/lore/', '/lore'].includes(url.pathname)
 	) {
-		throw new Error('Expected a canonical HTTPS documentation URL and release tag.');
+		throw new Error('Expected a canonical HTTPS documentation URL.');
 	}
-	url.pathname = `${snapshotBase(url.pathname, version)}/`;
-	return url;
+	return url.pathname === DOCS_LIBRARY_PATH ? '/' : siteBase(url.pathname);
+}
+
+/** Release notes always point to the immutable snapshot, independent of the library route. */
+export function documentationUrl(raw: string, version: string): URL {
+	if (!isReleaseTag(version)) throw new Error('Expected a stable documentation tag.');
+	return new URL(`${snapshotBase(documentationBase(raw), version)}/`, raw);
 }
 
 /** These pins live in the protected annotated tag, independently of mutable release assets. */

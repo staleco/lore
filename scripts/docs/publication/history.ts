@@ -15,7 +15,7 @@ import {
 import { MAX_METADATA_BYTES } from '../snapshots/manifest.ts';
 import { boundedBody } from './github.ts';
 
-/** Pages is a separate origin. Never send repository credentials or follow redirects. */
+/** The public site is a separate origin. Never send repository credentials or follow redirects. */
 export function siteReader(root: URL, request = fetch) {
 	return (path: string) =>
 		request(new URL(path, root), {

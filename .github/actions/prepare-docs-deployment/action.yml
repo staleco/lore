@@ -1,0 +1,25 @@
+name: Prepare Cloudflare documentation deployment
+description: Validate the assets-only Worker without credentials and compare its output to the verified site
+inputs:
+  site:
+    description: Absolute path to the assembled site
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SITE: ${{ inputs.site }}
+        CF_SEND_TELEMETRY: 'false'
+      run: |
+        set -euo pipefail
+        test -f "$SITE/versions.json"
+        project="$RUNNER_TEMP/lore-cloudflare"
+        mkdir -m 700 "$project"
+        cp cloudflare.config.ts "$project/"
+        cd "$project"
+        echo '{"private":true,"type":"module"}' > package.json
+        pnpm add --ignore-scripts --save-exact cf@1.3.0
+        node_modules/.bin/cf deploy "$SITE" --dry-run
+        # Fail if CLI ignore rules or processing changed any verified file.
+        diff -qr "$SITE" .cloudflare/output/v1/workers/default/assets

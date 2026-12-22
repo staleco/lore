@@ -28,7 +28,7 @@ env:
   RELEASE_TAG: ${{ inputs.tag }}
   DRY_RUN_CODE: ${{ inputs.dry_run_code }}
   REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
-  DOCS_URL: ${{ vars.LORE_DOCS_URL || format('https://{0}.github.io/lore/', github.repository_owner) }}
+  DOCS_URL: ${{ vars.LORE_DOCS_URL }}
 
 jobs:
   verify:
