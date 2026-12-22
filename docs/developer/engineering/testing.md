@@ -63,8 +63,8 @@ unsafe directories and abandoned locks. No workstation installation is required.
 For the standalone npm package, the [smoke tests](../../../tests/ci/npm-smoke.test.ts) and
 [lifecycle tests](../../../tests/ci/npm-lifecycle.test.ts) use synthetic executables and protocol
 responses. On a native Intel Mac, run `pnpm smoke:npm` separately to
-[verify the installed artifact](../plans/npm-distribution.md#3-verify-the-installed-artifact).
-The runner builds the tarball and tests it outside the checkout with a disposable npm prefix.
+[verify the installed artifact](../plans/npm-distribution.md#3-verify-the-installed-artifact). The
+runner builds the tarball and tests it outside the checkout with a disposable npm prefix.
 
 - `pnpm test:cli` covers argument validation, usage, reports, exit codes and separate streams.
   [Command help tests](../../../src/cli/help.test.ts) check equivalent forms, nested topics,

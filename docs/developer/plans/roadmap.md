@@ -35,10 +35,11 @@ project policy, default documentation directory and private registry. Use
 `lore init --registry-only` for scripts that only need developer storage. Registration and linking
 remain explicit.
 
-**Verified locally:** The standalone CLI and MCP package from [ADR 0020](../0020-npm-distribution.md)
-passed [isolated installation](npm-distribution.md#3-verify-the-installed-artifact) on Intel macOS
-with `pnpm smoke:npm`. Require the same evidence on Apple Silicon before adding it. Windows and
-Linux support wait for device testing. The next step is to confirm npm scope ownership and plan
+**Verified locally:** The standalone CLI and MCP package from
+[ADR 0020](../0020-npm-distribution.md) passed
+[isolated installation](npm-distribution.md#3-verify-the-installed-artifact) on Intel macOS with
+`pnpm smoke:npm`. Require the same evidence on Apple Silicon before adding it. Windows and Linux
+support wait for device testing. The next step is to confirm npm scope ownership and plan
 [publication](npm-distribution.md#4-publish-and-recover). Public distribution requires a separate
 release decision under [ADR 0007](../0007-releases.md).
 

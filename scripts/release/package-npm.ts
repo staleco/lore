@@ -1,16 +1,17 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempDisposableSync, realpathSync } from 'node:fs';
+import { mkdirSync, mkdtempDisposableSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import root from '../../package.json' with { type: 'json' };
 import { writeNew } from '../docs/snapshots/files.ts';
-import { stagePackage, verifyPackage } from './npmPackage.ts';
+import { packageManifest, stagePackage, verifyPackage } from './npmPackage.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const TIMEOUT_MS = 60_000;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 
-class PackagingError extends Error {}
+export class PackagingError extends Error {}
 
 function run(command: string, args: string[], cwd: string, home: string) {
 	const result = spawnSync(command, args, {
@@ -39,7 +40,7 @@ function run(command: string, args: string[], cwd: string, home: string) {
 	return result.stdout;
 }
 
-function build(work: string) {
+function compile(work: string) {
 	const compiled = join(work, 'compiled');
 	const stage = join(work, 'package');
 	mkdirSync(stage);
@@ -59,27 +60,57 @@ function build(work: string) {
 		ROOT,
 		work,
 	);
-	const inventory = stagePackage(ROOT, compiled, stage, listing);
+	return { work, stage, inventory: stagePackage(ROOT, compiled, stage, listing) };
+}
+
+function pack(build: ReturnType<typeof compile>, label: string, version = root.version) {
+	const { work, stage, inventory } = build;
+	const destination = join(work, label);
+	mkdirSync(destination);
 	const output = run(
 		'npm',
-		['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work],
+		['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', destination],
 		stage,
 		work,
 	);
 	try {
-		return verifyPackage(work, JSON.parse(output), inventory);
+		return { ...verifyPackage(destination, JSON.parse(output), inventory, version), version };
 	} catch {
 		throw new PackagingError('Check the npm pack report, archive inventory and integrity.');
 	}
 }
 
-function packageBytes(temp: string) {
+function withStage<T>(temp: string, collect: (build: ReturnType<typeof compile>) => T) {
 	const work = mkdtempDisposableSync(join(temp, 'lore-stage-'));
 	try {
-		return build(work.path);
+		return collect(compile(work.path));
 	} finally {
 		work.remove();
 	}
+}
+
+/** Only the smoke runner needs alternate manifests. Compile once and vary the private stage. */
+export function smokePackages(temp: string) {
+	return withStage(temp, (build) => {
+		const candidate = pack(build, 'candidate');
+		const path = join(build.stage, 'package.json');
+		const manifest = packageManifest();
+		const next = root.version.replace(/\d+$/, (patch) => String(BigInt(patch) + 1n));
+		type Override = Partial<Pick<typeof manifest, 'version' | 'os' | 'cpu'>>;
+		function fixture(label: string, change: Override) {
+			const data = { ...manifest, ...change };
+			const bytes = Buffer.from(`${JSON.stringify(data, null, 2)}\n`);
+			writeFileSync(path, bytes);
+			const inventory = new Map(build.inventory).set('package.json', bytes.length);
+			return pack({ ...build, inventory }, label, data.version);
+		}
+		return {
+			candidate,
+			upgrade: fixture('upgrade', { version: next }),
+			otherOS: fixture('other-os', { os: ['linux'] }),
+			otherCPU: fixture('other-cpu', { cpu: ['arm64'] }),
+		};
+	});
 }
 
 function main() {
@@ -89,7 +120,7 @@ function main() {
 		return;
 	}
 	const temp = realpathSync(tmpdir());
-	const { filename, bytes, integrity } = packageBytes(temp);
+	const { filename, bytes, integrity } = withStage(temp, (build) => pack(build, 'candidate'));
 	const output = mkdtempDisposableSync(join(temp, 'lore-npm-'));
 	try {
 		writeNew(output.path, filename, bytes);
@@ -101,11 +132,15 @@ function main() {
 	process.stdout.write(`${JSON.stringify(summary)}\n`);
 }
 
-try {
-	main();
-} catch (error) {
-	const advice =
-		error instanceof PackagingError ? error.message : 'Check runtime files and temporary storage.';
-	process.stderr.write(`Packaging failed. ${advice}\n`);
-	process.exitCode = 1;
+if (import.meta.main) {
+	try {
+		main();
+	} catch (error) {
+		const advice =
+			error instanceof PackagingError
+				? error.message
+				: 'Check runtime files and temporary storage.';
+		process.stderr.write(`Packaging failed. ${advice}\n`);
+		process.exitCode = 1;
+	}
 }

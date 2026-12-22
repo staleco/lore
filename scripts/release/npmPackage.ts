@@ -5,7 +5,8 @@ import root from '../../package.json' with { type: 'json' };
 import { isRecord } from '../../src/mcp/arguments.ts';
 import { readBytes, writeNew } from '../docs/snapshots/files.ts';
 
-const BIN = { lore: 'src/cli/main.js', 'lore-mcp': 'src/mcp/server.js' };
+export const BIN = Object.freeze({ lore: 'src/cli/main.js', 'lore-mcp': 'src/mcp/server.js' });
+const EXECUTABLES: readonly string[] = Object.values(BIN);
 const MAX_FILES = 512;
 const MAX_FILE_BYTES = 1024 * 1024;
 const MAX_PACKAGE_BYTES = 8 * MAX_FILE_BYTES;
@@ -13,7 +14,7 @@ const NODE_SHEBANG = '#!/usr/bin/env node\n';
 const RUNTIME_PATH = /^src\/(?:(?!(?:node_modules|tests?)\/)[\w-]+\/)*[\w-]+\.js$/;
 
 /** Select fields explicitly: workspace scripts, dependencies and release settings are private. */
-function packageManifest() {
+export function packageManifest() {
 	const { name, version, license, description, engines } = root;
 	if (!root.private || name !== '@staleco/lore' || !/^\d+\.\d+\.\d+$/.test(version)) {
 		throw new Error('Check the private root manifest and version.');
@@ -48,7 +49,7 @@ function runtimeFiles(rootDir: string, compiled: string, listing: string) {
 		}
 		files.add(path);
 	}
-	for (const bin of Object.values(BIN)) {
+	for (const bin of EXECUTABLES) {
 		if (!files.has(bin)) throw new Error('Missing package executable.');
 	}
 	return files;
@@ -63,7 +64,7 @@ export function stagePackage(rootDir: string, compiled: string, stage: string, l
 	function add(path: string, bytes: Buffer) {
 		remaining -= bytes.length;
 		if (remaining < 0 || !bytes.length) throw new Error('Invalid package payload size.');
-		const executable = Object.values(BIN).includes(path);
+		const executable = EXECUTABLES.includes(path);
 		if (executable && !bytes.subarray(0, NODE_SHEBANG.length).equals(Buffer.from(NODE_SHEBANG))) {
 			throw new Error('Expected an executable Node entrypoint.');
 		}
@@ -90,7 +91,7 @@ function checkInventory(files: unknown, inventory: Inventory) {
 		if (!isRecord(file) || typeof file.path !== 'string' || !pending.has(file.path)) {
 			throw new Error('Unexpected or duplicate archive entry.');
 		}
-		const mode = Object.values(BIN).includes(file.path) ? 0o755 : 0o644;
+		const mode = EXECUTABLES.includes(file.path) ? 0o755 : 0o644;
 		if (file.size !== pending.get(file.path) || file.mode !== mode) {
 			throw new Error('Unexpected archive size or permissions.');
 		}
@@ -99,8 +100,14 @@ function checkInventory(files: unknown, inventory: Inventory) {
 }
 
 /** npm pack reports entries read back from the tarball. Bind that report to the bytes on disk. */
-export function verifyPackage(directory: string, report: unknown, inventory: Inventory) {
-	const { name, version } = packageManifest();
+export function verifyPackage(
+	directory: string,
+	report: unknown,
+	inventory: Inventory,
+	version = root.version,
+) {
+	const { name } = packageManifest();
+	if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid expected version.');
 	const filename = `${name.slice(1).replace('/', '-')}-${version}.tgz`;
 	if (!Array.isArray(report) || report.length !== 1 || !isRecord(report[0])) {
 		throw new Error('Expected one npm pack result.');

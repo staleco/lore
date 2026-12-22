@@ -2,7 +2,8 @@
 
 **Verified locally on Intel macOS · [ADR 0020](../0020-npm-distribution.md) accepted.** Public npm
 distribution is pending. Use the [checkout installer](../../reference/cli.md#cli-setup) today. The
-standalone CLI and stdio MCP server need Node.js 24 and npm, without a clone, pnpm, Go or build tools.
+standalone CLI and stdio MCP server need Node.js 24 and npm, without a clone, pnpm, Go or build
+tools.
 
 ## Intended first run
 
@@ -79,8 +80,8 @@ pnpm smoke:npm
 
 The [runner](../../../scripts/release/npmSmoke/runner.ts) builds a fresh tarball, reports its
 SHA-512 integrity and installs it globally into a disposable prefix with npm offline and scripts
-disabled. It isolates the home, npm configuration and cache. Only Node and the temporary prefix
-are on the installed commands' `PATH`. The check removes its temporary tree on success or failure.
+disabled. It isolates the home, npm configuration and cache. Only Node and the temporary prefix are
+on the installed commands' `PATH`. The check removes its temporary tree on success or failure.
 
 1. Verify that npm rejects synthetic packages requiring a different OS or CPU. Check the real
    package's `darwin` and `x64` restrictions, executable links, help, version, doctor and missing
