@@ -76,7 +76,7 @@ rationale and never reuse a number.
 | How is client readiness assessed?                  | [Verification plan and evidence record](plans/client-verification.md)                                      |
 | What blocks automated verification?                | [OpenCode isolation on Intel macOS](plans/opencode-isolation.md)                                           |
 | What is the personal MVP?                          | [Personal workflow and acceptance criteria](plans/personal-mvp.md)                                         |
-| What skills could Lore offer?                      | [Onboarding, learning and code review proposal](plans/developer-enablement.md)                             |
+| What skills could Lore offer?                      | [Onboarding, learning and code review plan](plans/developer-enablement.md)                                 |
 | How does the Charm TUI work internally?            | [Charm TUI and terminal design plan](plans/charm-tui.md)                                                   |
 | What comes next?                                   | [Roadmap](plans/roadmap.md) and [changelog](../CHANGELOG.md)                                               |
 | What evidence is needed for stabilization and 1.0? | [Stabilization and 1.0 readiness](plans/stabilization.md)                                                  |

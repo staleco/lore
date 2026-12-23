@@ -17,9 +17,9 @@ pnpm run docs:preview  # Preview the built static output locally
 pnpm run docs:smoke    # Run local HTTP/HTML smoke checks on site/dist/
 ```
 
-Production uses `ASTRO_BASE=/`. To exercise subpath support, set `ASTRO_BASE=/lore` and verify links
-and assets with `node scripts/docs/smoke-site.ts --dist site/dist --base /lore`. For post-deploy
-checks against a live URL, pass `--url <https-url> --format markdown`.
+Production uses `ASTRO_BASE=/`. To exercise subpath support, set `ASTRO_BASE=/example` and verify
+links and assets with `node scripts/docs/smoke-site.ts --dist site/dist --base /example`. For
+post-deploy checks against a live URL, pass `--url <https-url> --format markdown`.
 
 ## Documentation versions
 

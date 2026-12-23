@@ -78,9 +78,10 @@ connection diagram and release runbook):
 - [`.github/workflows/hygiene.yml`](.github/workflows/hygiene.yml) checks workflow and
   composite-action SHA pinning, Node/Dockerfile and workspace version parity, relative documentation
   links and PR Conventional Commits.
-- [`.github/workflows/docs-check.yml`](.github/workflows/docs-check.yml) verifies the Astro docs
-  site (`pnpm run docs:build` and `pnpm run docs:smoke`, read-only without deploying) when docs or
-  site files change.
+- [`.github/workflows/docs-check.yml`](.github/workflows/docs-check.yml) verifies both documentation
+  policies and audits their Markdown (`lore policy check`, `lore docs check --errors-only`), then
+  builds and smoke-tests the Astro site (`pnpm run docs:build`, `pnpm run docs:smoke`, read-only
+  without deploying) when docs or site files change.
 - [`.github/workflows/container-smoke.yml`](.github/workflows/container-smoke.yml) runs a
   non-pushing container build and smoke test when container files change or via manual
   `workflow_dispatch`.

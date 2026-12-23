@@ -11,7 +11,8 @@ The [site configuration](../../site/astro.config.mjs) uses one
 revision. See the [build inputs](../../site/README.md#documentation-versions). Untagged builds show
 **Next · Unreleased** even when the package version matches the last release.
 
-Verify both `/` and `/lore` with [version tests](../../tests/site/version.test.ts) and
+Verify the root and a subpath mount (for example `/docs`) with
+[version tests](../../tests/site/version.test.ts) and
 [link tests](../../tests/site/docs-links.test.ts). Check rendered navigation, assets and source
 links in a preview and a tagged build before rollout. Manifest agreement alone cannot prove the
 checkout is the release commit.
@@ -54,9 +55,9 @@ failed requests and invalid indexes. The
 availability from local implementation. Check each **Unreleased** label against the release
 candidate before tagging.
 
-Before rollout, verify the selector in a browser on an assembled site at `/` and `/lore`. Check
-keyboard use, small screens, both themes, the older-release notice and the static fallback without
-JavaScript.
+Before rollout, verify the selector in a browser on an assembled site at `/docs` and a versioned
+`/vX.Y.Z/docs/` mount. Check keyboard use, small screens, both themes, the older-release notice and
+the static fallback without JavaScript.
 
 ## 4. Connect release and publication
 

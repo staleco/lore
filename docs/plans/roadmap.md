@@ -312,7 +312,7 @@ from the same read-only discovery check while still requiring explicit confirmat
 **Read-only skill CLI, MCP Prompts, TUI view and opt-in local progress implemented (local pre-1.0) ·
 [ADR 0016](../decisions/0016-developer-enablement-skills.md) ·
 [ADR 0017](../decisions/0017-optional-learning-progress.md).** The
-[developer enablement proposal](developer-enablement.md) defines guided orientation (`onboard`),
+[developer enablement plan](developer-enablement.md) defines guided orientation (`onboard`),
 contextual learning (`learn`) and decision-aware code review (`review`). Run `lore skill list` or
 `lore skill show <onboard|learn|review>` (optionally passing `--focus TEXT` and `--workspace PATH`
 or `--project ID`), call MCP `prompts/list` and `prompts/get` on any bound stdio server, or press
@@ -332,11 +332,11 @@ enforcement and zero-dependency Node.js 24 execution inside `@staleco/lore`.
 - **Implemented:** `pnpm` workspace package scaffold, binary resolver, read-only stdio MCP client,
   Lore-themed `Bubble Tea` / `Bubbles` / `Lip Gloss` / `Glamour` documentation browser, TTY CLI
   theming, sanitized `Log` `--debug` tracing, `Huh` onboarding/linking wizard (`lore tui onboard`),
-  synthetic `VHS`/`Freeze` demo harness (`scripts/demos/`), `site/cli.html` TUI documentation and Go
-  cross-compilation CI workflow (`.github/workflows/tui.yml`).
+  synthetic `VHS`/`Freeze` demo harness (`scripts/demos/`), the `site/src/pages/cli.astro` TUI page
+  and Go cross-compilation CI workflow (`.github/workflows/tui.yml`).
 - **Next:** Follow the [Charm TUI and terminal design plan](charm-tui.md) — render live `VHS` /
   `Freeze` GIF and SVG assets locally when those tools are installed, evaluate `Crush` as an MCP
-  client (after MVP 6), add post-MVP assisted-discovery prompts and publish platform
+  client (after MVP 6), add interactive client preview and consent flows, and publish platform
   `optionalDependencies` once public distribution is decided under
   [ADR 0007](../decisions/0007-releases.md).
 

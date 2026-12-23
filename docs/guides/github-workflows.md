@@ -315,8 +315,8 @@ workflows do not block unrelated PRs:
 - `test (ubuntu-latest)` and `test (macos-latest)` (`Test & Static Checks`)
 - `hygiene` and `commits` (`Repo Hygiene & PR Commits`)
 
-Path-filtered workflows (`docs`, `audit`, `smoke`, `test-and-cross-compile`) are skipped when their
-paths are untouched and should not be marked as globally required checks.
+Path-filtered workflows (`docs`, `smoke`, `test-and-cross-compile`) are skipped when their paths are
+untouched and should not be marked as globally required checks.
 
 ## Related references
 
