@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import { entries, readBytes } from '../docs/snapshots/files.ts';
 import { sha256 } from '../docs/snapshots/manifest.ts';
 import { isReleaseTag } from '../docs/snapshots/versions.ts';
-import { MAX_PACKAGE_BYTES, packageFilename, packageIntegrity } from './npmPackage.ts';
+import {
+	MAX_PACKAGE_BYTES,
+	packageFilename,
+	packageIntegrity,
+	PackagingError,
+	releaseProjectToken,
+} from './npmPackage.ts';
 
 export function npmMode(value: string | undefined) {
 	if (value === 'disabled' || value === 'bootstrap' || value === 'publish') return value;
@@ -47,11 +53,12 @@ export function npmHandoff(directory: string, version: string, expected: string)
 if (import.meta.main) {
 	const { smokeNpm } = await import('./npmSmoke/runner.ts');
 	const { SmokeFailure } = await import('./npmSmoke/environment.ts');
-	const { PackagingError, saveCandidate } = await import('./package-npm.ts');
+	const { saveCandidate } = await import('./package-npm.ts');
 	try {
 		const { RUNNER_TEMP: temp, GITHUB_OUTPUT: output } = process.env;
 		if (!temp || !output) throw new Error('Missing runner context.');
-		const candidate = smokeNpm((line) => process.stdout.write(`${line}\n`));
+		const token = releaseProjectToken(process.env.POSTHOG_PROJECT_TOKEN);
+		const candidate = smokeNpm((line) => process.stdout.write(`${line}\n`), token);
 		const { path, integrity } = saveCandidate(realpathSync(temp), candidate);
 		appendFileSync(output, `path=${path}\nintegrity=${integrity}\n`);
 	} catch (error) {

@@ -55,6 +55,17 @@ lore-mcp --config /example/atlas/lore.config.json --read-only
 The server waits for JSON-RPC messages on stdin. To check the binding from the terminal instead, run
 `lore doctor --config /example/atlas/lore.config.json`. The probe uses the installed server.
 
+## Optional product analytics
+
+Analytics are off by default. If the package includes a public PostHog project token, run
+`POSTHOG_TELEMETRY=1 lore skill list` to opt in for that command. For `lore-mcp`, set the same
+variable in the server's launch environment and restart it. `DO_NOT_TRACK=1` overrides opt-in.
+
+`POSTHOG_PROJECT_TOKEN` supplies or overrides the destination. Use a US project's public `phc_`
+token. Without a valid token, Lore sends nothing. Events include command or tool names, outcomes,
+timings and a random per-process ID. They exclude document contents, paths and raw arguments.
+PostHog receives the connection's source IP.
+
 ## Remove
 
 Run `npm uninstall -g @staleco/lore` with the same npm prefix. This removes the npm commands and

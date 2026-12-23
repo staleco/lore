@@ -458,16 +458,20 @@ See [workspace troubleshooting](../guides/workspace-selection.md#resolve-a-failu
 
 ## Optional product analytics
 
-**Off by default.** Export your US PostHog project token as `POSTHOG_PROJECT_TOKEN` in the
-environment that launches Lore. To enable analytics for one command, set `POSTHOG_TELEMETRY=1`:
+**Off by default.** If your npm release includes a PostHog project token, opt in for one command
+with:
 
 ```sh
 POSTHOG_TELEMETRY=1 lore skill list
 ```
 
-Use the project's `phc_` token, never a personal API key. Lore reads only the process environment
-for analytics. A missing or malformed token, `DO_NOT_TRACK=1` or a Vitest environment disables
-collection. Unset `POSTHOG_TELEMETRY` to opt out of future invocations. Restart any
+For a source checkout, local build or package without a token, also export `POSTHOG_PROJECT_TOKEN`
+in the environment that launches Lore. Use a US project's public `phc_` token, never a personal API
+key. This variable overrides any packaged destination. An empty or malformed override disables
+collection instead of sending events to the packaged destination.
+
+`DO_NOT_TRACK=1` or a Vitest environment disables collection even if you opted in. Unset
+`POSTHOG_TELEMETRY` to opt out of future invocations. Restart any
 [running MCP servers](mcp-compatibility.md#optional-product-analytics) after changing their
 environment.
 

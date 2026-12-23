@@ -9,9 +9,15 @@ import {
 	writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { expect, it } from 'vitest';
+import { assert, expect, it, onTestFinished, vi } from 'vitest';
 import root from '../../package.json' with { type: 'json' };
-import { stagePackage, verifyPackage } from '../../scripts/release/npmPackage.ts';
+import {
+	packageManifest,
+	PackagingError,
+	stagePackage,
+	verifyPackage,
+} from '../../scripts/release/npmPackage.ts';
+import { projectToken } from '../../src/telemetry/config.ts';
 import { syntheticRegistry } from '../helpers/syntheticRegistry.ts';
 
 const CLI = 'src/cli/main.js';
@@ -39,14 +45,18 @@ function fixture() {
 	put(compiled, 'package.json', '{"scripts":{"install":"unwanted"}}');
 	put(compiled, 'lore.config.json', 'private');
 	const files = [CLI, MCP, 'package.json'];
-	const prepare = (paths = files) => {
+	const prepare = (paths = files, token?: string) => {
 		const listing = paths.map((path) => `TSFILE: ${join(compiled, path)}\n`).join('');
-		return stagePackage(source, compiled, stage, listing);
+		return stagePackage({ rootDir: source, compiled, stage, listing }, token);
 	};
 	return { home, source, compiled, stage, files, prepare };
 }
 
 it('stages only standalone runtime files and generates a dependency-free Intel Mac manifest', () => {
+	vi.stubEnv('POSTHOG_PROJECT_TOKEN', `phc_${'a'.repeat(44)}`);
+	onTestFinished(() => {
+		vi.unstubAllEnvs();
+	});
 	const { stage, prepare } = fixture();
 	const inventory = prepare();
 	expect(inventory.size).toBe(6);
@@ -71,6 +81,34 @@ it('stages only standalone runtime files and generates a dependency-free Intel M
 		bin: { lore: CLI, 'lore-mcp': MCP },
 	});
 	for (const bin of [CLI, MCP]) expect(statSync(join(stage, bin)).mode & 0o777).toBe(0o755);
+});
+
+it('includes only the explicit release destination and leaves the installed package opted out', () => {
+	const { stage, prepare, files } = fixture();
+	expect(packageManifest('')).not.toHaveProperty('posthogProjectToken');
+	const token = `phc_${'b'.repeat(44)}`;
+	const inventory = prepare(files, token);
+	const bytes = readFileSync(join(stage, 'package.json'));
+	expect(inventory.get('package.json')).toBe(bytes.length);
+	const manifest = JSON.parse(bytes.toString('utf8'));
+	expect(manifest.posthogProjectToken).toBe(token);
+	expect(projectToken({}, manifest)).toBeUndefined();
+	expect(projectToken({ POSTHOG_TELEMETRY: '1' }, manifest)).toBe(token);
+});
+
+it('rejects personal keys and malformed release tokens before staging, without echoing them', () => {
+	const { stage, prepare, files } = fixture();
+	for (const value of [`phx_${'a'.repeat(44)}`, 'phc_short', `phc_${'b'.repeat(44)}\nextra`]) {
+		try {
+			prepare(files, value);
+			assert.fail('Expected a packaging error.');
+		} catch (error) {
+			assert(error instanceof PackagingError);
+			expect(error.message).toContain('POSTHOG_PROJECT_TOKEN');
+			expect(error.message).not.toContain(value);
+		}
+	}
+	expect(readdirSync(stage)).toEqual([]);
 });
 
 it('rejects missing or non-executable entrypoints and unexpected compiler output', () => {

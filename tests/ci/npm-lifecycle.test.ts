@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 import { isolated, type Sandbox } from '../../scripts/release/npmSmoke/environment.ts';
 import {
 	preserve,
@@ -55,6 +55,27 @@ it('detects stale versions, broadened platform support and executable redirectio
 		unlinkSync(mcp);
 		symlinkSync(process.execPath, mcp);
 		expect(() => verifyInstallation(box, '0.1.0')).toThrow('outside the package');
+	});
+});
+
+it('checks the installed PostHog destination without passing analytics settings to commands', () => {
+	const token = `phc_${'a'.repeat(44)}`;
+	vi.stubEnv('POSTHOG_PROJECT_TOKEN', token);
+	vi.stubEnv('POSTHOG_TELEMETRY', '1');
+	onTestFinished(() => {
+		vi.unstubAllEnvs();
+	});
+	isolated((box) => {
+		const { path, manifest } = fixture(box);
+		expect(() => verifyInstallation(box, '0.1.0', token)).toThrow('PostHog');
+		writeFileSync(path, JSON.stringify({ ...manifest, posthogProjectToken: token }));
+		verifyInstallation(box, '0.1.0', token);
+		expect(() => verifyInstallation(box, '0.1.0')).toThrow('PostHog');
+		expect(() => verifyInstallation(box, '0.1.0', `phc_${'b'.repeat(44)}`)).toThrow('PostHog');
+		for (const env of [box.env, box.npmEnv]) {
+			expect(env).not.toHaveProperty('POSTHOG_TELEMETRY');
+			expect(env).not.toHaveProperty('POSTHOG_PROJECT_TOKEN');
+		}
 	});
 });
 

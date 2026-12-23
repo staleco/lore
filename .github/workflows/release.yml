@@ -293,6 +293,8 @@ jobs:
           fi
       - name: Install, exercise and export the bumped package
         id: smoke
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
         run: node scripts/release/npm-dry-run.ts
       - name: Match the release and tarball to the dry run
         if: ${{ !inputs.dry_run }}

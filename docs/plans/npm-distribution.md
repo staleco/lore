@@ -58,6 +58,13 @@ The [staging code](../../scripts/release/npmPackage.ts) copies only emitted runt
 ESM manifest from the private root package, with `os: darwin`, `cpu: x64`, no dependencies or
 lifecycle hooks, and executable `lore` and `lore-mcp` commands. Both read the staged version.
 
+Local `pnpm package:npm` and `pnpm smoke:npm` runs never embed a token from the shell. Only the
+[Release workflow](../guides/github-workflows.md#publish-the-npm-package) can supply a public
+`posthogProjectToken` in the generated manifest. The smoke runner checks the expected token or its
+absence on installation, upgrade and downgrade. It passes no analytics settings to installed
+commands. [Product analytics](../decisions/0028-product-telemetry.md) require a separate runtime
+opt-in.
+
 `npm pack` runs offline with scripts disabled and an isolated home and cache. The script compares
 npm's archive inventory with the staged paths, sizes and modes, then verifies the archive digest
 before returning the tarball. [Unit tests](../../tests/ci/npm-package.test.ts) use synthetic

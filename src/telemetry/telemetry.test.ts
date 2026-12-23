@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, assert, expect, it, vi } from 'vitest';
 import { SERVER_INFO } from '../version.ts';
+import { projectToken } from './config.ts';
 import { createTelemetry } from './telemetry.ts';
 
 const request = vi.hoisted(() => vi.fn());
@@ -45,6 +46,20 @@ it('requires explicit consent and a project token, ignoring browser settings and
 		expect(createTelemetry(env)).toBeUndefined();
 	}
 	expect(request).not.toHaveBeenCalled();
+});
+
+it('uses a bundled destination only with explicit consent and no runtime override', () => {
+	const installed = { posthogProjectToken: `phc_${'b'.repeat(44)}` };
+	const consent = { POSTHOG_TELEMETRY: '1' };
+	expect(projectToken({}, installed)).toBeUndefined();
+	expect(projectToken({ ...consent, DO_NOT_TRACK: '1' }, installed)).toBeUndefined();
+	expect(projectToken({ ...consent, VITEST: 'true' }, installed)).toBeUndefined();
+	expect(projectToken(consent, installed)).toBe(installed.posthogProjectToken);
+	expect(projectToken(enabled, installed)).toBe(token);
+	for (const invalid of ['', 'phx_personal', '  ', 'phc_short']) {
+		expect(projectToken({ ...consent, POSTHOG_PROJECT_TOKEN: invalid }, installed)).toBeUndefined();
+		expect(projectToken(consent, { posthogProjectToken: invalid })).toBeUndefined();
+	}
 });
 
 it('sends one anonymous session per server with fresh IDs and only approved fields', async () => {

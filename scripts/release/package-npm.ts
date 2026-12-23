@@ -9,6 +9,7 @@ import {
 	packageFilename,
 	packageIntegrity,
 	packageManifest,
+	PackagingError,
 	stagePackage,
 	verifyPackage,
 } from './npmPackage.ts';
@@ -16,8 +17,6 @@ import {
 const ROOT = resolve(import.meta.dirname, '../..');
 const TIMEOUT_MS = 60_000;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
-
-export class PackagingError extends Error {}
 
 function run(command: string, args: string[], cwd: string, home: string) {
 	const result = spawnSync(command, args, {
@@ -46,7 +45,7 @@ function run(command: string, args: string[], cwd: string, home: string) {
 	return result.stdout;
 }
 
-function compile(work: string) {
+function compile(work: string, posthogProjectToken?: string) {
 	const compiled = join(work, 'compiled');
 	const stage = join(work, 'package');
 	mkdirSync(stage);
@@ -66,7 +65,8 @@ function compile(work: string) {
 		ROOT,
 		work,
 	);
-	return { work, stage, inventory: stagePackage(ROOT, compiled, stage, listing) };
+	const inventory = stagePackage({ rootDir: ROOT, compiled, stage, listing }, posthogProjectToken);
+	return { work, stage, inventory };
 }
 
 function pack(build: ReturnType<typeof compile>, label: string, version = root.version) {
@@ -86,21 +86,25 @@ function pack(build: ReturnType<typeof compile>, label: string, version = root.v
 	}
 }
 
-function withStage<T>(temp: string, collect: (build: ReturnType<typeof compile>) => T) {
+function withStage<T>(
+	temp: string,
+	posthogProjectToken: string | undefined,
+	collect: (build: ReturnType<typeof compile>) => T,
+) {
 	const work = mkdtempDisposableSync(join(temp, 'lore-stage-'));
 	try {
-		return collect(compile(work.path));
+		return collect(compile(work.path, posthogProjectToken));
 	} finally {
 		work.remove();
 	}
 }
 
 /** Only the smoke runner needs alternate manifests. Compile once and vary the private stage. */
-export function smokePackages(temp: string) {
-	return withStage(temp, (build) => {
+export function smokePackages(temp: string, posthogProjectToken?: string) {
+	return withStage(temp, posthogProjectToken, (build) => {
 		const candidate = pack(build, 'candidate');
 		const path = join(build.stage, 'package.json');
-		const manifest = packageManifest();
+		const manifest = packageManifest(posthogProjectToken);
 		const next = root.version.replace(/\d+$/, (patch) => String(BigInt(patch) + 1n));
 		type Override = Partial<Pick<typeof manifest, 'version' | 'os' | 'cpu'>>;
 		function fixture(label: string, change: Override) {
@@ -146,7 +150,7 @@ function main() {
 		return;
 	}
 	const temp = realpathSync(tmpdir());
-	const candidate = withStage(temp, (build) => pack(build, 'candidate'));
+	const candidate = withStage(temp, undefined, (build) => pack(build, 'candidate'));
 	const summary = saveCandidate(temp, candidate);
 	process.stdout.write(`${JSON.stringify(summary)}\n`);
 }

@@ -2,8 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import root from '../../../package.json' with { type: 'json' };
 import { readBytes } from '../../docs/snapshots/files.ts';
-import { PackagingError, smokePackages } from '../package-npm.ts';
-import { checkCli, checkDenials, checkWorkspace, project, type Project } from './cli.ts';
+import { PackagingError } from '../npmPackage.ts';
+import { smokePackages } from '../package-npm.ts';
+import { checkCli, checkDenials, checkWorkspace, project } from './cli.ts';
 import { check, isolated, run, type Sandbox, SmokeFailure } from './environment.ts';
 import { install, preserve, rejectPlatforms, saveArtifact, uninstall } from './lifecycle.ts';
 import { checkServer, checkStartup } from './mcp.ts';
@@ -45,11 +46,6 @@ function initialize(box: Sandbox) {
 	return { atlas, other };
 }
 
-function transition(box: Sandbox, target: Project, file: string, version: string) {
-	install(box, file, version);
-	checkServer(box, target, version);
-}
-
 function verifyProjects(box: Sandbox, step: Step, version: string, data: ReturnType<typeof seed>) {
 	const { atlas, other } = step('Project initialization and registration', () => initialize(box));
 	data.settings();
@@ -69,9 +65,11 @@ function verifyProjects(box: Sandbox, step: Step, version: string, data: ReturnT
 	return { atlas, unchanged };
 }
 
-function exercise(box: Sandbox, step: Step, log: Log) {
+function exercise(box: Sandbox, step: Step, log: Log, posthogProjectToken?: string) {
 	step('Native environment', () => platform(box, log));
-	const packages = step('Package inventory and integrity', () => smokePackages(box.temp));
+	const packages = step('Package inventory and integrity', () =>
+		smokePackages(box.temp, posthogProjectToken),
+	);
 	const { candidate, upgrade } = packages;
 	log(`Candidate: ${candidate.integrity}`);
 	const data = seed(box);
@@ -80,25 +78,29 @@ function exercise(box: Sandbox, step: Step, log: Log) {
 	initial();
 	const file = step('Isolated global installation', () => {
 		const path = saveArtifact(box, 'candidate', candidate);
-		install(box, path, candidate.version);
+		install(box, path, candidate.version, posthogProjectToken);
 		return path;
 	});
 	initial();
 	step('CLI help, doctor and optional TUI', () => checkCli(box));
 	initial();
 	const { atlas, unchanged } = verifyProjects(box, step, candidate.version, data);
+	function transition(path: string, version: string) {
+		install(box, path, version, posthogProjectToken);
+		checkServer(box, atlas, version);
+	}
 	step('Synthetic upgrade', () => {
-		transition(box, atlas, saveArtifact(box, 'upgrade', upgrade), upgrade.version);
+		transition(saveArtifact(box, 'upgrade', upgrade), upgrade.version);
 	});
 	unchanged();
-	step('Downgrade to original', () => transition(box, atlas, file, candidate.version));
+	step('Downgrade to original', () => transition(file, candidate.version));
 	unchanged();
 	step('Uninstallation', () => uninstall(box));
 	step('Data preservation', unchanged);
 	return candidate;
 }
 
-export function smokeNpm(log: Log) {
+export function smokeNpm(log: Log, posthogProjectToken?: string) {
 	let current = 'Disposable environment';
 	function step<T>(name: string, action: () => T) {
 		current = name;
@@ -109,7 +111,7 @@ export function smokeNpm(log: Log) {
 	}
 	try {
 		const candidate = isolated((box) => {
-			const tested = exercise(box, step, log);
+			const tested = exercise(box, step, log, posthogProjectToken);
 			current = 'Temporary resource cleanup';
 			return tested;
 		});

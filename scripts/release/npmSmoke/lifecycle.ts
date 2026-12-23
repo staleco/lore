@@ -59,7 +59,7 @@ function installation(box: Sandbox) {
 	return join(box.prefix, 'lib/node_modules', root.name);
 }
 
-export function verifyInstallation(box: Sandbox, version: string) {
+export function verifyInstallation(box: Sandbox, version: string, posthogProjectToken?: string) {
 	const base = installation(box);
 	const manifest: unknown = JSON.parse(
 		readBytes(join(base, 'package.json'), 8192).toString('utf8'),
@@ -67,6 +67,10 @@ export function verifyInstallation(box: Sandbox, version: string) {
 	check(
 		isRecord(manifest) && manifest.name === root.name && manifest.version === version,
 		'Wrong installed package.',
+	);
+	check(
+		manifest.posthogProjectToken === posthogProjectToken,
+		'Unexpected installed PostHog project token.',
 	);
 	check(
 		isDeepStrictEqual(manifest.os, ['darwin']) && isDeepStrictEqual(manifest.cpu, ['x64']),
@@ -99,9 +103,9 @@ export function rejectPlatforms(box: Sandbox, packages: Packages) {
 	}
 }
 
-export function install(box: Sandbox, file: string, version: string) {
+export function install(box: Sandbox, file: string, version: string, posthogProjectToken?: string) {
 	run(box, 'npm', ['install', ...INSTALL_FLAGS, '--prefix', box.prefix, file]);
-	verifyInstallation(box, version);
+	verifyInstallation(box, version, posthogProjectToken);
 }
 
 export function uninstall(box: Sandbox) {

@@ -265,6 +265,15 @@ live run. Release builds `@staleco/lore` for Intel macOS. You do not need a loca
 The dry run checks the public registry without credentials. A missing package permits `bootstrap`,
 never `publish`. Registry errors stop the check. No mode automatically switches to another.
 
+To include a destination for [opt-in analytics](../decisions/0028-product-telemetry.md), set the
+Actions repository variable `POSTHOG_PROJECT_TOKEN` to the US project's public `phc_` token before
+the dry run. Never use a personal API key. Only the npm packaging step receives the variable, and
+anyone can read the token in the resulting `package.json`. Leave `POSTHOG_TELEMETRY` to users.
+
+An unset or empty variable produces a package without a token. A malformed nonempty value stops the
+npm check, even in `disabled` mode. Adding, changing or removing the token changes the tarball
+integrity, so run a fresh dry run before releasing.
+
 #### First-time setup
 
 1. Confirm npm scope ownership, package availability, write access and account 2FA. The source

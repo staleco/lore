@@ -3,6 +3,7 @@ import { chmodSync, lstatSync, realpathSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import root from '../../package.json' with { type: 'json' };
 import { isRecord } from '../../src/mcp/arguments.ts';
+import { isProjectToken } from '../../src/telemetry/config.ts';
 import { readBytes, writeNew } from '../docs/snapshots/files.ts';
 
 export const BIN = Object.freeze({ lore: 'src/cli/main.js', 'lore-mcp': 'src/mcp/server.js' });
@@ -13,12 +14,24 @@ export const MAX_PACKAGE_BYTES = 8 * MAX_FILE_BYTES;
 const NODE_SHEBANG = '#!/usr/bin/env node\n';
 const RUNTIME_PATH = /^src\/(?:(?!(?:node_modules|tests?)\/)[\w-]+\/)*[\w-]+\.js$/;
 
-/** Select fields explicitly: workspace scripts, dependencies and release settings are private. */
-export function packageManifest() {
+export class PackagingError extends Error {}
+
+/** GitHub Actions substitutes an empty string for a missing repository variable. */
+export function releaseProjectToken(value: string | undefined) {
+	if (value === undefined || value === '') return;
+	if (!isProjectToken(value)) {
+		throw new PackagingError('Invalid POSTHOG_PROJECT_TOKEN. Use a public phc_ project token.');
+	}
+	return value;
+}
+
+/** Select public fields explicitly. Do not copy workspace or release settings wholesale. */
+export function packageManifest(token?: string) {
 	const { name, version, license, description, engines } = root;
 	if (!root.private || name !== '@staleco/lore' || !/^\d+\.\d+\.\d+$/.test(version)) {
 		throw new Error('Check the private root manifest and version.');
 	}
+	const posthogProjectToken = releaseProjectToken(token);
 	return {
 		name,
 		version,
@@ -30,6 +43,7 @@ export function packageManifest() {
 		os: ['darwin'],
 		cpu: ['x64'],
 		bin: BIN,
+		...(posthogProjectToken && { posthogProjectToken }),
 	};
 }
 
@@ -58,8 +72,19 @@ function runtimeFiles(rootDir: string, compiled: string, listing: string) {
 
 type Inventory = ReadonlyMap<string, number>;
 
+interface Stage {
+	readonly rootDir: string;
+	readonly compiled: string;
+	readonly stage: string;
+	readonly listing: string;
+}
+
 /** Copy into a second, empty tree so npm never sees checkout or compiler metadata. */
-export function stagePackage(rootDir: string, compiled: string, stage: string, listing: string) {
+export function stagePackage(
+	{ rootDir, compiled, stage, listing }: Stage,
+	posthogProjectToken?: string,
+) {
+	const manifest = packageManifest(posthogProjectToken);
 	const inventory = new Map<string, number>();
 	let remaining = MAX_PACKAGE_BYTES;
 	function add(path: string, bytes: Buffer) {
@@ -76,7 +101,7 @@ export function stagePackage(rootDir: string, compiled: string, stage: string, l
 	for (const path of runtimeFiles(rootDir, compiled, listing)) {
 		add(path, readBytes(join(compiled, path), MAX_FILE_BYTES));
 	}
-	add('package.json', Buffer.from(`${JSON.stringify(packageManifest(), null, 2)}\n`));
+	add('package.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
 	add('README.md', readBytes(join(rootDir, 'scripts/release/npm-readme.md'), MAX_FILE_BYTES));
 	for (const name of ['LICENSE', 'NOTICE'])
 		add(name, readBytes(join(rootDir, name), MAX_FILE_BYTES));

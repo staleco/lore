@@ -1,6 +1,22 @@
-/** Only the launching developer can opt in. Never load a workspace or site .env file. */
-export function projectToken(env: NodeJS.ProcessEnv): string | undefined {
+import manifest from '../../package.json' with { type: 'json' };
+import { RUNTIME } from '../runtime.ts';
+
+const installedManifest = RUNTIME.packaged ? manifest : undefined;
+
+/** Only public PostHog project tokens may be distributed or used for capture. */
+export function isProjectToken(value: unknown): value is string {
+	return typeof value === 'string' && /^phc_[A-Za-z0-9_-]{20,128}$/.test(value);
+}
+
+/** A package may supply the destination, but only the launching developer can opt in. */
+export function projectToken(
+	env: NodeJS.ProcessEnv,
+	installed: object | undefined = installedManifest,
+): string | undefined {
 	if (env.POSTHOG_TELEMETRY !== '1' || env.DO_NOT_TRACK === '1' || env.VITEST) return;
-	const token = env.POSTHOG_PROJECT_TOKEN;
-	if (token && /^phc_[A-Za-z0-9_-]{20,128}$/.test(token)) return token;
+	const bundled =
+		installed && 'posthogProjectToken' in installed ? installed.posthogProjectToken : undefined;
+	// An explicit but invalid override must not silently send to the bundled project.
+	const token = env.POSTHOG_PROJECT_TOKEN ?? bundled;
+	return isProjectToken(token) ? token : undefined;
 }
