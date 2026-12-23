@@ -92,6 +92,69 @@ that a conflicting launch, event directory or `CLAUDE_PROJECT_DIR` never selects
 Antigravity, Cursor and VS Code cases check conflicting file locations, working directories,
 environment settings and launch arguments. No client binary is required.
 
+## Product analytics
+
+Use the [collector tests](../../src/telemetry/telemetry.test.ts) for routine checks. They simulate
+HTTPS delivery. The [CLI](../../src/cli/run.test.ts) and [MCP](../../src/mcp/protocol.test.ts) tests
+check event selection with synthetic inputs. Keep live ingestion out of automated tests.
+
+### Verify live ingestion
+
+This exercise writes events to PostHog and requires separate authorization. Use the
+[telemetry contract](../decisions/0028-product-telemetry.md) to check the results.
+
+1. Check `hog auth status` or the connected PostHog session against
+   [posthog.json](../../posthog.json) and confirm query access. Use `project-get` to verify the
+   project ID, US ingestion host, public project token and `anonymize_ips: true`. Stop if IP
+   discarding is off. For source runs, keep the token in memory and pass it to Lore as
+   `POSTHOG_PROJECT_TOKEN`.
+2. Record the UTC start time and baseline event counts. Use a disposable home and an explicit
+   [synthetic policy](../../tests/helpers/syntheticPolicy.ts) with a small Markdown file. Use
+   different synthetic markers for the CLI focus, client name, file path and contents.
+3. Leave `POSTHOG_TELEMETRY` unset. Use the checkout's entrypoints with absolute paths. Run
+   `node src/cli/main.ts skill show review --focus MARKER --json` without a project selector. Start
+   `node src/mcp/server.ts --config ABSOLUTE_POLICY_PATH --read-only`, initialize it with an
+   unrecognized client name, send `notifications/initialized`, call `read_doc` and close stdin.
+   Bound both processes and observe HTTP request counts and status codes separately from CLI output
+   and JSON-RPC frames.
+4. Repeat both operations with `POSTHOG_TELEMETRY=0`, then with `POSTHOG_TELEMETRY=1` and
+   `DO_NOT_TRACK=1` together. Both controls must still succeed with zero HTTP requests.
+5. Query the UTC window with `hog query run` or the connected session. Events can appear at
+   different times. HTTP 200 alone does not prove storage. Expect one `lore_command_executed` and
+   one `lore_skill_used` under the same random ID, then one `lore_mcp_session_started` and one
+   `lore_mcp_tool_called` under a different ID. Check the command, skill, normalized client
+   (`other`), tool, outcomes and timings.
+6. Check for marker leakage and unexpected properties in memory. Verify `$process_person_profile` is
+   false and `$geoip_disable` is true. Check every new event for the absence of `$ip` and geographic
+   properties other than `$geoip_disable`. Earlier events can still contain IP addresses. Report
+   counts and findings only. Never copy tokens, IDs, IP addresses or raw events into Lore.
+
+To check destination settings alone, send synthetic batches matching the
+[event serializer](../../src/telemetry/posthog.ts) and verify their stored properties as above.
+Report this separately from checks of Lore's transport, opt-outs or an actual TUI process.
+
+### Verify packaged commands and the TUI
+
+Use the [live ingestion checks](#verify-live-ingestion) for each runtime. Keep this authorized
+exercise separate from `pnpm smoke:npm`, which always disables telemetry.
+
+1. On Intel macOS, use the
+   [disposable npm environment](../../scripts/release/npmSmoke/environment.ts) and pass the verified
+   public token directly to [`smokePackages`](../../scripts/release/package-npm.ts). Use the
+   [installation helpers](../../scripts/release/npmSmoke/lifecycle.ts) to save and install the
+   candidate offline, check its manifest and resolve both executable links. Run `lore` and
+   `lore-mcp` from that prefix outside the checkout. Leave `POSTHOG_PROJECT_TOKEN` unset to test the
+   bundled destination. Uninstall and discard the temporary prefix and tarball after the check.
+2. Build the [optional TUI](../../packages/docs-public/guides/charm-tui.md) with
+   `pnpm run build:tui`. In a bounded terminal session, run
+   `node src/cli/main.ts tui --config ABSOLUTE_POLICY_PATH` from the checkout with the runtime
+   token. Wait for the synthetic document to appear, press `q` and check that the launcher and its
+   read-only server both exit successfully.
+3. Count requests for each Node process, including the TUI's child. Test both opt-outs before
+   enabling the default in a fresh process. Expect the launcher to report the `tui` command and a
+   `browse` launch together. The child reports an MCP session with client `lore-tui` and its tool
+   calls under a separate ID. Compare the stored events with the batch counts for each process.
+
 ## Registry checks
 
 `pnpm test:registry` checks the schema, canonical bindings, permissions, lock ownership and

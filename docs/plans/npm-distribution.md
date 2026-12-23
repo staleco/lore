@@ -58,7 +58,7 @@ The [staging code](../../scripts/release/npmPackage.ts) copies only emitted runt
 ESM manifest from the private root package, with `os: darwin`, `cpu: x64`, no dependencies or
 lifecycle hooks, and executable `lore` and `lore-mcp` commands. Both read the staged version.
 
-Local `pnpm package:npm` and `pnpm smoke:npm` runs never embed a token from the shell. Only the
+Local `pnpm package:npm` and `pnpm smoke:npm` runs never embed a token from the shell. The
 [Release workflow](../guides/github-workflows.md#publish-the-npm-package) can supply a public
 `posthogProjectToken` in the generated manifest. The smoke runner checks the expected token or its
 absence on installation, upgrade and downgrade.
@@ -109,6 +109,13 @@ storage permissions before retrying. Exit `2` means unexpected arguments. The ru
 24.20.0, pnpm 12.5.1 and npm 11.19.0. The alternate package uses the same code with a different
 version. This verifies npm replacement and removal mechanics; compatibility between distinct
 releases still needs real release artifacts.
+
+**[Packaged telemetry](../engineering/testing.md#verify-packaged-commands-and-the-tui)
+(2026-12-23):** A separate local `0.0.0` candidate passed on Intel macOS 12.7.6 with Node 24.20.0,
+pnpm 12.30.1 and npm 11.19.0. The installed `lore` and `lore-mcp` commands used the bundled token
+without `POSTHOG_PROJECT_TOKEN`. Both opt-outs suppressed all telemetry requests. This check used
+the release packaging helpers directly. The hosted workflow and published package still need
+verification.
 
 ## 4. Publish and recover
 

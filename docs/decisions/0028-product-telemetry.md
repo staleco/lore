@@ -50,7 +50,12 @@ operations to the CLI and MCP server, so only the launcher needs a separate TUI 
 
 Send only the [defined fields](../../src/telemetry/events.ts). Keep the random ID in memory for one
 process. Request no person profiles or GeoIP enrichment. Never derive identifiers from a machine,
-project, repository or user. The network service still sees the connection's source IP.
+project, repository or user.
+
+PostHog receives the connection's source IP. Enable IP discarding (`anonymize_ips`) on Lore's
+PostHog project so new events omit that address. Disabling GeoIP enrichment alone does not prevent
+IP storage. [Verify new events](../engineering/testing.md#verify-live-ingestion) after changing the
+setting or destination. Each destination controls its own IP policy.
 
 ## Alternatives
 
@@ -63,7 +68,9 @@ projects. A durable spool would store data that developers expect to disappear o
 An installation with a token can send events on first use. Document the opt-out before the first
 command in the package README. Reports count processes and events, not unique developers or
 installations. A TUI session may include several CLI and MCP operations. An unsuccessful command or
-tool can produce both an outcome and a failure event.
+tool can produce both an outcome and a failure event. For each success rate, divide successful
+commands or tool calls by all recorded operations of that type. Use the separate failure events to
+break down failures by category.
 
 Anyone can read the project token in a distributed package and submit events. Storing it as a GitHub
 secret would not prevent this. Treat counts as estimates, never as proof of authenticated activity.

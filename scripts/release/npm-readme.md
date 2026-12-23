@@ -67,7 +67,8 @@ disables collection, even with `POSTHOG_TELEMETRY=1`.
 An npm release can include a public PostHog project token. `POSTHOG_PROJECT_TOKEN` supplies or
 overrides it. Without a valid token, Lore sends nothing. Events include command or tool names,
 outcomes, timings and a random per-process ID. They exclude document contents, paths and raw
-arguments. PostHog receives the connection's source IP.
+arguments. PostHog receives the connection's source IP. Lore's PostHog project discards it before
+storing new events. If you use another project's token, its IP settings apply.
 
 ## Remove
 

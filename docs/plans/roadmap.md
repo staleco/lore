@@ -35,8 +35,33 @@ a 1.0 readiness claim.
 TUI launcher and MCP server support
 [opt-out product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics).
 Telemetry defaults to on when a valid token is available and is independent of project onboarding.
-Local tests use synthetic events and simulated delivery. Verification of ingestion in PostHog is
-pending.
+
+**[Live ingestion verified](../engineering/testing.md#verify-live-ingestion) on 2026-12-23** from
+the source checkout at `380cee5` on macOS with Node.js 24.20.0. PostHog recorded four events from
+two synthetic operations: CLI `skill show review` and a read-only MCP session calling `read_doc`.
+Each process used a separate random ID. Neither `POSTHOG_TELEMETRY=0` nor `DO_NOT_TRACK=1` allowed
+any requests. No input markers or geographic enrichment appeared, but PostHog stored the source IP
+on all four events.
+
+**IP discarding verified on 2026-12-23.** After enabling `anonymize_ips` on Lore's PostHog project,
+we sent 14 synthetic events covering all eight event types directly to the batch endpoint. None of
+the new events contained an IP address or geographic enrichment. The four earlier events still
+contained IP addresses. This check used a simulated TUI runner.
+
+**[Installed commands and TUI](../engineering/testing.md#verify-packaged-commands-and-the-tui)
+(2026-12-23):** On Intel macOS, the
+[local npm candidate](npm-distribution.md#3-verify-the-installed-artifact) used its bundled token.
+The checkout's rebuilt Go browser opened a synthetic document and exited cleanly with its read-only
+MCP server. Each opt-out prevented all telemetry requests from the CLI, MCP server and TUI.
+
+With collection enabled, PostHog stored all ten events under four random IDs: two events each from
+the installed CLI, installed MCP server and TUI launcher, plus four from the browser's MCP server
+(`lore-tui` session, `describe_docs`, `list_docs` and `read_doc`). No event contained an IP address,
+geographic enrichment or synthetic input markers.
+
+The Overview, Onboarding, MCP, Engagement and Reliability dashboards use a rolling 30-day window.
+All 20 tiles returned results for the synthetic data. These counts include verification traffic and
+cannot identify unique developers or measure retention.
 
 ## Project setup and macOS distribution
 

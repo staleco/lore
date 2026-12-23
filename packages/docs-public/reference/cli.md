@@ -482,7 +482,9 @@ categories. The TUI's child processes can inherit the same settings.
 
 Lore excludes raw arguments, queries, paths, project names, document and prompt text, command output
 and error details. It requests no person profiles or location enrichment. PostHog receives the
-connection's source IP. Lore stores no tracking ID or event queue on disk.
+connection's source IP. Lore's PostHog project discards it before storing new events. If you supply
+another project's token, that project's IP settings apply. Lore stores no tracking ID or event queue
+on disk.
 
 Delivery is best effort. Lore drops excess events and failed batches. A command can wait up to 500
 ms for its final request. A delivery failure produces no extra output and does not change the exit
