@@ -89,8 +89,8 @@ connection diagram and release runbook):
   verifying `gofmt`, running `go test -v ./...` and cross-compiling smoke binaries for
   `darwin/amd64`, `darwin/arm64`, `linux/amd64` and `linux/arm64`.
 
-During the personal MVP, [dependency audits](docs/guides/github-workflows.md#dependency-audits)
-are optional and run locally.
+During the personal MVP, [dependency audits](docs/guides/github-workflows.md#dependency-audits) are
+optional and run locally.
 
 Each release verifies the assembled documentation site before publication and automatically calls
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to deploy the tested snapshot. See the
