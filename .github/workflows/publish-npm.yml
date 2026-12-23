@@ -1,97 +1,46 @@
 name: Publish npm package
-run-name: npm ${{ inputs.dry_run && 'dry run' || 'publish' }} · ${{ inputs.tag || github.ref_name }}
+run-name: npm ${{ inputs.mode }} · ${{ github.ref_name }} · Release ${{ inputs.release_run }}
 
 on:
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: Verify the package without publishing
-        type: boolean
-        default: true
-      tag:
-        description: Published vX.Y.Z tag at the selected revision; leave blank for a branch check
+      release_run:
+        description: Original Release run ID (automatic dispatch or exact retry)
         type: string
-        default: ''
-      dry_run_code:
-        description: Confirmation code from a successful tagged npm dry run
+        required: true
+      mode:
+        description: Confirmed Release npm selection
+        type: choice
+        required: true
+        options: [bootstrap, publish]
+      integrity:
+        description: SHA-512 integrity from the same Release summary
         type: string
-        default: ''
+        required: true
 
 permissions: {}
 
 concurrency:
-  group: ${{ inputs.dry_run && format('npm-check-{0}', github.run_id) || 'npm-publish' }}
+  group: npm-publish
   cancel-in-progress: false
 
 env:
-  DRY_RUN: ${{ inputs.dry_run }}
-  RELEASE_TAG: ${{ inputs.tag }}
-  DRY_RUN_CODE: ${{ inputs.dry_run_code }}
+  RELEASE_RUN: ${{ inputs.release_run }}
+  PUBLISH_NPM: ${{ inputs.mode }}
+  NPM_INTEGRITY: ${{ inputs.integrity }}
   REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
   DOCS_URL: ${{ vars.LORE_DOCS_URL }}
 
 jobs:
   verify:
-    name: Verify npm package on Intel macOS
-    runs-on: macos-26-intel
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    outputs:
-      integrity: ${{ steps.smoke.outputs.integrity }}
-      artifact: ${{ steps.upload.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: ./.github/actions/setup-node-pnpm
-      - name: Check dispatch and workspace versions
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          node scripts/release/npm-publication.ts plan
-          node scripts/ci/check-hygiene.ts --only version-parity
-      - name: Install frozen dependencies and run repository checks
-        run: |
-          set -euo pipefail
-          pnpm install --frozen-lockfile
-          pnpm check
-      - name: Smoke-test and export the installed tarball
-        id: smoke
-        run: node scripts/release/npm-dry-run.ts
-      - name: Retain only the tested package
-        id: upload
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        with:
-          name: npm-candidate-${{ github.run_attempt }}
-          path: ${{ steps.smoke.outputs.path }}
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-      - name: Verify release eligibility and confirm the candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_PATH: ${{ steps.smoke.outputs.path }}
-          EXPECTED_INTEGRITY: ${{ steps.smoke.outputs.integrity }}
-        run: node scripts/release/npm-publication.ts report
-
-  publish:
-    name: Publish verified tarball to npm
-    needs: verify
-    if: >-
-      ${{
-        !inputs.dry_run && github.run_attempt == 1 && github.repository == 'staleco/lore' &&
-        (github.ref == 'refs/heads/main' || (github.ref_type == 'tag' && github.ref_protected))
-      }}
+    name: Verify release and original run
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: npm
+    timeout-minutes: 8
     permissions:
       contents: read
-      id-token: write
-    env:
-      EXPECTED_INTEGRITY: ${{ needs.verify.outputs.integrity }}
+      actions: read
+    outputs:
+      artifact: ${{ steps.plan.outputs.artifact }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -100,10 +49,43 @@ jobs:
       - uses: ./.github/actions/setup-node-pnpm
         with:
           pnpm: 'false'
+      - name: Resolve the confirmed artifact from the release tag
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/ci/check-hygiene.ts --only version-parity
+          node scripts/release/npm-publication.ts plan
+
+  publish:
+    name: Deliver verified tarball to npm
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          pnpm: 'false'
+      - name: Require an exact artifact selection
+        env:
+          ARTIFACT: ${{ needs.verify.outputs.artifact }}
+        run: test -n "$ARTIFACT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          artifact-ids: ${{ needs.verify.outputs.artifact }}
-          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.release_run }}
+          name: ${{ needs.verify.outputs.artifact }}
           path: ${{ runner.temp }}/npm-candidate
           digest-mismatch: error
       - name: Recheck release, registry and downloaded bytes
@@ -114,7 +96,23 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node scripts/release/npm-publication.ts authorize
+      - name: Stage first release for npm approval
+        if: steps.authorize.outputs.mode == 'bootstrap'
+        working-directory: ${{ runner.temp }}/npm-candidate
+        env:
+          TARBALL: ${{ steps.authorize.outputs.tarball }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$TARBALL"
+          test -n "$NODE_AUTH_TOKEN" || { echo "Missing NPM_BOOTSTRAP_TOKEN." >&2; exit 1; }
+          NPM_CONFIG_USERCONFIG="$(mktemp "$RUNNER_TEMP/npm-bootstrap.XXXXXX")"
+          export NPM_CONFIG_USERCONFIG
+          trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+          printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          npm stage publish "$TARBALL" --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org/
       - name: Publish with npm trusted publishing
+        if: steps.authorize.outputs.mode == 'publish'
         working-directory: ${{ runner.temp }}/npm-candidate
         env:
           TARBALL: ${{ steps.authorize.outputs.tarball }}
@@ -122,5 +120,5 @@ jobs:
           set -euo pipefail
           test -n "$TARBALL"
           npm publish "$TARBALL" --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org/
-      - name: Verify the public version, latest and integrity
-        run: node scripts/release/npm-publication.ts published
+      - name: Report staging or verify the public version, latest and integrity
+        run: node scripts/release/npm-publication.ts report

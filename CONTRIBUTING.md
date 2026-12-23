@@ -99,10 +99,11 @@ Each release verifies the assembled documentation site before publication and au
 generated from commit history on version bumps rather than hand-written during ordinary work.
 Releases are triggered manually via **Actions → Release → Run workflow**
 ([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`,
-which can run on any branch). Every dry run checks the assembled Worker assets and builds and
-smoke-tests the candidate Docker image on AMD64 and ARM64. For a real release, copy the
+which can run on any branch). Every dry run checks the assembled Worker assets, builds and
+smoke-tests the candidate Docker image on AMD64 and ARM64, and verifies the bumped npm package on
+Intel macOS. For a real release, copy the
 [dry-run confirmation code](docs/guides/github-workflows.md#cut-a-release) from a successful `main`
-run. Start a fresh dispatch with the same revision and increment.
+run. Start a fresh dispatch with the same revision, increment and npm selection.
 
 For approved GHCR distribution, enable `publish_docker` on a real release or dispatch
 [Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact
@@ -111,7 +112,8 @@ published tag. Both paths test the release commit on AMD64 and ARM64 before push
 [versioning and distribution](docs/decisions/0007-releases.md) and
 [container distribution](docs/decisions/0013-container-distribution.md).
 
-For npm, run [Publish npm package](.github/workflows/publish-npm.yml) separately. Start with a
-branch dry run or check a published tag at the release commit. Follow the
-[npm publication guide](docs/guides/github-workflows.md#publish-the-npm-package) for first-time
-setup, confirmation and recovery. Only the generated Intel macOS tarball is publishable.
+For npm, choose `publish_npm` in **Release**: `disabled` (default), `bootstrap` to stage the first
+version for npm approval, or `publish` for trusted publishing. Release triggers
+[Publish npm package](.github/workflows/publish-npm.yml) from the new tag with the exact tested
+tarball. Follow the [npm publication guide](docs/guides/github-workflows.md#publish-the-npm-package)
+for setup, approval and recovery.

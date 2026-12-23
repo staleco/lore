@@ -1,13 +1,13 @@
 name: Release
 run-name: >-
   ${{ inputs.dry_run && 'Dry Run' || inputs.publish_docker && 'Release + Docker' || 'Release' }}
-  · ${{ inputs.increment }} · ${{ github.ref_name }}
+  · ${{ inputs.increment }} · ${{ github.ref_name }} · npm ${{ inputs.publish_npm }}
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Dry run — Verify release, Cloudflare docs and both Docker builds without publishing
+        description: Dry run — Verify release, docs, both Docker builds and npm without publishing
         type: boolean
         default: true
       increment:
@@ -27,8 +27,19 @@ on:
         description: Publish Docker image — Only applies to real releases
         type: boolean
         default: false
+      publish_npm:
+        description: npm — Use the same selection for dry run and release. Bootstrap stages the first version for 2FA.
+        type: choice
+        default: disabled
+        options:
+          - disabled
+          - bootstrap
+          - publish
 
 permissions: {}
+
+env:
+  PUBLISH_NPM: ${{ inputs.publish_npm }}
 
 concurrency:
   # Keep the existing publication lock across the hosting migration.
@@ -46,7 +57,7 @@ jobs:
       base: ${{ steps.candidate.outputs.base }}
       index: ${{ steps.snapshot.outputs.index }}
       digest: ${{ steps.handoff.outputs.digest }}
-      candidate_digest: ${{ steps.dry_candidate.outputs.digest }}
+      candidate_digest: ${{ steps.manifests.outputs.digest }}
     permissions:
       contents: read
     env:
@@ -62,6 +73,10 @@ jobs:
           DRY_RUN_CODE: ${{ inputs.dry_run_code }}
         run: |
           set -euo pipefail
+          case "$PUBLISH_NPM" in
+            disabled|bootstrap|publish) ;;
+            *) echo "Invalid npm selection." >&2; exit 1 ;;
+          esac
           case "$INCREMENT" in
             AUTO|PATCH|MINOR|MAJOR) ;;
             *)
@@ -139,22 +154,13 @@ jobs:
           node scripts/release/extract-release-notes.ts --version "$NEW_VERSION" \
             --docs-url "$DOCS_URL" --out "$RUNNER_TEMP/release-notes.md"
 
-      - name: Pin the bumped manifests for the dry-run builds
-        if: inputs.dry_run
-        id: dry_candidate
+      - name: Pin the bumped manifests for verification
+        id: manifests
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
           PREVIOUS_VERSION: ${{ steps.candidate.outputs.previous }}
         run: node scripts/release/dry-run-candidate.ts pin
-
-      - name: Match the candidate to the dry run
-        if: ${{ !inputs.dry_run }}
-        env:
-          INCREMENT: ${{ inputs.increment }}
-          RELEASE_TAG: ${{ steps.candidate.outputs.tag }}
-          DRY_RUN_CODE: ${{ inputs.dry_run_code }}
-        run: node scripts/release/dry-run-code.ts verify
 
       - name: Record the exact candidate locally before testing it
         if: ${{ !inputs.dry_run }}
@@ -248,9 +254,68 @@ jobs:
       candidate_digest: ${{ needs.verify.outputs.candidate_digest || 'missing' }}
       dry_run: true
 
+  check-npm:
+    name: Verify npm candidate on Intel macOS
+    needs: verify
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      DRY_RUN: ${{ inputs.dry_run }}
+      RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+      CANDIDATE_DIGEST: ${{ needs.verify.outputs.candidate_digest }}
+      REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
+    outputs:
+      digest: ${{ steps.restore.outputs.digest }}
+      integrity: ${{ steps.smoke.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+        with:
+          install: 'true'
+      - name: Check the original revision on Intel macOS
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          pnpm check
+      - name: Restore the same version and verify npm eligibility
+        id: restore
+        run: |
+          set -euo pipefail
+          node scripts/release/dry-run-candidate.ts npm
+          node scripts/ci/check-hygiene.ts --only version-parity
+          if [[ "$DRY_RUN" == true || "$PUBLISH_NPM" != disabled ]]; then
+            node scripts/release/npm-publication.ts preflight
+          fi
+      - name: Install, exercise and export the bumped package
+        id: smoke
+        run: node scripts/release/npm-dry-run.ts
+      - name: Match the release and tarball to the dry run
+        if: ${{ !inputs.dry_run }}
+        id: confirmed
+        env:
+          INCREMENT: ${{ inputs.increment }}
+          TESTED_COMMIT: ${{ needs.verify.outputs.commit }}
+          DRY_RUN_CODE: ${{ inputs.dry_run_code }}
+          NPM_INTEGRITY: ${{ steps.smoke.outputs.integrity }}
+        run: node scripts/release/dry-run-code.ts verify
+      - name: Retain only the confirmed live tarball
+        if: ${{ !inputs.dry_run && inputs.publish_npm != 'disabled' }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: ${{ steps.confirmed.outputs.artifact }}
+          path: ${{ steps.smoke.outputs.path }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
   confirm:
     name: Confirm verified dry run
-    needs: [verify, check-docs, check-docker]
+    needs: [verify, check-docs, check-docker, check-npm]
     if: inputs.dry_run
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -272,11 +337,13 @@ jobs:
           DOCS_DIGEST: ${{ needs.check-docs.outputs.verified_candidate }}
           AMD64_DIGEST: ${{ needs.check-docker.outputs.amd64 }}
           ARM64_DIGEST: ${{ needs.check-docker.outputs.arm64 }}
+          NPM_DIGEST: ${{ needs.check-npm.outputs.digest }}
+          NPM_INTEGRITY: ${{ needs.check-npm.outputs.integrity }}
         run: node scripts/release/dry-run-code.ts report
 
   release:
     name: Publish GitHub Release
-    needs: verify
+    needs: [verify, check-npm]
     if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' && github.run_attempt == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -292,6 +359,9 @@ jobs:
       TESTED_COMMIT: ${{ needs.verify.outputs.commit }}
       BASE: ${{ needs.verify.outputs.base }}
       INDEX: ${{ needs.verify.outputs.index }}
+      CANDIDATE_DIGEST: ${{ needs.verify.outputs.candidate_digest }}
+      NPM_DIGEST: ${{ needs.check-npm.outputs.digest }}
+      NPM_INTEGRITY: ${{ needs.check-npm.outputs.integrity }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -351,7 +421,38 @@ jobs:
             echo "- **Commit:** \`$TESTED_COMMIT\`"
             echo "- **Cloudflare docs:** See the automatic deployment and live verification jobs below."
             echo "- **Docker requested:** ${{ inputs.publish_docker }}. For a separate run or retry, use **Publish Docker image** on \`main\` with \`$TAG\`."
+            echo "- **npm:** \`$PUBLISH_NPM\` · Release run \`$GITHUB_RUN_ID\` · \`$NPM_INTEGRITY\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  npm:
+    name: Trigger npm from the published tag
+    needs: [release, check-npm]
+    if: ${{ !inputs.dry_run && inputs.publish_npm != 'disabled' && github.run_attempt == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+      checks: read
+    steps:
+      # A workflow_call would inherit the pre-bump SHA in npm's provenance statement.
+      - name: Dispatch and await the tag-bound npm job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          INTEGRITY: ${{ needs.check-npm.outputs.integrity }}
+        run: |
+          set -euo pipefail
+          run="$(gh api --method POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/publish-npm.yml/dispatches" \
+            -f "ref=$TAG" -f "inputs[release_run]=$GITHUB_RUN_ID" \
+            -f "inputs[mode]=$PUBLISH_NPM" -f "inputs[integrity]=$INTEGRITY" \
+            --jq '.workflow_run_id')"
+          [[ "$run" =~ ^[1-9][0-9]*$ ]]
+          echo "[npm $PUBLISH_NPM for $TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run)" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
+          if [[ "$PUBLISH_NPM" == bootstrap ]]; then
+            echo "Staged only. Review and approve the tested version on npm with 2FA." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   docs:
     name: Publish Cloudflare docs

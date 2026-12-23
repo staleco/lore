@@ -1,5 +1,5 @@
 import { appendFileSync, realpathSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
 	boundedBody,
@@ -11,58 +11,81 @@ import {
 import { isRecord } from '../docs/snapshots/manifest.ts';
 import { documentationBase } from '../docs/snapshots/provenance.ts';
 import { isReleaseTag, newestFirst } from '../docs/snapshots/versions.ts';
-import { npmHandoff, npmSummary, type NpmTarget } from './npm-dry-run.ts';
+import { npmArtifact, npmEvidence, npmHandoff, npmMode } from './npm-dry-run.ts';
 import { packageManifest } from './npmPackage.ts';
 
 const REGISTRY = 'https://registry.npmjs.org/@staleco%2flore';
 const MAX_REGISTRY_BYTES = 4 * 1024 * 1024;
 const PLACEHOLDER = '0.0.0-stage';
 const { name, version } = packageManifest();
+type Mode = ReturnType<typeof npmMode>;
 
-/** GitHub signs the dispatch SHA, so checking out a different tag would misstate provenance. */
-export function npmRequest(env: NodeJS.ProcessEnv, localVersion = version): NpmTarget {
-	const { GITHUB_REF: ref, GITHUB_SHA: commit, RELEASE_TAG: tag = '', DRY_RUN: dry } = env;
+function checkRepository(env: NodeJS.ProcessEnv) {
+	if (env.GITHUB_REPOSITORY !== 'staleco/lore' || env.REPOSITORY_VISIBILITY !== 'public') {
+		throw new Error('npm provenance requires the public staleco/lore repository.');
+	}
+}
+
+/** GitHub signs the dispatch SHA. Only the newly published tag can start this job. */
+export function npmRequest(env: NodeJS.ProcessEnv, localVersion = version) {
+	checkRepository(env);
+	const { GITHUB_SHA: commit, GITHUB_REF_NAME: tag, RELEASE_RUN: run } = env;
+	const { mode, integrity } = npmEvidence(env);
 	if (
 		env.GITHUB_EVENT_NAME !== 'workflow_dispatch' ||
+		env.GITHUB_RUN_ATTEMPT !== '1' ||
+		env.GITHUB_REF_PROTECTED !== 'true' ||
+		env.GITHUB_REF !== `refs/tags/${tag}` ||
 		!commit ||
 		!/^[a-f0-9]{40}$/.test(commit) ||
-		(dry !== 'true' && dry !== 'false')
-	) {
-		throw new Error('Expected a manual npm dispatch with an explicit dry-run flag.');
-	}
-	const publish = dry === 'false';
-	if (!publish && !tag && ref?.startsWith('refs/heads/')) {
-		return { tag, version: localVersion, commit, publish };
-	}
-	const protectedTag = ref === `refs/tags/${tag}` && env.GITHUB_REF_PROTECTED === 'true';
-	if (
-		env.GITHUB_REPOSITORY !== 'staleco/lore' ||
-		env.REPOSITORY_VISIBILITY !== 'public' ||
-		(ref !== 'refs/heads/main' && !protectedTag) ||
 		!isReleaseTag(tag) ||
-		tag !== `v${localVersion}`
+		tag !== `v${localVersion}` ||
+		!run ||
+		!/^[1-9]\d{0,18}$/.test(run) ||
+		mode === 'disabled'
 	) {
-		throw new Error(
-			'Select the stable release on main or its protected tag in public staleco/lore.',
-		);
+		throw new Error('Expected a fresh protected-tag dispatch with a matching Release run.');
 	}
+	const artifact = npmArtifact({ ...env, RELEASE_TAG: tag, TESTED_COMMIT: commit });
+	return { tag, commit, run, mode, integrity, artifact } as const;
+}
+
+type NpmTarget = ReturnType<typeof npmRequest>;
+
+/** Reject artifacts from other workflows, attempts or base revisions, including PR builds. */
+async function verifyOrigin(target: NpmTarget, get: Get) {
+	const run: unknown = JSON.parse((await get(`actions/runs/${target.run}`)).toString());
+	const commit: unknown = JSON.parse((await get(`git/commits/${target.commit}`)).toString());
 	if (
-		publish &&
-		(env.GITHUB_RUN_ATTEMPT !== '1' || !/^[a-f0-9]{16}$/.test(env.DRY_RUN_CODE ?? ''))
+		!isRecord(run) ||
+		String(run.id) !== target.run ||
+		run.path !== '.github/workflows/release.yml' ||
+		run.event !== 'workflow_dispatch' ||
+		run.head_branch !== 'main' ||
+		run.run_attempt !== 1 ||
+		!isRecord(run.head_repository) ||
+		run.head_repository.full_name !== 'staleco/lore' ||
+		typeof run.head_sha !== 'string' ||
+		!/^[a-f0-9]{40}$/.test(run.head_sha) ||
+		!isRecord(commit) ||
+		commit.sha !== target.commit ||
+		!Array.isArray(commit.parents) ||
+		commit.parents.length !== 1 ||
+		!isRecord(commit.parents[0]) ||
+		commit.parents[0].sha !== run.head_sha
 	) {
-		throw new Error('Start a fresh npm dispatch with the tagged dry-run confirmation code.');
+		throw new Error('The npm artifact must come from the original main Release run.');
 	}
-	return { tag, version: localVersion, commit, publish };
 }
 
 export async function verifyRelease(target: NpmTarget, get: Get, docsUrl: string) {
-	if (!target.tag) return;
 	const base = documentationBase(docsUrl);
 	const proof = await resolveRelease(get, target.tag, base);
 	if (proof.commit !== target.commit) {
 		throw new Error('Dispatch SHA differs from the release. Dispatch from the protected tag.');
 	}
 	await publishedRelease(get, target.tag);
+	await verifyOrigin(target, get);
 }
 
 /** Only an explicit 404 may indicate a package awaiting first-time setup. */
@@ -94,23 +117,29 @@ function inventory(metadata: unknown) {
 	return { versions: metadata.versions, latest: metadata['dist-tags'].latest };
 }
 
-export function eligible(target: NpmTarget, metadata: unknown) {
+/** A missing public package never upgrades a normal publish into credential-based staging. */
+export function eligible(tag: string, mode: Mode, metadata: unknown) {
+	if (!isReleaseTag(tag)) throw new Error('Expected a stable release tag.');
 	if (metadata === undefined) {
-		if (target.publish) throw new Error('Complete npm package registration before publishing.');
+		if (mode === 'publish') throw new Error('Complete npm package registration before publishing.');
 		return false;
 	}
 	const { versions, latest } = inventory(metadata);
+	if (mode === 'bootstrap') throw new Error('Package already registered. Check pending stages.');
 	const keys = Object.keys(versions);
-	if (!keys.length || (latest === undefined && keys.some((key) => key !== PLACEHOLDER))) {
+	if (!keys.some((key) => key !== PLACEHOLDER)) {
+		throw new Error('Verify first-stage approval on npm before another release.');
+	}
+	if (latest === undefined || latest === PLACEHOLDER) {
 		throw new Error('Cannot establish the current npm version.');
 	}
-	if (latest !== undefined && (typeof latest !== 'string' || !Object.hasOwn(versions, latest))) {
+	if (typeof latest !== 'string' || !Object.hasOwn(versions, latest)) {
 		throw new Error('Invalid npm latest tag.');
 	}
 	for (const key of keys) {
 		if (key === PLACEHOLDER) continue;
-		if (key === target.version) throw new Error('This npm version already exists.');
-		if (!isReleaseTag(`v${key}`) || newestFirst(`v${key}`, target.tag) < 0) {
+		if (key === tag.slice(1)) throw new Error('This npm version already exists.');
+		if (!isReleaseTag(`v${key}`) || newestFirst(`v${key}`, tag) < 0) {
 			throw new Error('Cannot safely advance npm latest. Check existing versions.');
 		}
 	}
@@ -144,41 +173,52 @@ async function confirmPublication(integrity: string) {
 	throw new Error('Publish may have succeeded. Check the registry before retrying.');
 }
 
-function report(target: NpmTarget, integrity: string, registered: boolean) {
+async function report(target: NpmTarget) {
 	const file = process.env.GITHUB_STEP_SUMMARY;
 	if (!file) throw new Error('Missing npm job summary.');
-	const { summary, code } = npmSummary(target, integrity, registered);
-	appendFileSync(file, summary);
-	if (code) {
-		process.stdout.write(`dry_run_code=${code}\n`);
-		process.stdout.write(`::notice title=npm dry-run confirmation code::${target.tag}: ${code}\n`);
+	const summary = [
+		`## npm ${target.mode} — ${name}@${version}`,
+		`- Release commit: \`${target.commit}\``,
+		`- Verified tarball: \`${target.integrity}\``,
+	];
+	if (target.mode === 'bootstrap') {
+		summary.push('- Staged only. Review and approve this exact version on npm with 2FA.');
+	} else {
+		await confirmPublication(target.integrity);
+		summary.push('- Verified the public version, `latest` and integrity on npm.');
 	}
+	appendFileSync(file, `${summary.join('\n')}\n`);
+}
+
+async function preflight(env: NodeJS.ProcessEnv) {
+	const mode = npmMode(env.PUBLISH_NPM);
+	if (mode !== 'disabled') checkRepository(env);
+	if (env.RELEASE_TAG !== `v${version}`) throw new Error('Mismatched npm candidate version.');
+	const registered = eligible(env.RELEASE_TAG, mode, await registryMetadata());
+	process.stdout.write(registered ? 'New npm version eligible.\n' : 'No public package found.\n');
 }
 
 async function main() {
 	const env = process.env;
-	const target = npmRequest(env);
 	const action = process.argv[2];
-	if (action === 'plan') return;
+	if (action === 'preflight') return preflight(env);
+	const target = npmRequest(env);
 	const { RUNNER_TEMP: temp, GH_TOKEN: token, GITHUB_OUTPUT: output } = env;
-	if (!temp || !output || (action === 'report' && !env.CANDIDATE_PATH)) {
-		throw new Error('Missing npm runner context.');
+	if (!temp || !output) throw new Error('Missing npm runner context.');
+	if (action === 'plan' || action === 'authorize') {
+		const get = githubReader(env.GITHUB_REPOSITORY ?? '', token ?? '');
+		await verifyRelease(target, get, env.DOCS_URL ?? '');
 	}
-	const handoff = join(realpathSync(temp), 'npm-candidate');
-	const directory = action === 'report' ? dirname(env.CANDIDATE_PATH ?? '') : handoff;
-	const { path, integrity } = npmHandoff(directory, target, env);
-	if (action === 'published' && target.publish) {
-		await confirmPublication(integrity);
-		return report(target, integrity, true);
+	if (action === 'plan') {
+		appendFileSync(output, `artifact=${target.artifact}\n`);
+		return;
 	}
-	if (action !== 'report' && !(action === 'authorize' && target.publish)) {
-		throw new Error('Invalid npm workflow step.');
-	}
-	const get = githubReader(env.GITHUB_REPOSITORY ?? '', token ?? '');
-	await verifyRelease(target, get, env.DOCS_URL ?? '');
-	const registered = target.tag ? eligible(target, await registryMetadata()) : false;
-	if (!target.publish) return report(target, integrity, registered);
-	if (action === 'authorize') appendFileSync(output, `tarball=${path}\n`);
+	const directory = join(realpathSync(temp), 'npm-candidate');
+	const { path } = npmHandoff(directory, version, target.integrity);
+	if (action === 'report') return report(target);
+	if (action !== 'authorize') throw new Error('Invalid npm workflow step.');
+	eligible(target.tag, target.mode, await registryMetadata());
+	appendFileSync(output, `tarball=${path}\nmode=${target.mode}\n`);
 }
 
 if (import.meta.main) {

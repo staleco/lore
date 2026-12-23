@@ -63,6 +63,36 @@ it('rejects mismatched inputs and live requests before writing any manifest', ()
 	}
 });
 
+it('allows only the npm check to restore a fresh main release before publication', () => {
+	const live = {
+		...env,
+		DRY_RUN: 'false',
+		GITHUB_EVENT_NAME: 'workflow_dispatch',
+		GITHUB_REF: 'refs/heads/main',
+		GITHUB_RUN_ATTEMPT: '1',
+	};
+	const prepared = checkout('0.1.0');
+	const CANDIDATE_DIGEST = pinCandidate(prepared, live);
+	expect(CANDIDATE_DIGEST).toBe(pinCandidate(prepared, { ...live, DRY_RUN: 'true' }));
+	const target = { ...live, CANDIDATE_DIGEST };
+	const runner = checkout('0.0.0');
+	const original = contents(runner);
+	expect(() => restoreCandidate(runner, target)).toThrow();
+	for (const change of [
+		{ GITHUB_REF: 'refs/heads/topic' },
+		{ GITHUB_EVENT_NAME: 'push' },
+		{ GITHUB_RUN_ATTEMPT: '2' },
+		{ CANDIDATE_DIGEST: '' },
+	]) {
+		expect(() => restoreCandidate(runner, { ...target, ...change }, 'npm')).toThrow();
+		expect(contents(runner)).toEqual(original);
+	}
+	restoreCandidate(runner, target, 'npm');
+	expect(contents(runner).map((s) => JSON.parse(s))).toEqual(
+		contents(prepared).map((s) => JSON.parse(s)),
+	);
+});
+
 it('pins the previous version and workspace contents as well as the proposed version', () => {
 	const prepared = checkout('0.1.0');
 	const CANDIDATE_DIGEST = pinCandidate(prepared, { ...env, PREVIOUS_VERSION: '0.0.9' });

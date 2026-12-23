@@ -6,16 +6,33 @@ import { isRecord, MAX_METADATA_BYTES, metadataBytes, sha256 } from '../docs/sna
 import { isReleaseTag, newestFirst } from '../docs/snapshots/versions.ts';
 import { syncWorkspaceVersions } from './sync-workspace-versions.ts';
 
-/** Unpublished versions are valid only for read-only builds of the dispatched branch. */
-export function dryRunTarget(env: NodeJS.ProcessEnv) {
+function candidateTarget(env: NodeJS.ProcessEnv) {
 	const { GITHUB_SHA: commit, RELEASE_TAG: tag } = env;
-	if (env.DRY_RUN !== 'true' || !env.GITHUB_REF?.startsWith('refs/heads/')) {
-		throw new Error('An unpublished candidate requires a branch dry run.');
-	}
 	if (!commit || !/^[a-f0-9]{40}$/.test(commit) || /^0+$/.test(commit) || !isReleaseTag(tag)) {
 		throw new Error('Expected a dispatch SHA and stable candidate tag.');
 	}
 	return { commit, version: tag.slice(1) };
+}
+
+/** Docs and Docker may only restore unpublished versions during branch dry runs. */
+export function dryRunTarget(env: NodeJS.ProcessEnv) {
+	if (env.DRY_RUN !== 'true' || !env.GITHUB_REF?.startsWith('refs/heads/')) {
+		throw new Error('An unpublished candidate requires a branch dry run.');
+	}
+	return candidateTarget(env);
+}
+
+/** Release also repeats the native npm check before pushing its locally prepared commit. */
+function releaseTarget(env: NodeJS.ProcessEnv) {
+	if (
+		env.DRY_RUN === 'false' &&
+		env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
+		env.GITHUB_REF === 'refs/heads/main' &&
+		env.GITHUB_RUN_ATTEMPT === '1'
+	) {
+		return candidateTarget(env);
+	}
+	return dryRunTarget(env);
 }
 
 function readManifest(path: string) {
@@ -27,11 +44,11 @@ function readManifest(path: string) {
 }
 
 /** Compare manifest contents independently of Commitizen and Biome whitespace changes. */
-function candidate(root: string, env: NodeJS.ProcessEnv, mode: 'pin' | 'restore') {
-	const { commit, version } = dryRunTarget(env);
+function candidate(root: string, env: NodeJS.ProcessEnv, mode: 'pin' | 'restore' | 'npm') {
+	const { commit, version } = mode === 'restore' ? dryRunTarget(env) : releaseTarget(env);
 	const path = localPath(join(root, 'package.json'));
 	const manifest = readManifest(path);
-	const previous = mode === 'restore' ? manifest.version : env.PREVIOUS_VERSION;
+	const previous = mode === 'pin' ? env.PREVIOUS_VERSION : manifest.version;
 	if (
 		!previous ||
 		(previous !== '0.0.0' && !isReleaseTag(`v${previous}`)) ||
@@ -43,7 +60,7 @@ function candidate(root: string, env: NodeJS.ProcessEnv, mode: 'pin' | 'restore'
 		manifest,
 		...WORKSPACE_MANIFESTS.map((file) => readManifest(localPath(join(root, file)))),
 	];
-	const expected = mode === 'restore' ? previous : version;
+	const expected = mode === 'pin' ? version : previous;
 	if (manifests.some((pkg) => pkg.version !== expected)) {
 		throw new Error('Candidate manifests disagree with the expected version.');
 	}
@@ -58,9 +75,13 @@ export function pinCandidate(root: string, env: NodeJS.ProcessEnv): string {
 }
 
 /** Reproduce only the version edits in a fresh runner, after checking all three manifests. */
-export function restoreCandidate(root: string, env: NodeJS.ProcessEnv): string {
-	const { digest, previous, path, manifest } = candidate(root, env, 'restore');
-	if (digest !== env.CANDIDATE_DIGEST) throw new Error('Dry-run candidate mismatch.');
+export function restoreCandidate(
+	root: string,
+	env: NodeJS.ProcessEnv,
+	mode: 'restore' | 'npm' = 'restore',
+): string {
+	const { digest, previous, path, manifest } = candidate(root, env, mode);
+	if (digest !== env.CANDIDATE_DIGEST) throw new Error('Release candidate mismatch.');
 	writeFileSync(path, `${JSON.stringify(manifest, null, '\t')}\n`);
 	syncWorkspaceVersions(root);
 	return previous;
@@ -77,7 +98,11 @@ if (import.meta.main) {
 		case 'restore':
 			appendFileSync(output, `previous=${restoreCandidate(root, process.env)}\n`);
 			break;
+		case 'npm':
+			restoreCandidate(root, process.env, 'npm');
+			appendFileSync(output, `digest=${process.env.CANDIDATE_DIGEST}\n`);
+			break;
 		default:
-			throw new Error('Expected pin or restore.');
+			throw new Error('Expected pin, restore or npm.');
 	}
 }

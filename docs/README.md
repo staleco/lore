@@ -49,6 +49,7 @@ The [developer policy](../lore.config.json) sets `adr.directory` to `decisions` 
 | 0024   | [Publish the first version over unversioned Lore docs](decisions/0024-unversioned-pages.md)                  | Accepted |
 | 0025   | [Separate public and developer documentation](decisions/0025-public-and-developer-documentation.md)          | Accepted |
 | 0026   | [Separate documentation roots and host the public site on Cloudflare](decisions/0026-documentation-roots.md) | Proposed |
+| 0027   | [Publish npm packages through Release](decisions/0027-release-npm.md)                                        | Proposed |
 
 ### Recording a decision
 

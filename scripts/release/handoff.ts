@@ -36,6 +36,12 @@ export function verifyHandoff(directory: string, env: NodeJS.ProcessEnv): string
 		throw new Error('Publication requires a fresh real release dispatch.');
 	}
 	verifyDryRunCode(env);
+	if (
+		!/^[a-f0-9]{64}$/.test(env.CANDIDATE_DIGEST ?? '') ||
+		env.NPM_DIGEST !== env.CANDIDATE_DIGEST
+	) {
+		throw new Error('Native npm verification did not match the release manifests.');
+	}
 	if (!env.EXPECTED_DIGEST || env.EXPECTED_DIGEST !== handoffDigest(directory, env)) {
 		throw new Error('Release handoff differs from the verified candidate.');
 	}

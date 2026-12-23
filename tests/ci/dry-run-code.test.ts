@@ -9,6 +9,8 @@ const candidate = {
 	GITHUB_SHA: 'a'.repeat(40),
 	INCREMENT: 'AUTO',
 	RELEASE_TAG: 'v0.1.0',
+	PUBLISH_NPM: 'bootstrap',
+	NPM_INTEGRITY: `sha512-${Buffer.alloc(64).toString('base64')}`,
 };
 
 function reporting() {
@@ -25,6 +27,7 @@ function reporting() {
 		DOCS_DIGEST: digest,
 		AMD64_DIGEST: digest,
 		ARM64_DIGEST: digest,
+		NPM_DIGEST: digest,
 	};
 	return { env, log: vi.fn(), summary: () => readFileSync(path, 'utf8') };
 }
@@ -34,6 +37,9 @@ it('reports both platforms and the same usable code in the summary, log and noti
 	reportDryRun(env, log);
 	const code = dryRunCode(candidate);
 	const markdown = summary();
+	expect(markdown).toContain('Intel macOS');
+	expect(markdown).toContain(candidate.NPM_INTEGRITY);
+	expect(markdown).toContain(candidate.PUBLISH_NPM);
 	for (const label of [candidate.RELEASE_TAG, 'Cloudflare', 'linux/amd64', 'linux/arm64', code]) {
 		expect(markdown).toContain(label);
 	}
@@ -56,6 +62,10 @@ it('reports nothing for invalid dispatches or missing or mismatched checks', () 
 		{ DOCS_DIGEST: '' },
 		{ AMD64_DIGEST: undefined },
 		{ ARM64_DIGEST: 'b'.repeat(64) },
+		{ NPM_DIGEST: 'e'.repeat(64) },
+		{ NPM_DIGEST: undefined },
+		{ NPM_INTEGRITY: 'sha512-invalid' },
+		{ PUBLISH_NPM: '' },
 		{ CANDIDATE_DIGEST: 'missing' },
 		{ GITHUB_REF: 'refs/tags/main' },
 		{ DRY_RUN: 'false' },
@@ -75,15 +85,19 @@ it('accepts a code copied into a fresh dispatch for the same candidate', () => {
 	).not.toThrow();
 });
 
-it.each([{ GITHUB_SHA: 'b'.repeat(40) }, { INCREMENT: 'MINOR' }, { RELEASE_TAG: 'v0.1.1' }])(
-	'rejects a copied code after a change to %o',
-	(change) => {
-		const code = dryRunCode(candidate);
-		expect(() => verifyDryRunCode({ ...candidate, ...change, DRY_RUN_CODE: code })).toThrow(
-			'dry_run_code',
-		);
-	},
-);
+it.each([
+	{ GITHUB_SHA: 'b'.repeat(40) },
+	{ INCREMENT: 'MINOR' },
+	{ RELEASE_TAG: 'v0.1.1' },
+	{ PUBLISH_NPM: 'disabled' },
+	{ PUBLISH_NPM: 'publish' },
+	{ NPM_INTEGRITY: `sha512-${Buffer.alloc(64, 1).toString('base64')}` },
+])('rejects a copied code after a change to %o', (change) => {
+	const code = dryRunCode(candidate);
+	expect(() => verifyDryRunCode({ ...candidate, ...change, DRY_RUN_CODE: code })).toThrow(
+		'dry_run_code',
+	);
+});
 
 it('rejects missing or incorrect confirmation without disclosing the expected code', () => {
 	for (const DRY_RUN_CODE of [undefined, '', 'not-a-code', candidate.GITHUB_SHA]) {

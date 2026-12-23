@@ -1,5 +1,6 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 import { annotation } from '../../scripts/docs/snapshots/provenance.ts';
+import { npmArtifact } from '../../scripts/release/npm-dry-run.ts';
 import {
 	eligible,
 	npmRequest,
@@ -15,50 +16,62 @@ const env = {
 	GITHUB_EVENT_NAME: 'workflow_dispatch',
 	GITHUB_REPOSITORY: 'staleco/lore',
 	REPOSITORY_VISIBILITY: 'public',
-	GITHUB_REF: 'refs/heads/main',
+	GITHUB_REF: `refs/tags/${tag}`,
+	GITHUB_REF_NAME: tag,
+	GITHUB_REF_PROTECTED: 'true',
 	GITHUB_SHA: commit,
 	GITHUB_RUN_ATTEMPT: '1',
-	DRY_RUN: 'false',
-	DRY_RUN_CODE: '0123456789abcdef',
-	RELEASE_TAG: tag,
+	PUBLISH_NPM: 'publish',
+	NPM_INTEGRITY: `sha512-${Buffer.alloc(64).toString('base64')}`,
+	RELEASE_RUN: '123',
 };
-const target = { tag, version, commit, publish: true };
-const dry = { ...target, publish: false };
+const target = npmRequest(env, version);
+const run = {
+	id: 123,
+	path: '.github/workflows/release.yml',
+	event: 'workflow_dispatch',
+	head_branch: 'main',
+	head_sha: 'e'.repeat(40),
+	run_attempt: 1,
+	head_repository: { full_name: 'staleco/lore' },
+};
 const docs = 'https://example.test/docs';
 const name = '@staleco/lore';
 
-it('allows a tagless branch check before the first release without requesting release evidence', async () => {
-	const branch = {
-		...env,
-		DRY_RUN: 'true',
-		RELEASE_TAG: '',
-		GITHUB_REF: 'refs/heads/topic',
-		DRY_RUN_CODE: '',
-	};
-	const get = vi.fn();
-	const plan = npmRequest(branch, '0.0.0');
-	expect(plan).toEqual({ tag: '', version: '0.0.0', commit, publish: false });
-	await verifyRelease(plan, get, docs);
-	expect(get).not.toHaveBeenCalled();
-	expect(() => npmRequest({ ...branch, DRY_RUN: 'false' }, '0.0.0')).toThrow();
+it('selects the exact artifact exported for the release commit and confirmed mode', () => {
+	for (const mode of ['bootstrap', 'publish']) {
+		const requested = npmRequest({ ...env, PUBLISH_NPM: mode }, version);
+		const release = { ...env, PUBLISH_NPM: mode, RELEASE_TAG: tag, TESTED_COMMIT: commit };
+		expect(requested).toMatchObject({
+			tag,
+			commit,
+			mode,
+			run: '123',
+			artifact: npmArtifact(release),
+		});
+	}
 });
 
-it('accepts main or the matching protected tag and rejects unauthorized or stale dispatches', () => {
-	expect(npmRequest(env, version)).toEqual(target);
-	const byTag = { GITHUB_REF: `refs/tags/${tag}`, GITHUB_REF_PROTECTED: 'true' };
-	expect(npmRequest({ ...env, ...byTag }, version)).toEqual(target);
+it('rejects independent branches, unprotected tags, unauthorized modes and stale dispatches', () => {
 	for (const change of [
-		{ DRY_RUN: '' },
-		{ DRY_RUN_CODE: '' },
+		{ PUBLISH_NPM: 'disabled' },
+		{ PUBLISH_NPM: 'unknown' },
+		{ NPM_INTEGRITY: '' },
+		{ RELEASE_RUN: '123/other' },
+		{ RELEASE_RUN: '' },
 		{ GITHUB_EVENT_NAME: 'push' },
 		{ GITHUB_REPOSITORY: 'fork/lore' },
 		{ REPOSITORY_VISIBILITY: 'private' },
 		{ GITHUB_RUN_ATTEMPT: '2' },
 		{ GITHUB_REF: 'refs/heads/topic' },
-		{ ...byTag, GITHUB_REF_PROTECTED: 'false' },
-		{ ...byTag, GITHUB_REF: 'refs/tags/v1.0.0' },
+		{ GITHUB_REF: 'refs/heads/main' },
+		{ GITHUB_REF_PROTECTED: 'false' },
+		{ GITHUB_REF: 'refs/tags/v1.0.0' },
 		{ GITHUB_SHA: 'short' },
-		...['', 'v0.0.0', 'latest', 'v0.9.0', 'v0.10.0-rc.1'].map((RELEASE_TAG) => ({ RELEASE_TAG })),
+		...['', 'v0.0.0', 'latest', 'v0.9.0', 'v0.10.0-rc.1'].map((ref) => ({
+			GITHUB_REF_NAME: ref,
+			GITHUB_REF: `refs/tags/${ref}`,
+		})),
 	]) {
 		expect(() => npmRequest({ ...env, ...change }, version)).toThrow();
 	}
@@ -85,6 +98,8 @@ function releaseReader(overrides: Record<string, unknown> = {}) {
 		[`contents/package.json?ref=${commit}`]: manifest,
 		[`contents/site/package.json?ref=${commit}`]: manifest,
 		[`releases/tags/${tag}`]: { tag_name: tag, draft: false, prerelease: false },
+		'actions/runs/123': run,
+		[`git/commits/${commit}`]: { sha: commit, parents: [{ sha: run.head_sha }] },
 		...overrides,
 	};
 	return async (path: string) => Buffer.from(JSON.stringify(records[path]));
@@ -93,7 +108,7 @@ function releaseReader(overrides: Record<string, unknown> = {}) {
 it('requires matching provenance, workspace version and a published stable GitHub release', async () => {
 	await verifyRelease(target, releaseReader(), docs);
 	await expect(
-		verifyRelease({ ...dry, commit: 'e'.repeat(40) }, releaseReader(), docs),
+		verifyRelease({ ...target, commit: 'e'.repeat(40) }, releaseReader(), docs),
 	).rejects.toThrow('Dispatch SHA');
 	for (const change of [
 		{ [`git/ref/tags/${tag}`]: { object: { type: 'commit', sha: commit } } },
@@ -105,20 +120,42 @@ it('requires matching provenance, workspace version and a published stable GitHu
 	}
 });
 
+it('rejects handoffs from other workflows, forks, reruns or unrelated commits', async () => {
+	for (const change of [
+		{ id: 456 },
+		{ path: '.github/workflows/test.yml' },
+		{ head_branch: 'topic' },
+		{ head_sha: 'b'.repeat(40) },
+		{ run_attempt: 2 },
+		{ head_repository: { full_name: 'fork/lore' } },
+		{ event: 'pull_request' },
+	]) {
+		const get = releaseReader({ 'actions/runs/123': { ...run, ...change } });
+		await expect(verifyRelease(target, get, docs)).rejects.toThrow('original main');
+	}
+	const merge = { sha: commit, parents: [{ sha: run.head_sha }, { sha: 'd'.repeat(40) }] };
+	const get = releaseReader({ [`git/commits/${commit}`]: merge });
+	await expect(verifyRelease(target, get, docs)).rejects.toThrow('original main');
+});
+
 it('distinguishes public absence from failed or malformed registry responses', async () => {
 	const missing = await registryMetadata(async () => new Response(null, { status: 404 }));
-	expect(eligible(dry, missing)).toBe(false);
-	expect(() => eligible(target, missing)).toThrow();
+	expect(eligible(tag, 'disabled', missing)).toBe(false);
+	expect(eligible(tag, 'bootstrap', missing)).toBe(false);
+	expect(() => eligible(tag, 'publish', missing)).toThrow('registration');
 	for (const status of [302, 403, 429, 500]) {
 		await expect(registryMetadata(async () => new Response(null, { status }))).rejects.toThrow();
 	}
 	await expect(registryMetadata(async () => Response.json(null))).rejects.toThrow();
 });
 
-it('accepts a reserved namespace or a newer stable version without rolling latest back', () => {
+it('blocks repeat bootstrap and accepts a newer stable version without rolling latest back', () => {
 	const previous = { name, versions: { '0.9.9': {} }, 'dist-tags': { latest: '0.9.9' } };
-	expect(eligible(target, previous)).toBe(true);
-	expect(eligible(target, { name, versions: { '0.0.0-stage': {} }, 'dist-tags': {} })).toBe(true);
+	const staged = { name, versions: { '0.0.0-stage': {} }, 'dist-tags': {} };
+	expect(eligible(tag, 'publish', previous)).toBe(true);
+	expect(() => eligible(tag, 'bootstrap', previous)).toThrow('registered');
+	expect(() => eligible(tag, 'bootstrap', staged)).toThrow('registered');
+	expect(() => eligible(tag, 'publish', staged)).toThrow('approval');
 	for (const change of [
 		{ name: '@other/lore' },
 		{ versions: {} },
@@ -128,7 +165,7 @@ it('accepts a reserved namespace or a newer stable version without rolling lates
 			versions: { ...previous.versions, [key]: {} },
 		})),
 	]) {
-		expect(() => eligible(target, { ...previous, ...change })).toThrow();
+		expect(() => eligible(tag, 'publish', { ...previous, ...change })).toThrow();
 	}
 });
 

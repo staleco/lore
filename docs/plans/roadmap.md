@@ -40,8 +40,9 @@ scripts that only need developer storage. Registration and linking remain explic
 [ADR 0020](../decisions/0020-npm-distribution.md) passed
 [isolated installation](npm-distribution.md#3-verify-the-installed-artifact) on Intel macOS with
 `pnpm smoke:npm`. Require the same evidence on Apple Silicon before adding it. Windows and Linux
-support wait for device testing. The manual [npm workflow](../../.github/workflows/publish-npm.yml)
-is implemented. [Registry setup and hosted verification](npm-distribution.md#4-publish-and-recover)
+support wait for device testing. [Release](../../.github/workflows/release.yml) now verifies the
+bumped package and can trigger npm from its tag. The earlier branch check passed on hosted Intel
+macOS. [Integrated verification and first publication](npm-distribution.md#4-publish-and-recover)
 are outstanding. Public distribution requires a separate release decision under
 [ADR 0007](../decisions/0007-releases.md).
 

@@ -34,6 +34,10 @@ function handoff() {
 		TESTED_COMMIT: snapshot.commit,
 		BASE: snapshot.base,
 		INDEX: 'c'.repeat(64),
+		PUBLISH_NPM: 'publish',
+		NPM_INTEGRITY: `sha512-${Buffer.alloc(64).toString('base64')}`,
+		CANDIDATE_DIGEST: 'd'.repeat(64),
+		NPM_DIGEST: 'd'.repeat(64),
 	};
 	const env = {
 		...dispatch,
@@ -68,6 +72,10 @@ it('requires the original release identity, documentation result and independent
 		{ INDEX: '' },
 		{ EXPECTED_DIGEST: '' },
 		{ EXPECTED_DIGEST: 'e'.repeat(64) },
+		{ NPM_DIGEST: '' },
+		{ NPM_DIGEST: 'a'.repeat(64) },
+		{ NPM_INTEGRITY: `sha512-${Buffer.alloc(64, 2).toString('base64')}` },
+		{ PUBLISH_NPM: 'bootstrap' },
 	]) {
 		expect(() => verifyHandoff(target, { ...env, ...change })).toThrow();
 	}

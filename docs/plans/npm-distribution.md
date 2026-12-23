@@ -105,17 +105,18 @@ releases still needs real release artifacts.
 
 ## 4. Publish and recover
 
-**Implemented locally:** [Publish npm package](../../.github/workflows/publish-npm.yml) is a
-separate manual workflow. Follow the
-[operator guide](../guides/github-workflows.md#publish-the-npm-package) for the first registration,
-dry run, protected publication and retry steps. Scope ownership, GitHub-hosted verification, trusted
-publishing and public installation remain unverified.
+**Implemented locally:** [Release](../../.github/workflows/release.yml) owns npm verification,
+first-time staging and publication under [proposed ADR 0027](../decisions/0027-release-npm.md). The
+earlier branch-only npm check passed on hosted Intel macOS. The integrated Release run, initial
+staging, trusted publishing and public installation still need hosted evidence.
 
 The [smoke export](../../scripts/release/npm-dry-run.ts) retains only the tested tarball after
-cleanup. The [publication checks](../../scripts/release/npm-publication.ts) bind the workflow
-revision to a published stable release and reject duplicate or older npm versions. The generated
-manifest names the source repository for provenance. A fresh live dispatch repeats verification and
-compares the tarball digest with the dry-run confirmation before the protected job can publish.
+cleanup. The release code binds the selected mode and digest to the proposed version and revision.
+For an authorized live run, [Publish npm package](../../.github/workflows/publish-npm.yml) runs from
+the new tag. The [publication checks](../../scripts/release/npm-publication.ts) verify the original
+Release run, protected tag, archive and registry state. Follow the
+[operator guide](../guides/github-workflows.md#publish-the-npm-package) for setup, first-stage
+approval and recovery. A local build is optional and never used as a publication input.
 
 After publication, verify the public tarball's integrity and provenance, then test installation in a
 disposable prefix on Intel macOS. Follow the [package README](../../scripts/release/npm-readme.md)

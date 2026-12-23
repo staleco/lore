@@ -2,6 +2,7 @@ import { appendFileSync } from 'node:fs';
 import { sha256 } from '../docs/snapshots/manifest.ts';
 import { isReleaseTag } from '../docs/snapshots/versions.ts';
 import { dryRunTarget } from './dry-run-candidate.ts';
+import { npmArtifact, npmEvidence } from './npm-dry-run.ts';
 
 /** Match the dispatch revision, not the new commit created only during a real release. */
 export function dryRunCode(env: NodeJS.ProcessEnv): string {
@@ -17,24 +18,28 @@ export function dryRunCode(env: NodeJS.ProcessEnv): string {
 		throw new Error('Expected a release increment and stable candidate tag.');
 	}
 	// A short, reproducible confirmation for the operator, not proof of an Actions run.
-	return sha256(Buffer.from(JSON.stringify([sha, increment, tag]))).slice(0, 16);
+	const { mode, integrity } = npmEvidence(env);
+	const evidence = JSON.stringify([sha, increment, tag, mode, integrity]);
+	return sha256(Buffer.from(evidence)).slice(0, 16);
 }
 
 export function verifyDryRunCode(env: NodeJS.ProcessEnv): void {
 	if (env.DRY_RUN_CODE !== dryRunCode(env)) {
-		throw new Error('Invalid dry_run_code. Repeat the dry run on main with this increment.');
+		throw new Error(
+			'Invalid dry_run_code. Repeat the main dry run with this increment and npm mode.',
+		);
 	}
 }
 
 /** Missing or skipped builds must not produce a success report, even if the caller succeeded. */
 function requireMatchingChecks(env: NodeJS.ProcessEnv): void {
-	const { CANDIDATE_DIGEST: digest, DOCS_DIGEST, AMD64_DIGEST, ARM64_DIGEST } = env;
+	const { CANDIDATE_DIGEST: digest, DOCS_DIGEST, AMD64_DIGEST, ARM64_DIGEST, NPM_DIGEST } = env;
 	if (
 		!digest ||
 		!/^[a-f0-9]{64}$/.test(digest) ||
-		[DOCS_DIGEST, AMD64_DIGEST, ARM64_DIGEST].some((value) => value !== digest)
+		[DOCS_DIGEST, AMD64_DIGEST, ARM64_DIGEST, NPM_DIGEST].some((value) => value !== digest)
 	) {
-		throw new Error('Docs and both Docker platforms must verify the same candidate.');
+		throw new Error('Docs, both Docker platforms and npm must verify the same candidate.');
 	}
 }
 
@@ -44,6 +49,7 @@ export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void
 	if (!summary) throw new Error('Missing dry-run job summary.');
 	const { commit, version } = dryRunTarget(env);
 	requireMatchingChecks(env);
+	const { mode, integrity } = npmEvidence(env);
 	const code = env.GITHUB_REF === 'refs/heads/main' ? dryRunCode(env) : undefined;
 	const checks = [
 		`## Release dry run — v${version}`,
@@ -52,6 +58,8 @@ export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void
 		'- ✓ Cloudflare docs verification',
 		'- ✓ Docker build and smoke test: `linux/amd64`',
 		'- ✓ Docker build and smoke test: `linux/arm64`',
+		`- ✓ npm on Intel macOS: installed CLI, MCP, upgrade and removal (mode: \`${mode}\`)`,
+		`- npm integrity: \`${integrity}\``,
 		'',
 		'Review the changelog in **Verify release candidate → Prepare bumped candidate in the runner**.',
 		'',
@@ -78,6 +86,11 @@ function main(): void {
 	const action = process.argv[2];
 	if (action === 'verify') {
 		verifyDryRunCode(process.env);
+		if (process.env.PUBLISH_NPM !== 'disabled') {
+			const output = process.env.GITHUB_OUTPUT;
+			if (!output) throw new Error('Missing npm handoff output.');
+			appendFileSync(output, `artifact=${npmArtifact(process.env)}\n`);
+		}
 		return;
 	}
 	if (action !== 'report') throw new Error('Expected report or verify.');
