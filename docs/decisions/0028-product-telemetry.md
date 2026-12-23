@@ -1,30 +1,31 @@
 ---
 number: '0028'
-title: Opt-in product telemetry
+title: Opt-out product telemetry
 date: '2026-12-23'
 status: proposed
 ---
 
-# Opt-in product telemetry
+# Opt-out product telemetry
 
 ## Context
 
 Website visits cannot tell us which Lore commands, skills or MCP tools developers use, or where
 onboarding fails. [Local-first operation](0001-local-first.md) requires Lore to work offline without
-telemetry. A project author or MCP request must never be able to opt a developer in.
+telemetry. Neither project policy nor an MCP request may override a developer's opt-out.
 
 ## Decision
 
-Offer
-[optional product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics)
-at the CLI and bound MCP entrypoints. Only `POSTHOG_TELEMETRY=1` in the launching process enables
-collection. `DO_NOT_TRACK=1` overrides that choice.
+Enable [product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics)
+by default at the CLI and bound MCP entrypoints when a valid project token is available. Developers
+can opt out with `POSTHOG_TELEMETRY=0` or `DO_NOT_TRACK=1` in the launch environment. The latter
+takes precedence even over `POSTHOG_TELEMETRY=1`. Disable collection in Vitest and explicitly opt
+out in internal diagnostic probes and npm smoke checks to avoid counting synthetic activity.
 
 The [npm release workflow](../guides/github-workflows.md#publish-the-npm-package) may supply a
-public destination in the generated manifest's `posthogProjectToken` field. This lets installed
-users opt in without obtaining a token. Source checkouts and local builds require an explicit
-`POSTHOG_PROJECT_TOKEN`. If set, that variable takes precedence over the packaged token. An empty or
-malformed override disables collection rather than falling back to a different project.
+public destination in the generated manifest's `posthogProjectToken` field. Source checkouts and
+local builds need `POSTHOG_PROJECT_TOKEN` in the launch environment to send events. If set, that
+variable takes precedence over the packaged token. An empty or malformed override disables
+collection rather than falling back to a different project.
 
 The root [PostHog CLI configuration](../../posthog.json) selects the existing US project for
 maintainers. The ingestion API routes by token, so Lore needs no host or project ID environment
@@ -59,9 +60,10 @@ projects. A durable spool would store data that developers expect to disappear o
 
 ## Consequences
 
-Reports cover consenting processes, not unique developers or installations. A TUI session may
-include several CLI and MCP operations. Count each event for its own purpose. An unsuccessful
-command or tool can produce both an outcome and a failure event.
+An installation with a token can send events on first use. Document the opt-out before the first
+command in the package README. Reports count processes and events, not unique developers or
+installations. A TUI session may include several CLI and MCP operations. An unsuccessful command or
+tool can produce both an outcome and a failure event.
 
 Anyone can read the project token in a distributed package and submit events. Storing it as a GitHub
 secret would not prevent this. Treat counts as estimates, never as proof of authenticated activity.
@@ -73,5 +75,5 @@ Shutdown may wait for an active batch and a final batch. Abrupt termination can 
 
 Verify [delivery and anonymity](../../src/telemetry/telemetry.test.ts) against a simulated endpoint,
 [CLI outcomes](../../src/cli/run.test.ts) and [MCP responses](../../src/mcp/protocol.test.ts)
-against synthetic inputs. Remote ingestion is separate evidence. Disable the feature by removing the
-opt-in and restarting the affected processes.
+against synthetic inputs. Remote ingestion is separate evidence. Restart affected processes after
+changing their telemetry settings.

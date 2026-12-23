@@ -30,6 +30,7 @@ function environment(root: string) {
 		XDG_CONFIG_HOME: join(home, '.config'),
 		TMPDIR: temp,
 		PATH: [tools, bin].join(delimiter),
+		POSTHOG_TELEMETRY: '0',
 	};
 	const npmEnv = {
 		...env,

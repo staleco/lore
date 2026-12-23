@@ -36,7 +36,8 @@ report a connection. Each observation has its own source. None grants project au
    server, which binds again before accepting requests. The root assertion catches a changed policy
    pointing elsewhere. This is not a lock on the policy or filesystem.
 5. The [probe](../../../src/diagnostics/probe.ts) starts the running Node executable directly with
-   the installation's server, empty environment, piped stdio and `--read-only`. It never forwards a
+   the installation's server, piped stdio and `--read-only`. Its only environment setting is
+   `POSTHOG_TELEMETRY=0` to exclude probe activity from analytics. It never forwards a
    registration's executable, environment or access flags.
 6. The [diagnosis](../../../src/diagnostics/doctor.ts) classifies the facts. Both commands use the
    same failure criteria. The [renderer](../../../src/cli/output.ts) separates findings from

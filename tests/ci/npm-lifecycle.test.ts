@@ -58,7 +58,7 @@ it('detects stale versions, broadened platform support and executable redirectio
 	});
 });
 
-it('checks the installed PostHog destination without passing analytics settings to commands', () => {
+it('checks the installed PostHog destination with telemetry disabled for smoke commands', () => {
 	const token = `phc_${'a'.repeat(44)}`;
 	vi.stubEnv('POSTHOG_PROJECT_TOKEN', token);
 	vi.stubEnv('POSTHOG_TELEMETRY', '1');
@@ -73,7 +73,7 @@ it('checks the installed PostHog destination without passing analytics settings 
 		expect(() => verifyInstallation(box, '0.1.0')).toThrow('PostHog');
 		expect(() => verifyInstallation(box, '0.1.0', `phc_${'b'.repeat(44)}`)).toThrow('PostHog');
 		for (const env of [box.env, box.npmEnv]) {
-			expect(env).not.toHaveProperty('POSTHOG_TELEMETRY');
+			expect(env.POSTHOG_TELEMETRY).toBe('0');
 			expect(env).not.toHaveProperty('POSTHOG_PROJECT_TOKEN');
 		}
 	});

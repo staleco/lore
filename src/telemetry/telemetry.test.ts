@@ -8,7 +8,7 @@ const request = vi.hoisted(() => vi.fn());
 vi.mock('node:https', () => ({ request }));
 
 const token = `phc_${'a'.repeat(44)}`;
-const enabled = { POSTHOG_TELEMETRY: '1', POSTHOG_PROJECT_TOKEN: token };
+const enabled = { POSTHOG_PROJECT_TOKEN: token };
 const session = {
 	event: 'lore_mcp_session_started',
 	interface: 'mcp',
@@ -29,36 +29,37 @@ afterEach(() => {
 	vi.useRealTimers();
 });
 
-it('requires explicit consent and a project token, ignoring browser settings and personal keys', () => {
+it('requires a valid project token and respects opt-outs before creating a collector', () => {
 	for (const env of [
 		{},
-		{ POSTHOG_PROJECT_TOKEN: token },
 		{ POSTHOG_TELEMETRY: '1' },
 		{ POSTHOG_TELEMETRY: '1', PUBLIC_POSTHOG_PROJECT_TOKEN: token },
 		{ LORE_TELEMETRY: '1', LORE_POSTHOG_PROJECT_TOKEN: token },
-		{ LORE_TELEMETRY: '1', POSTHOG_PROJECT_TOKEN: token },
 		{ POSTHOG_TELEMETRY: '1', LORE_POSTHOG_PROJECT_TOKEN: token },
+		{ ...enabled, POSTHOG_TELEMETRY: '0' },
+		{ ...enabled, POSTHOG_TELEMETRY: '' },
 		{ ...enabled, POSTHOG_TELEMETRY: 'true' },
-		{ ...enabled, POSTHOG_PROJECT_TOKEN: token.replace('phc_', 'phx_') },
+		{ POSTHOG_PROJECT_TOKEN: token.replace('phc_', 'phx_') },
 		{ ...enabled, DO_NOT_TRACK: '1' },
-		{ ...enabled, VITEST: 'true' },
+		{ ...enabled, POSTHOG_TELEMETRY: '1', DO_NOT_TRACK: '1' },
+		{ ...enabled, POSTHOG_TELEMETRY: '1', VITEST: 'true' },
 	]) {
 		expect(createTelemetry(env)).toBeUndefined();
 	}
 	expect(request).not.toHaveBeenCalled();
 });
 
-it('uses a bundled destination only with explicit consent and no runtime override', () => {
+it('uses a bundled destination by default and honors runtime overrides and opt-outs', () => {
 	const installed = { posthogProjectToken: `phc_${'b'.repeat(44)}` };
-	const consent = { POSTHOG_TELEMETRY: '1' };
-	expect(projectToken({}, installed)).toBeUndefined();
-	expect(projectToken({ ...consent, DO_NOT_TRACK: '1' }, installed)).toBeUndefined();
-	expect(projectToken({ ...consent, VITEST: 'true' }, installed)).toBeUndefined();
-	expect(projectToken(consent, installed)).toBe(installed.posthogProjectToken);
+	expect(projectToken({}, installed)).toBe(installed.posthogProjectToken);
+	expect(projectToken({ POSTHOG_TELEMETRY: '1' }, installed)).toBe(installed.posthogProjectToken);
+	expect(projectToken({ POSTHOG_TELEMETRY: '0' }, installed)).toBeUndefined();
+	expect(projectToken({ DO_NOT_TRACK: '1' }, installed)).toBeUndefined();
+	expect(projectToken({ VITEST: 'true' }, installed)).toBeUndefined();
 	expect(projectToken(enabled, installed)).toBe(token);
 	for (const invalid of ['', 'phx_personal', '  ', 'phc_short']) {
-		expect(projectToken({ ...consent, POSTHOG_PROJECT_TOKEN: invalid }, installed)).toBeUndefined();
-		expect(projectToken(consent, { posthogProjectToken: invalid })).toBeUndefined();
+		expect(projectToken({ POSTHOG_PROJECT_TOKEN: invalid }, installed)).toBeUndefined();
+		expect(projectToken({}, { posthogProjectToken: invalid })).toBeUndefined();
 	}
 });
 

@@ -11,9 +11,10 @@ fresh synthetic trees.
 
 ## Optional product analytics
 
-The server uses the same [opt-in process settings](cli.md#optional-product-analytics) as the CLI.
-Collection starts only after successful binding. A request cannot enable analytics or change the
-destination. Restart the server after changing its environment.
+The server uses the same [opt-out settings](cli.md#optional-product-analytics) as the CLI. With a
+valid project token, collection starts by default after successful binding. To opt out, set
+`POSTHOG_TELEMETRY=0` or `DO_NOT_TRACK=1` in the environment your client uses to launch `lore-mcp`
+and restart the server. A request cannot change the setting or destination.
 
 The first successful `initialize` reports a recognized client label or `other`. The label is
 self-reported and grants no access. Known tool calls report the tool name, outcome and elapsed

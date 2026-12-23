@@ -1,8 +1,10 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, it } from 'vitest';
 import { syntheticProject } from '../../tests/helpers/syntheticProject.ts';
 import { verifyBinding } from '../projects/verifyBinding.ts';
+import { MCP_ENTRYPOINT } from './installation.ts';
 import { probe } from './probe.ts';
 
 function fixture(source: string) {
@@ -11,6 +13,16 @@ function fixture(source: string) {
 	writeFileSync(entrypoint, source);
 	return { entrypoint, policyPath };
 }
+
+it('launches the internal server with an explicit telemetry opt-out and no token override', async () => {
+	const { policyPath, entrypoint } = fixture(`
+		if (process.env.POSTHOG_TELEMETRY !== '0' || 'POSTHOG_PROJECT_TOKEN' in process.env) {
+			throw new Error('Expected an isolated probe with telemetry disabled.');
+		}
+		await import(${JSON.stringify(pathToFileURL(MCP_ENTRYPOINT).href)});
+	`);
+	expect(await probe({ policyPath }, { entrypoint })).toMatchObject({ state: 'available' });
+});
 
 it('refuses a changed policy root between preflight and process startup', async () => {
 	const { policyPath, policy } = syntheticProject();

@@ -458,22 +458,22 @@ See [workspace troubleshooting](../guides/workspace-selection.md#resolve-a-failu
 
 ## Optional product analytics
 
-**Off by default.** If your npm release includes a PostHog project token, opt in for one command
-with:
+**On by default when a valid PostHog project token is available.** An npm release can include a
+token, so Lore can send events from the first command. To opt out for the current shell, run:
 
 ```sh
-POSTHOG_TELEMETRY=1 lore skill list
+export POSTHOG_TELEMETRY=0
 ```
 
-For a source checkout, local build or package without a token, also export `POSTHOG_PROJECT_TOKEN`
-in the environment that launches Lore. Use a US project's public `phc_` token, never a personal API
-key. This variable overrides any packaged destination. An empty or malformed override disables
-collection instead of sending events to the packaged destination.
+For one command, use `POSTHOG_TELEMETRY=0 lore skill list`. To restore the default, unset
+`POSTHOG_TELEMETRY` or set it to `1`. Any other explicit value disables collection. `DO_NOT_TRACK=1`
+and Vitest always disable collection. Set the opt-out in the launch environment of any
+[MCP servers](mcp-compatibility.md#optional-product-analytics) and restart them.
 
-`DO_NOT_TRACK=1` or a Vitest environment disables collection even if you opted in. Unset
-`POSTHOG_TELEMETRY` to opt out of future invocations. Restart any
-[running MCP servers](mcp-compatibility.md#optional-product-analytics) after changing their
-environment.
+Source checkouts, local builds and packages without a bundled token send events only if the launch
+environment supplies `POSTHOG_PROJECT_TOKEN`. Use a US project's public `phc_` token, never a
+personal API key. This variable overrides any packaged destination. An empty or malformed override
+disables collection instead of sending events to the packaged destination.
 
 Events go to `https://us.i.posthog.com/batch/`. They include a timestamp, a random per-process ID,
 Lore version, operating system, architecture and interface. The CLI reports command and action
@@ -484,9 +484,9 @@ Lore excludes raw arguments, queries, paths, project names, document and prompt 
 and error details. It requests no person profiles or location enrichment. PostHog receives the
 connection's source IP. Lore stores no tracking ID or event queue on disk.
 
-Delivery is best effort. Lore drops excess events and failed batches. An opted-in command can wait
-up to 500 ms for its final request. A delivery failure produces no extra output and does not change
-the exit status.
+Delivery is best effort. Lore drops excess events and failed batches. A command can wait up to 500
+ms for its final request. A delivery failure produces no extra output and does not change the exit
+status.
 
 ## Results and exit status
 

@@ -61,9 +61,9 @@ lifecycle hooks, and executable `lore` and `lore-mcp` commands. Both read the st
 Local `pnpm package:npm` and `pnpm smoke:npm` runs never embed a token from the shell. Only the
 [Release workflow](../guides/github-workflows.md#publish-the-npm-package) can supply a public
 `posthogProjectToken` in the generated manifest. The smoke runner checks the expected token or its
-absence on installation, upgrade and downgrade. It passes no analytics settings to installed
-commands. [Product analytics](../decisions/0028-product-telemetry.md) require a separate runtime
-opt-in.
+absence on installation, upgrade and downgrade.
+[Product analytics](../decisions/0028-product-telemetry.md) default to on with a valid token, so the
+runner sets `POSTHOG_TELEMETRY=0` for every smoke command.
 
 `npm pack` runs offline with scripts disabled and an isolated home and cache. The script compares
 npm's archive inventory with the staged paths, sizes and modes, then verifies the archive digest

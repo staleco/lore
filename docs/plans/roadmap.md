@@ -33,9 +33,10 @@ a 1.0 readiness claim.
 
 **Implemented locally under [proposed ADR 0028](../decisions/0028-product-telemetry.md).** The CLI,
 TUI launcher and MCP server support
-[opt-in product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics).
+[opt-out product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics).
+Telemetry defaults to on when a valid token is available and is independent of project onboarding.
 Local tests use synthetic events and simulated delivery. Verification of ingestion in PostHog is
-pending. Telemetry is disabled by default and independent of project onboarding.
+pending.
 
 ## Project setup and macOS distribution
 

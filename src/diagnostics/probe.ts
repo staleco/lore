@@ -17,7 +17,8 @@ interface ProbeOptions {
 function launch(binding: ProbeBinding, entrypoint: string) {
 	const args = [entrypoint, '--config', binding.policyPath, '--read-only'];
 	if (binding.docsRoot) args.push('--root', binding.docsRoot);
-	return spawn(process.execPath, args, { env: {}, stdio: 'pipe' });
+	// A bundled token would otherwise count this internal probe as a user session.
+	return spawn(process.execPath, args, { env: { POSTHOG_TELEMETRY: '0' }, stdio: 'pipe' });
 }
 
 // One aggregate budget across all replies, including partial lines and unexpected output.

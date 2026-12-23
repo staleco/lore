@@ -3,6 +3,9 @@
 Lore lets you search and read project Markdown from the terminal or a local MCP client. Documents
 stay in their repositories. A private registry links other checkouts to the same documentation.
 
+**Analytics are on by default when a project token is available.** To
+[opt out](#optional-product-analytics) before your first command, run `export POSTHOG_TELEMETRY=0`.
+
 ## Install or upgrade
 
 Use **Intel macOS** with Node.js 24 and npm. Check `command -v lore` and `command -v lore-mcp`
@@ -57,14 +60,14 @@ The server waits for JSON-RPC messages on stdin. To check the binding from the t
 
 ## Optional product analytics
 
-Analytics are off by default. If the package includes a public PostHog project token, run
-`POSTHOG_TELEMETRY=1 lore skill list` to opt in for that command. For `lore-mcp`, set the same
-variable in the server's launch environment and restart it. `DO_NOT_TRACK=1` overrides opt-in.
+To opt out for one command, run `POSTHOG_TELEMETRY=0 lore skill list`. For `lore-mcp`, set
+`POSTHOG_TELEMETRY=0` in the server's launch environment and restart it. `DO_NOT_TRACK=1` also
+disables collection, even with `POSTHOG_TELEMETRY=1`.
 
-`POSTHOG_PROJECT_TOKEN` supplies or overrides the destination. Use a US project's public `phc_`
-token. Without a valid token, Lore sends nothing. Events include command or tool names, outcomes,
-timings and a random per-process ID. They exclude document contents, paths and raw arguments.
-PostHog receives the connection's source IP.
+An npm release can include a public PostHog project token. `POSTHOG_PROJECT_TOKEN` supplies or
+overrides it. Without a valid token, Lore sends nothing. Events include command or tool names,
+outcomes, timings and a random per-process ID. They exclude document contents, paths and raw
+arguments. PostHog receives the connection's source IP.
 
 ## Remove
 

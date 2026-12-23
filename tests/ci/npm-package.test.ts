@@ -83,7 +83,7 @@ it('stages only standalone runtime files and generates a dependency-free Intel M
 	for (const bin of [CLI, MCP]) expect(statSync(join(stage, bin)).mode & 0o777).toBe(0o755);
 });
 
-it('includes only the explicit release destination and leaves the installed package opted out', () => {
+it('uses the release destination by default unless the developer opts out', () => {
 	const { stage, prepare, files } = fixture();
 	expect(packageManifest('')).not.toHaveProperty('posthogProjectToken');
 	const token = `phc_${'b'.repeat(44)}`;
@@ -92,8 +92,8 @@ it('includes only the explicit release destination and leaves the installed pack
 	expect(inventory.get('package.json')).toBe(bytes.length);
 	const manifest = JSON.parse(bytes.toString('utf8'));
 	expect(manifest.posthogProjectToken).toBe(token);
-	expect(projectToken({}, manifest)).toBeUndefined();
-	expect(projectToken({ POSTHOG_TELEMETRY: '1' }, manifest)).toBe(token);
+	expect(projectToken({}, manifest)).toBe(token);
+	expect(projectToken({ POSTHOG_TELEMETRY: '0' }, manifest)).toBeUndefined();
 });
 
 it('rejects personal keys and malformed release tokens before staging, without echoing them', () => {
