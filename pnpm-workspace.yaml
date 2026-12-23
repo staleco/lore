@@ -2,3 +2,7 @@ packages:
   - '.'
   - 'packages/*'
   - 'site'
+
+# Remove once SVGO accepts css-select 7, which supports patched domutils (GHSA-42h4-gpjh-8xhf).
+overrides:
+  'svgo@4.1.0>css-select': '7.0.0'

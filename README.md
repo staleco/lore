@@ -96,7 +96,7 @@ project. The policy and Markdown stay in the repository that owns them.
 
 On macOS, clone this repository to a permanent folder such as `~/Code/lore` if you haven't already.
 Open Terminal there. The installer links to this checkout. Use [Node.js 24.20.0](.node-version) and
-[pnpm 12.5.1](package.json). Contributors can
+[pnpm 12.30.1](package.json). Contributors can
 [build a local npm package](docs/plans/npm-distribution.md) for testing. Lore is not yet published
 on npm.
 

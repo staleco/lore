@@ -81,8 +81,6 @@ connection diagram and release runbook):
 - [`.github/workflows/docs-check.yml`](.github/workflows/docs-check.yml) verifies the Astro docs
   site (`pnpm run docs:build` and `pnpm run docs:smoke`, read-only without deploying) when docs or
   site files change.
-- [`.github/workflows/security-audit.yml`](.github/workflows/security-audit.yml) runs dependency
-  audits when manifests or lockfiles change and on a weekly schedule.
 - [`.github/workflows/container-smoke.yml`](.github/workflows/container-smoke.yml) runs a
   non-pushing container build and smoke test when container files change or via manual
   `workflow_dispatch`.
@@ -90,6 +88,9 @@ connection diagram and release runbook):
   `packages/lore-tui/`, `src/mcp/`, `src/skills/`, `src/cli/tui*.ts` or `src/cli/skillProgress.ts`,
   verifying `gofmt`, running `go test -v ./...` and cross-compiling smoke binaries for
   `darwin/amd64`, `darwin/arm64`, `linux/amd64` and `linux/arm64`.
+
+During the personal MVP, [dependency audits](docs/guides/github-workflows.md#dependency-audits)
+are optional and run locally.
 
 Each release verifies the assembled documentation site before publication and automatically calls
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to deploy the tested snapshot. See the

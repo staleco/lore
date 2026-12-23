@@ -73,8 +73,10 @@ the [rollout plan](../plans/versioned-documentation.md) and the
 - `site/` no longer opens via raw `file://site/index.html`; local preview uses `pnpm run docs:dev`
   or `pnpm run docs:build && pnpm run docs:preview`.
 - `pnpm-lock.yaml` includes Astro and its build-time dependencies under the `site/` workspace
-  package, audited by CI (`pnpm audit --audit-level=high`). Root `@staleco/lore` runtime behavior,
-  tests and container image (`.dockerignore` excludes `site`) remain unaffected.
+  package. CI originally audited these dependencies. During the personal MVP,
+  [dependency audits](../guides/github-workflows.md#dependency-audits) are optional local checks.
+  Root `@staleco/lore` runtime behavior, tests and container image (`.dockerignore` excludes `site`)
+  remain unaffected.
 - Updating Markdown in `docs/` updates the next build from that revision. Under ADR 0021, a new
   build of `main` does not change historical release snapshots.
 - Acceptance requires demonstrating:

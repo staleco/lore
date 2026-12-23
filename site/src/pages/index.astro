@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge.astro';
 import TerminalCard from '../components/TerminalCard.astro';
 import DocCallout from '../components/DocCallout.astro';
 import { withBase } from '../lib/paths.ts';
-import { LORE_VERSION } from '../lib/version.ts';
+import { LORE_VERSION, PNPM_VERSION } from '../lib/version.ts';
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -162,7 +162,7 @@ const base = import.meta.env.BASE_URL;
 				<div class="section-header">
 					<div class="card-topbar">
 						<span class="mono-label text-cobalt">03 / Quick start</span>
-						<span class="mono-label text-muted">macOS · Node.js 24.20.0 · pnpm 12.5.1</span>
+						<span class="mono-label text-muted">macOS · Node.js 24.20.0 · pnpm {PNPM_VERSION}</span>
 					</div>
 					<h2 id="quickstart-heading">Install once. Link each checkout once.</h2>
 					<a href={withBase('/getting-started/', base)}>Follow the two-project walkthrough →</a>

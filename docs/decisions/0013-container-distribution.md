@@ -49,8 +49,7 @@ Publish multi-architecture (`linux/amd64`, `linux/arm64`) OCI images to GitHub C
 - **Continuous verification:**
   [`.github/workflows/hygiene.yml`](../../.github/workflows/hygiene.yml) enforces `.node-version` ↔
   `Dockerfile` parity and workflow SHA pinning,
-  [`.github/workflows/security-audit.yml`](../../.github/workflows/security-audit.yml) runs
-  dependency audits, [`.github/workflows/test.yml`](../../.github/workflows/test.yml) enforces
+  [`.github/workflows/test.yml`](../../.github/workflows/test.yml) enforces
   static checks and test suites including repository boundaries, and
   [`.github/workflows/container-smoke.yml`](../../.github/workflows/container-smoke.yml) runs a
   non-pushing container build + smoke test on Dockerfile/container script changes and manual

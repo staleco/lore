@@ -1,6 +1,6 @@
 # GitHub Actions workflows
 
-Lore splits continuous integration, verification, release cutting and publication into ten focused
+Lore splits continuous integration, verification, release cutting and publication into nine focused
 workflows under [`.github/workflows/`](../../.github/workflows/test.yml). Every workflow declares
 explicit top-level `permissions`, pins third-party actions to full 40-character commit SHAs and
 reuses the shared
@@ -12,7 +12,7 @@ action for Node.js ([`.node-version`](../../.node-version)) and pnpm
 
 ### Automated verification (read-only)
 
-All six verification workflows run with `permissions: contents: read`, never push or deploy, cancel
+All five verification workflows run with `permissions: contents: read`, never push or deploy, cancel
 superseded PR runs automatically and never cancel in-progress runs on `main`.
 
 | Workflow                                                                               | Name                        | Triggers                                                                                              | Jobs and checks                                                                                    |
@@ -20,7 +20,6 @@ superseded PR runs automatically and never cancel in-progress runs on `main`.
 | [`.github/workflows/test.yml`](../../.github/workflows/test.yml)                       | `Test & Static Checks`      | `push` (`main`), `pull_request`, `workflow_dispatch`                                                  | `static` (`format:check`, `lint`, `typecheck` on Linux) → `test` (`pnpm test` on Linux and macOS)  |
 | [`.github/workflows/hygiene.yml`](../../.github/workflows/hygiene.yml)                 | `Repo Hygiene & PR Commits` | `push` (`main`), `pull_request`, `workflow_dispatch`                                                  | `hygiene` (`scripts/ci/check-hygiene.ts`); `commits` (PR only: `scripts/ci/check-commits.ts`)      |
 | [`.github/workflows/docs-check.yml`](../../.github/workflows/docs-check.yml)           | `Docs Build & Smoke`        | `push` (`main`), `pull_request` (docs/site/policy/audit paths), `workflow_dispatch`                   | `docs` (`lore policy check`, `lore docs check --errors-only`, `docs:build`, `docs:smoke`)          |
-| [`.github/workflows/security-audit.yml`](../../.github/workflows/security-audit.yml)   | `Dependency Audit`          | `schedule` (Mon 06:00 UTC), `push` (`main`), `pull_request` (manifests/lockfile), `workflow_dispatch` | `audit` (`pnpm audit --audit-level=high`)                                                          |
 | [`.github/workflows/container-smoke.yml`](../../.github/workflows/container-smoke.yml) | `Container Smoke Test`      | `push` (`main`), `pull_request` (container paths), `workflow_dispatch`                                | `smoke` (`node-parity`, non-pushing `docker/build-push-action` `load: true`, `smoke-container.ts`) |
 | [`.github/workflows/tui.yml`](../../.github/workflows/tui.yml)                         | `Charm TUI`                 | `push` (`main`), `pull_request` (TUI/MCP/skills/CLI TUI paths), `workflow_dispatch`                   | `test-and-cross-compile` (`gofmt`, `go test -v ./...`, 4-target Go cross-compile smoke build)      |
 
@@ -37,6 +36,15 @@ are never interrupted.
 | [`.github/workflows/publish-npm.yml`](../../.github/workflows/publish-npm.yml)       | `Publish npm package`  | `workflow_dispatch` (`dry_run` default `true`, `tag`, `dry_run_code`)                 | Branch checks or a verified release at `main` or the matching protected tag       |
 | [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)                   | `Publish Lore docs`    | `workflow_call` from Release or `workflow_dispatch` for checks, retries and previews  | Release dry runs on any branch; manual checks and deployments require `main`      |
 
+## Dependency audits
+
+Automated dependency audits are deferred during the personal MVP. GitHub Actions ignores the
+[saved workflow](../../.github/saved/security-audit.yml) outside `.github/workflows/`, so it has
+no scheduled runs, push or pull request checks, or manual dispatch.
+
+To check the lockfile locally, run `pnpm audit --audit-level=high` from the repository root.
+This optional check fails on high or critical findings.
+
 ## Path filters at a glance
 
 Path-filtered workflows only run on pushes and pull requests when matching files change (all of them
@@ -46,8 +54,6 @@ also support manual `workflow_dispatch` on demand):
   `lore.public.config.json`, `scripts/docs/**`, `src/core/documents/audit.ts`,
   `src/cli/docsCheck.ts`, `src/cli/policy.ts`, `package.json`, `pnpm-lock.yaml`, `.node-version`,
   `.github/workflows/docs-check.yml`.
-- **`security-audit.yml`**: `package.json`, `packages/*/package.json`, `site/package.json`,
-  `pnpm-lock.yaml`, `.github/workflows/security-audit.yml` (plus weekly Monday 06:00 UTC schedule).
 - **`container-smoke.yml`**: `Dockerfile`, `.dockerignore`, `.node-version`, `scripts/container/**`,
   `.github/workflows/container-smoke.yml`.
 - **`tui.yml`**: `packages/lore-tui/**`, `src/core/**`, `src/diagnostics/**`, `src/mcp/**`,
@@ -68,12 +74,8 @@ PR or push to main (human / merge)
   ├── always ────────────► test.yml (static ──► test [linux, macos])
   ├── always ────────────► hygiene.yml (hygiene; commits on PR only)
   ├── docs/site paths ───► docs-check.yml (policy check + docs check + docs:build + docs:smoke)
-  ├── manifest/lockfile ─► security-audit.yml (pnpm audit)
   ├── container paths ───► container-smoke.yml (node-parity + build + smoke)
   └── TUI/MCP/skill ─────► tui.yml (gofmt + go test + 4-arch smoke build)
-
-Weekly cron (Mon 06:00 UTC)
-  └── schedule ──────────► security-audit.yml (pnpm audit)
 
 Manual workflow_dispatch
   ├── release.yml (dry_run=true, any branch)
@@ -104,9 +106,8 @@ Manual workflow_dispatch
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | Pull request opened or updated                             | `test.yml`, `hygiene.yml` (`hygiene` + `commits`), plus matching path workflows | Release, docs deployment, Docker and npm publication              |
 | Push / merge to `main` by a developer                      | `test.yml`, `hygiene.yml` (`hygiene` only), plus matching path workflows        | Release, docs deployment, Docker and npm publication              |
-| Weekly Monday 06:00 UTC schedule                           | `security-audit.yml`                                                            | All other workflows                                               |
 | `release.yml` (`dry_run: true`)                            | `pages.yml` and `publish-docker.yml` in dry-run mode                            | Deployment, registry login and publication                        |
-| `release.yml` (`dry_run: false`, uses `GITHUB_TOKEN`)      | `pages.yml` and optionally `publish-docker.yml`                                 | `test.yml`, `hygiene.yml`, `docs-check.yml`, `security-audit.yml` |
+| `release.yml` (`dry_run: false`, uses `GITHUB_TOKEN`)      | `pages.yml` and optionally `publish-docker.yml`                                 | All five automated verification workflows                         |
 | GitHub Release published directly by a maintainer (UI/API) | Nothing                                                                         | All workflows                                                     |
 | `publish-docker.yml` (manual or reusable)                  | Nothing                                                                         | All other workflows                                               |
 | `publish-npm.yml` (manual dispatch)                        | Nothing                                                                         | All other workflows                                               |
