@@ -3,6 +3,17 @@
 If the CLI works but your assistant cannot read a document, start with the
 [MCP connection checks](local-mcp-server.md#troubleshoot-the-connection).
 
+## Start with the symptom
+
+| Symptom                                        | Start with                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------ |
+| `command not found: lore`                      | [Command not found](#command-not-found)                                  |
+| Missing project files or an unexpected project | [Missing files or permissions](#missing-files-or-permissions)            |
+| The CLI works but an assistant cannot read     | [MCP connection checks](local-mcp-server.md#troubleshoot-the-connection) |
+| The checkout or installation looks wrong       | [1. Check the checkout](#1-check-the-checkout)                           |
+| One project works but another does not         | [3. Check a named project](#3-check-a-named-project)                     |
+| A specific client registration fails           | Steps [4](#4-check-opencode-separately)–[9](#9-check-a-vs-code-file)     |
+
 ## Command not found
 
 If Terminal says `command not found: lore`, check the installed command directly:

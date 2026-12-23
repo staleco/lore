@@ -4,6 +4,20 @@ You need **one private registry per Mac account** and **one policy per shared do
 folder**. If you already used [the CLI walkthrough](manage-projects.md), these files exist. Use this
 guide to inspect them or to create them yourself instead.
 
+Use the CLI (`lore init`, `lore project add` and `lore link`) for normal setup. Use this guide to
+inspect the files or to create them yourself.
+
+- [Find your home folder](#find-your-home-folder)
+- [Create the project files](#create-the-project-files)
+- [Create the private registry](#create-the-private-registry)
+- [Verify permissions and links](#verify-permissions-and-links)
+- [Edit the file directly](#edit-the-file-directly)
+- [Why the schema uses two flat tables](#why-the-schema-uses-two-flat-tables)
+- [Why both policyPath and docsRoot are stored](#why-both-policypath-and-docsroot-are-stored)
+- [Why validation and storage are strict](#why-validation-and-storage-are-strict)
+- [Why a repository belongs to only one project](#why-a-repository-belongs-to-only-one-project)
+- [Editing ergonomics trade-offs](#editing-ergonomics-trade-offs)
+
 ## Find your home folder
 
 In Finder, press **Shift-Command-H** to open your home folder. Press **Shift-Command-.** to show

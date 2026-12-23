@@ -159,14 +159,16 @@ These are locations and formats for inspection. Keep machine-specific paths out 
 repositories. A personal, always-on entry pointing at Project 1 could make those docs available in
 Project 2. Avoid using it for automatic selection.
 
-| Client                                     | Configuration or evidence                                                                              | Check inside the client   |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------- |
-| [OpenCode V2](../reference/opencode.md)    | Plugin: `~/.config/opencode/plugins/lore.ts`; static entries use `mcp.servers` in `opencode.json(c)`   | `/mcps`                   |
-| [Claude Code](../reference/claude-code.md) | Standalone `--mcp-config` file or `.mcp.json`, with `mcpServers`                                       | `/mcp`                    |
-| [Cursor](../reference/cursor.md)           | `.cursor/mcp.json` or `~/.cursor/mcp.json`, with `mcpServers`                                          | **Customize → MCPs**      |
-| [Antigravity](../reference/antigravity.md) | `.agents/mcp_config.json` or `~/.gemini/config/mcp_config.json`, with `mcpServers` and no `type` field | **MCP Servers** or `/mcp` |
-| [VS Code](../reference/vscode.md)          | `.vscode/mcp.json` or profile `mcp.json` uses `servers`; portable `.mcp.json` uses `mcpServers`        | **MCP: List Servers**     |
-| [Codex CLI](../reference/codex.md)         | Lore inspects `codex mcp get lore --json` via stdin, not a configuration file                          | `/mcp`                    |
+| Client                                     | Configuration or evidence                                                                                | Check inside the client   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------- |
+| [OpenCode V2](../reference/opencode.md)    | Plugin: `<config-base>/opencode/plugins/lore.ts`; static entries use `mcp.servers` in `opencode.json(c)` | `/mcps`                   |
+| [Claude Code](../reference/claude-code.md) | Standalone `--mcp-config` file or `.mcp.json`, with `mcpServers`                                         | `/mcp`                    |
+| [Cursor](../reference/cursor.md)           | `.cursor/mcp.json` or `~/.cursor/mcp.json`, with `mcpServers`                                            | **Customize → MCPs**      |
+| [Antigravity](../reference/antigravity.md) | `.agents/mcp_config.json` or `~/.gemini/config/mcp_config.json`, with `mcpServers` and no `type` field   | **MCP Servers** or `/mcp` |
+| [VS Code](../reference/vscode.md)          | `.vscode/mcp.json` or profile `mcp.json` uses `servers`; portable `.mcp.json` uses `mcpServers`          | **MCP: List Servers**     |
+| [Codex CLI](../reference/codex.md)         | Lore inspects `codex mcp get lore --json` via stdin, not a configuration file                            | `/mcp`                    |
+
+The OpenCode configuration base is `$XDG_CONFIG_HOME` when set, otherwise `~/.config`.
 
 Use the linked client reference for its exact format and inspection command. After a manual launch
 change, stop the old server, reopen the intended workspace and start a fresh connection and

@@ -12,6 +12,23 @@ pnpm lore status --platform opencode
 pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 ```
 
+## Command map
+
+| I want to...                                 | Start with                                                                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Install or remove the CLI                    | [`install:cli` / `uninstall:cli`](#cli-setup)                                                                                                                                                    |
+| Check versions, bindings and client evidence | [`version`](#commands), [`status`](#commands), [`doctor`](#commands), [`completion`](#commands)                                                                                                  |
+| Create a policy or project                   | [`init`](#project-initialization), [`policy template`](#policy-commands), [`policy check`](#policy-commands)                                                                                     |
+| Register, link or edit projects              | [`project`](#registry-commands), [`link`](#registry-commands), [`unlink`](#registry-commands), [`edit`](#registry-commands), [`discovery`](#registry-commands), [`discover`](#registry-commands) |
+| Search, list or read documents               | [`search`](#document-commands), [`list`](#document-commands), [`read`](#document-commands)                                                                                                       |
+| Work with decisions                          | [`adr list/read/next/template`](#document-commands)                                                                                                                                              |
+| Audit Markdown and links                     | [`docs check`](#document-commands)                                                                                                                                                               |
+| Use developer enablement prompts             | [`skill`](#skill-commands)                                                                                                                                                                       |
+| Browse or onboard interactively              | [`tui`](#interactive-tui-command), [`tui onboard`](#interactive-tui-command)                                                                                                                     |
+| Manage the OpenCode plugin                   | [`install opencode`](#client-commands), [`restore opencode`](#client-commands)                                                                                                                   |
+
+The sections below define the full flags, exit codes and guarantees.
+
 ## CLI setup
 
 Use the checkout installer for everyday use. The
@@ -68,8 +85,8 @@ development checkout and a release report the same package version.
 - `help`, `--help` or no arguments prints global usage. Use `help COMMAND` or `COMMAND --help` for a
   specific command.
 
-Commands run without prompts, except `edit` (which opens `VISUAL` or `EDITOR`) and `tui` (which
-launches the optional interactive Charm TUI browser). Registry commands manage local mappings.
+Commands are non-interactive unless they open an editor or terminal UI: `edit` (which opens `VISUAL`
+or `EDITOR`), `discover --prompt`, `tui` and `tui onboard`. Registry commands manage local mappings.
 Client changes require explicit consent.
 
 ### Command help

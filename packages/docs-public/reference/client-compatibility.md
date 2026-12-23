@@ -29,6 +29,20 @@ workspace is unknown and installation and restoration are deferred.
 | Cursor      | [One MCP file](cursor.md); connection unknown                          | Folder binding, extension ownership and unload   |
 | VS Code     | [One portable or editor-managed file](vscode.md); connection unknown   | Forwarding, execution host and provider disposal |
 
+## Page guide
+
+- [Current evidence](#current-evidence)
+- [Readiness levels](#readiness-levels)
+- [OpenCode verification gate](#opencode-verification-gate)
+- [Codex installation prerequisites](#codex-installation-prerequisites)
+- [Claude Code installation prerequisites](#claude-code-installation-prerequisites)
+- [Antigravity installation prerequisites](#antigravity-installation-prerequisites)
+- [Cursor installation prerequisites](#cursor-installation-prerequisites)
+- [VS Code installation prerequisites](#vs-code-installation-prerequisites)
+
+Each recorded exercise states the build, environment and remaining evidence. MVP records are
+evidence history; they are not current support claims.
+
 ## Readiness levels
 
 Use the highest level supported by evidence for the specific surface under review. The first two

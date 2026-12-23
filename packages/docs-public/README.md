@@ -1,5 +1,9 @@
 # Lore documentation
 
+Setup, project selection, document commands, MCP and client inspection for Lore. These pages
+describe Lore's current pre-1.0 behavior. Decisions, engineering standards and plans live in the
+[developer documentation](../../docs/README.md).
+
 ## Start here on macOS
 
 1. [Install the CLI and verify your first read](../../README.md#quick-start).
@@ -20,10 +24,15 @@
 | What belongs in each module?                 | [Architecture overview](architecture/overview.md)                                             |
 | How do I install or remove the CLI?          | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
 | How do I initialize a project?               | [Create a starter policy](reference/cli.md#project-initialization)                            |
+| How do I preview or validate a policy?       | [Policy commands](reference/cli.md#policy-commands)                                           |
 | What does each key in `lore.config.json` do? | [Project policy reference](reference/lore-config.md)                                          |
 | How do I check my installation?              | [CLI reference](reference/cli.md) and [troubleshooting](guides/troubleshooting.md)            |
+| How do I generate shell completions?         | [CLI commands](reference/cli.md#commands)                                                     |
 | How do I browse and read docs in CLI?        | [Browse, search and read docs](guides/browse-and-read-docs.md)                                |
+| How do I audit links and ADR metadata?       | [Documentation audit](reference/cli.md#document-commands)                                     |
 | How do I use the interactive TUI?            | [Use the interactive Charm TUI](guides/charm-tui.md)                                          |
+| How do I onboard or link interactively?      | [Charm TUI onboarding](guides/charm-tui.md#onboard-or-link-a-project-with-lore-tui-onboard)   |
+| How do I use prompts or save progress?       | [Skill commands](reference/cli.md#skill-commands)                                             |
 | Can I try two projects without setup?        | [Disposable CLI walkthrough](guides/manual-opencode.md)                                       |
 | What can a probe verify?                     | [Diagnostic evidence](architecture/diagnostics.md)                                            |
 | How do I inspect a registration?             | [OpenCode V2](reference/opencode.md) or [Codex CLI](reference/codex.md)                       |
@@ -37,6 +46,7 @@
 | How does the plugin select a project?        | [Client integrations](architecture/client-integrations.md)                                    |
 | How do I link repositories?                  | [Manage projects](guides/manage-projects.md) and [registry format](reference/registry.md)     |
 | How does the global registry work?           | [Understand and edit the registry](guides/registry-design.md)                                 |
+| How do I enable assisted discovery?          | [Discovery preference](reference/registry.md#discovery-preference)                            |
 | Which project owns a workspace?              | [Select a workspace](guides/workspace-selection.md)                                           |
 | How are mappings protected?                  | [Registry architecture](architecture/registry.md) and [recovery](guides/registry-recovery.md) |
 | How do I connect an AI assistant?            | [MCP setup and first read](guides/local-mcp-server.md)                                        |

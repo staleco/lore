@@ -69,7 +69,8 @@ atomically. Sessions bind once at startup and never guess or switch mid-run.
 ### Confined & read-only by default
 
 Rejects symlinks, traversal, and oversized files; never runs Git or a shell. MCP exposes 5 read-only
-tools and 3 enablement prompts unless both the registry and `--read-write` opt in.
+tools and 3 enablement prompts. Writes require `--read-write` and, for workspace launches, a
+writable registration.
 
 </td>
 <td width="50%" valign="top">

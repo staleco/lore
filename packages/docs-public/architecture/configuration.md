@@ -109,4 +109,4 @@ These checks identify local paths, not repository history. They assume a trusted
 filesystem; see the [filesystem limits](security-and-isolation.md#filesystem-guarantees-and-limits).
 See [ADR 0004](../../../docs/decisions/0004-ownership.md),
 [ADR 0005](../../../docs/decisions/0005-isolation.md) and
-[proposed ADR 0009](../../../docs/decisions/0009-workspace-selection.md).
+[ADR 0009](../../../docs/decisions/0009-workspace-selection.md).

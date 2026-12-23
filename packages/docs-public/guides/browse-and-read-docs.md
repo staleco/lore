@@ -9,6 +9,16 @@ For interactive full-screen browsing with rendered Markdown, see the
 [Charm TUI guide](charm-tui.md). For registering and linking repositories first, see
 [manage projects](manage-projects.md).
 
+## Command summary
+
+| Goal                                  | Command                                     | Selector                                           |
+| ------------------------------------- | ------------------------------------------- | -------------------------------------------------- |
+| Find text in paths or lines           | `lore search QUERY`                         | `--workspace` or `--project`                       |
+| Read one document                     | `lore read DOCUMENT`                        | `--workspace` or `--project`                       |
+| Filter visible documents              | `lore list`                                 | `--workspace` or `--project`                       |
+| Browse decisions                      | `lore adr list`, `read`, `next`, `template` | `--workspace` or `--project`                       |
+| Audit links, anchors and ADR metadata | `lore docs check`                           | `--workspace`, `--project`, or `--config [--root]` |
+
 ## Choose a selector: `--workspace` or `--project`
 
 Lore never guesses a project from your working directory alone. Supply **exactly one** selector on
