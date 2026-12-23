@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { syntheticPolicy } from '../../tests/helpers/syntheticProject.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { resolveProject } from '../projects/resolveProject.ts';
@@ -131,11 +131,13 @@ it('leaves the checkout inactive when the developer declines confirmation', asyn
 	const { directory, file, home } = assistedSetup();
 	const atlas = seedCheckout(join(home, 'atlas'));
 	const before = readFileSync(file);
+	const capture = vi.fn();
 
 	const output = await runDiscover(
 		{ workspace: atlas.base, prompt: true, id: 'atlas' },
-		{ directory, interactive: true, confirm: async () => false },
+		{ directory, interactive: true, confirm: async () => false, capture },
 	);
+	expect(capture).not.toHaveBeenCalled();
 	expect(output).toEqual({
 		code: 0,
 		stdout: 'Declined. Checkout remains unlinked.\n',
@@ -149,11 +151,13 @@ it('registers read-only and verifies binding when confirmed with --prompt', asyn
 	const { directory, home } = assistedSetup();
 	const atlas = seedCheckout(join(home, 'atlas'));
 	let asked = '';
+	const capture = vi.fn();
 
 	const output = await runDiscover(
 		{ workspace: atlas.base, prompt: true, id: 'atlas' },
 		{
 			directory,
+			capture,
 			interactive: true,
 			confirm: async (question) => {
 				asked = question;
@@ -162,6 +166,10 @@ it('registers read-only and verifies binding when confirmed with --prompt', asyn
 		},
 	);
 	expect(asked).toContain('Register atlas (read-only)');
+	expect(capture.mock.calls).toEqual([
+		[{ event: 'lore_project_registered', interface: 'cli' }],
+		[{ event: 'lore_repository_linked', interface: 'cli' }],
+	]);
 	expect(output.code).toBe(0);
 	expect(output.stdout).toContain('Registered project atlas (read-only)');
 	expect(listProjects(directory)).toEqual([{ id: 'atlas', count: 1, readOnly: true }]);

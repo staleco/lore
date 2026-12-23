@@ -456,6 +456,34 @@ ambiguous links and failed verification exit `1` without probing or reporting an
 successful binding reports the project ID and registered mode. The probe itself is always read-only.
 See [workspace troubleshooting](../guides/workspace-selection.md#resolve-a-failure).
 
+## Optional product analytics
+
+**Off by default.** Export your US PostHog project token as `POSTHOG_PROJECT_TOKEN` in the
+environment that launches Lore. To enable analytics for one command, set `POSTHOG_TELEMETRY=1`:
+
+```sh
+POSTHOG_TELEMETRY=1 lore skill list
+```
+
+Use the project's `phc_` token, never a personal API key. Lore reads only the process environment
+for analytics. A missing or malformed token, `DO_NOT_TRACK=1` or a Vitest environment disables
+collection. Unset `POSTHOG_TELEMETRY` to opt out of future invocations. Restart any
+[running MCP servers](mcp-compatibility.md#optional-product-analytics) after changing their
+environment.
+
+Events go to `https://us.i.posthog.com/batch/`. They include a timestamp, a random per-process ID,
+Lore version, operating system, architecture and interface. The CLI reports command and action
+labels, outcome, duration, new registrations and links, TUI launches, built-in skill use and failure
+categories. The TUI's child processes can inherit the same settings.
+
+Lore excludes raw arguments, queries, paths, project names, document and prompt text, command output
+and error details. It requests no person profiles or location enrichment. PostHog receives the
+connection's source IP. Lore stores no tracking ID or event queue on disk.
+
+Delivery is best effort. Lore drops excess events and failed batches. An opted-in command can wait
+up to 500 ms for its final request. A delivery failure produces no extra output and does not change
+the exit status.
+
 ## Results and exit status
 
 By default, the CLI writes human-readable reports to stdout and recovery guidance to stderr. Only

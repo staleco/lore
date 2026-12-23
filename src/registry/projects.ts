@@ -30,16 +30,28 @@ function register(registry: Registry, project: Project): Registry {
 
 /** Publish the project and any explicit links together, or leave the old snapshot intact. */
 export function addProject(directory: string, input: Registration) {
+	const { registered, linked } = registerProject(directory, input);
+	return registered || linked;
+}
+
+/** Distinguish new projects from additional links using the same locked snapshot. */
+export function registerProject(directory: string, input: Registration) {
 	const { id, readOnly = true } = input;
 	if (!validId(id) || typeof readOnly !== 'boolean') throw new RegistryError('invalid');
 	const { policyPath, docsRoot } = canonicalBinding(directory, input);
 	const link = input.repositories?.length
 		? prepareLinks(directory, id, input.repositories)
 		: undefined;
-	return updateRegistry(directory, (registry) => {
+	let registered = false;
+	let linked = false;
+	updateRegistry(directory, (registry) => {
 		const next = register(registry, { id, policyPath, docsRoot, readOnly });
-		return link ? link(next) : next;
+		const result = link ? link(next) : next;
+		registered = next !== registry;
+		linked = result !== next;
+		return result;
 	});
+	return { registered, linked };
 }
 
 /** List stored summaries even when a policy, documentation tree or repository has moved. */

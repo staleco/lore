@@ -50,6 +50,7 @@ The [developer policy](../lore.config.json) sets `adr.directory` to `decisions` 
 | 0025   | [Separate public and developer documentation](decisions/0025-public-and-developer-documentation.md)          | Accepted |
 | 0026   | [Separate documentation roots and host the public site on Cloudflare](decisions/0026-documentation-roots.md) | Proposed |
 | 0027   | [Publish npm packages through Release](decisions/0027-release-npm.md)                                        | Proposed |
+| 0028   | [Opt-in product telemetry](decisions/0028-product-telemetry.md)                                              | Proposed |
 
 ### Recording a decision
 

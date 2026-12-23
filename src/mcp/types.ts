@@ -1,9 +1,11 @@
 import type { createDocumentEngine } from '../core/documentEngine.ts';
 import type { discoverCategories } from '../core/documents/describe.ts';
 import type { Policy } from '../policy/types.ts';
+import type { Capture } from '../telemetry/events.ts';
 
-/** Only the bound operations and public policy cross into protocol handling. */
+/** The optional event sink has no authority to change a bound session. */
 export interface McpContext {
+	readonly capture?: Capture;
 	readonly engine: ReturnType<typeof createDocumentEngine>;
 	readonly categories: () => ReturnType<typeof discoverCategories>;
 	readonly policy: Policy;
@@ -17,7 +19,7 @@ export const READ_TOOLS = Object.freeze([
 	'search_docs',
 	'read_doc',
 	'next_adr_number',
-]);
+] as const);
 export type RequestId = string | number | null;
 
 /** Exactly one of result and error appears in a JSON-RPC response. */

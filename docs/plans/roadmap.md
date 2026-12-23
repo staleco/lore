@@ -29,6 +29,14 @@ targets below describe the longer release plan. No milestone automatically switc
 adopter pilot results and distribution decisions remain outstanding; the ledger is preparation, not
 a 1.0 readiness claim.
 
+## Optional product analytics
+
+**Implemented locally under [proposed ADR 0028](../decisions/0028-product-telemetry.md).** The CLI,
+TUI launcher and MCP server support
+[opt-in product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics).
+Local tests use synthetic events and simulated delivery. Verification of ingestion in PostHog is
+pending. Telemetry is disabled by default and independent of project onboarding.
+
 ## Project setup and macOS distribution
 
 **Implemented locally:**

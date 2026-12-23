@@ -9,6 +9,7 @@ import { resolveRegisteredBinding } from '../registry/bindings.ts';
 import { registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
 import { RUNTIME } from '../runtime.ts';
+import { type Capture, record } from '../telemetry/events.ts';
 import type { Output } from './output.ts';
 import type { TuiBrowseCommand, TuiCommand, TuiOnboardCommand } from './tuiArguments.ts';
 
@@ -36,6 +37,7 @@ export interface ResolvedTuiBinary {
 export type TuiRunner = (binaryPath: string, args: readonly string[]) => number;
 
 export interface TuiRunOptions {
+	readonly capture?: Capture | undefined;
 	readonly directory?: string;
 	readonly interactive?: boolean;
 	readonly resolveBinary?: () =>
@@ -246,6 +248,7 @@ export async function runTui(command: TuiCommand, options: TuiRunOptions = {}): 
 
 	const code = (options.runner ?? spawnTui)(binary.path, prepared.args);
 	if (code < 0) return { code: 1, stdout: '', stderr: `${LAUNCH_FAILED}\n` };
+	record(options.capture, { event: 'lore_tui_launched', interface: 'tui', mode: command.mode });
 	const normalized: 0 | 1 | 2 = code === 0 ? 0 : code === 2 ? 2 : 1;
 	return { code: normalized, stdout: '', stderr: '' };
 }

@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { setDiscoveryMode } from '../registry/discovery.ts';
 import { addProject } from '../registry/projects.ts';
@@ -88,10 +88,12 @@ describe('runTui', () => {
 	});
 
 	it('reports build instructions when the optional TUI binary is unavailable', async () => {
+		const capture = vi.fn();
 		const output = await runTui(
 			{ mode: 'onboard', debug: false },
-			{ interactive: true, resolveBinary: () => undefined },
+			{ interactive: true, resolveBinary: () => undefined, capture },
 		);
+		expect(capture).not.toHaveBeenCalled();
 		expect(output.code).toBe(1);
 		expect(output.stderr).toContain('pnpm run build:tui');
 	});
@@ -100,10 +102,12 @@ describe('runTui', () => {
 		const { policyPath, docsRoot } = syntheticPolicy();
 		let receivedBinary = '';
 		let receivedArgs: readonly string[] = [];
+		const capture = vi.fn();
 		const output = await runTui(
 			{ mode: 'browse', debug: true, config: policyPath, root: docsRoot },
 			{
 				interactive: true,
+				capture,
 				nodeBin: '/example/node',
 				serverScript: '/example/src/mcp/server.ts',
 				resolveBinary: () => ({ path: '/example/lore-tui', source: 'local-build' }),
@@ -116,6 +120,11 @@ describe('runTui', () => {
 		);
 		expect(output).toEqual({ code: 0, stdout: '', stderr: '' });
 		expect(receivedBinary).toBe('/example/lore-tui');
+		expect(capture).toHaveBeenCalledExactlyOnceWith({
+			event: 'lore_tui_launched',
+			interface: 'tui',
+			mode: 'browse',
+		});
 		expect(receivedArgs).toEqual([
 			'--mode',
 			'browse',

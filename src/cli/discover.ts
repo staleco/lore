@@ -4,8 +4,9 @@ import { discoverWorkspace, type DiscoveryResult } from '../projects/discoverWor
 import { resolveProject } from '../projects/resolveProject.ts';
 import { registryFailure } from '../registry/errors.ts';
 import { registryDirectory } from '../registry/location.ts';
-import { addProject } from '../registry/projects.ts';
+import { registerProject } from '../registry/projects.ts';
 import { linkRepository } from '../registry/repositories.ts';
+import { type Capture, record, recordRegistration } from '../telemetry/events.ts';
 import { workspacePath } from './documentArguments.ts';
 import { flags, UsageError } from './options.ts';
 import type { Output } from './output.ts';
@@ -31,6 +32,7 @@ export interface DiscoverCommand {
 export type ConfirmPrompt = (question: string, signal: AbortSignal) => Promise<boolean>;
 
 export interface DiscoverRunOptions {
+	readonly capture?: Capture | undefined;
 	readonly directory?: string;
 	readonly interactive?: boolean;
 	readonly confirm?: ConfirmPrompt;
@@ -154,18 +156,23 @@ async function promptTerminal(
 async function applyPromptedAction(
 	directory: string,
 	result: Extract<DiscoveryResult, { state: 'existing-project' | 'registerable-policy' }>,
-	requestedId: string | undefined,
-	confirm: ConfirmPrompt,
-	signal: AbortSignal,
+	options: {
+		requestedId: string | undefined;
+		confirm: ConfirmPrompt;
+		signal: AbortSignal;
+		capture: Capture | undefined;
+	},
 ): Promise<Output> {
+	const { requestedId, confirm, signal, capture } = options;
 	if (result.state === 'existing-project') {
 		const accepted = await confirm(
 			`Link ${result.checkoutRoot} to existing project ${result.projectId}? [y/N]`,
 			signal,
 		);
 		if (!accepted) return { code: 0, stdout: 'Declined. Checkout remains unlinked.\n', stderr: '' };
-		linkRepository(directory, result.projectId, [result.checkoutRoot]);
+		const linked = linkRepository(directory, result.projectId, [result.checkoutRoot]);
 		resolveProject(directory, result.checkoutRoot).bind(true);
+		if (linked) record(capture, { event: 'lore_repository_linked', interface: 'cli' });
 		return {
 			code: 0,
 			stdout: `Linked repository to ${result.projectId} and verified read-only binding.\n`,
@@ -186,7 +193,7 @@ async function applyPromptedAction(
 		signal,
 	);
 	if (!accepted) return { code: 0, stdout: 'Declined. Checkout remains unlinked.\n', stderr: '' };
-	addProject(directory, {
+	const changes = registerProject(directory, {
 		id,
 		policyPath: result.policyPath,
 		docsRoot: result.docsRoot,
@@ -194,6 +201,7 @@ async function applyPromptedAction(
 		repositories: [result.checkoutRoot],
 	});
 	resolveProject(directory, result.checkoutRoot).bind(true);
+	recordRegistration(capture, changes);
 	return {
 		code: 0,
 		stdout: `Registered project ${id} (read-only), linked checkout and verified binding.\n`,
@@ -225,7 +233,12 @@ export async function runDiscover(
 			options.confirm ??
 			((question, abortSignal) =>
 				promptTerminal(question, options.stdin ?? process.stdin, abortSignal));
-		return await applyPromptedAction(directory, result, command.id, confirm, signal);
+		return await applyPromptedAction(directory, result, {
+			requestedId: command.id,
+			confirm,
+			signal,
+			capture: options.capture,
+		});
 	} catch (error) {
 		if (signal.aborted) return { code: 1, stdout: '', stderr: 'Discovery interrupted.\n' };
 		return { code: 1, stdout: '', stderr: `${registryFailure(error).message}\n` };

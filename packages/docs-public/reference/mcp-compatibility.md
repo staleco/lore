@@ -9,6 +9,21 @@ For client setup and a first read, see
 [Contract tests](../../../tests/compatibility/mcpContract.test.ts) exercise both access modes on
 fresh synthetic trees.
 
+## Optional product analytics
+
+The server uses the same [opt-in process settings](cli.md#optional-product-analytics) as the CLI.
+Collection starts only after successful binding. A request cannot enable analytics or change the
+destination. Restart the server after changing its environment.
+
+The first successful `initialize` reports a recognized client label or `other`. The label is
+self-reported and grants no access. Known tool calls report the tool name, outcome and elapsed
+milliseconds. Successful `prompts/get` calls report a built-in skill name. Failures use fixed
+categories. Events exclude request IDs, arguments, prompt text, results and raw client names.
+
+Delivery runs independently of JSON-RPC responses. On shutdown the server may wait for an active
+batch and one final batch, each limited to 500 ms. Collection adds no protocol frames or
+diagnostics.
+
 ## Session and transport
 
 `--workspace` selects a [linked project](../guides/workspace-selection.md) before initialization.

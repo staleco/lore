@@ -41,11 +41,17 @@ MCP requests ───┴── bound document operations ── confined filesy
 | `src/diagnostics/`   | Collect and distinguish evidence of availability                 | Raw configuration and document output        |
 | `src/skills/`        | Portable read-only developer enablement skill prompts            | Client config writes, Git execution, I/O     |
 | `src/clients/`       | Platform-specific inspection, installation and restoration       | Project policy decisions                     |
+| `src/telemetry/`     | Opt-in product events and bounded PostHog delivery               | Document text, arguments and persistent IDs  |
 
 The entrypoint assembles these modules. Project resolution consumes validated policy and developer
 settings. The document engine consumes the resulting session and confined filesystem operations.
 Adapters translate requests and results without giving the engine a dependency on a specific client.
 Share domain types at the boundary that owns them; keep wire types in the transport.
+
+The CLI and bound MCP server can create an
+[optional event collector](../reference/cli.md#optional-product-analytics) for one process. The TUI
+launcher reports the mode it ran. The document engine and project policy have no telemetry settings
+or network responsibilities.
 
 `src/projects/` resolves an explicit policy or a
 [linked workspace](configuration.md#resolution-contract). MCP and the CLI share

@@ -2,8 +2,31 @@ import { PassThrough, Readable } from 'node:stream';
 import { expect, it, vi } from 'vitest';
 import { claudeConfig, stdioServer } from '../../tests/helpers/syntheticClient.ts';
 import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
+import type { ProductEvent } from '../telemetry/events.ts';
 import { SERVER_INFO } from '../version.ts';
 import { run } from './run.ts';
+
+it('measures parsed operations without forwarding focus text, arguments or CLI output', async () => {
+	const events: ProductEvent[] = [];
+	const invoke = (args: string[]) =>
+		run(args, Readable.from([]), new AbortController().signal, (event) => events.push(event));
+	const result = await invoke(['skill', 'show', 'review', '--focus', 'private topic']);
+	expect(result.code).toBe(0);
+	expect(result.stdout).toContain('private topic');
+	expect((await invoke(['private-command'])).code).toBe(2);
+	expect(events).toEqual([
+		{
+			event: 'lore_command_executed',
+			interface: 'cli',
+			command: 'skill',
+			action: 'show',
+			outcome: 'success',
+			duration_ms: expect.any(Number),
+		},
+		{ event: 'lore_skill_used', interface: 'cli', skill: 'review' },
+		{ event: 'lore_operation_failed', interface: 'cli', category: 'usage' },
+	]);
+});
 
 it.each(['codex', 'claude-code'])(
 	'interrupts unfinished %s input without returning partial evidence',
