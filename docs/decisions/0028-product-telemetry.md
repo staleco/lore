@@ -17,9 +17,18 @@ telemetry. Neither project policy nor an MCP request may override a developer's 
 
 Enable [product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics)
 by default at the CLI and bound MCP entrypoints when a valid project token is available. Developers
-can opt out with `POSTHOG_TELEMETRY=0` or `DO_NOT_TRACK=1` in the launch environment. The latter
-takes precedence even over `POSTHOG_TELEMETRY=1`. Disable collection in Vitest and explicitly opt
-out in internal diagnostic probes and npm smoke checks to avoid counting synthetic activity.
+can [save an opt-out](../../packages/docs-public/guides/telemetry.md) with `lore telemetry disable`.
+Allow collection again with `lore telemetry enable`. `lore telemetry status` reports the saved and
+effective settings. Exclude these commands, their errors and their help topics from collection.
+
+Keep the [preference](../../src/telemetry/preference.ts) beside `projects.json` so it works before
+project setup and requires no registry migration. Reuse the private directory, bounded reads, writer
+lock and atomic publication. A missing preference means the default. If storage is unsafe or the
+file is unreadable or malformed, skip collection without disrupting the command or MCP session.
+
+`POSTHOG_TELEMETRY` overrides the saved choice: `1` permits collection and any other explicit value
+disables it. `DO_NOT_TRACK=1` and Vitest take precedence. Explicitly opt out in internal diagnostic
+probes and npm smoke checks to avoid counting synthetic activity.
 
 The [npm release workflow](../guides/github-workflows.md#publish-the-npm-package) may supply a
 public destination in the generated manifest's `posthogProjectToken` field. Source checkouts and
@@ -75,6 +84,10 @@ break down failures by category.
 Anyone can read the project token in a distributed package and submit events. Storing it as a GitHub
 secret would not prevent this. Treat counts as estimates, never as proof of authenticated activity.
 Changing the packaged destination requires a new release.
+
+Processes sharing the same configuration directory share the preference. Older versions ignore the
+new file, so keep an environment opt-out when downgrading. A running server retains its startup
+decision until restarted.
 
 Queue at most 32 events, with at most one batch in flight. Flush after one second or on close. Allow
 500 ms per request, discard overflow and failures, and never retry or write a queue to disk.

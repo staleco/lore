@@ -11,6 +11,7 @@ import { flags, UsageError } from './options.ts';
 import { type PolicyCommand, policyArguments } from './policy.ts';
 import { projectId, registryArguments, type RegistryCommand } from './registryArguments.ts';
 import { skillArguments, type SkillCommand } from './skill.ts';
+import { telemetryArguments, type TelemetryAction } from './telemetry.ts';
 import { tuiArguments, type TuiCommand } from './tuiArguments.ts';
 
 const OPTIONS = {
@@ -37,6 +38,7 @@ export type Command =
 	| { name: 'discover'; command: DiscoverCommand }
 	| { name: 'policy'; command: PolicyCommand }
 	| { name: 'skill'; command: SkillCommand }
+	| { name: 'telemetry'; action: TelemetryAction }
 	| { name: 'tui'; command: TuiCommand }
 	| { name: 'status' | 'doctor'; target: DiagnosticTarget; json?: true };
 
@@ -121,6 +123,7 @@ export function parseCommand(argv: readonly string[]): Command {
 		return { name: 'help' };
 	if (argv.at(-1) === '--help') return { name: 'help', topic: helpTopic(argv.slice(0, -1)) };
 	if (name === 'help') return { name: 'help', topic: helpTopic(args) };
+	if (name === 'telemetry') return { name: 'telemetry', action: telemetryArguments(args) };
 	if (name === 'status' || name === 'doctor') return parseDiagnostic(name, args);
 	if (name === 'search' || name === 'read' || name === 'list' || name === 'adr')
 		return { name: 'document', command: documentArguments(name, args) };

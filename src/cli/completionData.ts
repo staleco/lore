@@ -22,6 +22,7 @@ export const PLATFORMS = [
 export const PROJECT_SUBS = subcommands('project');
 export const ADR_SUBS = subcommands('adr');
 export const POLICY_SUBS = subcommands('policy');
+export const TELEMETRY_SUBS = subcommands('telemetry').join(' ');
 export const SKILL_SUBS = subcommands('skill');
 export const PROGRESS_SUBS = subcommands('skill progress');
 

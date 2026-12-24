@@ -14,6 +14,7 @@ import { formatJson, render, type Output } from './output.ts';
 import { runPolicy } from './policy.ts';
 import { runRegistry } from './registry.ts';
 import { runSkill } from './skill.ts';
+import { managesTelemetry, runTelemetry } from './telemetry.ts';
 import { runTui } from './tui.ts';
 
 async function execute(
@@ -35,6 +36,7 @@ async function execute(
 		};
 	}
 	signal.throwIfAborted();
+	if (command.name === 'telemetry') return runTelemetry(command.action);
 	if (command.name === 'registry') return runRegistry(command.command, undefined, capture);
 	if (command.name === 'discover') return runDiscover(command.command, { stdin, signal, capture });
 	if (command.name === 'client') return runClient(command.command);
@@ -52,8 +54,9 @@ export async function run(
 	argv: readonly string[],
 	stdin: Readable,
 	signal: AbortSignal,
-	capture?: Capture,
+	collector?: Capture,
 ): Promise<Output> {
+	const capture = managesTelemetry(argv) ? undefined : collector;
 	const start = performance.now();
 	try {
 		const command = parseCommand(argv);

@@ -18,6 +18,7 @@ pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Install or remove the CLI                    | [`install:cli` / `uninstall:cli`](#cli-setup)                                                                                                                                                    |
 | Check versions, bindings and client evidence | [`version`](#commands), [`status`](#commands), [`doctor`](#commands), [`completion`](#commands)                                                                                                  |
+| Check or change product analytics            | [`telemetry`](#optional-product-analytics)                                                                                                                                                       |
 | Create a policy or project                   | [`init`](#project-initialization), [`policy template`](#policy-commands), [`policy check`](#policy-commands)                                                                                     |
 | Register, link or edit projects              | [`project`](#registry-commands), [`link`](#registry-commands), [`unlink`](#registry-commands), [`edit`](#registry-commands), [`discovery`](#registry-commands), [`discover`](#registry-commands) |
 | Search, list or read documents               | [`search`](#document-commands), [`list`](#document-commands), [`read`](#document-commands)                                                                                                       |
@@ -458,17 +459,25 @@ See [workspace troubleshooting](../guides/workspace-selection.md#resolve-a-failu
 
 ## Optional product analytics
 
-**On by default when a valid PostHog project token is available.** An npm release can include a
-token, so Lore can send events from the first command. To opt out for the current shell, run:
+**On by default when a valid PostHog project token is available.** To opt out before using Lore, run
+`lore telemetry disable` first. See [Control product telemetry](../guides/telemetry.md) for storage,
+event fields and privacy details.
 
 ```sh
-export POSTHOG_TELEMETRY=0
+lore telemetry disable
+lore telemetry status
 ```
 
-For one command, use `POSTHOG_TELEMETRY=0 lore skill list`. To restore the default, unset
-`POSTHOG_TELEMETRY` or set it to `1`. Any other explicit value disables collection. `DO_NOT_TRACK=1`
-and Vitest always disable collection. Set the opt-out in the launch environment of any
-[MCP servers](mcp-compatibility.md#optional-product-analytics) and restart them.
+Run `lore telemetry enable` to allow collection again. `disable` and `enable` save a personal
+preference across projects and sessions. `status` reads it without creating storage. All three print
+the effective state, reason and saved preference without sending events. They require no project,
+initialization or prompt. Exit `0` means success, `1` means a storage or operational failure and `2`
+means invalid arguments. Restart running
+[MCP servers](mcp-compatibility.md#optional-product-analytics) and TUI sessions after changes.
+
+For one command, use `POSTHOG_TELEMETRY=0 lore skill list`. `POSTHOG_TELEMETRY=1` overrides a saved
+opt-out. Any other explicit value disables collection. Unset the variable to follow the saved
+preference. `DO_NOT_TRACK=1` and Vitest always disable collection.
 
 Source checkouts, local builds and packages without a bundled token send events only if the launch
 environment supplies `POSTHOG_PROJECT_TOKEN`. Use a US project's public `phc_` token, never a

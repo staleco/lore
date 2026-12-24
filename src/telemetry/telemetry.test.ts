@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, assert, expect, it, vi } from 'vitest';
+import { syntheticRegistry } from '../../tests/helpers/syntheticRegistry.ts';
 import { SERVER_INFO } from '../version.ts';
 import { projectToken } from './config.ts';
 import { createTelemetry } from './telemetry.ts';
@@ -9,6 +10,11 @@ vi.mock('node:https', () => ({ request }));
 
 const token = `phc_${'a'.repeat(44)}`;
 const enabled = { POSTHOG_PROJECT_TOKEN: token };
+function isolatedEnv() {
+	const { home, config } = syntheticRegistry();
+	return { ...enabled, HOME: home, XDG_CONFIG_HOME: config };
+}
+
 const session = {
 	event: 'lore_mcp_session_started',
 	interface: 'mcp',
@@ -67,7 +73,10 @@ it('sends one anonymous session per server with fresh IDs and only approved fiel
 	const ids = new Set<string>();
 	for (let index = 0; index < 2; index++) {
 		const req = mockRequest();
-		const telemetry = createTelemetry({ ...enabled, POSTHOG_HOST: 'https://private.invalid' });
+		const telemetry = createTelemetry({
+			...isolatedEnv(),
+			POSTHOG_HOST: 'https://private.invalid',
+		});
 		assert(telemetry);
 		const extra = { ...session, path: '/private', content: 'sensitive' };
 		telemetry.capture(extra);
@@ -105,7 +114,7 @@ it('sends one anonymous session per server with fresh IDs and only approved fiel
 it('bounds bursts, flushes during an open session and stops waiting for a stalled request', async () => {
 	vi.useFakeTimers();
 	const req = mockRequest();
-	const telemetry = createTelemetry(enabled);
+	const telemetry = createTelemetry(isolatedEnv());
 	assert(telemetry);
 	for (let index = 0; index < 100; index++) {
 		telemetry.capture({ event: 'lore_skill_used', interface: 'mcp', skill: 'review' });
@@ -125,7 +134,7 @@ it('bounds bursts, flushes during an open session and stops waiting for a stalle
 it('drops offline batches without retrying or failing shutdown', async () => {
 	const req = mockRequest();
 	req.end.mockImplementation(() => req.emit('error', new Error('private network details')));
-	const telemetry = createTelemetry(enabled);
+	const telemetry = createTelemetry(isolatedEnv());
 	assert(telemetry);
 	telemetry.capture(session);
 	await telemetry.close();

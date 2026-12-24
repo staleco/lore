@@ -60,9 +60,13 @@ The server waits for JSON-RPC messages on stdin. To check the binding from the t
 
 ## Optional product analytics
 
-To opt out for one command, run `POSTHOG_TELEMETRY=0 lore skill list`. For `lore-mcp`, set
-`POSTHOG_TELEMETRY=0` in the server's launch environment and restart it. `DO_NOT_TRACK=1` also
-disables collection, even with `POSTHOG_TELEMETRY=1`.
+Run `lore telemetry disable` to save an opt-out across sessions. Check `lore telemetry status` or
+use `lore telemetry enable` to allow collection again. These commands send no events. Restart
+running `lore-mcp` servers after a change. They use the same preference when they share the CLI's
+configuration directory.
+
+For one command, run `POSTHOG_TELEMETRY=0 lore skill list`. `POSTHOG_TELEMETRY=1` overrides a saved
+opt-out. `DO_NOT_TRACK=1` always disables collection.
 
 An npm release can include a public PostHog project token. `POSTHOG_PROJECT_TOKEN` supplies or
 overrides it. Without a valid token, Lore sends nothing. Events include command or tool names,

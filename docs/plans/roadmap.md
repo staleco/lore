@@ -34,7 +34,9 @@ a 1.0 readiness claim.
 **Implemented locally under [proposed ADR 0028](../decisions/0028-product-telemetry.md).** The CLI,
 TUI launcher and MCP server support
 [opt-out product analytics](../../packages/docs-public/reference/cli.md#optional-product-analytics).
-Telemetry defaults to on when a valid token is available and is independent of project onboarding.
+Telemetry defaults to on when a valid token is available. Developers can
+[check or save their preference](../../packages/docs-public/guides/telemetry.md) before onboarding
+with `lore telemetry status`, `lore telemetry disable` and `lore telemetry enable`.
 
 **[Live ingestion verified](../engineering/testing.md#verify-live-ingestion) on 2026-12-23** from
 the source checkout at `380cee5` on macOS with Node.js 24.20.0. PostHog recorded four events from

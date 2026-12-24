@@ -14,6 +14,7 @@ import {
 	SKILLS_LIST,
 	SKILL_SUBS,
 	STATUSES_LIST,
+	TELEMETRY_SUBS,
 	TOP_LIST,
 	TOP_COMMANDS,
 } from './completionData.ts';
@@ -88,6 +89,7 @@ ${helpCases('zsh')}
 
   case "$cmd" in
     version) _values 'flag' --json ;;
+    telemetry) if (( CURRENT == 3 )); then _values 'subcommand' ${TELEMETRY_SUBS}; fi ;;
     init) _values 'flag' --registry-only ;;
     discovery)
       if (( CURRENT == 3 )); then _values 'subcommand' set --json
@@ -201,6 +203,7 @@ ${helpCases('bash')}
 
   case "$cmd" in
     version) COMPREPLY=( $(compgen -W "--json" -- "$cur") ) ;;
+    telemetry) if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "${TELEMETRY_SUBS}" -- "$cur") ); fi ;;
     init) COMPREPLY=( $(compgen -W "--registry-only" -- "$cur") ) ;;
     discovery)
       if (( COMP_CWORD == 2 )); then COMPREPLY=( $(compgen -W "set --json" -- "$cur") )

@@ -38,6 +38,31 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
 		related: ['status'],
 	},
 	{
+		name: 'telemetry',
+		summary: 'Check or change product analytics for your account. These commands send no events.',
+		example: 'telemetry status',
+	},
+	{
+		name: 'telemetry status',
+		summary: 'Show the saved preference and effective state in this environment.',
+		usage: '',
+		example: 'telemetry status',
+	},
+	{
+		name: 'telemetry disable',
+		summary: 'Save an opt-out for future sessions. Unset POSTHOG_TELEMETRY=1 to honor it.',
+		usage: '',
+		example: 'telemetry disable',
+		related: ['telemetry status', 'telemetry enable'],
+	},
+	{
+		name: 'telemetry enable',
+		summary: 'Allow analytics with a valid project token. Environment opt-outs still apply.',
+		usage: '',
+		example: 'telemetry enable',
+		related: ['telemetry status', 'telemetry disable'],
+	},
+	{
 		name: 'init',
 		summary:
 			'Initialize the private registry and scaffold lore.config.json and docs/ in the current directory.',

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { projectToken } from './config.ts';
+import { telemetrySettings } from './config.ts';
 import type { Capture } from './events.ts';
 import { anonymousEvent, sendBatch } from './posthog.ts';
 
@@ -8,12 +8,12 @@ const FLUSH_MS = 1000;
 
 /** A collector belongs to one invocation or bound server, never a project or workstation. */
 export function createTelemetry(env: NodeJS.ProcessEnv) {
-	const token = projectToken(env);
-	if (!token) return;
 	try {
+		const { token } = telemetrySettings(env);
+		if (!token) return;
 		return collector(token, randomUUID());
 	} catch {
-		// If no fresh anonymous ID is available, run entirely offline.
+		// Unreadable preferences or unavailable randomness must never enable collection.
 		return;
 	}
 }

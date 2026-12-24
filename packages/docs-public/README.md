@@ -23,6 +23,7 @@ describe Lore's current pre-1.0 behavior. Decisions, engineering standards and p
 | What features exist or are planned?          | [Features map](reference/features.md)                                                         |
 | What belongs in each module?                 | [Architecture overview](architecture/overview.md)                                             |
 | How do I install or remove the CLI?          | [Per-user setup and recovery](reference/cli.md#cli-setup)                                     |
+| How do I opt out of product analytics?       | [Control product telemetry](guides/telemetry.md)                                              |
 | How do I initialize a project?               | [Create a starter policy](reference/cli.md#project-initialization)                            |
 | How do I preview or validate a policy?       | [Policy commands](reference/cli.md#policy-commands)                                           |
 | What does each key in `lore.config.json` do? | [Project policy reference](reference/lore-config.md)                                          |

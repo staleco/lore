@@ -11,6 +11,7 @@ import {
 	SKILLS_LIST,
 	SKILL_SUBS,
 	STATUSES_LIST,
+	TELEMETRY_SUBS,
 	TOP_COMMANDS,
 	TOP_OPTIONS,
 } from './completionData.ts';
@@ -20,8 +21,9 @@ function complete(condition: string, spec: string): string {
 	return `complete -c lore -f -n '${condition}' ${spec}`;
 }
 
-// Keep ordinary operand and flag suggestions out of `lore help ...`.
-const COMMAND = 'not contains -- help (commandline -opc)[2]; and ';
+// Neither help nor telemetry status takes the regular diagnostic flags.
+const COMMAND =
+	'not contains -- help (commandline -opc)[2]; and not contains -- telemetry (commandline -opc)[2]; and ';
 
 function flag(condition: string, name: string, extra = ''): string {
 	return complete(COMMAND + condition, `-l ${name}${extra ? ` ${extra}` : ''}`);
@@ -49,6 +51,10 @@ export function renderFish(): string {
 		...TOP_OPTIONS.map((opt) => complete('__fish_use_subcommand', `-l ${opt.slice(2)}`)),
 	];
 	const subLines = [
+		complete(
+			'test (string join " " (commandline -opc)) = "lore telemetry"',
+			`-a '${TELEMETRY_SUBS}'`,
+		),
 		option('__fish_seen_subcommand_from discovery; and not __fish_seen_subcommand_from set', 'set'),
 		option(
 			'__fish_seen_subcommand_from discovery; and __fish_seen_subcommand_from set',

@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 import { createTelemetry } from '../telemetry/telemetry.ts';
 import { run } from './run.ts';
+import { managesTelemetry } from './telemetry.ts';
 import { formatCliStderr, formatCliStdout, supportsColor } from './theme.ts';
 
 const controller = new AbortController();
-const telemetry = createTelemetry(process.env);
+const argv = process.argv.slice(2);
+const telemetry = managesTelemetry(argv) ? undefined : createTelemetry(process.env);
 const interrupt = () => controller.abort();
 process.on('SIGINT', interrupt);
 process.on('SIGTERM', interrupt);
 try {
-	const argv = process.argv.slice(2);
 	const result = await run(argv, process.stdin, controller.signal, telemetry?.capture);
 	const stdoutColor = supportsColor({ isTTY: process.stdout.isTTY });
 	const stderrColor = supportsColor({ isTTY: process.stderr.isTTY });
