@@ -29,6 +29,7 @@ const BINDING_FILES = [
 	'src/registry/location.ts',
 	'src/registry/lock.ts',
 	'src/registry/paths.ts',
+	'src/registry/privateFile.ts',
 	'src/registry/publication.ts',
 	'src/registry/storage.ts',
 	'src/registry/types.ts',
@@ -75,8 +76,14 @@ export const MCP_FILES = [
 	'src/mcp/tools.ts',
 	'src/mcp/transport.ts',
 	'src/mcp/types.ts',
+	'src/runtime.ts',
 	'src/skills/catalog.ts',
 	'src/skills/render.ts',
+	'src/telemetry/config.ts',
+	'src/telemetry/events.ts',
+	'src/telemetry/posthog.ts',
+	'src/telemetry/preference.ts',
+	'src/telemetry/telemetry.ts',
 	'src/version.ts',
 ] as const;
 
