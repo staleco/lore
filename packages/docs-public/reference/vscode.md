@@ -1,9 +1,8 @@
 # Inspect a VS Code MCP registration
 
-**Implemented (local pre-1.0).** Run `status` or `doctor` from the Lore checkout with the absolute
-path to one existing file. Lore identifies the format from the top-level collection, even if the
-file has been renamed. It never merges settings, starts VS Code, executes configured commands or
-changes the file.
+**Implemented (local pre-1.0).** Run `status` or `doctor` with the absolute path to one existing
+file. Lore identifies the format from the top-level collection, even if the file has been renamed.
+It never merges settings, starts VS Code, executes configured commands or changes the file.
 
 | Reported format  | Collection   | Typical locations                                               | Syntax     |
 | ---------------- | ------------ | --------------------------------------------------------------- | ---------- |
@@ -16,7 +15,7 @@ For example, inspect a portable file and compare it with a fresh read-only probe
 [linked checkout](../guides/workspace-selection.md):
 
 ```sh
-pnpm lore status --platform vscode \
+lore status --platform vscode \
   --client-config "$HOME/Code/project-2/dashboard/.mcp.json" --server lore \
   --workspace "$HOME/Code/project-2/dashboard"
 ```
@@ -48,7 +47,7 @@ file cannot confirm which tools a session exposes.
 To inspect an editor file alone, run:
 
 ```sh
-pnpm lore doctor --platform vscode \
+lore doctor --platform vscode \
   --client-config "$HOME/Code/project-2/dashboard/.vscode/mcp.json" --server lore
 ```
 
@@ -80,11 +79,13 @@ arguments select a project. Even a configured `--read-write` launch cannot enabl
   symlinks, duplicate keys and mixed collections. Both formats allow a string `$schema`. Only the
   editor format permits comments and trailing commas.
 - `--server` selects an exact, nonblank name. Without it, candidates are entries named `lore`,
-  commands named `lore` or entries with an absolute first argument ending in `/src/mcp/server.ts`.
-  Use `--server` if several qualify. Neither client stdin flag is supported.
+  commands named `lore` or `lore-mcp`, or entries with an absolute first argument ending in
+  `/src/mcp/server.ts` or `/src/mcp/server.js`. Use `--server` if several qualify. Neither client
+  stdin flag is supported.
 - Use `type: "stdio"` and `command` set to `node` or the running Node executable. Lore also
   recognizes implied stdio and the portable legacy `local` alias. The string array `args` must start
-  with this checkout's absolute [entrypoint](../../../src/mcp/server.ts), followed by
+  with **this installation's** server entrypoint (`src/mcp/server.js` from npm via `realpathSync`,
+  or this checkout's absolute [entrypoint](../../../src/mcp/server.ts)), followed by
   [valid launch arguments](../guides/local-mcp-server.md). Optional `cwd` is a nonblank string.
 - Portable entries accept string `env` values and a `tools` array of nonblank names. Editor entries
   allow string, finite number or null `env` values, a nonblank `envFile` path, `dev` settings,

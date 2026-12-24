@@ -4,12 +4,13 @@
 registration. Inspection reads local data only. It does not start OpenCode, contact an API, execute
 registered commands, expand substitutions or edit settings.
 
-For automatic selection, follow the [plugin guide](../guides/opencode-adapter.md). The static
-example here is for inspecting an existing configuration, not an extra step for plugin users.
+For automatic selection, follow the [plugin guide](../guides/opencode-adapter.md) (checkout only).
+The static example here is for inspecting an existing configuration, not an extra step for plugin
+users.
 
 ```sh
-pnpm lore status --platform opencode
-pnpm lore doctor --platform opencode --client-config /example/opencode.jsonc --server project-1
+lore status --platform opencode
+lore doctor --platform opencode --client-config /example/opencode.jsonc --server project-1
 ```
 
 ## Registration scope
@@ -55,7 +56,8 @@ workspace even if a client opens another folder.
 ```
 
 Recognition requires `node` or the CLI's exact Node executable path, the absolute path to **this
-checkout's** [server](../../../src/mcp/server.ts) and valid
+installation's** server entrypoint (`src/mcp/server.js` from npm via `realpathSync`, or this
+checkout's [server](../../../src/mcp/server.ts)) and valid
 [launch options](../guides/local-mcp-server.md). The example assumes Lore resides at
 `/example-user/Code/lore`. The configured mode defaults to `read-only`; `--read-write` changes only
 the reported registration mode. `disabled: true` yields `disabled`. The comparison with `--config`
@@ -67,13 +69,14 @@ treats the snapshot directory as a selector. A configured `--read-write` argumen
 that the registry permits writes.
 
 Without `--server`, Lore considers a `lore` label, an activation name (including punctuation that
-normalizes to the separator), a `lore` command or an absolute script ending in `/src/mcp/server.ts`
-as a candidate. Multiple candidates are `ambiguous`. A familiar label alone cannot establish a
-match. Wrappers, other entrypoints and unresolved command substitutions can yield `unknown`.
-Malformed registration data yields `invalid`. Missing, ambiguous, invalid or unverifiable requested
-registrations fail the check. A disabled registration is a warning. When an owned adapter is present
-and there is no static candidate, the default, `--server lore` and exact activation checks report
-the plugin's location registration as `unknown`. A missing static entry is then expected.
+normalizes to the separator), a `lore` or `lore-mcp` command or an absolute script ending in
+`/src/mcp/server.ts` or `/src/mcp/server.js` as a candidate. Multiple candidates are `ambiguous`. A
+familiar label alone cannot establish a match. Wrappers, other entrypoints (including bare
+`lore-mcp`) and unresolved command substitutions can yield `unknown`. Malformed registration data
+yields `invalid`. Missing, ambiguous, invalid or unverifiable requested registrations fail the
+check. A disabled registration is a warning. When an owned adapter is present and there is no static
+candidate, the default, `--server lore` and exact activation checks report the plugin's location
+registration as `unknown`. A missing static entry is then expected.
 
 ## Connection evidence
 
@@ -90,7 +93,7 @@ example, with the synthetic registration above:
 
 ```sh
 printf '%s\n' '{"location":{"directory":"/example-user/Code/project-1/frontend"},"data":[{"name":"project-1","status":{"status":"connected"}}]}' |
-  node src/cli/main.ts status --platform opencode --client-config /example/opencode.jsonc --server project-1 --client-status-stdin
+  lore status --platform opencode --client-config /example/opencode.jsonc --server project-1 --client-status-stdin
 ```
 
 `location.directory` must be absolute. Each `data` entry has a unique nonempty `name`, a `status`

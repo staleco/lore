@@ -7,11 +7,11 @@ configured command, contact a remote service or edit settings.
 
 ## Check a launch
 
-From the Lore checkout, substitute the path and name of an existing registration. See the
+Substitute the path and name of an existing registration. See the
 [MCP walkthrough](../guides/local-mcp-server.md) for how to find the executable and server paths.
 
 ```sh
-pnpm lore status --platform cursor \
+lore status --platform cursor \
   --client-config "$HOME/Code/project-2/dashboard/.cursor/mcp.json" --server lore
 ```
 
@@ -50,11 +50,12 @@ requesting `--read-write` cannot change probe access.
   levels. Duplicate keys, comments and trailing commas are invalid. The top level accepts
   `mcpServers` and an optional string `$schema`.
 - `--server` selects an exact, nonblank name. Without it, candidates are entries named `lore`,
-  commands named `lore` or entries whose first argument is an absolute path ending in
-  `/src/mcp/server.ts`. If several qualify, select one with `--server`.
+  commands named `lore` or `lore-mcp`, or entries whose first argument is an absolute path ending in
+  `/src/mcp/server.ts` or `/src/mcp/server.js`. If several qualify, select one with `--server`.
 - A local entry can omit `type` or specify `"stdio"`. Use `node` or the running Node executable as
-  `command`. The `args` string array must start with this checkout's absolute
-  [server entrypoint](../../../src/mcp/server.ts), followed by
+  `command`. The `args` string array must start with **this installation's** server entrypoint
+  (`src/mcp/server.js` from npm via `realpathSync`, or this checkout's absolute
+  [server entrypoint](../../../src/mcp/server.ts)), followed by
   [valid launch arguments](../guides/local-mcp-server.md).
 - Optional `env` is a string map. `envFile` must be a nonblank path string. Lore never opens that
   path, expands `${workspaceFolder}`, `${env:NAME}` or other substitutions, or passes Cursor's

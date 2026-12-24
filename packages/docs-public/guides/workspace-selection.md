@@ -68,10 +68,10 @@ change that association permanently, [transfer its link](manage-projects.md#remo
 
 For first-time setup, [connect your assistant and verify both projects](local-mcp-server.md).
 
-- **[Charm TUI](charm-tui.md):** open `lore tui --project project-1`. Quit with `q`, then run
-  `lore tui --project project-2`, or open the second browser in another terminal.
+- **[Charm TUI](charm-tui.md) (checkout only):** open `lore tui --project project-1`. Quit with `q`,
+  then run `lore tui --project project-2`, or open the second browser in another terminal.
 - **Workspace-aware client:** open the linked folder for the other project and start a fresh session
-  there. For the experimental OpenCode plugin, follow
+  there. For the experimental OpenCode plugin (checkout only), follow
   [keep projects separate](opencode-adapter.md#keep-projects-separate).
 - **Fixed MCP launch:** change the launcher's `--workspace` path (or its explicit `--config` policy)
   and restart the server. A running server stays with the project it started with; changing
@@ -79,15 +79,16 @@ For first-time setup, [connect your assistant and verify both projects](local-mc
 
 ## Start a server
 
-This is only for testing the server by hand. Your MCP client normally launches it for you. From the
-Lore checkout, run one command per terminal:
+This is only for testing the server by hand. Your MCP client normally launches it for you. With npm,
+run one command per terminal (from a Lore checkout, replace `lore-mcp` with
+`node src/mcp/server.ts`):
 
 ```sh
-node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"
+lore-mcp --workspace "$HOME/Code/project-1/frontend" --read-only
 ```
 
 ```sh
-node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"
+lore-mcp --workspace "$HOME/Code/project-2/api" --read-only
 ```
 
 Each server waits silently for [stdio messages](local-mcp-server.md#exchange-messages). The first

@@ -1,8 +1,11 @@
 # Install Lore globally for OpenCode V2
 
-**Experimental, read-only.** Install once for your account, then open each linked checkout with
-`opencode`. The plugin uses the directory OpenCode supplies to select a project. It needs no
-project-local plugin or fixed project in client settings. The
+**Experimental, read-only, checkout only.** Install once for your account from a
+[source checkout](../reference/cli.md#source-checkout), then open each linked checkout with
+`opencode`. The npm package omits OpenCode plugin management; use the
+[manual setup guide](local-mcp-server.md) for npm-based MCP launches instead. The plugin uses the
+directory OpenCode supplies to select a project. It needs no project-local plugin or fixed project
+in client settings. The
 [first live read](../reference/client-compatibility.md#mvp-3n-experimental-global-installation),
 [concurrent two-project reads](../reference/client-compatibility.md#mvp-6a-concurrent-reads) and
 [second-checkout, fresh-restart and live restoration checks](../reference/client-compatibility.md#mvp-6b-second-checkout-restart-writes-and-restoration)
@@ -11,10 +14,11 @@ succeeded; remaining Level 5 isolation checks are
 
 ## Preview the change
 
-Use the [per-user CLI](../../../README.md#install-the-cli) from a trusted, stable checkout with the
-[pinned tools](../../../CONTRIBUTING.md#local-setup). Use the same configuration base as OpenCode:
-`~/.config` by default, or the absolute `XDG_CONFIG_HOME` when set. The `opencode/` directory must
-already exist and belong to you. No `opencode.json` or `opencode.jsonc` file is required.
+Use the [checkout CLI installer](../reference/cli.md#source-checkout) from a trusted, stable
+checkout with the [pinned tools](../../../CONTRIBUTING.md#local-setup). Use the same configuration
+base as OpenCode: `~/.config` by default, or the absolute `XDG_CONFIG_HOME` when set. The
+`opencode/` directory must already exist and belong to you. No `opencode.json` or `opencode.jsonc`
+file is required.
 
 [Set up the two example projects](manage-projects.md) before the first check. Start with Project 1's
 frontend and its shared `hello.md`. The [MCP walkthrough](local-mcp-server.md) explains how the

@@ -10,7 +10,7 @@ If the CLI works but your assistant cannot read a document, start with the
 | `command not found: lore`                      | [Command not found](#command-not-found)                                  |
 | Missing project files or an unexpected project | [Missing files or permissions](#missing-files-or-permissions)            |
 | The CLI works but an assistant cannot read     | [MCP connection checks](local-mcp-server.md#troubleshoot-the-connection) |
-| The checkout or installation looks wrong       | [1. Check the checkout](#1-check-the-checkout)                           |
+| The checkout or installation looks wrong       | [1. Check the installation](#1-check-the-installation)                   |
 | One project works but another does not         | [3. Check a named project](#3-check-a-named-project)                     |
 | A specific client registration fails           | Steps [4](#4-check-opencode-separately)–[9](#9-check-a-vs-code-file)     |
 
@@ -68,12 +68,14 @@ installer doesn't edit shell settings. For a missing link,
   [Switch by ID](workspace-selection.md) for a one-off read. Only change the link if the folder
   itself belongs to the wrong group.
 
-For deeper checks, start from the Lore checkout with the
-[pinned tools](../../../CONTRIBUTING.md#local-setup). With npm, skip the checkout check and use
-`lore` in place of `pnpm lore` below. Run each check separately. They require no running client and
-make no repairs.
+For deeper checks, start with the installed `lore` command (or `pnpm lore` from the Lore checkout
+with the [pinned tools](../../../CONTRIBUTING.md#local-setup)). Run each check separately. They
+require no running client and make no repairs.
 
-## 1. Check the checkout
+## 1. Check the installation
+
+With npm, skip the checkout commands below and run `lore version` and `lore status`. From a Lore
+checkout:
 
 ```sh
 pnpm lore version
@@ -90,7 +92,7 @@ checkout. An unspecified binding and an untested probe are expected at this step
 Prepare [Project 1](manage-projects.md) or use a trusted policy. Substitute its absolute path:
 
 ```sh
-pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
+lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 ```
 
 Look for the responding `lore` version, matching versions, five tools, read-only mode and zero
@@ -106,15 +108,15 @@ failures. Read the first failed check alongside its stderr guidance:
   [probe limits](../architecture/diagnostics.md#probe-lifecycle).
 - **Preview:** if initialization passed but ADR numbering is exhausted, review the project's
   decision policy with its owner. The server responded; `describe_docs` could not return a preview.
-- **Identity, protocol, catalog or access:** verify the checkout and compare the reported versions
-  and tools with the [MCP contract](../reference/mcp-compatibility.md). Resolve unexpected write
-  access before relying on a restricted session.
+- **Identity, protocol, catalog or access:** verify your installation and compare the reported
+  versions and tools with the [MCP contract](../reference/mcp-compatibility.md). Resolve unexpected
+  write access before relying on a restricted session.
 
 ## 3. Check a named project
 
-If a direct probe works but `pnpm lore status --project project-1` fails, check the intended home,
-`pnpm lore project list` and `pnpm lore project show project-1`. Compare both stored paths with the
-policy you tested. A stale binding cannot silently follow a new root. See
+If a direct probe works but `lore status --project project-1` fails, check the intended home,
+`lore project list` and `lore project show project-1`. Compare both stored paths with the policy you
+tested. A stale binding cannot silently follow a new root. See
 [registry recovery](registry-recovery.md) for missing directories, conflicts or interrupted writes.
 
 If the named project works but `status --workspace` fails, check the linked checkout, nested
@@ -123,7 +125,7 @@ repositories and aliases using the [workspace guide](workspace-selection.md#reso
 ## 4. Check OpenCode separately
 
 ```sh
-pnpm lore status --platform opencode
+lore status --platform opencode
 ```
 
 If the registration is missing, check the reported scope. Use `--client-config` for a specific file

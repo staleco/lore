@@ -6,11 +6,11 @@ runs a configured command, starts Antigravity or edits settings.
 
 ## Check a registration
 
-From the Lore checkout, substitute an existing file's absolute path. See the
+Substitute an existing file's absolute path. See the
 [MCP walkthrough](../guides/local-mcp-server.md) for the example folder layout.
 
 ```sh
-pnpm lore status --platform antigravity \
+lore status --platform antigravity \
   --client-config "$HOME/Code/project-2/dashboard/.agents/mcp_config.json" --server lore
 ```
 
@@ -49,10 +49,11 @@ the file location nor `cwd` selects a project.
   levels, without comments, duplicate keys or trailing commas. The top level accepts `mcpServers`
   and an optional string `$schema`.
 - `--server` selects an exact, nonblank name. Without it, Lore looks for entries named `lore`,
-  commands named `lore` or absolute first arguments ending in `/src/mcp/server.ts`. If several
-  qualify, use `--server` to resolve the ambiguity.
+  commands named `lore` or `lore-mcp`, or absolute first arguments ending in `/src/mcp/server.ts` or
+  `/src/mcp/server.js`. If several qualify, use `--server` to resolve the ambiguity.
 - A recognized entry uses `command` set to `node` or the running Node executable. The string array
-  `args` starts with this checkout's absolute [server entrypoint](../../../src/mcp/server.ts)
+  `args` starts with **this installation's** server entrypoint (`src/mcp/server.js` from npm via
+  `realpathSync`, or this checkout's absolute [server entrypoint](../../../src/mcp/server.ts))
   followed by [valid launch options](../guides/local-mcp-server.md).
 - Optional `env` is a string map, `cwd` a nonblank string and `disabled` a boolean. An integer
   `timeoutSeconds` can be positive, zero (client defaults) or negative (unlimited). These settings

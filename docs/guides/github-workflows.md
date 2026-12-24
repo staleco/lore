@@ -326,11 +326,12 @@ Before a live replacement release:
 #### First-time setup
 
 1. Confirm npm scope ownership, package availability, write access and account 2FA. The source
-   repository must be public for npm provenance. Protect `main` and apply an active GitHub tag
-   ruleset to `v*` that allows Release to create tags and prevents unauthorized changes. Separately,
-   allow release tags (`v*`) in the `npm` environment's deployment rules. The environment filter
-   alone does not protect a tag. A solo maintainer can leave required reviewers and self-review
-   prevention disabled.
+   repository must be public for npm provenance. Apply an active GitHub tag ruleset to `v*` that
+   allows Release to create tags and prevents unauthorized changes (protecting `main` against
+   deletion and force pushes is also recommended, though currently deferred on this repository).
+   Separately, allow release tags (`v*`) in the `npm` environment's deployment rules. The
+   environment filter alone does not protect a tag. A solo maintainer can leave required reviewers
+   and self-review prevention disabled.
 2. For a new package, [run Release](#cut-a-release) with **Publish npm package** and **Dry run**
    checked. Confirm the summary says `bootstrap`. Before the authorized live run, create a
    short-lived granular npm token with package read/write access limited to the `@staleco` scope and

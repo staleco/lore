@@ -39,7 +39,9 @@ These external changes require separate authorization. Coordinate setup before d
 
 1. Check stable tags, release assets and the prior site's `versions.json`. If any version was
    published under `/lore/`, stop and plan a migration that preserves its bytes and URLs. Protect
-   `main` and release tags against deletion and force pushes. Restrict tag creation to Release.
+   release tags (`v*`) against deletion, updates and force pushes, and restrict tag creation to
+   Release (`main` branch protection is also recommended, though currently deferred on this
+   repository).
 2. In the intended Cloudflare account, verify or provision `lore-docs` with `lore.staleco.com` as
    its **Custom Domain**. Review existing DNS, wildcard and redirect rules first. Let Cloudflare
    manage the exact DNS record and TLS certificate. Start with a static directory containing only a
@@ -50,11 +52,12 @@ These external changes require separate authorization. Coordinate setup before d
    challenge, SPA fallback, HTML injection or content rewriting. Keep the origin under release
    control: it supplies the live index and retained preview. Confirm the
    [asset budgets](../plans/versioned-documentation.md#limits-and-recovery) fit the account.
-4. In GitHub **Settings → Environments**, check `cloudflare-docs`, limit deployments to `main` and
-   configure required reviewers. Store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as
-   environment secrets. Scope the token to the target account for Workers Scripts editing and the
-   `staleco.com` zone for the custom domain (zone read and Workers Routes editing). Confirm
-   permissions against the configured domain before release. Do not use a global API key.
+4. In GitHub **Settings → Environments**, check `cloudflare-docs`. Limiting deployments to `main`
+   and configuring required reviewers are recommended (currently left unconfigured for solo
+   maintenance). Store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as environment secrets.
+   Scope the token to the target account for Workers Scripts editing and the `staleco.com` zone for
+   the custom domain (zone read and Workers Routes editing). Confirm permissions against the
+   configured domain before release. Do not use a global API key.
 5. Set the **repository variable** `LORE_DOCS_URL` to exactly `https://lore.staleco.com/docs`
    without a trailing slash. Cloudflare redirects `/docs` to Astro's `/docs/` directory. The live
    check reads that directory directly. Release, Docker and npm use `/` as the snapshot base, so

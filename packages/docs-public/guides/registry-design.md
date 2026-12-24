@@ -31,17 +31,18 @@ echo "${XDG_CONFIG_HOME:-$HOME/.config}/lore"
 
 The first line is your home directory. In shell commands, `~` and `"$HOME"` refer to that folder.
 The second line is where Lore looks for its registry. If `XDG_CONFIG_HOME` is set to an absolute
-path, it replaces `~/.config` throughout this guide. The default layout is:
+path, it replaces `~/.config` throughout this guide. The default layout with the
+[checkout installer](../reference/cli.md#source-checkout) is:
 
 ```text
 ~/
 ├── .local/bin/
-│   ├── lore                 CLI link created by the installer
+│   ├── lore                 CLI link created by the checkout installer
 │   └── .lore-link.json      private installation receipt
 ├── .config/lore/
 │   └── projects.json        your private list of projects and linked folders
 └── Code/
-    ├── lore/                the Lore checkout
+    ├── lore/                the Lore checkout (not needed with npm)
     ├── project-1/
     │   └── documentation/
     │       ├── lore.config.json
@@ -52,9 +53,10 @@ path, it replaces `~/.config` throughout this guide. The default layout is:
             └── docs/hello.md
 ```
 
-Let the [CLI installer](../../../README.md#quick-start) manage both `.local/bin` entries. The
-registry goes in the hidden `.config/lore` folder, never directly in your home folder or in a
-repository. No additional preferences file is required.
+With [npm](../reference/cli.md#npm-on-intel-macos), `lore` and `lore-mcp` live under
+`$(npm prefix -g)/bin` instead, with no `.lore-link.json` or `Code/lore/` folder. Let your chosen
+installer manage the executable links. The registry goes in the hidden `.config/lore` folder, never
+directly in your home folder or in a repository. No additional preferences file is required.
 
 ## Create the project files
 

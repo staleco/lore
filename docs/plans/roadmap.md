@@ -76,11 +76,12 @@ scripts that only need developer storage. Registration and linking remain explic
 [ADR 0020](../decisions/0020-npm-distribution.md) passed
 [isolated installation](npm-distribution.md#3-verify-the-installed-artifact) on Intel macOS with
 `pnpm smoke:npm`. Require the same evidence on Apple Silicon before adding it. Windows and Linux
-support wait for device testing. [Release](../../.github/workflows/release.yml) now verifies the
-bumped package and can trigger npm from its tag. The earlier branch check passed on hosted Intel
-macOS. [Integrated verification and first publication](npm-distribution.md#4-publish-and-recover)
-are outstanding. Public distribution requires a separate release decision under
-[ADR 0007](../decisions/0007-releases.md).
+support wait for device testing. [Release](../../.github/workflows/release.yml) verifies the bumped
+package and dispatches npm from its tag. Hosted verification and staging succeeded for the withdrawn
+`0.1.0`; replacement delivery targets `0.1.1` after the
+[withdrawal prerequisites](../guides/github-workflows.md#after-an-npm-withdrawal) are met. Public
+installation of the replacement and subsequent trusted publication remain outstanding. Public
+distribution requires a separate release decision under [ADR 0007](../decisions/0007-releases.md).
 
 ## Release-aligned documentation
 
@@ -94,10 +95,11 @@ locally. [ADR 0022](../decisions/0022-release-pages.md) defines the release appr
 **Implemented locally:** Astro reads [public Markdown](../../packages/docs-public/README.md) from
 `packages/docs-public/`. [Developer docs](../README.md) stay in `docs/` without a website.
 [ADR 0026](../decisions/0026-documentation-roots.md) targets `https://lore.staleco.com/docs` for the
-public library. **Pending activation:** follow the
-[Cloudflare migration plan](versioned-documentation.md#6-move-the-public-site-to-cloudflare) to
-provision the domain, configure GitHub, verify publication and then consider GitHub Pages
-retirement.
+public library. The `lore-docs` Worker and custom domain currently serve a placeholder after the
+withdrawn `v0.1.0` deployment failure. **Pending live verification:** follow the
+[Cloudflare migration plan](versioned-documentation.md#6-move-the-public-site-to-cloudflare) for
+`v0.1.1` to verify automatic deployment, live pages and permanent snapshots before considering
+GitHub Pages retirement.
 
 ## Extraction and diagnostics
 

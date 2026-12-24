@@ -50,8 +50,9 @@ of `codex mcp get`, not a configuration file. For the example folder layout, see
 The example should report `configured`, `read-only` and `same arguments` for the matching linked
 workspace above. Lore requires a nonblank `name`, boolean `enabled` and `transport` object. For
 `stdio`, `command` must be `node` or the exact running Node executable. `args` must be a string
-array starting with this checkout's absolute [server path](../../../src/mcp/server.ts), followed by
-valid [server arguments](../guides/local-mcp-server.md).
+array starting with **this installation's** server entrypoint (`src/mcp/server.js` from npm via
+`realpathSync`, or this checkout's absolute [server path](../../../src/mcp/server.ts)), followed by
+valid [server arguments](../guides/local-mcp-server.md). Bare `lore-mcp` launches report `unknown`.
 
 The export may include `disabled_reason` (null, or a string only when disabled), `enabled_tools`,
 `disabled_tools`, `startup_timeout_sec` and `tool_timeout_sec`. The stdio object may also contain

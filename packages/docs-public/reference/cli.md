@@ -121,7 +121,7 @@ exclude a hostile process racing each operation.
 `lore --help` lists the commands in your installation. Use it to check availability when a
 development checkout and a release report the same package version.
 
-- `version` or `--version` prints `lore` and the package version, for example `lore 0.1.0`.
+- `version` or `--version` prints `lore` and the package version, for example `lore 0.1.1`.
 - `completion (zsh | bash | fish)` prints a static read-only shell completion script to stdout
   covering commands, subcommands, help topics, options and synced enum choices across all three
   shells without modifying shell profiles or requiring a registry (for example,
@@ -495,12 +495,12 @@ Diagnostics check for a regular policy file of at most 1 MiB before binding. Rel
 values resolve from the canonical policy file. A missing or conflicting root prevents the probe.
 Choose at most one of `--config`, `--project` and `--workspace`. Without a selector, the binding is
 `unspecified` and the probe is `untested`, even when an inspected registration specifies a policy.
-`pnpm lore status --project project-1` rechecks the stored policy and root. If either is unavailable
-or has changed location, the command exits `1` without a probe. It can also inspect one client. The
+`lore status --project project-1` rechecks the stored policy and root. If either is unavailable or
+has changed location, the command exits `1` without a probe. It can also inspect one client. The
 stored preference, client command arguments and observed probe access are separate facts.
 
-`pnpm lore status --workspace "$HOME/Code/project-2/dashboard/src"` checks a linked checkout or
-nested directory using the [resolution rules](../architecture/configuration.md#resolution-contract).
+`lore status --workspace "$HOME/Code/project-2/dashboard/src"` checks a linked checkout or nested
+directory using the [resolution rules](../architecture/configuration.md#resolution-contract).
 Relative paths, `..` or `.git` components and mixed selectors are usage errors. Missing directories,
 ambiguous links and failed verification exit `1` without probing or reporting an inferred ID. A
 successful binding reports the project ID and registered mode. The probe itself is always read-only.
@@ -594,7 +594,7 @@ Mutating, interactive and shell-script commands (`init`, `edit`, `discovery set`
 | `1`  | Operational failure or failed check. Any completed checks remain visible in the report.        |
 | `2`  | Invalid command or options. Usage guidance goes to stderr before any target inspection.        |
 
-For example, `pnpm lore status --root "$HOME/Code/project-1/documentation/docs"` exits `2`. Supply
+For example, `lore status --root "$HOME/Code/project-1/documentation/docs"` exits `2`. Supply
 `--config` as well to assert that root. A valid probe reports `MCP probe: available`, five tools and
 `Probe mode: read-only`. An observed version mismatch fails the command even if the process
 responded. See [troubleshooting](../guides/troubleshooting.md) for partial results and timeouts.

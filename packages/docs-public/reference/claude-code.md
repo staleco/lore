@@ -7,11 +7,11 @@ Lore does not search for settings, run Claude Code, launch configured commands o
 ## Check a launch
 
 Use the
-[two standalone example files](../guides/local-mcp-server.md#two-standalone-claude-code-files). From
-the Lore checkout, compare Project 1's file with its frontend workspace:
+[two standalone example files](../guides/local-mcp-server.md#two-standalone-claude-code-files).
+Compare Project 1's file with its frontend workspace:
 
 ```sh
-pnpm lore status --platform claude-code \
+lore status --platform claude-code \
   --client-config "$HOME/lore-mcp-examples/project-1.json" \
   --server lore --workspace "$HOME/Code/project-1/frontend"
 ```
@@ -52,13 +52,15 @@ trailing commas are invalid.
 
 - Supply a top-level `mcpServers` map with an optional string `$schema`. Do not supply the private
   `~/.claude.json` settings hierarchy. Lore inspects just the selected entry.
-- Without `--server`, candidates are a `lore` name, a `lore` command or an absolute first argument
-  ending in `/src/mcp/server.ts`. Multiple candidates are `ambiguous`. Select one by name.
+- Without `--server`, candidates are a `lore` name, a `lore` or `lore-mcp` command or an absolute
+  first argument ending in `/src/mcp/server.ts` or `/src/mcp/server.js`. Multiple candidates are
+  `ambiguous`. Select one by name.
 - Omitted `type` means `stdio`. Recognition requires `node` or the running Node executable, followed
-  in `args` by **this checkout's** absolute [MCP entrypoint](../../../src/mcp/server.ts) and
+  in `args` by **this installation's** server entrypoint (`src/mcp/server.js` from npm via
+  `realpathSync`, or this checkout's absolute [MCP entrypoint](../../../src/mcp/server.ts)) and
   [valid launch options](../guides/local-mcp-server.md). Optional fields are a string map `env` and
   a positive integer `timeout` in milliseconds. Extra stdio fields are invalid.
-- Other transports, wrappers and other entrypoints yield `unknown`. So do `${VAR}` or
+- Other transports, wrappers, other entrypoints (including bare `lore-mcp`) and `${VAR}` or
   `${VAR:-default}` substitutions in the command, arguments or environment. Lore never expands
   variables or passes the configured environment to the probe.
 
@@ -74,7 +76,7 @@ example, using the synthetic file above:
 
 ```sh
 printf '%s\n' '{"type":"system","subtype":"init","mcp_servers":[{"name":"lore","status":"connected"}]}' |
-  node src/cli/main.ts doctor --platform claude-code \
+  lore doctor --platform claude-code \
     --client-config "$HOME/lore-mcp-examples/project-1.json" --client-status-stdin
 ```
 

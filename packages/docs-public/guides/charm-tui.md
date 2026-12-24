@@ -1,8 +1,11 @@
 # Use the interactive Charm TUI
 
-**Implemented (local pre-1.0) · [ADR 0014](../../../docs/decisions/0014-charm-tui-package.md).**
-Lore includes an optional Go Charm v2 terminal UI companion (`packages/lore-tui`) behind `lore tui`.
-It gives you two interactive workflows:
+**Implemented (local pre-1.0, checkout only) ·
+[ADR 0014](../../../docs/decisions/0014-charm-tui-package.md).** Lore includes an optional Go Charm
+v2 terminal UI companion (`packages/lore-tui`) behind `lore tui`. The standalone npm package omits
+the TUI; use `lore list`, `lore search`, `lore read`, `lore project` and `lore link` there instead.
+From a [source checkout](../reference/cli.md#source-checkout), the TUI gives you two interactive
+workflows:
 
 1. **Read-only documentation browser (`lore tui`)** — split-pane navigation, live search, category
    and ADR filters, and Lore-themed Markdown rendering (`Bubble Tea`, `Bubbles`, `Lip Gloss`,
