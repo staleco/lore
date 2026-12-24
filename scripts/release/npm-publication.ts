@@ -31,20 +31,20 @@ export function npmRequest(env: NodeJS.ProcessEnv, localVersion = version) {
 	checkRepository(env);
 	const { GITHUB_SHA: commit, GITHUB_REF_NAME: tag, RELEASE_RUN: run } = env;
 	const { mode, integrity } = npmEvidence(env);
-	if (
-		env.GITHUB_EVENT_NAME !== 'workflow_dispatch' ||
-		env.GITHUB_RUN_ATTEMPT !== '1' ||
-		env.GITHUB_REF_PROTECTED !== 'true' ||
-		env.GITHUB_REF !== `refs/tags/${tag}` ||
-		!commit ||
-		!/^[a-f0-9]{40}$/.test(commit) ||
-		!isReleaseTag(tag) ||
-		tag !== `v${localVersion}` ||
-		!run ||
-		!/^[1-9]\d{0,18}$/.test(run) ||
-		mode === 'disabled'
-	) {
-		throw new Error('Expected a fresh protected-tag dispatch with a matching Release run.');
+	if (env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || env.GITHUB_RUN_ATTEMPT !== '1') {
+		throw new Error('Start a fresh Publish npm package dispatch instead of re-running jobs.');
+	}
+	if (!isReleaseTag(tag) || env.GITHUB_REF !== `refs/tags/${tag}`) {
+		throw new Error('Select the published release tag under Use workflow from, not a branch.');
+	}
+	if (env.GITHUB_REF_PROTECTED !== 'true') {
+		throw new Error('Unprotected release tag. Enable an active GitHub tag ruleset matching v*.');
+	}
+	if (tag !== `v${localVersion}` || !commit || !/^[a-f0-9]{40}$/.test(commit)) {
+		throw new Error('Check the release tag, commit and package version.');
+	}
+	if (!run || !/^[1-9]\d{0,18}$/.test(run) || mode === 'disabled') {
+		throw new Error('Use the original Release run ID and its confirmed npm delivery method.');
 	}
 	const artifact = npmArtifact({ ...env, RELEASE_TAG: tag, TESTED_COMMIT: commit });
 	return { tag, commit, run, mode, integrity, artifact } as const;

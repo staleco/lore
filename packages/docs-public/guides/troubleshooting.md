@@ -16,7 +16,20 @@ If the CLI works but your assistant cannot read a document, start with the
 
 ## Command not found
 
-If Terminal says `command not found: lore`, check the installed command directly:
+**npm:** check `node --version`, `npm prefix -g`, `command -v lore` and `command -v lore-mcp`. Both
+commands belong in the same global `bin` directory. Try `"$(npm prefix -g)/bin/lore" version`. If
+that works, check aliases and put that directory on your `PATH`. Switching Node versions can also
+switch npm prefixes. Restart your terminal or client after correcting its environment.
+
+- **Package or version missing:** check `npm view @staleco/lore versions` against the public npm
+  registry. If the release isn't available, use a
+  [source checkout](../reference/cli.md#source-checkout).
+- **Unsupported platform:** the npm package requires Intel macOS and Node.js 24. Check
+  `node -p 'process.platform + " " + process.arch'` for `darwin x64`. Don't force installation.
+- **Wrong version:** check `type -a lore` for competing installations. Remove an old link only
+  through its [original installer](../reference/cli.md#cli-setup).
+
+**Checkout:** if Terminal says `command not found: lore`, check the installed command directly:
 
 ```sh
 command -v node
@@ -56,8 +69,9 @@ installer doesn't edit shell settings. For a missing link,
   itself belongs to the wrong group.
 
 For deeper checks, start from the Lore checkout with the
-[pinned tools](../../../CONTRIBUTING.md#local-setup). Run the checks separately to see which step
-failed. They require no running client and make no repairs.
+[pinned tools](../../../CONTRIBUTING.md#local-setup). With npm, skip the checkout check and use
+`lore` in place of `pnpm lore` below. Run each check separately. They require no running client and
+make no repairs.
 
 ## 1. Check the checkout
 

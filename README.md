@@ -95,11 +95,25 @@ project. The policy and Markdown stay in the repository that owns them.
 
 ### 1. Install the command
 
-On macOS, clone this repository to a permanent folder such as `~/Code/lore` if you haven't already.
-Open Terminal there. The installer links to this checkout. Use [Node.js 24.20.0](.node-version) and
-[pnpm 12.30.1](package.json). Contributors can
-[build a local npm package](docs/plans/npm-distribution.md) for testing. Lore is not yet published
-on npm.
+Choose one installer. Check `command -v lore` and `command -v lore-mcp` first. If either command
+already exists, identify its owner before switching. To opt out of
+[product analytics](packages/docs-public/guides/telemetry.md) before first use, run
+`export POSTHOG_TELEMETRY=0`.
+
+**Intel Mac with Node.js 24 and npm:** for a published package, install the CLI and MCP server
+without a clone. Check `npm view @staleco/lore version` first. If there's no published version, use
+the checkout below.
+
+```sh
+npm install -g @staleco/lore
+command -v lore
+command -v lore-mcp
+lore version
+```
+
+**Source checkout on macOS:** choose this for development, the optional Charm TUI or OpenCode plugin
+management. Clone this repository to a permanent folder such as `~/Code/lore`. Open Terminal there
+with [Node.js 24.20.0](.node-version) and [pnpm 12.30.1](package.json).
 
 ```sh
 pnpm install --frozen-lockfile
@@ -114,8 +128,10 @@ command -v lore
 lore version
 ```
 
-Expect the path to `~/.local/bin/lore` and the package version. If your shell can't find it,
-[check your PATH](packages/docs-public/guides/troubleshooting.md#command-not-found).
+The checkout links `~/.local/bin/lore`. npm uses its global prefix. If your shell can't find the
+command, [check your PATH](packages/docs-public/guides/troubleshooting.md#command-not-found). See
+[CLI setup](packages/docs-public/reference/cli.md#cli-setup) for upgrades, removal and a
+[Docker example](packages/docs-public/reference/cli.md#docker) for container workflows.
 
 ### 2. Set up your first project
 

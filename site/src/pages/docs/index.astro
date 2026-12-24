@@ -72,8 +72,9 @@ const firstGuide = records.find((r) => r.category === 'guides');
 		</div>
 
 		<p class="lead">
-			Every page below is rendered directly from Lore’s plain Markdown files in <code>{PUBLIC_DOCS_ROOT}/</code>
-			with zero copied prose—readable offline in your editor, over stdio MCP, or here on the web.
+			<a href={withBase('/getting-started/#install-cli', base)}>Install Lore on macOS</a> or
+			<a href={withBase('/docs/reference/cli/#docker', base)}>run the CLI in Docker</a>.
+			The library below comes from the Markdown files in <code>{PUBLIC_DOCS_ROOT}/</code>.
 		</p>
 
 		<div class="margin-note" style="margin-left: 0;">

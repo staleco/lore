@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge.astro';
 import TerminalCard from '../components/TerminalCard.astro';
 import DocCallout from '../components/DocCallout.astro';
 import { withBase } from '../lib/paths.ts';
-import { LORE_VERSION, PNPM_VERSION } from '../lib/version.ts';
+import { DOCS_BUILD, LORE_VERSION, npmInstallTarget } from '../lib/version.ts';
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -162,7 +162,7 @@ const base = import.meta.env.BASE_URL;
 				<div class="section-header">
 					<div class="card-topbar">
 						<span class="mono-label text-cobalt">03 / Quick start</span>
-						<span class="mono-label text-muted">macOS · Node.js 24.20.0 · pnpm {PNPM_VERSION}</span>
+						<span class="mono-label text-muted">Intel macOS · Node.js 24 · npm</span>
 					</div>
 					<h2 id="quickstart-heading">Install once. Link each checkout once.</h2>
 					<a href={withBase('/getting-started/', base)}>Follow the two-project walkthrough →</a>
@@ -172,17 +172,22 @@ const base = import.meta.env.BASE_URL;
 					<article class="surface-card">
 						<div class="card-topbar">
 							<span class="mono-label text-cobalt">Step 01</span>
-							<span class="mono-label text-muted">Local only</span>
+							<span class="mono-label text-muted">CLI + MCP</span>
 						</div>
-						<h3 class="card-heading">Install the CLI on macOS</h3>
+						<h3 class="card-heading">Install a published release</h3>
 						<p>
-							From your trusted checkout, install dependencies and preview the link.
-							Review it, then run <code>pnpm run install:cli --apply</code>.
+							On an Intel Mac, use npm for <code>lore</code> and <code>lore-mcp</code>.
+							<a href={withBase('/getting-started/#install-cli', base)}>Check availability</a>.
+							The TUI and OpenCode plugin require a checkout.
+						</p>
+						<p>
+							Analytics are on by default with a project token.
+							<a href={withBase('/docs/guides/telemetry/', base)}>Opt out before first use</a>.
 						</p>
 						<TerminalCard
-							title="Setup · Zsh"
-							code={`pnpm install --frozen-lockfile
-pnpm run install:cli`}
+							title="npm · Zsh"
+							code={`npm install -g ${npmInstallTarget(DOCS_BUILD)}
+lore version`}
 						/>
 					</article>
 
@@ -289,7 +294,7 @@ lore status --workspace "$PWD"`}
 					<div class="stack">
 						<TerminalCard
 							title="Stdio MCP · JSON-RPC 2.0"
-							code={`$ node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"
+							code={`$ lore-mcp --workspace "$HOME/Code/project-2/api" --read-only
 
 → {"method":"initialize","params":{"protocolVersion":"2025-06-18"}}
 ← serverInfo: { name: "lore", version: "${LORE_VERSION}" }
@@ -327,7 +332,7 @@ lore status --workspace "$PWD"`}
 					<div class="matrix-row">
 						<strong class="card-heading">OpenCode V2</strong>
 						<span>
-							Global read-only plugin · <code>lore install opencode --experimental --apply</code>
+							Checkout only · Preview the read-only plugin with <code>lore install opencode</code>
 						</span>
 						<StatusBadge tone="cobalt">Level 4 · Experimental</StatusBadge>
 						<a class="mono-label text-cobalt" href={withBase('/clients/#evidence', base)}>

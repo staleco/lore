@@ -107,6 +107,11 @@ Start a fresh run at the same commit, uncheck **Dry run** and copy the
 [confirmation code](docs/guides/github-workflows.md#cut-a-release). Match **Version increment** and
 **Publish npm package** exactly. You can decide whether to publish Docker at release time.
 
+From the unreleased `0.0.0` baseline, use **AUTO** and confirm the candidate is `v0.1.1`. npm
+reserves the withdrawn `0.1.0` permanently. Leave the bump and changelog to Release. Check the
+[replacement release prerequisites](docs/guides/github-workflows.md#after-an-npm-withdrawal) before
+publishing.
+
 For approved GHCR distribution, enable `publish_docker` on a real release or dispatch
 [Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact
 published tag. Both paths test the release commit on AMD64 and ARM64 before pushing. See

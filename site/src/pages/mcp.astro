@@ -90,12 +90,13 @@ lore read hello.md --workspace "$HOME/Code/project-2/api"`}
 		/>
 		<ul>
 			<li>
-				<a href={withBase('/docs/guides/opencode-adapter/', base)}>OpenCode V2</a>: the experimental
+				<a href={withBase('/docs/guides/opencode-adapter/', base)}>OpenCode V2</a> (checkout only): the experimental
 				read-only plugin selects a project from the folder you open.
 			</li>
 			<li>
 				<a href={`${walkthrough}#manual-configuration-on-macos`}>Manual setup on macOS</a>:
-				find your client’s settings and inspect two example launch files. A fixed path stays
+				with npm, launch <code>lore-mcp</code> using the path from <code>command -v lore-mcp</code>.
+				Use the guide’s direct Node examples for registration inspection. A fixed workspace stays
 				fixed when you change folders.
 			</li>
 		</ul>
@@ -288,16 +289,17 @@ lore read hello.md --workspace "$HOME/Code/project-2/api"`}
 			<h2>Advanced: test JSON-RPC without a client</h2>
 		</div>
 		<p>
-			For a manual protocol test, run one command from the Lore checkout per terminal.
+			For a manual protocol test, run one command per terminal. The examples use npm.
+			From the Lore checkout, replace <code>lore-mcp</code> with <code>node src/mcp/server.ts</code>.
 			A blank line is normal: the server is waiting for your input.
 		</p>
 		<TerminalCard
 			title="Project 1 · Read-only"
-			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-1/frontend"`}
+			code={`lore-mcp --workspace "$HOME/Code/project-1/frontend" --read-only`}
 		/>
 		<TerminalCard
 			title="Project 2 · Read-only"
-			code={`node src/mcp/server.ts --workspace "$HOME/Code/project-2/api"`}
+			code={`lore-mcp --workspace "$HOME/Code/project-2/api" --read-only`}
 		/>
 		<p>In the same terminal, paste this line and press Return:</p>
 		<TerminalCard

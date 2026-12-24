@@ -64,7 +64,18 @@ it('selects the exact artifact exported for the release commit and confirmed mod
 	}
 });
 
-it('rejects independent branches, unprotected tags, unauthorized modes and stale dispatches', () => {
+it('distinguishes a branch retry from an unprotected tag and a repeated attempt', () => {
+	const branch = {
+		GITHUB_REF: 'refs/heads/main',
+		GITHUB_REF_NAME: 'main',
+		GITHUB_REF_PROTECTED: 'false',
+	};
+	expect(() => npmRequest({ ...env, ...branch }, version)).toThrow('branch');
+	expect(() => npmRequest({ ...env, GITHUB_REF_PROTECTED: 'false' }, version)).toThrow('ruleset');
+	expect(() => npmRequest({ ...env, GITHUB_RUN_ATTEMPT: '2' }, version)).toThrow('fresh');
+});
+
+it('rejects independent branches, mismatched tags and unauthorized dispatches', () => {
 	for (const change of [
 		{ PUBLISH_NPM: 'disabled' },
 		{ PUBLISH_NPM: 'unknown' },
@@ -74,10 +85,9 @@ it('rejects independent branches, unprotected tags, unauthorized modes and stale
 		{ GITHUB_EVENT_NAME: 'push' },
 		{ GITHUB_REPOSITORY: 'fork/lore' },
 		{ REPOSITORY_VISIBILITY: 'private' },
-		{ GITHUB_RUN_ATTEMPT: '2' },
 		{ GITHUB_REF: 'refs/heads/topic' },
 		{ GITHUB_REF: 'refs/heads/main' },
-		{ GITHUB_REF_PROTECTED: 'false' },
+		{ GITHUB_REF_PROTECTED: undefined },
 		{ GITHUB_REF: 'refs/tags/v1.0.0' },
 		{ GITHUB_SHA: 'short' },
 		...['', 'v0.0.0', 'latest', 'v0.9.0', 'v0.10.0-rc.1'].map((ref) => ({

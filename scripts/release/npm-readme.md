@@ -19,10 +19,12 @@ command -v lore-mcp
 lore version
 ```
 
-Repeat the install to upgrade, or specify `@staleco/lore@VERSION` for a compatible release. For
-local testing, use `npm install -g --offline --ignore-scripts /absolute/path/to/package.tgz` with a
-trusted tarball instead. Neither command needs a source checkout, pnpm or Go. Installation does not
-register projects or configure clients.
+Both paths should be under `$(npm prefix -g)/bin`. If a command is missing, check that directory on
+your `PATH` and confirm your active Node version. Repeat the install to upgrade, or use
+`npm install -g @staleco/lore@VERSION` with a compatible published version. For local testing, use
+`npm install -g --offline --ignore-scripts /absolute/path/to/package.tgz` with a trusted tarball
+instead. Neither command needs a source checkout, pnpm or Go. Installation does not register
+projects or configure clients.
 
 ## Set up a project
 
@@ -55,7 +57,9 @@ checkout, or `--config` and the absolute path of a policy. Supply one selector. 
 lore-mcp --config /example/atlas/lore.config.json --read-only
 ```
 
-The server waits for JSON-RPC messages on stdin. To check the binding from the terminal instead, run
+The server waits for JSON-RPC messages on stdin. If your client can't find it, use the absolute path
+from `command -v lore-mcp` and make sure the client can find Node.js 24. Registration inspection can
+report `unknown` for this launcher. To check the binding from the terminal instead, run
 `lore doctor --config /example/atlas/lore.config.json`. The probe uses the installed server.
 
 ## Optional product analytics

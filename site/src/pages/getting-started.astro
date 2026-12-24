@@ -5,9 +5,10 @@ import DocCallout from '../components/DocCallout.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import { buildFlagshipNav } from '../lib/site-nav.ts';
 import { withBase } from '../lib/paths.ts';
-import { LORE_VERSION, PNPM_VERSION } from '../lib/version.ts';
+import { DOCS_BUILD, LORE_VERSION, npmInstallTarget, PNPM_VERSION } from '../lib/version.ts';
 
 const base = import.meta.env.BASE_URL;
+const npmTarget = npmInstallTarget(DOCS_BUILD);
 const navGroups = buildFlagshipNav('/getting-started/');
 const toc = [
 	{ slug: 'install-cli', text: '01 Install the CLI' },
@@ -33,15 +34,15 @@ const toc = [
 		<span class="mono-label text-cobalt">+ Prerequisites</span>
 		<div class="kv-row">
 			<span class="text-muted">Runtime</span>
-			<span class="mono-label text-ink">Node.js 24.20.0</span>
+			<span class="mono-label text-ink">Node.js 24</span>
 		</div>
 		<div class="kv-row">
-			<span class="text-muted">Package mgr</span>
+			<span class="text-muted">Checkout</span>
 			<span class="mono-label text-ink">pnpm {PNPM_VERSION}</span>
 		</div>
 		<div class="kv-row">
-			<span class="text-muted">Platform</span>
-			<span class="mono-label text-ink">macOS only</span>
+			<span class="text-muted">npm</span>
+			<span class="mono-label text-ink">Intel macOS</span>
 		</div>
 		<div class="kv-row">
 			<span class="text-muted">Access</span>
@@ -52,7 +53,7 @@ const toc = [
 	<header class="article-header">
 		<div class="coord-strip" style="margin-bottom: 0;">
 			<span class="mono-label text-cobalt">02 // Guide / Getting started</span>
-			<span class="mono-label text-muted">macOS · Local checkout</span>
+			<span class="mono-label text-muted">macOS · npm or checkout</span>
 		</div>
 
 		<div>
@@ -76,7 +77,7 @@ const toc = [
 		<div class="twilight-strip">
 			<div>
 				<span class="mono-label text-cobalt">01 / Install CLI</span>
-				<div class="bp-sub">~/.local/bin/lore</div>
+				<div class="bp-sub">Once per Mac account</div>
 			</div>
 			<div>
 				<span class="mono-label text-iris">02 / Prepare</span>
@@ -99,6 +100,36 @@ const toc = [
 			<h2>Install the CLI for your account</h2>
 		</div>
 		<p>
+			Choose one installer. Check <code>command -v lore</code> and <code>command -v lore-mcp</code>
+			first. Resolve any conflict with the original installer. If you prefer a container, follow the
+			<a href={withBase('/docs/reference/cli/#docker', base)}>Docker example</a> instead of this Mac walkthrough.
+		</p>
+		<DocCallout tone="cobalt" label="Before your first command">
+			Analytics are on by default with a project token. To opt out, run
+			<code>export POSTHOG_TELEMETRY=0</code> in Terminal or
+			<a href={withBase('/docs/guides/telemetry/', base)}>save your preference</a>.
+		</DocCallout>
+		<h3>npm · Intel Mac</h3>
+		<p>
+			Use Node.js 24 and npm for the CLI and stdio MCP server. Check
+			<code>npm view {npmTarget} version</code> first. If the package is unavailable, use the checkout below.
+			{DOCS_BUILD.sourceRef === 'main' && ' These preview docs may describe features newer than the published package.'}
+		</p>
+		<TerminalCard
+			title="Published package · Zsh"
+			code={`npm install -g ${npmTarget}
+command -v lore
+command -v lore-mcp
+lore version`}
+		/>
+		<p>
+			Check that both commands resolve under <code>$(npm prefix -g)/bin</code> and the version
+			matches npm. Then <a href="#init-registry">continue to Step 02</a>.
+			See <a href={withBase('/docs/reference/cli/#cli-setup', base)}>upgrades and removal</a>.
+		</p>
+		<h3>Source checkout · macOS</h3>
+		<p>
+			Choose this for the optional Charm TUI or OpenCode plugin management.
 			Open Terminal in your trusted Lore checkout, for example <code>~/Code/lore</code>.
 			Check for Node.js 24.20.0 and pnpm {PNPM_VERSION}, then install dependencies and preview the link.
 		</p>
@@ -305,7 +336,7 @@ lore read hello.md --workspace "$HOME/Code/project-2/api"`}
 		<StatusBadge tone="cobalt">Level 4 · OpenCode</StatusBadge>
 		<h3 class="card-heading">Use Lore inside OpenCode</h3>
 		<p style="margin: 0; font-size: 0.8125rem;">
-			Install the experimental global plugin once for automatic read-only project selection.
+			From a Lore checkout, preview the experimental plugin for automatic read-only project selection.
 		</p>
 		<a class="mono-label text-cobalt" href={withBase('/docs/guides/opencode-adapter/', base)}>OpenCode guide →</a>
 	</div>

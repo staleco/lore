@@ -158,18 +158,24 @@ Release runs its own checks and explicitly calls the selected publication workfl
 
 ### Cut a release
 
+**From `0.0.0`, select `AUTO` and expect `v0.1.1`.** The
+[candidate script](../../scripts/release/dry-run-candidate.ts) supplies that exact version to
+Commitizen for both runs. Other increments fail at the baseline. The withdrawn `0.1.0` is reserved
+on npm. Check the [withdrawal prerequisites](#after-an-npm-withdrawal) before publishing. After
+`0.1.1`, `AUTO` resumes Conventional Commit inference and explicit increments are available again.
+
 1. **Prepare `main`:** Review CLI and MCP examples and replace **Unreleased** labels for behavior
    shipping in this release. Confirm the
    [Cloudflare origin](cloudflare.md#prerequisites-and-repository-setup) before the first dry run.
 2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main` and keep **Dry
-   run** checked. Choose **Version increment** (`AUTO` infers the bump from Conventional Commits).
-   Check [Publish npm package](#publish-the-npm-package) now if you want npm delivery. Leave
-   **Dry-run confirmation code** blank. Both Docker platforms and the npm package are tested
-   regardless of the publication checkboxes. Review the changelog in **Verify release candidate →
-   Prepare bumped candidate in the runner**. After all checks pass, review **Settings for your
-   release** in the summary and copy the 16-character code below it. The **Dry-run confirmation
-   code** notice and `dry_run_code=` in the **Confirm verified dry run** job log show the same code.
-   Only `main` produces a code.
+   run** checked. Choose **Version increment**. Check
+   [Publish npm package](#publish-the-npm-package) now if you want npm delivery. Leave **Dry-run
+   confirmation code** blank. Both Docker platforms and the npm package are tested regardless of the
+   publication checkboxes. Review the changelog in **Verify release candidate → Prepare bumped
+   candidate in the runner**. After all checks pass, review **Settings for your release** in the
+   summary and copy the 16-character code below it. The **Dry-run confirmation code** notice and
+   `dry_run_code=` in the **Confirm verified dry run** job log show the same code. Only `main`
+   produces a code.
 3. **Publish from `main`:** Complete the
    [Cloudflare prerequisites](cloudflare.md#prerequisites-and-repository-setup). Start a fresh
    **Release** run at the same commit using these settings:
@@ -229,8 +235,10 @@ the version manifests and changelog. It pushes the tested commit and annotated t
 creates the GitHub Release with just the documentation archive as its asset.
 
 **Publish Cloudflare docs** and the optional Docker and npm jobs depend on successful GitHub Release
-creation. Check each result. If docs publication fails,
-[retry docs](cloudflare.md#retry-a-pending-release) for that tag rather than repeating the release.
+creation. Check each result independently, even when the overall run fails. Keep the release and its
+archive. Retry only the failed delivery: [docs](cloudflare.md#retry-a-pending-release) or
+[Docker](#publish-a-docker-image) from `main` with the published tag, or
+[npm](#verify-or-recover-a-delivery) from the protected tag itself.
 
 If the push succeeds but GitHub Release creation fails, keep the tag. Retrieve the matching
 `release-recovery-vX.Y.Z` artifact within seven days and check the archive SHA-256 against the
@@ -296,6 +304,25 @@ An unset or empty variable produces a package without a token. A malformed nonem
 npm check, even in `disabled` mode. Adding, changing or removing the token changes the tarball
 integrity, so run a fresh dry run before releasing.
 
+#### After an npm withdrawal
+
+The `v0.1.0` GitHub Release and tag were withdrawn before a documentation snapshot went live. The
+maintainer reported deleting the npm package. Under
+[npm's unpublish policy](https://docs.npmjs.com/policies/unpublish/), a published name and version
+pair cannot be reused. Removing the entire package also blocks republication for 24 hours.
+
+Before a live replacement release:
+
+1. Confirm the deletion time, elapsed waiting period, scope access and any pending npm stages.
+   Verify npm can register the name again through staging, including its `0.0.0-stage` placeholder.
+   A public 404 selects `bootstrap` but cannot establish permission to recreate the package.
+2. Check the [tag ruleset and npm environment](#first-time-setup), the
+   [first documentation publication](cloudflare.md#prerequisites-and-repository-setup) and the
+   withdrawn GHCR image and aliases. Confirm image visibility and write access separately.
+3. Review a fresh `main` dry run with npm checked. Confirm the expected version and method. If the
+   listing, credentials or staging eligibility are uncertain, stop before publishing. Never force a
+   method or use the previous run's artifact or confirmation code for a new release.
+
 #### First-time setup
 
 1. Confirm npm scope ownership, package availability, write access and account 2FA. The source
@@ -333,10 +360,14 @@ Only the delivery job has `id-token: write`. For `publish`, check the public ver
 integrity in the linked run summary and inspect provenance on npm.
 
 If delivery fails, check npm and pending stages first. Never repeat a successful stage or publish.
-If neither occurred, fix the failure and dispatch `publish-npm.yml` on the same protected tag within
-seven days. Use the original **Release** run ID, mode and full `sha512-…` integrity from its
-summary. Use a fresh dispatch, not **Re-run jobs**. Changing the mode or digest cannot select the
-artifact. Stop if the artifact expired. Never repeat the version bump to retry delivery. See
+If neither occurred, fix the failure and dispatch **Publish npm package** within seven days. Under
+**Use workflow from**, select **Tags** and the exact published tag, not `main`. If the tag is
+unprotected, verify that the `release-tags` ruleset is active and matches `v*` without an exclusion
+for this tag. The `npm` environment must also allow the tag.
+
+Use the original **Release** run ID, mode and full `sha512-…` integrity from its summary. Use a
+fresh dispatch, not **Re-run jobs**. Changing the mode or digest cannot select the artifact. Stop if
+the artifact expired. Never repeat the version bump to retry delivery. See
 [rollback](../plans/npm-distribution.md#4-publish-and-recover) for restoring an earlier
 installation.
 

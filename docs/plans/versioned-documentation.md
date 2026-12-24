@@ -77,7 +77,9 @@ and shows the proposed changelog in the job log. Live verification is outstandin
 
 Confirm the
 [first release prerequisites](../guides/cloudflare.md#prerequisites-and-repository-setup). The
-withdrawn tag has no backfill requirement. If the live index references it, stop and follow the
+withdrawn `v0.1.0` has no published snapshot to backfill. The replacement starts from `0.0.0` with
+no stable tags. Expect `v0.1.1` as the only stable entry in `/versions.json`, with its permanent
+snapshot at `/v0.1.1/`. If the live index references the withdrawn tag, stop and follow the
 [recovery guide](../guides/cloudflare.md#retry-a-pending-release). Verify the release notes link,
 root and versioned URL after an authorized deployment. Check historical deep links and switching
 back to the latest version when the next release ships.
@@ -85,8 +87,9 @@ back to the latest version when the next release ships.
 ## 6. Move the public site to Cloudflare
 
 **Implemented locally under [ADR 0026](../decisions/0026-documentation-roots.md).** The
-[publication workflow](../../.github/workflows/pages.yml) targets Workers Static Assets. Activation
-and live verification are pending. Switch before the first versioned release.
+[publication workflow](../../.github/workflows/pages.yml) targets Workers Static Assets. The custom
+domain served the placeholder after the failed `v0.1.0` deployment. Automatic deployment with the
+forwarded secrets and live verification remain pending.
 
 1. Check stable tags, release assets and the live index. If snapshots already exist under `/lore/`,
    stop and plan how to preserve their URLs and digests. Never rewrite archived snapshots to change

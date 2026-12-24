@@ -160,6 +160,20 @@ it.each([
 	expect(await preparePublication(run())).toEqual(index);
 });
 
+it('publishes and recovers v0.1.1 at the Worker root without a withdrawn snapshot', async () => {
+	const { run, publish, deploy } = setup('/');
+	const tag = 'v0.1.1';
+	const release = build(tag, 'c'.repeat(40), '/');
+	const index = await preflightRelease(run(tag), { ...release, previousRelease: 'v0.0.0' });
+	expect(index.latest).toBe(tag);
+	expect(index.versions.map(({ version }) => version)).toEqual([tag]);
+	publish(release);
+	const retry = run(tag);
+	expect(await preparePublication(retry)).toEqual(index);
+	deploy(retry.work);
+	expect(await preparePublication(run(tag))).toEqual(index);
+});
+
 it('rejects an unrelated, mixed, oversized or inaccessible root when the index is missing', async () => {
 	const home = legacyHome('/lore');
 	const { latest, run } = setup();

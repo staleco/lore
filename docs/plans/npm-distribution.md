@@ -1,13 +1,16 @@
 # Install Lore from npm on macOS
 
 **Verified locally on Intel macOS · [ADR 0020](../decisions/0020-npm-distribution.md) accepted.**
-Public npm distribution is pending. Use the
-[checkout installer](../../packages/docs-public/reference/cli.md#cli-setup) today. The standalone
+The maintainer reported withdrawing `@staleco/lore@0.1.0` after publication. The replacement target
+is `0.1.1`. Check the
+[withdrawal prerequisites](../guides/github-workflows.md#after-an-npm-withdrawal) before release.
+Until a replacement is available, use the
+[checkout installer](../../packages/docs-public/reference/cli.md#source-checkout). The standalone
 CLI and stdio MCP server need Node.js 24 and npm, without a clone, pnpm, Go or build tools.
 
 ## Intended first run
 
-Illustrative commands for a future published package:
+For a published version:
 
 ```sh
 npm install -g @staleco/lore
@@ -114,15 +117,15 @@ releases still needs real release artifacts.
 (2026-12-23):** A separate local `0.0.0` candidate passed on Intel macOS 12.7.6 with Node 24.20.0,
 pnpm 12.30.1 and npm 11.19.0. The installed `lore` and `lore-mcp` commands used the bundled token
 without `POSTHOG_PROJECT_TOKEN`. Both opt-outs suppressed all telemetry requests. This check used
-the release packaging helpers directly. The hosted workflow and published package still need
-verification.
+the release packaging helpers directly. Verify the replacement package after publication.
 
 ## 4. Publish and recover
 
-**Implemented locally:** [Release](../../.github/workflows/release.yml) owns npm verification,
-first-time staging and publication under [proposed ADR 0027](../decisions/0027-release-npm.md). The
-earlier branch-only npm check passed on hosted Intel macOS. The integrated Release run, initial
-staging, trusted publishing and public installation still need hosted evidence.
+[Release](../../.github/workflows/release.yml) owns npm verification, first-time staging and
+publication under [proposed ADR 0027](../decisions/0027-release-npm.md). Hosted Intel verification
+and staging succeeded for the withdrawn version. Staging required a fresh dispatch from the
+protected tag. Confirm registration eligibility again after deletion. Public installation of the
+replacement and a subsequent trusted publication still need evidence.
 
 The [smoke export](../../scripts/release/npm-dry-run.ts) retains only the tested tarball after
 cleanup. The [Release checkbox](../decisions/0029-automatic-npm-publication.md) opts into npm

@@ -1,8 +1,9 @@
 # Publish the docs site with Cloudflare Workers Static Assets
 
-The workflow targets `https://lore.staleco.com/docs`. **Activation is pending.** Complete the
-[cutover checks](../plans/versioned-documentation.md#6-move-the-public-site-to-cloudflare) before
-the first release. Keep the existing GitHub Pages site available until verification passes.
+The `lore-docs` Worker at `lore.staleco.com` served a placeholder after the `v0.1.0` withdrawal.
+**The first versioned deployment and live verification are pending.** Follow the
+[cutover checks](../plans/versioned-documentation.md#6-move-the-public-site-to-cloudflare) for
+`v0.1.1`. Keep the existing GitHub Pages site available until verification passes.
 
 Lore's documentation site lives in [`site/`](../../site/README.md) (`@staleco/lore-site`, built with
 Astro under [ADR 0015](../decisions/0015-astro-docs-site.md)) and is published through
@@ -39,9 +40,9 @@ These external changes require separate authorization. Coordinate setup before d
 1. Check stable tags, release assets and the prior site's `versions.json`. If any version was
    published under `/lore/`, stop and plan a migration that preserves its bytes and URLs. Protect
    `main` and release tags against deletion and force pushes. Restrict tag creation to Release.
-2. In the intended Cloudflare account, provision `lore-docs` and attach `lore.staleco.com` as its
-   **Custom Domain**. Review existing DNS, wildcard and redirect rules first. Let Cloudflare manage
-   the exact DNS record and TLS certificate. Start with a static directory containing only a
+2. In the intended Cloudflare account, verify or provision `lore-docs` with `lore.staleco.com` as
+   its **Custom Domain**. Review existing DNS, wildcard and redirect rules first. Let Cloudflare
+   manage the exact DNS record and TLS certificate. Start with a static directory containing only a
    harmless text file, so `/` and `/versions.json` both return HTTP 404. Leave Git integration off.
    The [Worker configuration](../../cloudflare.config.ts) declares the same domain, disables
    `workers.dev` and preview URLs, and serves directory indexes with trailing slashes.
@@ -49,7 +50,7 @@ These external changes require separate authorization. Coordinate setup before d
    challenge, SPA fallback, HTML injection or content rewriting. Keep the origin under release
    control: it supplies the live index and retained preview. Confirm the
    [asset budgets](../plans/versioned-documentation.md#limits-and-recovery) fit the account.
-4. In GitHub **Settings → Environments**, create `cloudflare-docs`, limit deployments to `main` and
+4. In GitHub **Settings → Environments**, check `cloudflare-docs`, limit deployments to `main` and
    configure required reviewers. Store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as
    environment secrets. Scope the token to the target account for Workers Scripts editing and the
    `staleco.com` zone for the custom domain (zone read and Workers Routes editing). Confirm
@@ -141,7 +142,8 @@ For a manual check, retry or preview:
 For live publication, [Release](../../.github/workflows/release.yml) passes only
 `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` by name to the reusable docs workflow. The
 `deploy` job selects `cloudflare-docs` for both automatic and manual publication. Keep both secrets
-in that environment. Dry runs omit them and cannot verify credential availability.
+in that environment. The withdrawn release failed at deployment. The forwarding change still needs
+an automatic live run to confirm it works. Dry runs omit credentials and cannot verify availability.
 
 `package` uses read-only repository access. For every stable tag it checks the annotated target,
 root and site manifests, and the GitHub Release asset against the archive and inventory digests. The
@@ -164,7 +166,9 @@ propagation. Release and manual docs runs share the existing `github-pages` conc
 ### Retry a pending release
 
 1. Check the Worker deployment result, configured URL, access and caches. A failed live check can
-   mean the new site is already visible. Compare `versions.json` with the release tags.
+   mean the new site is already visible. Compare `versions.json` with the release tags. Keep the
+   published GitHub Release, annotated tag and original archive. Do not repeat npm or Docker
+   delivery to repair a documentation failure.
 2. Start a fresh **Publish Lore docs** dispatch on `main` with the same tag. Keep
    `refresh_preview: false` and run a dry run first. After review, repeat with `dry_run: false`. The
    workflow uses the original release archives and whatever preview is currently live. If an

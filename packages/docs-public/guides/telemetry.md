@@ -1,7 +1,8 @@
 # Control product telemetry
 
-Lore sends product usage events to PostHog by default when it has a valid project token. To opt out
-before your first use, run these commands after installation:
+Lore sends product usage events to PostHog by default when it has a valid project token. An npm
+package can include that token. To opt out before running any Lore command, set
+`export POSTHOG_TELEMETRY=0` in your shell. To save the choice across sessions, run:
 
 ```sh
 lore telemetry disable

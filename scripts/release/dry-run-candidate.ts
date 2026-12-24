@@ -6,6 +6,25 @@ import { isRecord, MAX_METADATA_BYTES, metadataBytes, sha256 } from '../docs/sna
 import { isReleaseTag, newestFirst } from '../docs/snapshots/versions.ts';
 import { syncWorkspaceVersions } from './sync-workspace-versions.ts';
 
+const BASELINE = '0.0.0';
+const FIRST_RELEASE = '0.1.1';
+
+/** npm permanently reserves the withdrawn 0.1.0. Only the baseline needs an explicit version. */
+export function bumpArgument(previous: string, increment: string | undefined): string {
+	if (previous === BASELINE) {
+		if (increment !== 'AUTO') {
+			throw new Error(`Choose AUTO for the first release v${FIRST_RELEASE}.`);
+		}
+		return FIRST_RELEASE;
+	}
+	if (!isReleaseTag(`v${previous}`)) throw new Error('Invalid previous release version.');
+	if (increment === 'AUTO') return '';
+	if (increment === 'PATCH' || increment === 'MINOR' || increment === 'MAJOR') {
+		return `--increment=${increment}`;
+	}
+	throw new Error('Unsupported release increment.');
+}
+
 function candidateTarget(env: NodeJS.ProcessEnv) {
 	const { GITHUB_SHA: commit, RELEASE_TAG: tag } = env;
 	if (!commit || !/^[a-f0-9]{40}$/.test(commit) || /^0+$/.test(commit) || !isReleaseTag(tag)) {
@@ -51,10 +70,13 @@ function candidate(root: string, env: NodeJS.ProcessEnv, mode: 'pin' | 'restore'
 	const previous = mode === 'pin' ? env.PREVIOUS_VERSION : manifest.version;
 	if (
 		!previous ||
-		(previous !== '0.0.0' && !isReleaseTag(`v${previous}`)) ||
+		(previous !== BASELINE && !isReleaseTag(`v${previous}`)) ||
 		newestFirst(`v${version}`, `v${previous}`) >= 0
 	) {
 		throw new Error('Expected a version newer than the previous release.');
+	}
+	if ((previous === BASELINE && version !== FIRST_RELEASE) || version === '0.1.0') {
+		throw new Error(`The first release must be v${FIRST_RELEASE}. Version 0.1.0 was withdrawn.`);
 	}
 	const manifests = [
 		manifest,
@@ -92,6 +114,14 @@ if (import.meta.main) {
 	if (!output) throw new Error('Missing runner output.');
 	const root = process.cwd();
 	switch (process.argv[2]) {
+		case 'bump': {
+			const { version } = readManifest(localPath(join(root, 'package.json')));
+			const argument = bumpArgument(version, process.env.INCREMENT);
+			appendFileSync(output, `previous=${version}\n`);
+			// One quoted argument for both Commitizen invocations, or none for normal AUTO.
+			process.stdout.write(argument);
+			break;
+		}
 		case 'pin':
 			appendFileSync(output, `digest=${pinCandidate(root, process.env)}\n`);
 			break;
@@ -103,6 +133,6 @@ if (import.meta.main) {
 			appendFileSync(output, `digest=${process.env.CANDIDATE_DIGEST}\n`);
 			break;
 		default:
-			throw new Error('Expected pin, restore or npm.');
+			throw new Error('Expected bump, pin, restore or npm.');
 	}
 }

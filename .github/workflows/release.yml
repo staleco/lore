@@ -11,7 +11,7 @@ on:
         type: boolean
         default: true
       increment:
-        description: Version increment — Must match on both runs, even for AUTO.
+        description: Version increment — Use AUTO from 0.0.0 for v0.1.1. Match both runs.
         type: choice
         default: AUTO
         options:
@@ -116,11 +116,11 @@ jobs:
           INCREMENT: ${{ inputs.increment }}
         run: |
           set -euo pipefail
-          node -p '"previous=" + require("./package.json").version' >> "$GITHUB_OUTPUT"
           CZ="$RUNNER_TEMP/cz-venv/bin/cz"
           cz_args=(bump --yes --changelog)
-          if [ "$INCREMENT" != "AUTO" ]; then
-            cz_args+=(--increment "$INCREMENT")
+          bump_arg="$(node scripts/release/dry-run-candidate.ts bump)"
+          if [[ -n "$bump_arg" ]]; then
+            cz_args+=("$bump_arg")
           fi
 
           if [ "$DRY_RUN" = "true" ]; then

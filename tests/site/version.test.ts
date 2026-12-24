@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import rootManifest from '../../package.json' with { type: 'json' };
 import siteManifest from '../../site/package.json' with { type: 'json' };
-import { LORE_VERSION, resolveDocsBuild } from '../../site/src/lib/version.ts';
+import { LORE_VERSION, npmInstallTarget, resolveDocsBuild } from '../../site/src/lib/version.ts';
 
 const versions = { version: '0.1.0', siteVersion: '0.1.0' };
 
 describe('documentation build identity', () => {
+	it('pins npm installs only on release pages, including the first patch snapshot', () => {
+		const input = { version: '0.1.1', siteVersion: '0.1.1' };
+		const release = resolveDocsBuild({ ...input, target: 'v0.1.1' });
+		expect(npmInstallTarget(release)).toBe('@staleco/lore@0.1.1');
+		expect(npmInstallTarget(resolveDocsBuild({ ...input, target: 'next' }))).toBe('@staleco/lore');
+		expect(npmInstallTarget(resolveDocsBuild({ version: '0.0.0', siteVersion: '0.0.0' }))).toBe(
+			'@staleco/lore',
+		);
+	});
+
 	it('keeps CLI examples and the site manifest aligned with the root version', () => {
 		expect(LORE_VERSION).toBe(rootManifest.version);
 		expect(siteManifest.version).toBe(rootManifest.version);

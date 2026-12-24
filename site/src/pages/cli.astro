@@ -58,8 +58,8 @@ const toc = [
 		</div>
 
 		<p class="lead">
-			Lore resolves workspaces explicitly from absolute paths, validates your private developer
-			registry fresh on each invocation, and publishes changes atomically.
+			<a href={withBase('/getting-started/#install-cli', import.meta.env.BASE_URL)}>Choose npm or a checkout</a>.
+			Lore reads your private registry on each invocation and resolves workspaces by absolute path.
 		</p>
 
 		<div class="margin-note" style="margin-left: 0;">
@@ -356,13 +356,13 @@ lore project show project-1`}
 	<section class="doc-section" id="tui">
 		<div class="doc-section-heading">
 			<span class="mono-label text-emerald">04 /</span>
-			<h2>Interactive Charm TUI</h2>
+			<h2>Interactive Charm TUI · Checkout only</h2>
 		</div>
 		<p>
 			Lore includes an optional Go Charm v2 companion (<code>packages/lore-tui</code>, ADR 0014) for
 			full-screen Markdown browsing and guided project onboarding. Browse mode launches Lore’s own
 			stdio MCP server in <code>--read-only</code> mode and never bypasses policy confinement.
-			Non-TUI commands work without Go.
+			With npm, use <code>lore list</code>, <code>lore search</code> and <code>lore read</code>.
 		</p>
 
 		<div class="ref-table">
@@ -411,7 +411,7 @@ pnpm run demos:record -- --site   # Renders captures directly into site/public/d
 			lore restore opencode
 		</div>
 		<p style="margin: 0; font-size: 0.8125rem;">
-			Both preview by default. Append <code>--experimental --apply</code> to install.
+			Checkout only. Both preview by default. Append <code>--experimental --apply</code> to install.
 		</p>
 	</div>
 </DocsLayout>

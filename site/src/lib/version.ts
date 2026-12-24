@@ -36,6 +36,13 @@ export function resolveDocsBuild({ base, target, version, siteVersion }: BuildIn
 	};
 }
 
+/** Pin archived instructions to their release. A preview has no published version of its own. */
+export function npmInstallTarget(build: DocsBuild): string {
+	return build.sourceRef === 'main'
+		? rootManifest.name
+		: `${rootManifest.name}@${build.sourceRef.slice(1)}`;
+}
+
 // CLI and MCP examples report the software version, even in a development build.
 export const LORE_VERSION: string = rootManifest.version;
 export const PNPM_VERSION = rootManifest.packageManager.replace(/^pnpm@/, '');

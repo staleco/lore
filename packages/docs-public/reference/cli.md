@@ -1,22 +1,20 @@
 # Lore CLI
 
-**Implemented (local pre-1.0, macOS only).** Use Node.js 24 and the
-[pinned pnpm](../../../package.json). From the checkout root, run `pnpm lore` followed by the
-command. For direct execution from any directory, use `node /absolute/path/to/lore/src/cli/main.ts`
-or the installed `lore` command instead of `pnpm lore`.
+**Local pre-1.0.** On macOS, use the [installed command](#cli-setup) with Node.js 24. From a Lore
+checkout you can replace `lore` with `pnpm lore` using the [pinned pnpm](../../../package.json).
 
 ```sh
-pnpm lore version
-pnpm lore status
-pnpm lore status --platform opencode
-pnpm lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
+lore version
+lore status
+lore status --platform opencode
+lore doctor --config "$HOME/Code/project-1/documentation/lore.config.json"
 ```
 
 ## Command map
 
 | I want to...                                 | Start with                                                                                                                                                                                       |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Install or remove the CLI                    | [`install:cli` / `uninstall:cli`](#cli-setup)                                                                                                                                                    |
+| Install or remove the CLI                    | [CLI setup](#cli-setup)                                                                                                                                                                          |
 | Check versions, bindings and client evidence | [`version`](#commands), [`status`](#commands), [`doctor`](#commands), [`completion`](#commands)                                                                                                  |
 | Check or change product analytics            | [`telemetry`](#optional-product-analytics)                                                                                                                                                       |
 | Create a policy or project                   | [`init`](#project-initialization), [`policy template`](#policy-commands), [`policy check`](#policy-commands)                                                                                     |
@@ -32,10 +30,58 @@ The sections below define the full flags, exit codes and guarantees.
 
 ## CLI setup
 
-Use the checkout installer for everyday use. The
-[local npm packaging command](../../../docs/plans/npm-distribution.md#2-produce-a-reviewable-tarball)
-targets Intel macOS for testing. The npm package provides `lore` and `lore-mcp`. It omits the TUI
-and OpenCode plugin management. npm owns both executable links in that layout.
+Choose one installation per account. Check `command -v lore` and `command -v lore-mcp` before
+installing. Resolve conflicts with the original installer. Installing Lore doesn't register a
+project or configure an assistant. To opt out of [telemetry](../guides/telemetry.md) before first
+use, run `export POSTHOG_TELEMETRY=0`.
+
+### npm on Intel macOS
+
+Use Node.js 24 and npm. Check `npm view @staleco/lore version` for a published release. If none is
+available, use the [checkout](#source-checkout). For the latest published version:
+
+```sh
+npm install -g @staleco/lore
+command -v lore
+command -v lore-mcp
+lore version
+```
+
+Both commands should resolve under `$(npm prefix -g)/bin`. `lore version` prints `lore` followed by
+the installed version. Use [`lore-mcp`](../guides/local-mcp-server.md#manual-configuration-on-macos)
+for a stdio server. The package needs no clone, pnpm or Go. The TUI and OpenCode plugin management
+require the checkout.
+
+Repeat the install to upgrade, or replace `VERSION` in `npm install -g @staleco/lore@VERSION` with a
+published version. Before downgrading, check [registry compatibility](registry.md). To remove both
+commands, run `npm uninstall -g @staleco/lore` with the same prefix. Your registry, policies and
+Markdown stay in place. Review client launch paths after switching installations.
+
+### Docker
+
+For a release with a GHCR image, use Docker with Linux containers on AMD64 or ARM64. Replace
+`VERSION` with the published version **without** the `v` prefix:
+
+```sh
+docker run --rm --read-only ghcr.io/staleco/lore:VERSION version
+```
+
+The non-root container runs the CLI and prints `lore VERSION`. It doesn't install host commands or
+see your project by default. To check a policy from its owner's directory, mount only the trusted
+project read-only. This example assumes `lore.config.json` points to `./docs`:
+
+```sh
+docker run --rm --read-only --mount "type=bind,src=$PWD,dst=/project,readonly" \
+  ghcr.io/staleco/lore:VERSION policy check --config /project/lore.config.json
+```
+
+Use a newer published tag to upgrade. `--rm` removes the stopped container. To remove the cached
+image, run `docker image rm ghcr.io/staleco/lore:VERSION`.
+
+### Source checkout
+
+Use [Node.js 24.20.0](../../../.node-version) and the [pinned pnpm](../../../package.json). Keep the
+clone in a permanent folder and run `pnpm install --frozen-lockfile` there.
 
 From the trusted checkout root, run `pnpm run install:cli` or `pnpm run uninstall:cli` for a
 read-only preview. Append `--apply` once to make the change. These scripts run without prompts. They
@@ -297,6 +343,9 @@ lore skill progress clear --project project-1 --apply
 
 ## Interactive TUI command
 
+Requires a [source checkout](#source-checkout). For npm installations, use `lore list`,
+`lore search` and `lore read` instead.
+
 Browse a bound project's documentation or onboard/link projects interactively in the terminal using
 the optional Go [Charm TUI companion](../../../docs/decisions/0014-charm-tui-package.md)
 (`Bubble Tea`, `Bubbles`, `Lip Gloss`, `Glamour`, `Huh` and `Log`). Pass `--debug` for sanitized
@@ -335,8 +384,8 @@ unchanged.
 
 ## Client commands
 
-**Experimental:** OpenCode plugin installation requires explicit opt-in. Installation does not
-establish verified client support.
+**Experimental:** manage the plugin from the original [source checkout](#source-checkout).
+Installation requires explicit opt-in and does not establish verified client support.
 
 | Command                                   | Behavior                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------ |

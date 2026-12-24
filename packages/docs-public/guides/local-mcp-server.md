@@ -11,7 +11,7 @@ MCP entirely.
 
 ## 1. Check the two projects first
 
-Use the [macOS setup](../../../README.md#quick-start) and [two-project example](manage-projects.md).
+Use the [macOS setup](../reference/cli.md#cli-setup) and [two-project example](manage-projects.md).
 Both documentation owners have a `docs/hello.md` file. Each has a different first line.
 
 ```sh
@@ -36,8 +36,9 @@ project for its lifetime. `--project` is a CLI selector, not a server option.
 
 ## 2. Choose how the client starts Lore
 
-- **OpenCode V2:** the [experimental read-only plugin](#automatic-selection-in-opencode-v2) supplies
-  the folder automatically. Use this route on its own.
+- **OpenCode V2 (checkout only):** the
+  [experimental read-only plugin](#automatic-selection-in-opencode-v2) supplies the folder
+  automatically. Use this route on its own.
 - **Manual configuration:** supply a fixed workspace in a client launch definition. The
   [example below](#manual-configuration-on-macos) uses separate files for two projects.
 
@@ -59,8 +60,28 @@ from the frontend folder run `opencode`. Check `/mcps` for one connected `lore_â
 
 ### Manual configuration on macOS
 
-**Example for inspection, not a verified installation.** Start from the trusted Lore checkout. Use
-these commands to find the actual Node executable, server script and home folder:
+**npm:** set the client's command to the absolute path from `command -v lore-mcp`. Pass the
+arguments after the command separately. For example, the equivalent shell launch is:
+
+```sh
+lore-mcp --workspace "$HOME/Code/project-1/frontend" --read-only
+```
+
+The client needs Node.js 24 on its `PATH`. The server waits silently for input. Use
+`lore doctor --workspace "$HOME/Code/project-1/frontend"` for a terminal check instead.
+
+**Registration inspection:** a `lore-mcp` launcher can show `unknown` because Lore checks for a
+direct Node launch of its own server. For the two example files below, find the Node executable,
+server script and home folder. With npm, run:
+
+```sh
+node -p 'process.execPath'
+node -p 'require("node:fs").realpathSync(process.argv[1])' "$(command -v lore-mcp)"
+echo "$HOME"
+```
+
+The second result should end in `src/mcp/server.js`. For a **source checkout**, run these commands
+from the Lore root instead:
 
 ```sh
 node -p 'process.execPath'
@@ -219,9 +240,9 @@ Once the selected docs contain more than the sample file, try:
 
 ## Advanced: test the server without a client
 
-The rest of this guide is for testing the protocol directly. Use the pinned
-[Node.js 24 version](../../../.node-version) and a trusted Lore checkout. For automated setup and
-cleanup, follow [local setup](../../../CONTRIBUTING.md#local-setup) and run `pnpm test:integration`.
+The rest of this guide is for testing the protocol directly. With npm, replace
+`node src/mcp/server.ts` with `lore-mcp`. For automated setup and cleanup from a checkout, follow
+[local setup](../../../CONTRIBUTING.md#local-setup) and run `pnpm test:integration`.
 
 ### Prepare a read-only project
 

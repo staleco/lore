@@ -113,6 +113,7 @@ describe('site path and link helpers', () => {
 		const build = resolveDocsBuild({ ...versions, base, target });
 		const html = [
 			'<a href="../reference/cli.md#cli-setup">Setup</a>',
+			'<a href="../reference/cli.md#docker">Docker</a>',
 			'<a href="../../../site/cli.html#tui">TUI</a>',
 			'<a href="../../../package.json#L2">Manifest</a>',
 			'<a href="../../../docs/guides/cloudflare.md#troubleshooting">Publish</a>',
@@ -120,6 +121,7 @@ describe('site path and link helpers', () => {
 		].join('');
 		const result = enhanceDocHtml(html, 'guides/manage-projects.md', published, build);
 		expect(result).toContain(`href="${path}docs/reference/cli/#cli-setup"`);
+		expect(result).toContain(`href="${path}docs/reference/cli/#docker"`);
 		expect(result).toContain(`href="${path}cli/#tui"`);
 		expect(result).toContain(`href="https://github.com/staleco/lore/blob/${ref}/package.json#L2"`);
 		expect(result).toContain(

@@ -8,7 +8,7 @@ const candidate = {
 	GITHUB_REF: 'refs/heads/main',
 	GITHUB_SHA: 'a'.repeat(40),
 	INCREMENT: 'AUTO',
-	RELEASE_TAG: 'v0.1.0',
+	RELEASE_TAG: 'v0.1.1',
 	NPM_REQUESTED: 'true',
 	PUBLISH_NPM: 'bootstrap',
 	NPM_INTEGRITY: `sha512-${Buffer.alloc(64).toString('base64')}`,
@@ -133,7 +133,7 @@ it('shows current settings when npm was enabled only for the live run', () => {
 it.each([
 	{ GITHUB_SHA: 'b'.repeat(40) },
 	{ INCREMENT: 'MINOR' },
-	{ RELEASE_TAG: 'v0.1.1' },
+	{ RELEASE_TAG: 'v0.1.0' },
 	{ NPM_REQUESTED: 'false', PUBLISH_NPM: 'disabled' },
 	{ PUBLISH_NPM: 'publish' },
 	{ NPM_INTEGRITY: `sha512-${Buffer.alloc(64, 1).toString('base64')}` },
