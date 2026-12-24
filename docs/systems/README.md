@@ -8,10 +8,10 @@ supports it. Start with the [workspace example](../what-is-sdr.md#example-resolv
 
 An [Architecture Decision Record](../README.md#decisions) explains why Lore follows a particular
 rule. For example, [ADR 0009](../decisions/0009-workspace-selection.md) requires a workspace to
-resolve to one project within a checkout. An SDR could trace the ancestor lookup, compare ways to
-match registry links and explain how the [workspace tests](../../src/projects/workspace.test.ts)
-check that a nested checkout cannot inherit its parent's project. Latency claims need separate
-measurements.
+resolve to one project within a checkout. [SDR-0001](0001-workspace-resolution.md) traces the
+ancestor lookup, compares ways to match registry links and explains how the
+[workspace tests](../../src/projects/workspace.test.ts) check that a nested checkout cannot inherit
+its parent's project. Latency claims need separate measurements.
 
 ## When to write one
 
@@ -57,4 +57,29 @@ For a replacement design, use a new number. Once implemented, mark the previous 
 
 ## System index
 
-No records yet. Group records by topic for navigation and keep their original numbers.
+### Project onboarding
+
+| Number | Operation                                                          | Status      |
+| ------ | ------------------------------------------------------------------ | ----------- |
+| 0001   | [Resolve a workspace to one project](0001-workspace-resolution.md) | Implemented |
+| 0002   | [Publish a registry update](0002-registry-persistence.md)          | Implemented |
+
+### Document operations
+
+| Number | Operation                                                           | Status      |
+| ------ | ------------------------------------------------------------------- | ----------- |
+| 0003   | [Search Markdown with an exact file count](0003-document-search.md) | Implemented |
+| 0004   | [Audit links, anchors and decisions](0004-document-audit.md)        | Implemented |
+| 0005   | [Publish a Markdown change](0005-document-mutations.md)             | Implemented |
+
+### Client transport
+
+| Number | Operation                                                     | Status      |
+| ------ | ------------------------------------------------------------- | ----------- |
+| 0006   | [Process an MCP tool request](0006-mcp-request-processing.md) | Implemented |
+
+### Release and publication
+
+| Number | Operation                                                                    | Status   |
+| ------ | ---------------------------------------------------------------------------- | -------- |
+| 0007   | [Publish a versioned documentation site](0007-versioned-docs-publication.md) | Proposed |
