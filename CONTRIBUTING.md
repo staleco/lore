@@ -102,9 +102,10 @@ Releases are triggered manually via **Actions → Release → Run workflow**
 ([`.github/workflows/release.yml`](.github/workflows/release.yml), defaulting to `dry_run: true`,
 which can run on any branch). Every dry run checks the assembled Worker assets, builds and
 smoke-tests the candidate Docker image on AMD64 and ARM64, and verifies the bumped npm package on
-Intel macOS. For a real release, copy the
-[dry-run confirmation code](docs/guides/github-workflows.md#cut-a-release) from a successful `main`
-run. Start a fresh dispatch with the same revision, increment and **Publish npm package** checkbox.
+Intel macOS. On `main`, follow **Settings for your release** in the successful dry-run summary.
+Start a fresh run at the same commit, uncheck **Dry run** and copy the
+[confirmation code](docs/guides/github-workflows.md#cut-a-release). Match **Version increment** and
+**Publish npm package** exactly. You can decide whether to publish Docker at release time.
 
 For approved GHCR distribution, enable `publish_docker` on a real release or dispatch
 [Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact

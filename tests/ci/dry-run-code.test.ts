@@ -38,6 +38,11 @@ it('reports both platforms and the same usable code in the summary, log and noti
 	reportDryRun(env, log);
 	const code = dryRunCode(candidate);
 	const markdown = summary();
+	expect(markdown).toContain('`main`');
+	expect(markdown).toMatch(/Dry run .*\bOFF\b/);
+	expect(markdown).toMatch(/Version increment .*\bAUTO\b/);
+	expect(markdown).toMatch(/Publish npm package .*\bON\b/);
+	expect(markdown).toMatch(/Publish Docker image .*Optional/);
 	expect(markdown).toContain('Intel macOS');
 	expect(markdown).toContain(candidate.NPM_INTEGRITY);
 	expect(markdown).toContain(candidate.PUBLISH_NPM);
@@ -51,21 +56,30 @@ it('reports both platforms and the same usable code in the summary, log and noti
 });
 
 it.each([
-	{ requested: 'true', method: 'publish', detail: 'OIDC' },
-	{ requested: 'false', method: 'disabled', detail: 'Disabled' },
-])('reports $method without asking for a staging token', ({ requested, method, detail }) => {
-	const { env, log, summary } = reporting();
-	reportDryRun({ ...env, NPM_REQUESTED: requested, PUBLISH_NPM: method }, log);
-	expect(summary()).toContain(detail);
-	expect(summary()).toContain(env.NPM_INTEGRITY);
-	expect(summary()).not.toContain('NPM_BOOTSTRAP_TOKEN');
-});
+	{ requested: 'true', method: 'publish', setting: 'ON', detail: 'OIDC' },
+	{ requested: 'false', method: 'disabled', setting: 'OFF', detail: 'Disabled' },
+])(
+	'reports $method without asking for a staging token',
+	({ requested, method, setting, detail }) => {
+		const { env, log, summary } = reporting();
+		reportDryRun(
+			{ ...env, INCREMENT: 'MINOR', NPM_REQUESTED: requested, PUBLISH_NPM: method },
+			log,
+		);
+		expect(summary()).toMatch(/Version increment .*\bMINOR\b/);
+		expect(summary()).toMatch(new RegExp(`Publish npm package .*\\b${setting}\\b`));
+		expect(summary()).toContain(detail);
+		expect(summary()).toContain(env.NPM_INTEGRITY);
+		expect(summary()).not.toContain('NPM_BOOTSTRAP_TOKEN');
+	},
+);
 
 it('summarizes a verified topic branch without issuing a code or notice', () => {
 	const { env, log, summary } = reporting();
 	reportDryRun({ ...env, GITHUB_REF: 'refs/heads/topic' }, log);
 	expect(summary()).toContain('linux/arm64');
 	expect(summary()).toContain('`main`');
+	expect(summary()).not.toContain('Settings for your release');
 	expect(summary()).not.toMatch(/\b[a-f0-9]{16}\b/);
 	expect(log).not.toHaveBeenCalled();
 });
@@ -93,12 +107,27 @@ it('reports nothing for invalid dispatches or missing or mismatched checks', () 
 	expect(log).not.toHaveBeenCalled();
 });
 
-it('accepts a code copied into a fresh dispatch for the same candidate', () => {
-	const code = dryRunCode({ ...candidate, GITHUB_RUN_ID: '100' });
+it('accepts the same candidate when Docker publication is selected only on release', () => {
+	const code = dryRunCode({ ...candidate, GITHUB_RUN_ID: '100', PUBLISH_DOCKER: 'false' });
 	expect(code).toMatch(/^[a-f0-9]{16}$/);
 	expect(() =>
-		verifyDryRunCode({ ...candidate, GITHUB_RUN_ID: '101', DRY_RUN_CODE: code }),
+		verifyDryRunCode({
+			...candidate,
+			GITHUB_RUN_ID: '101',
+			PUBLISH_DOCKER: 'true',
+			DRY_RUN_CODE: code,
+		}),
 	).not.toThrow();
+});
+
+it('shows current settings when npm was enabled only for the live run', () => {
+	const code = dryRunCode({ ...candidate, NPM_REQUESTED: 'false', PUBLISH_NPM: 'disabled' });
+	const verify = () => verifyDryRunCode({ ...candidate, DRY_RUN_CODE: code });
+	expect(verify).toThrow(
+		/Version increment: AUTO\s+Publish npm package: ON\s+npm method: bootstrap/,
+	);
+	expect(verify).not.toThrow(code);
+	expect(verify).not.toThrow(dryRunCode(candidate));
 });
 
 it.each([
@@ -116,9 +145,16 @@ it.each([
 });
 
 it('rejects missing or incorrect confirmation without disclosing the expected code', () => {
-	for (const DRY_RUN_CODE of [undefined, '', 'not-a-code', candidate.GITHUB_SHA]) {
+	for (const DRY_RUN_CODE of [
+		undefined,
+		'',
+		'not-a-code',
+		candidate.GITHUB_SHA,
+		'bad\n::notice::untrusted',
+	]) {
 		const verify = () => verifyDryRunCode({ ...candidate, DRY_RUN_CODE });
 		expect(verify).toThrow('dry_run_code');
+		if (DRY_RUN_CODE) expect(verify).not.toThrow(DRY_RUN_CODE);
 		expect(verify).not.toThrow(dryRunCode(candidate));
 	}
 });

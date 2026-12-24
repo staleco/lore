@@ -13,7 +13,7 @@ function releaseEvidence(env: NodeJS.ProcessEnv) {
 }
 
 /** Match the dispatch revision, not the new commit created only during a real release. */
-export function dryRunCode(env: NodeJS.ProcessEnv): string {
+function confirmation(env: NodeJS.ProcessEnv) {
 	const { GITHUB_REF: ref, GITHUB_SHA: sha, INCREMENT: increment, RELEASE_TAG: tag } = env;
 	if (ref !== 'refs/heads/main' || !sha || !/^[a-f0-9]{40}$/.test(sha)) {
 		throw new Error('Dry-run confirmation requires a main revision.');
@@ -28,15 +28,29 @@ export function dryRunCode(env: NodeJS.ProcessEnv): string {
 	// A short, reproducible confirmation for the operator, not proof of an Actions run.
 	const { mode, integrity } = releaseEvidence(env);
 	const evidence = JSON.stringify([sha, increment, tag, mode, integrity]);
-	return sha256(Buffer.from(evidence)).slice(0, 16);
+	const code = sha256(Buffer.from(evidence)).slice(0, 16);
+	return { code, increment, tag, mode, integrity, npm: mode === 'disabled' ? 'OFF' : 'ON' };
+}
+
+export function dryRunCode(env: NodeJS.ProcessEnv): string {
+	return confirmation(env).code;
 }
 
 export function verifyDryRunCode(env: NodeJS.ProcessEnv): void {
-	if (env.DRY_RUN_CODE !== dryRunCode(env)) {
-		throw new Error(
-			'Invalid dry_run_code. Repeat the main dry run with the same increment and npm checkbox. Review the detected npm method.',
-		);
-	}
+	const { code, increment, tag, mode, npm } = confirmation(env);
+	if (env.DRY_RUN_CODE === code) return;
+	throw new Error(
+		[
+			'Release confirmation failed (dry_run_code).',
+			`Current settings on main for ${tag}:`,
+			`  Version increment: ${increment}`,
+			`  Publish npm package: ${npm}`,
+			`  npm method: ${mode}`,
+			'Compare these settings with the successful dry-run summary. Docker is optional.',
+			'If they match, check the copied code, main commit and npm package integrity.',
+			'Run a new dry run on main if the settings, commit or package changed.',
+		].join('\n'),
+	);
 }
 
 /** Missing or skipped builds must not produce a success report, even if the caller succeeded. */
@@ -59,16 +73,45 @@ const NPM_SUMMARY = {
 		'Enabled (`publish`). Existing package eligible for a newer version. Requires npm trusted publishing via GitHub OIDC.',
 };
 
+function releaseInstructions({ code, increment, npm, mode }: ReturnType<typeof confirmation>) {
+	return [
+		'### Settings for your release',
+		'',
+		'Start a new **Release** run on `main` at the same commit.',
+		'',
+		'| Setting | Select |',
+		'| --- | --- |',
+		'| Dry run | **OFF** |',
+		`| Version increment | \`${increment}\` (must match) |`,
+		`| Publish npm package | **${npm}** (must match) — method: \`${mode}\` |`,
+		'| Publish Docker image | Optional — choose when releasing |',
+		'',
+		'If you change the increment or npm checkbox, run a new dry run first.',
+		'',
+		'### Dry-run confirmation code',
+		'',
+		'```text',
+		code,
+		'```',
+	];
+}
+
 /** Report the same verified candidate on every branch, with a copyable code only on main. */
 export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void): void {
-	const { GITHUB_STEP_SUMMARY: summary, INCREMENT: increment } = env;
+	const { GITHUB_STEP_SUMMARY: summary } = env;
 	if (!summary) throw new Error('Missing dry-run job summary.');
 	const { commit, version } = dryRunTarget(env);
 	requireMatchingChecks(env);
-	const { mode, integrity } = releaseEvidence(env);
-	const code = env.GITHUB_REF === 'refs/heads/main' ? dryRunCode(env) : undefined;
+	const release = env.GITHUB_REF === 'refs/heads/main' ? confirmation(env) : undefined;
+	const { mode, integrity } = release ?? releaseEvidence(env);
 	const checks = [
-		`## Release dry run — v${version}`,
+		`## Dry run successful — v${version}`,
+		'',
+		...(release
+			? releaseInstructions(release)
+			: ['Run the dry run on `main` to receive a confirmation code.']),
+		'',
+		'### Verified checks',
 		'',
 		`- ✓ Release candidate at \`${commit}\``,
 		'- ✓ Cloudflare docs verification',
@@ -81,19 +124,9 @@ export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void
 		'Review the changelog in **Verify release candidate → Prepare bumped candidate in the runner**.',
 		'',
 	];
-	if (code) {
-		checks.push(
-			`### Dry-run confirmation code for main (${increment})`,
-			'',
-			'```text',
-			code,
-			'```',
-		);
-	} else {
-		checks.push('Run the dry run on `main` to receive a confirmation code.');
-	}
 	appendFileSync(summary, `${checks.join('\n')}\n`);
-	if (code) {
+	if (release) {
+		const { code, increment } = release;
 		log(`dry_run_code=${code}`);
 		log(`::notice title=Dry-run confirmation code::v${version} on main (${increment}): ${code}`);
 	}

@@ -163,18 +163,28 @@ Release runs its own checks and explicitly calls the selected publication workfl
    [Cloudflare origin](cloudflare.md#prerequisites-and-repository-setup) before the first dry run.
 2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main` and keep **Dry
    run** checked. Choose **Version increment** (`AUTO` infers the bump from Conventional Commits).
-   Check [Publish npm package](#publish-the-npm-package) if you want npm delivery. Leave **Dry-run
-   confirmation code** blank. All checks run even when Docker and npm publication are disabled.
-   Review the changelog in **Verify release candidate → Prepare bumped candidate in the runner**.
-   After all checks pass, copy the 16-character code from the run summary or the **Dry-run
-   confirmation code** notice. You can also find `dry_run_code=` in the **Confirm verified dry run**
-   job log. Only `main` produces a code.
+   Check [Publish npm package](#publish-the-npm-package) now if you want npm delivery. Leave
+   **Dry-run confirmation code** blank. Both Docker platforms and the npm package are tested
+   regardless of the publication checkboxes. Review the changelog in **Verify release candidate →
+   Prepare bumped candidate in the runner**. After all checks pass, review **Settings for your
+   release** in the summary and copy the 16-character code below it. The **Dry-run confirmation
+   code** notice and `dry_run_code=` in the **Confirm verified dry run** job log show the same code.
+   Only `main` produces a code.
 3. **Publish from `main`:** Complete the
-   [Cloudflare prerequisites](cloudflare.md#prerequisites-and-repository-setup). Start a fresh run,
-   uncheck **Dry run**, use the same increment and **Publish npm package** setting and paste the
-   code into **Dry-run confirmation code**. Check **Publish Docker image** if you also want to
-   publish the image. This option is ignored on dry runs. Repeat the dry run if the revision,
-   increment, proposed version, npm checkbox, detected method or tarball changes.
+   [Cloudflare prerequisites](cloudflare.md#prerequisites-and-repository-setup). Start a fresh
+   **Release** run at the same commit using these settings:
+
+| Field                     | Release setting                                                                        |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| Dry run                   | Uncheck to publish.                                                                    |
+| Version increment         | Match the dry run. Keep `AUTO` if you used `AUTO`, even if it selected a minor bump.   |
+| Publish npm package       | Match the dry run. To switch from off to on, first run a new dry run with npm checked. |
+| Publish Docker image      | Check to publish to GHCR. This choice can change without a new code.                   |
+| Dry-run confirmation code | Paste the code from step 2.                                                            |
+
+If confirmation fails, compare the current settings in the error with the successful `main` summary.
+Check that you copied the full code. Repeat the dry run if the commit, increment, proposed version,
+npm checkbox, detected method or package integrity changed.
 
 The run name shows the request, for example `Release · MINOR · main · npm on`. Review the detected
 method in **Confirm verified dry run**. The code catches accidental changes between dispatches. It

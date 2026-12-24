@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Dry run — Verify release, docs, both Docker builds and npm without publishing
+        description: Dry run — Check to verify without publishing. Uncheck to release with a code.
         type: boolean
         default: true
       increment:
-        description: Version increment
+        description: Version increment — Must match on both runs, even for AUTO.
         type: choice
         default: AUTO
         options:
@@ -19,18 +19,18 @@ on:
           - PATCH
           - MINOR
           - MAJOR
+      publish_npm:
+        description: Publish npm package — Must match on both runs. Changing this requires a new dry run. First version stages automatically for 2FA approval.
+        type: boolean
+        default: false
+      publish_docker:
+        description: Publish Docker image — Optional GHCR push at release. Dry runs test both platforms either way.
+        type: boolean
+        default: false
       dry_run_code:
-        description: Dry-run confirmation code — Leave blank for dry runs
+        description: Dry-run confirmation code — Blank for dry runs. To release, paste the 16-character code from the main dry run.
         type: string
         default: ''
-      publish_docker:
-        description: Publish Docker image — Only applies to real releases
-        type: boolean
-        default: false
-      publish_npm:
-        description: Publish npm package — Check for both runs. The first version requires approval on npm with 2FA.
-        type: boolean
-        default: false
 
 permissions: {}
 
@@ -84,7 +84,7 @@ jobs:
             [[ "$DRY_RUN" == false && "$REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] ||
               { echo "Release requires a fresh dispatch from main." >&2; exit 1; }
             [[ -n "$DRY_RUN_CODE" ]] ||
-              { echo "Run Release with dry_run enabled on main first, then paste its dry_run_code." >&2; exit 1; }
+              { echo "Paste the confirmation code from a successful main dry run with the same version increment and Publish npm package setting." >&2; exit 1; }
           fi
 
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
