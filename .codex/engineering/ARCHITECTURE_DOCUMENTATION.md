@@ -11,6 +11,10 @@ product design in Lore's own `docs/`.
   boundaries. Trace a representative operation from caller to result, including failure behavior.
 - **Decision:** describe the constraint, alternatives, choice and consequences. Follow Lore's
   numbering and status rules. Preserve accepted rationale when a later decision supersedes it.
+- **System Design Record:** use an [SDR](../../docs/what-is-sdr.md) when a reviewer needs to compare
+  designs for one workload or understand failure modes beyond what the ADR and tests explain. Follow
+  the [system index and conventions](../../docs/systems/README.md). Link the governing ADR and
+  distinguish measured performance from derived bounds.
 - **Plan:** identify the sequence, affected files, dependencies, risks and evidence required for
   each milestone. Link decisions rather than restating them as new requirements.
 

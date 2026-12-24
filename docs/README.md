@@ -62,6 +62,14 @@ Start as `proposed`. A maintainer can accept or reject the proposal. For a later
 new decision, mark the prior record `superseded` and link both directions. Preserve the original
 rationale and never reuse a number.
 
+## System Design Records
+
+A [System Design Record (SDR)](what-is-sdr.md) explains how one operation works, what it costs and
+which evidence supports the design. Browse the [system index](systems/README.md#system-index) or
+follow the [recording conventions](systems/README.md#record-a-design) with the
+[SDR template](systems/0000-template.md). SDRs use their own four-digit sequence in `systems/`.
+`next_adr_number` applies only to `decisions/`.
+
 ## Engineering
 
 - [Engineering standards](engineering/standards.md)
@@ -88,7 +96,8 @@ rationale and never reuse a number.
 
 - Put user-facing setup, contracts and architecture in `packages/docs-public/`. Link new pages from
   the [public index](../packages/docs-public/README.md). Preview them with `pnpm run docs:dev`.
-- Put decisions, engineering practice, contributor guides and plans under `docs/`. Link them here.
+- Put decisions, system designs, engineering practice, contributor guides and plans under `docs/`.
+  Link SDRs from the system index and other developer material here.
 - Each policy binds one root. Use `lore.config.json` for `docs/` and
   [lore.public.config.json](../lore.public.config.json) for `packages/docs-public/`. Existing
   registrations using `lore.config.json` now see developer docs only. Restart bound sessions to pick

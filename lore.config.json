@@ -22,12 +22,14 @@
 		"engineering": "Engineering standards, testing and performance.",
 		"guides": "Contributor workflows, publication and verification.",
 		"plans": "Roadmap, delivery plans and acceptance evidence.",
-		"root": "Developer documentation index and maintenance checklists."
+		"systems": "System design records, workload trade-offs and supporting evidence.",
+		"root": "Developer documentation index, SDR explainer and maintenance checklists."
 	},
 	"conventions": [
 		"Use relative Markdown links and synthetic examples.",
 		"Distinguish implemented behavior from proposals and verification targets.",
 		"Keep developer material in docs/ and user documentation in packages/docs-public/.",
-		"Keep four-digit ADRs in decisions/ and link them from README.md."
+		"Keep four-digit ADRs in decisions/ and link them from README.md.",
+		"Number SDRs independently as systems/NNNN-short-system-name.md and link them from systems/README.md."
 	]
 }
