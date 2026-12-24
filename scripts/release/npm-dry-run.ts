@@ -11,9 +11,16 @@ import {
 	releaseProjectToken,
 } from './npmPackage.ts';
 
+/** The Release checkbox is distinct from the method confirmed for a tag dispatch. */
+export function npmRequested(value: string | undefined): boolean {
+	if (value !== 'true' && value !== 'false')
+		throw new Error('Expected a Boolean publish_npm input.');
+	return value === 'true';
+}
+
 export function npmMode(value: string | undefined) {
 	if (value === 'disabled' || value === 'bootstrap' || value === 'publish') return value;
-	throw new Error('Choose disabled, bootstrap or publish for npm.');
+	throw new Error('Missing or invalid resolved npm method.');
 }
 
 export function npmEvidence(env: NodeJS.ProcessEnv) {

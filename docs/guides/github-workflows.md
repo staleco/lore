@@ -136,7 +136,7 @@ Release runs its own checks and explicitly calls the selected publication workfl
   dispatch SHA, previous version and bumped manifests for the docs, Docker and npm runners.
 - [`scripts/release/dry-run-code.ts`](../../scripts/release/dry-run-code.ts): Requires matching
   verification results before showing the code. Matches the release to the `main` commit, increment,
-  proposed version, npm selection and tarball integrity from the dry run.
+  proposed version, resolved npm method and tarball integrity from the dry run.
 - [`scripts/release/handoff.ts`](../../scripts/release/handoff.ts): Checks the release artifact
   against the digest passed separately by the verification job.
 - [`scripts/release/npm-dry-run.ts`](../../scripts/release/npm-dry-run.ts) and
@@ -163,22 +163,23 @@ Release runs its own checks and explicitly calls the selected publication workfl
    [Cloudflare origin](cloudflare.md#prerequisites-and-repository-setup) before the first dry run.
 2. **Dry run on `main`:** Open **Actions → Release → Run workflow**, select `main` and keep **Dry
    run** checked. Choose **Version increment** (`AUTO` infers the bump from Conventional Commits).
-   Choose the intended [npm mode](#publish-the-npm-package). Leave **Dry-run confirmation code**
-   blank. All checks run even when Docker and npm publication are disabled. Review the changelog in
-   **Verify release candidate → Prepare bumped candidate in the runner**. After all checks pass,
-   copy the 16-character code from the run summary or the **Dry-run confirmation code** notice. You
-   can also find `dry_run_code=` in the **Confirm verified dry run** job log. Only `main` produces a
-   code.
+   Check [Publish npm package](#publish-the-npm-package) if you want npm delivery. Leave **Dry-run
+   confirmation code** blank. All checks run even when Docker and npm publication are disabled.
+   Review the changelog in **Verify release candidate → Prepare bumped candidate in the runner**.
+   After all checks pass, copy the 16-character code from the run summary or the **Dry-run
+   confirmation code** notice. You can also find `dry_run_code=` in the **Confirm verified dry run**
+   job log. Only `main` produces a code.
 3. **Publish from `main`:** Complete the
    [Cloudflare prerequisites](cloudflare.md#prerequisites-and-repository-setup). Start a fresh run,
-   uncheck **Dry run**, choose the same increment and npm mode and paste the code into **Dry-run
-   confirmation code**. Check **Publish Docker image** if you also want to publish the image. This
-   option is ignored on dry runs. Repeat the dry run if the revision, increment, proposed version,
-   npm mode or tarball changes.
+   uncheck **Dry run**, use the same increment and **Publish npm package** setting and paste the
+   code into **Dry-run confirmation code**. Check **Publish Docker image** if you also want to
+   publish the image. This option is ignored on dry runs. Repeat the dry run if the revision,
+   increment, proposed version, npm checkbox, detected method or tarball changes.
 
-The run name includes the npm mode, for example `Release · MINOR · main · npm bootstrap`. The code
-catches accidental changes between dispatches. It is reproducible and does not prove that a previous
-run succeeded. Review the successful run before publishing.
+The run name shows the request, for example `Release · MINOR · main · npm on`. Review the detected
+method in **Confirm verified dry run**. The code catches accidental changes between dispatches. It
+is reproducible and does not prove that a previous run succeeded. Review the successful run before
+publishing.
 
 ### Read the release workflow graph
 
@@ -193,7 +194,8 @@ checks the manifests against the digest from verification. No published tag is n
   `linux/arm64`. Both images must pass the [container checks](#publish-a-docker-image) with the
   proposed CLI version.
 - **Verify npm candidate on Intel macOS** runs a frozen install and `pnpm check`, restores the
-  bumped manifests, checks the public registry and runs the
+  bumped manifests, checks the public registry on every dry run and whenever npm delivery is
+  requested, and runs the
   [native installation checks](../plans/npm-distribution.md#3-verify-the-installed-artifact).
 - **Confirm verified dry run** checks that all builds verified the same candidate. It lists the
   proposed version, commit and checks in one summary. Release dry runs skip Docker's per-build
@@ -253,17 +255,26 @@ ten pages of 100 entries, the workflow stops before publishing. See
 
 ### Publish the npm package
 
-Start in **Actions → Release**. Choose the same `publish_npm` option for the dry run and the fresh
-live run. Release builds `@staleco/lore` for Intel macOS. You do not need a local tarball.
+In **Actions → Release**, check **Publish npm package** for both the dry run and the fresh live run.
+Release builds `@staleco/lore` for Intel macOS and detects the delivery method. You do not need a
+local tarball. Automation invoking `release.yml` must now send a Boolean `publish_npm` instead of
+`disabled`, `bootstrap` or `publish`.
 
-| Mode                 | After the GitHub Release succeeds                         |
-| -------------------- | --------------------------------------------------------- |
-| `disabled` (default) | No npm staging or publication                             |
-| `bootstrap`          | Stage the first package for maintainer approval on npm    |
-| `publish`            | Publish a newer version through OIDC and verify it on npm |
+| Publish npm package                | Detected method | After the GitHub Release succeeds                    |
+| ---------------------------------- | --------------- | ---------------------------------------------------- |
+| Unchecked (default)                | `disabled`      | Skip npm delivery                                    |
+| Checked, registry returns HTTP 404 | `bootstrap`     | Stage the first version for approval on npm with 2FA |
+| Checked, newer version eligible    | `publish`       | Publish through OIDC and verify the public version   |
 
-The dry run checks the public registry without credentials. A missing package permits `bootstrap`,
-never `publish`. Registry errors stop the check. No mode automatically switches to another.
+Every dry run checks the public registry without credentials and tests the package. It cannot verify
+write access. A pending first stage, duplicate version, unsafe version ordering or registry error
+stops the check. If the summary unexpectedly reports `bootstrap` for a published package, check the
+registry before continuing.
+
+The live run resolves the method again when npm delivery is requested. A different method
+invalidates the code before Release pushes the tag. Review the registry and start a fresh dry run.
+After tagging, delivery and retries must use the confirmed method. If it is no longer eligible,
+follow [delivery recovery](#verify-or-recover-a-delivery).
 
 To include a destination for [opt-out analytics](../decisions/0028-product-telemetry.md), set the
 Actions repository variable `POSTHOG_PROJECT_TOKEN` to the US project's public `phc_` token before
@@ -283,11 +294,13 @@ integrity, so run a fresh dry run before releasing.
    allow release tags (`v*`) in the `npm` environment's deployment rules. The environment filter
    alone does not protect a tag. A solo maintainer can leave required reviewers and self-review
    prevention disabled.
-2. For a new package, [run Release](#cut-a-release) with `bootstrap` and **Dry run** checked. Before
-   the authorized live run, create a short-lived granular npm token with package read/write access
-   limited to the `@staleco` scope and **Bypass 2FA** off. Store it only as the GitHub `npm`
-   environment secret `NPM_BOOTSTRAP_TOKEN`. Only the staging step uses it.
-3. Use `bootstrap` and the confirmation code in a fresh live Release run. The
+2. For a new package, [run Release](#cut-a-release) with **Publish npm package** and **Dry run**
+   checked. Confirm the summary says `bootstrap`. Before the authorized live run, create a
+   short-lived granular npm token with package read/write access limited to the `@staleco` scope and
+   **Bypass 2FA** off. Store it only as the GitHub `npm` environment secret `NPM_BOOTSTRAP_TOKEN`.
+   Only the staging step uses it.
+3. Start a fresh Release run with **Publish npm package** checked, **Dry run** unchecked and the
+   confirmation code from step 2. The
    [npm staging operation](https://docs.npmjs.com/cli/v11/commands/npm-stage/) creates a public
    `0.0.0-stage` placeholder. Success means the real version is **pending approval**. In npm's
    **Staged Packages**, review the package, version, contents and digest against the Release
@@ -296,8 +309,9 @@ integrity, so run a fresh dry run before releasing.
 4. When ready for the next release, configure an
    [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions: owner
    `staleco`, repository `lore`, workflow `publish-npm.yml`, environment `npm`. Allow direct
-   `npm publish`. Complete the first trusted publish within two days of configuration. Use `publish`
-   for both Release runs. No npm token is needed for that mode.
+   `npm publish`. Complete the first trusted publish within two days of configuration. Check
+   **Publish npm package** for both runs and confirm the dry run reports `publish`. This method
+   needs no npm token.
 
 #### Verify or recover a delivery
 

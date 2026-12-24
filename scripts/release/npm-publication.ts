@@ -11,7 +11,7 @@ import {
 import { isRecord } from '../docs/snapshots/manifest.ts';
 import { documentationBase } from '../docs/snapshots/provenance.ts';
 import { isReleaseTag, newestFirst } from '../docs/snapshots/versions.ts';
-import { npmArtifact, npmEvidence, npmHandoff, npmMode } from './npm-dry-run.ts';
+import { npmArtifact, npmEvidence, npmHandoff, type npmMode, npmRequested } from './npm-dry-run.ts';
 import { packageManifest } from './npmPackage.ts';
 
 const REGISTRY = 'https://registry.npmjs.org/@staleco%2flore';
@@ -137,6 +137,7 @@ export function eligible(tag: string, mode: Mode, metadata: unknown) {
 		throw new Error('Invalid npm latest tag.');
 	}
 	for (const key of keys) {
+		if (!isRecord(versions[key])) throw new Error('Invalid npm version entry.');
 		if (key === PLACEHOLDER) continue;
 		if (key === tag.slice(1)) throw new Error('This npm version already exists.');
 		if (!isReleaseTag(`v${key}`) || newestFirst(`v${key}`, tag) < 0) {
@@ -190,12 +191,34 @@ async function report(target: NpmTarget) {
 	appendFileSync(file, `${summary.join('\n')}\n`);
 }
 
+/** Resolve only during Release. Tag delivery must recheck the confirmed method, never switch it. */
+export async function resolveNpmMode(
+	env: NodeJS.ProcessEnv,
+	request: typeof fetch,
+	localVersion = version,
+): Promise<Mode> {
+	const requested = npmRequested(env.NPM_REQUESTED);
+	const { RELEASE_TAG: tag, DRY_RUN: dryRun } = env;
+	if (dryRun !== 'true' && dryRun !== 'false') throw new Error('Expected a Boolean dry_run input.');
+	if (!isReleaseTag(tag) || tag !== `v${localVersion}`) {
+		throw new Error('Mismatched npm candidate version.');
+	}
+	if (requested) checkRepository(env);
+	// Every dry run checks the registry, even when the live run will skip delivery.
+	if (!requested && dryRun === 'false') return 'disabled';
+	const metadata = await registryMetadata(request);
+	let mode: Mode = 'disabled';
+	if (requested) mode = metadata === undefined ? 'bootstrap' : 'publish';
+	eligible(tag, mode, metadata);
+	return mode;
+}
+
 async function preflight(env: NodeJS.ProcessEnv) {
-	const mode = npmMode(env.PUBLISH_NPM);
-	if (mode !== 'disabled') checkRepository(env);
-	if (env.RELEASE_TAG !== `v${version}`) throw new Error('Mismatched npm candidate version.');
-	const registered = eligible(env.RELEASE_TAG, mode, await registryMetadata());
-	process.stdout.write(registered ? 'New npm version eligible.\n' : 'No public package found.\n');
+	const output = env.GITHUB_OUTPUT;
+	if (!output) throw new Error('Missing npm preflight output.');
+	const mode = await resolveNpmMode(env, fetch);
+	appendFileSync(output, `mode=${mode}\n`);
+	process.stdout.write(`Resolved npm method: ${mode}.\n`);
 }
 
 async function main() {

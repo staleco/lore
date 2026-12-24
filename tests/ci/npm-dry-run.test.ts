@@ -32,6 +32,10 @@ it('cannot select a bootstrap artifact for publication, another commit or other 
 	expect(() => npmArtifact({ ...env, RELEASE_TAG: 'v0.0.0' })).toThrow();
 });
 
+it.each(['true', 'false', undefined])('refuses an unresolved artifact method: %s', (value) => {
+	expect(() => npmArtifact({ ...env, PUBLISH_NPM: value })).toThrow('method');
+});
+
 it('exports only the original bytes and version after smoke verification', () => {
 	const { home } = syntheticRegistry();
 	const filename = packageFilename(root.version);

@@ -104,7 +104,7 @@ which can run on any branch). Every dry run checks the assembled Worker assets, 
 smoke-tests the candidate Docker image on AMD64 and ARM64, and verifies the bumped npm package on
 Intel macOS. For a real release, copy the
 [dry-run confirmation code](docs/guides/github-workflows.md#cut-a-release) from a successful `main`
-run. Start a fresh dispatch with the same revision, increment and npm selection.
+run. Start a fresh dispatch with the same revision, increment and **Publish npm package** checkbox.
 
 For approved GHCR distribution, enable `publish_docker` on a real release or dispatch
 [Publish Docker image](.github/workflows/publish-docker.yml) separately on `main` with the exact
@@ -113,8 +113,9 @@ published tag. Both paths test the release commit on AMD64 and ARM64 before push
 [versioning and distribution](docs/decisions/0007-releases.md) and
 [container distribution](docs/decisions/0013-container-distribution.md).
 
-For npm, choose `publish_npm` in **Release**: `disabled` (default), `bootstrap` to stage the first
-version for npm approval, or `publish` for trusted publishing. Release triggers
+For npm, check **Publish npm package** in both runs. It defaults to off. Review the detected method
+in the dry-run summary: `bootstrap` stages the first version for approval on npm with 2FA; `publish`
+uses trusted publishing for an existing package. Release triggers
 [Publish npm package](.github/workflows/publish-npm.yml) from the new tag with the exact tested
 tarball. Follow the [npm publication guide](docs/guides/github-workflows.md#publish-the-npm-package)
 for setup, approval and recovery.

@@ -9,6 +9,7 @@ const candidate = {
 	GITHUB_SHA: 'a'.repeat(40),
 	INCREMENT: 'AUTO',
 	RELEASE_TAG: 'v0.1.0',
+	NPM_REQUESTED: 'true',
 	PUBLISH_NPM: 'bootstrap',
 	NPM_INTEGRITY: `sha512-${Buffer.alloc(64).toString('base64')}`,
 };
@@ -40,11 +41,24 @@ it('reports both platforms and the same usable code in the summary, log and noti
 	expect(markdown).toContain('Intel macOS');
 	expect(markdown).toContain(candidate.NPM_INTEGRITY);
 	expect(markdown).toContain(candidate.PUBLISH_NPM);
+	expect(markdown).toContain('NPM_BOOTSTRAP_TOKEN');
+	expect(markdown).toContain('2FA');
 	for (const label of [candidate.RELEASE_TAG, 'Cloudflare', 'linux/amd64', 'linux/arm64', code]) {
 		expect(markdown).toContain(label);
 	}
 	expect(log).toHaveBeenCalledWith(`dry_run_code=${code}`);
 	expect(log).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^::notice .*${code}$`)));
+});
+
+it.each([
+	{ requested: 'true', method: 'publish', detail: 'OIDC' },
+	{ requested: 'false', method: 'disabled', detail: 'Disabled' },
+])('reports $method without asking for a staging token', ({ requested, method, detail }) => {
+	const { env, log, summary } = reporting();
+	reportDryRun({ ...env, NPM_REQUESTED: requested, PUBLISH_NPM: method }, log);
+	expect(summary()).toContain(detail);
+	expect(summary()).toContain(env.NPM_INTEGRITY);
+	expect(summary()).not.toContain('NPM_BOOTSTRAP_TOKEN');
 });
 
 it('summarizes a verified topic branch without issuing a code or notice', () => {
@@ -65,6 +79,8 @@ it('reports nothing for invalid dispatches or missing or mismatched checks', () 
 		{ NPM_DIGEST: 'e'.repeat(64) },
 		{ NPM_DIGEST: undefined },
 		{ NPM_INTEGRITY: 'sha512-invalid' },
+		{ NPM_REQUESTED: 'false' },
+		{ PUBLISH_NPM: 'disabled' },
 		{ PUBLISH_NPM: '' },
 		{ CANDIDATE_DIGEST: 'missing' },
 		{ GITHUB_REF: 'refs/tags/main' },
@@ -89,7 +105,7 @@ it.each([
 	{ GITHUB_SHA: 'b'.repeat(40) },
 	{ INCREMENT: 'MINOR' },
 	{ RELEASE_TAG: 'v0.1.1' },
-	{ PUBLISH_NPM: 'disabled' },
+	{ NPM_REQUESTED: 'false', PUBLISH_NPM: 'disabled' },
 	{ PUBLISH_NPM: 'publish' },
 	{ NPM_INTEGRITY: `sha512-${Buffer.alloc(64, 1).toString('base64')}` },
 ])('rejects a copied code after a change to %o', (change) => {

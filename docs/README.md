@@ -51,6 +51,7 @@ The [developer policy](../lore.config.json) sets `adr.directory` to `decisions` 
 | 0026   | [Separate documentation roots and host the public site on Cloudflare](decisions/0026-documentation-roots.md) | Proposed |
 | 0027   | [Publish npm packages through Release](decisions/0027-release-npm.md)                                        | Proposed |
 | 0028   | [Opt-out product telemetry](decisions/0028-product-telemetry.md)                                             | Proposed |
+| 0029   | [Resolve the npm publication method before confirmation](decisions/0029-automatic-npm-publication.md)        | Proposed |
 
 ### Recording a decision
 

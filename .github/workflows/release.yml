@@ -1,7 +1,7 @@
 name: Release
 run-name: >-
   ${{ inputs.dry_run && 'Dry Run' || inputs.publish_docker && 'Release + Docker' || 'Release' }}
-  · ${{ inputs.increment }} · ${{ github.ref_name }} · npm ${{ inputs.publish_npm }}
+  · ${{ inputs.increment }} · ${{ github.ref_name }} · npm ${{ inputs.publish_npm && 'on' || 'off' }}
 
 on:
   workflow_dispatch:
@@ -28,18 +28,14 @@ on:
         type: boolean
         default: false
       publish_npm:
-        description: npm — Use the same selection for dry run and release. Bootstrap stages the first version for 2FA.
-        type: choice
-        default: disabled
-        options:
-          - disabled
-          - bootstrap
-          - publish
+        description: Publish npm package — Check for both runs. The first version requires approval on npm with 2FA.
+        type: boolean
+        default: false
 
 permissions: {}
 
 env:
-  PUBLISH_NPM: ${{ inputs.publish_npm }}
+  NPM_REQUESTED: ${{ inputs.publish_npm }}
 
 concurrency:
   # Keep the existing publication lock across the hosting migration.
@@ -73,9 +69,9 @@ jobs:
           DRY_RUN_CODE: ${{ inputs.dry_run_code }}
         run: |
           set -euo pipefail
-          case "$PUBLISH_NPM" in
-            disabled|bootstrap|publish) ;;
-            *) echo "Invalid npm selection." >&2; exit 1 ;;
+          case "$NPM_REQUESTED" in
+            true|false) ;;
+            *) echo "Expected a Boolean publish_npm input." >&2; exit 1 ;;
           esac
           case "$INCREMENT" in
             AUTO|PATCH|MINOR|MAJOR) ;;
@@ -268,6 +264,7 @@ jobs:
       REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
     outputs:
       digest: ${{ steps.restore.outputs.digest }}
+      mode: ${{ steps.restore.outputs.mode }}
       integrity: ${{ steps.smoke.outputs.integrity }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -282,15 +279,13 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           pnpm check
-      - name: Restore the same version and verify npm eligibility
+      - name: Restore the same version and resolve the npm publication method
         id: restore
         run: |
           set -euo pipefail
           node scripts/release/dry-run-candidate.ts npm
           node scripts/ci/check-hygiene.ts --only version-parity
-          if [[ "$DRY_RUN" == true || "$PUBLISH_NPM" != disabled ]]; then
-            node scripts/release/npm-publication.ts preflight
-          fi
+          node scripts/release/npm-publication.ts preflight
       - name: Install, exercise and export the bumped package
         id: smoke
         env:
@@ -303,10 +298,11 @@ jobs:
           INCREMENT: ${{ inputs.increment }}
           TESTED_COMMIT: ${{ needs.verify.outputs.commit }}
           DRY_RUN_CODE: ${{ inputs.dry_run_code }}
+          PUBLISH_NPM: ${{ steps.restore.outputs.mode }}
           NPM_INTEGRITY: ${{ steps.smoke.outputs.integrity }}
         run: node scripts/release/dry-run-code.ts verify
       - name: Retain only the confirmed live tarball
-        if: ${{ !inputs.dry_run && inputs.publish_npm != 'disabled' }}
+        if: ${{ !inputs.dry_run && inputs.publish_npm }}
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ steps.confirmed.outputs.artifact }}
@@ -340,6 +336,7 @@ jobs:
           AMD64_DIGEST: ${{ needs.check-docker.outputs.amd64 }}
           ARM64_DIGEST: ${{ needs.check-docker.outputs.arm64 }}
           NPM_DIGEST: ${{ needs.check-npm.outputs.digest }}
+          PUBLISH_NPM: ${{ needs.check-npm.outputs.mode }}
           NPM_INTEGRITY: ${{ needs.check-npm.outputs.integrity }}
         run: node scripts/release/dry-run-code.ts report
 
@@ -363,6 +360,7 @@ jobs:
       INDEX: ${{ needs.verify.outputs.index }}
       CANDIDATE_DIGEST: ${{ needs.verify.outputs.candidate_digest }}
       NPM_DIGEST: ${{ needs.check-npm.outputs.digest }}
+      PUBLISH_NPM: ${{ needs.check-npm.outputs.mode }}
       NPM_INTEGRITY: ${{ needs.check-npm.outputs.integrity }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -429,7 +427,7 @@ jobs:
   npm:
     name: Trigger npm from the published tag
     needs: [release, check-npm]
-    if: ${{ !inputs.dry_run && inputs.publish_npm != 'disabled' && github.run_attempt == '1' }}
+    if: ${{ !inputs.dry_run && inputs.publish_npm && github.run_attempt == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -441,6 +439,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag }}
+          PUBLISH_NPM: ${{ needs.check-npm.outputs.mode }}
           INTEGRITY: ${{ needs.check-npm.outputs.integrity }}
         run: |
           set -euo pipefail

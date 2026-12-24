@@ -30,7 +30,10 @@ bytes before allowing either operation:
   token without 2FA bypass authenticates that step because trusted publishing requires an existing
   package.
 - `publish` uses OIDC and verifies the public version, integrity and `latest`. A missing package
-  never authorizes bootstrap.
+  never authorizes a confirmed `publish` operation to switch to `bootstrap`.
+
+[ADR 0029](0029-automatic-npm-publication.md) proposes resolving the method from the Release
+checkbox and the registry before confirmation. The tag workflow still receives an explicit method.
 
 ## Alternatives
 

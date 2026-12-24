@@ -2,7 +2,15 @@ import { appendFileSync } from 'node:fs';
 import { sha256 } from '../docs/snapshots/manifest.ts';
 import { isReleaseTag } from '../docs/snapshots/versions.ts';
 import { dryRunTarget } from './dry-run-candidate.ts';
-import { npmArtifact, npmEvidence } from './npm-dry-run.ts';
+import { npmArtifact, npmEvidence, npmRequested } from './npm-dry-run.ts';
+
+function releaseEvidence(env: NodeJS.ProcessEnv) {
+	const evidence = npmEvidence(env);
+	if (npmRequested(env.NPM_REQUESTED) !== (evidence.mode !== 'disabled')) {
+		throw new Error('Resolved npm method does not match the Publish npm package checkbox.');
+	}
+	return evidence;
+}
 
 /** Match the dispatch revision, not the new commit created only during a real release. */
 export function dryRunCode(env: NodeJS.ProcessEnv): string {
@@ -18,7 +26,7 @@ export function dryRunCode(env: NodeJS.ProcessEnv): string {
 		throw new Error('Expected a release increment and stable candidate tag.');
 	}
 	// A short, reproducible confirmation for the operator, not proof of an Actions run.
-	const { mode, integrity } = npmEvidence(env);
+	const { mode, integrity } = releaseEvidence(env);
 	const evidence = JSON.stringify([sha, increment, tag, mode, integrity]);
 	return sha256(Buffer.from(evidence)).slice(0, 16);
 }
@@ -26,7 +34,7 @@ export function dryRunCode(env: NodeJS.ProcessEnv): string {
 export function verifyDryRunCode(env: NodeJS.ProcessEnv): void {
 	if (env.DRY_RUN_CODE !== dryRunCode(env)) {
 		throw new Error(
-			'Invalid dry_run_code. Repeat the main dry run with this increment and npm mode.',
+			'Invalid dry_run_code. Repeat the main dry run with the same increment and npm checkbox. Review the detected npm method.',
 		);
 	}
 }
@@ -43,13 +51,21 @@ function requireMatchingChecks(env: NodeJS.ProcessEnv): void {
 	}
 }
 
+const NPM_SUMMARY = {
+	disabled: 'Disabled. Package tested only.',
+	bootstrap:
+		'Enabled (`bootstrap`). No public package found. Staging requires `NPM_BOOTSTRAP_TOKEN`, then maintainer approval on npm with 2FA.',
+	publish:
+		'Enabled (`publish`). Existing package eligible for a newer version. Requires npm trusted publishing via GitHub OIDC.',
+};
+
 /** Report the same verified candidate on every branch, with a copyable code only on main. */
 export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void): void {
 	const { GITHUB_STEP_SUMMARY: summary, INCREMENT: increment } = env;
 	if (!summary) throw new Error('Missing dry-run job summary.');
 	const { commit, version } = dryRunTarget(env);
 	requireMatchingChecks(env);
-	const { mode, integrity } = npmEvidence(env);
+	const { mode, integrity } = releaseEvidence(env);
 	const code = env.GITHUB_REF === 'refs/heads/main' ? dryRunCode(env) : undefined;
 	const checks = [
 		`## Release dry run — v${version}`,
@@ -58,7 +74,8 @@ export function reportDryRun(env: NodeJS.ProcessEnv, log: (line: string) => void
 		'- ✓ Cloudflare docs verification',
 		'- ✓ Docker build and smoke test: `linux/amd64`',
 		'- ✓ Docker build and smoke test: `linux/arm64`',
-		`- ✓ npm on Intel macOS: installed CLI, MCP, upgrade and removal (mode: \`${mode}\`)`,
+		'- ✓ npm on Intel macOS: installed CLI, MCP, upgrade and removal',
+		`- npm publication: ${NPM_SUMMARY[mode]}`,
 		`- npm integrity: \`${integrity}\``,
 		'',
 		'Review the changelog in **Verify release candidate → Prepare bumped candidate in the runner**.',

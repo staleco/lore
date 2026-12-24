@@ -125,10 +125,16 @@ earlier branch-only npm check passed on hosted Intel macOS. The integrated Relea
 staging, trusted publishing and public installation still need hosted evidence.
 
 The [smoke export](../../scripts/release/npm-dry-run.ts) retains only the tested tarball after
-cleanup. The release code binds the selected mode and digest to the proposed version and revision.
+cleanup. The [Release checkbox](../decisions/0029-automatic-npm-publication.md) opts into npm
+delivery. The confirmation code binds the resolved method and digest to the proposed version,
+increment and revision. Verify that dry runs still test the package with npm delivery off. With
+delivery on, verify that the dry run reports `bootstrap` before registration and `publish` for the
+next version after approval. A change of method must invalidate the code before the tag is pushed.
+
 For an authorized live run, [Publish npm package](../../.github/workflows/publish-npm.yml) runs from
 the new tag. The [publication checks](../../scripts/release/npm-publication.ts) verify the original
-Release run, protected tag, archive and registry state. Follow the
+Release run, protected tag, archive and registry state. Verify that a changed registry cannot switch
+an authorized delivery or retry to another method. Follow the
 [operator guide](../guides/github-workflows.md#publish-the-npm-package) for setup, first-stage
 approval and recovery. A local build is optional and never used as a publication input.
 
