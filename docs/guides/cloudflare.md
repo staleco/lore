@@ -138,6 +138,11 @@ For a manual check, retry or preview:
    inputs with `dry_run: false`. Check the workflow and the resulting permanent URL. Verify deep
    links, version switching, source links and assets against the deployed site.
 
+For live publication, [Release](../../.github/workflows/release.yml) passes only
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` by name to the reusable docs workflow. The
+`deploy` job selects `cloudflare-docs` for both automatic and manual publication. Keep both secrets
+in that environment. Dry runs omit them and cannot verify credential availability.
+
 `package` uses read-only repository access. For every stable tag it checks the annotated target,
 root and site manifests, and the GitHub Release asset against the archive and inventory digests. The
 result must preserve every release in `versions.json`. Only the requested tag can be added. To
@@ -188,6 +193,11 @@ separate from recovery and review existing bookmarks before disabling it.
 - **Adding static assets:** Place reviewed public files under `site/public/` (never symlinks).
 
 ## Troubleshooting
+
+**Missing deployment secrets:** The deploy step lists the missing names and stops before contacting
+Cloudflare. Check **Environment secrets** under `cloudflare-docs`. If a direct dispatch works but
+Release fails, compare `jobs.docs.secrets` in `release.yml` with `on.workflow_call.secrets` in
+`pages.yml`. Once corrected, [retry the same tag](#retry-a-pending-release).
 
 | Symptom                            | Cause                                                                  | Fix                                                                            |
 | ---------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
